@@ -52,18 +52,6 @@ jobs:
       - name: Install Railway CLI
         run: npm install -g @railway/cli@latest
 
-      - name: Link Railway project and service
-        env:
-          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
-          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
-          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
-        run: |
-          if [ -z "$RAILWAY_API_TOKEN" ] || [ -z "$RAILWAY_PROJECT_ID" ] || [ -z "$RAILWAY_SERVICE" ]; then
-            echo "Missing required Railway deployment configuration (RAILWAY_API_TOKEN, RAILWAY_PROJECT_ID, RAILWAY_SERVICE)."
-            exit 1
-          fi
-          railway link --project "$RAILWAY_PROJECT_ID" --environment production --service "$RAILWAY_SERVICE"
-
       - name: Generate Railway environment file
         env:
           RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
@@ -158,8 +146,9 @@ jobs:
       - name: Validate and sync Railway environment variables
         env:
           RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
           RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
-        run: node infra/scripts/sync-railway-env.mjs --env-file .env.railway --service "$RAILWAY_SERVICE" --apply --skip-deploys
+        run: node infra/scripts/sync-railway-env.mjs --env-file .env.railway --project "$RAILWAY_PROJECT_ID" --environment production --service "$RAILWAY_SERVICE" --apply --skip-deploys
 
       - name: Remove temporary environment file
         if: always()
@@ -168,8 +157,9 @@ jobs:
       - name: Deploy Backend to Railway
         env:
           RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
           RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
-        run: railway up --service "$RAILWAY_SERVICE" --ci
+        run: railway up --project "$RAILWAY_PROJECT_ID" --environment production --service "$RAILWAY_SERVICE" --ci
 
       - name: Verify Backend readiness probe
         env:
