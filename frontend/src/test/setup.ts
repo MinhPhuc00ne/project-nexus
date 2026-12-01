@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import * as jestDomMatchers from '@testing-library/jest-dom/matchers';
 import { cleanup } from '@testing-library/react';
-import { afterEach, expect } from 'vitest';
+import { afterEach, expect, vi } from 'vitest';
 import '../i18n';
 
 /**
@@ -23,6 +23,25 @@ const globalExpect = (globalThis as { expect?: typeof expect }).expect;
 expect.extend(jestDomMatchers);
 if (globalExpect && globalExpect !== expect) globalExpect.extend(jestDomMatchers);
 
+if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
+
 afterEach(() => {
   cleanup();
+  document.documentElement.classList.remove('dark');
+  document.documentElement.style.colorScheme = '';
 });

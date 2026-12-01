@@ -10,6 +10,17 @@
     "vi": "Tiếng Việt",
     "en": "English"
   },
+  "theme": {
+    "label": "Giao diện",
+    "switchAria": "Chuyển giao diện màu. Hiện tại: {{theme}}",
+    "currentAria": "Giao diện hiện tại: {{theme}}",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Hệ thống",
+    "switchToLight": "Chuyển sang giao diện sáng",
+    "switchToDark": "Chuyển sang giao diện tối",
+    "switchToSystem": "Theo cài đặt hệ thống"
+  },
   "actions": {
     "save": "Lưu",
     "cancel": "Hủy",
