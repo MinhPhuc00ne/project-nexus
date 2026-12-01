@@ -2,6 +2,8 @@ import { useRef, useState, type ChangeEvent, type FormEvent, type ReactElement }
 import { Trash2 as DeleteOutlined } from 'lucide-react';
 import { Send as SendOutlined, Upload as UploadOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatShortCode } from '../../i18n/formatters';
+import { UserFacingError } from '../../lib/apiErrors';
 import Popup from '../Popup';
 import { useToast } from '../ToastNotification';
 import {
@@ -62,11 +64,11 @@ export default function SellerDisputeResponse({
     event.preventDefault();
     void action.run(
       async () => {
-        if (!open) throw new Error(t('disputes.modal.closedErr'));
-        if (!notes.trim()) throw new Error(t('disputes.modal.emptyNotesErr'));
+        if (!open) throw new UserFacingError(t('disputes.modal.closedErr'));
+        if (!notes.trim()) throw new UserFacingError(t('disputes.modal.emptyNotesErr'));
         const assertSession = (): void => {
           if (getStoredUser()?.id !== user.id)
-            throw new Error(t('disputes.modal.sessionChangedErr'));
+            throw new UserFacingError(t('disputes.modal.sessionChangedErr'));
         };
         const urls: string[] = [];
         for (const [index, file] of files.entries()) {
@@ -107,7 +109,9 @@ export default function SellerDisputeResponse({
       <form onSubmit={submit} className="space-y-5">
         <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs leading-6">
           <strong className="block break-all text-blue-800">
-            {t('disputes.modal.orderId', { id: dispute.orderId })}
+            {t('disputes.modal.orderId', {
+              id: formatShortCode(dispute.orderId, 'ORD').replace(/^#/, ''),
+            })}
           </strong>
           <p>
             {dispute.openedBy.fullName} · {getDisputeLabel(dispute.status)}

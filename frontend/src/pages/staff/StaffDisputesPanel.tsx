@@ -7,7 +7,8 @@ import type {
   StaffDisputesPage,
 } from '@/features/staff/services/staff';
 import { getIntlLocale } from '../../i18n/config';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 
 const DISPUTE_STATUSES: StaffDisputeStatus[] = [
   'OPEN',
@@ -56,7 +57,7 @@ export default function StaffDisputesPanel() {
       })
       .catch((cause: unknown) => {
         if (!cancelled) {
-          setError(cause instanceof Error ? cause.message : t('disputes.loadErr'));
+          setError(toUserErrorMessage(cause, t('disputes.loadErr')));
           setResult(null);
         }
       })
@@ -79,7 +80,7 @@ export default function StaffDisputesPanel() {
       setReason('');
       setReload((value) => value + 1);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('disputes.saveErr'));
+      setError(toUserErrorMessage(cause, t('disputes.saveErr')));
     } finally {
       setSaving(false);
     }
@@ -167,11 +168,13 @@ export default function StaffDisputesPanel() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="font-bold text-slate-900">
-                      {t('disputes.cardTitle', { id: dispute.id.slice(0, 8) })}
+                      {t('disputes.cardTitle', {
+                        id: formatShortCode(dispute.id, 'DSP').replace(/^#/, ''),
+                      })}
                     </h2>
                     <p className="mt-1 text-xs text-slate-500">
                       {t('disputes.orderAndTime', {
-                        orderId: dispute.orderId,
+                        orderId: formatShortCode(dispute.orderId, 'ORD'),
                         time: new Date(dispute.createdAt).toLocaleString(locale),
                       })}
                     </p>
@@ -286,7 +289,7 @@ export default function StaffDisputesPanel() {
                 {t('disputes.modalTitle')}
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                {t('disputes.modalDesc', { orderId: selected.orderId })}
+                {t('disputes.modalDesc', { orderId: formatShortCode(selected.orderId, 'ORD') })}
               </p>
             </div>
             <label className="block space-y-1 text-sm font-medium text-slate-700">

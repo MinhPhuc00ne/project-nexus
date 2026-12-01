@@ -11,6 +11,7 @@ import {
 import type { AdminShopDetail } from '@/features/admin/types/admin.types';
 import { getIntlLocale } from '../../../i18n/config';
 import { formatCurrency } from '../../../i18n/formatters';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import Popup from '../../Popup';
 import { Badge, Button } from '../shared/AdminUI';
 import { useToast } from '../../ToastNotification';
@@ -118,7 +119,7 @@ export default function ShopDetail({
       })
       .catch((cause) => {
         if (!controller.signal.aborted)
-          setError(cause instanceof Error ? cause.message : t('stores.detail.loadErr'));
+          setError(toUserErrorMessage(cause, t('stores.detail.loadErr')));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -507,7 +508,7 @@ function CreateShopViolationDialog({
       });
       onSuccess(result.message);
     } catch (cause: unknown) {
-      setError(cause instanceof Error ? cause.message : t('stores.detail.violationModal.saveErr'));
+      setError(toUserErrorMessage(cause, t('stores.detail.violationModal.saveErr')));
     } finally {
       inFlightRef.current = false;
       setPending(false);
@@ -672,7 +673,7 @@ function ResolveShopAppealDialog({
       });
       onSuccess(result.message);
     } catch (cause: unknown) {
-      setError(cause instanceof Error ? cause.message : t('stores.detail.appealModal.resolveErr'));
+      setError(toUserErrorMessage(cause, t('stores.detail.appealModal.resolveErr')));
     } finally {
       inFlightRef.current = false;
       setPending(false);

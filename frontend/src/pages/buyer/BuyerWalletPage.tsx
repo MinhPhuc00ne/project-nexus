@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import { getIntlLocale } from '../../i18n/config';
 import {
   Wallet,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { getStoredToken } from '@/features/auth/services/auth';
 import { createNotificationConnection } from '@/features/notifications/services/notificationSocket';
 import {
@@ -123,7 +124,7 @@ export default function BuyerWalletPage() {
       setWithdrawals(result.items);
     } catch (error) {
       console.error('Unable to load Buyer withdrawal requests:', error);
-      toast.error(error instanceof Error ? error.message : t('walletPage.withdrawalsLoadError'));
+      toast.error(toUserErrorMessage(error, t('walletPage.withdrawalsLoadError')));
     } finally {
       setLoadingWithdrawals(false);
     }
@@ -143,7 +144,7 @@ export default function BuyerWalletPage() {
       }
     } catch (error) {
       console.error('Unable to load Buyer wallet:', error);
-      toast.error(error instanceof Error ? error.message : t('walletPage.loadError'));
+      toast.error(toUserErrorMessage(error, t('walletPage.loadError')));
     } finally {
       setLoading(false);
     }
@@ -248,7 +249,7 @@ export default function BuyerWalletPage() {
       void fetchWallet();
     } catch (err) {
       paymentWindow?.close();
-      toast.error(err instanceof Error ? err.message : t('walletPage.depositConnectError'));
+      toast.error(toUserErrorMessage(err, t('walletPage.depositConnectError')));
     } finally {
       setSubmittingTopUp(false);
     }
@@ -265,7 +266,7 @@ export default function BuyerWalletPage() {
       await Promise.all([fetchWallet(), fetchWithdrawals(), refreshProfile()]);
     } catch (error) {
       console.error('Unable to submit Buyer withdrawal request:', error);
-      toast.error(error instanceof Error ? error.message : t('walletPage.withdrawalRequestFailed'));
+      toast.error(toUserErrorMessage(error, t('walletPage.withdrawalRequestFailed')));
     } finally {
       setSubmittingWithdrawal(false);
     }
@@ -363,7 +364,7 @@ export default function BuyerWalletPage() {
             className="inline-flex w-fit items-center gap-2 rounded-lg bg-black/10 px-2.5 py-1.5 font-mono text-[10px] text-white/75 transition hover:bg-black/20 hover:text-white"
             title={t('walletPage.copyWalletIdTitle')}
           >
-            <span>NEXUS-{user?.id?.slice(0, 8).toUpperCase() ?? 'USER'}</span>
+            <span>{user?.id ? formatShortCode(user.id, 'WLT') : 'NEXUS-USER'}</span>
             {copiedWalletId ? <Check size={12} /> : <Copy size={12} />}
           </button>
         </div>

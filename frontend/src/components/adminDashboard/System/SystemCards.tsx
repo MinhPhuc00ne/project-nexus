@@ -1,6 +1,7 @@
 import type { HealthCheck } from '@nexus/contracts';
 import { Server, ScrollText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { getIntlLocale } from '../../../i18n/config';
 import { Badge, Panel } from '../shared/AdminUI';
 
 function probeTone(status?: 'ok' | 'degraded' | 'down'): 'green' | 'amber' | 'red' {
@@ -10,32 +11,40 @@ function probeTone(status?: 'ok' | 'degraded' | 'down'): 'green' | 'amber' | 're
 }
 
 export function SystemHealthBreakdown({ health }: { health?: HealthCheck }) {
-  const { t } = useTranslation('admin');
+  const { t, i18n } = useTranslation('admin');
+  const formatProbeStatus = (status?: string) =>
+    status
+      ? t(`system.probeStatuses.${status}`, { defaultValue: status })
+      : t('system.statusUnknown');
+  const updatedLabel = health
+    ? t('system.updatedAt', {
+        time: new Date(health.timestamp).toLocaleTimeString(getIntlLocale(i18n.language)),
+      })
+    : undefined;
+
   return (
-    <Panel
-      title={t('system.logistics.title')}
-      subtitle={health ? `Updated ${new Date(health.timestamp).toLocaleTimeString()}` : undefined}
-      icon={<Server size={19} />}
-    >
+    <Panel title={t('system.logistics.title')} subtitle={updatedLabel} icon={<Server size={19} />}>
       <div className="space-y-3 rounded-lg bg-slate-50 p-3 text-xs">
         <div className="flex justify-between gap-2">
-          <span className="text-slate-500">PostgreSQL</span>
+          <span className="text-slate-500">{t('system.services.database')}</span>
           <Badge tone={probeTone(health?.db.status)}>
-            {health?.db.status ?? 'unknown'}
+            {formatProbeStatus(health?.db.status)}
             {health?.db.latencyMs !== undefined ? ` · ${health.db.latencyMs}ms` : ''}
           </Badge>
         </div>
         <div className="flex justify-between gap-2">
-          <span className="text-slate-500">Redis</span>
+          <span className="text-slate-500">{t('system.services.cache')}</span>
           <Badge tone={probeTone(health?.redis.status)}>
-            {health?.redis.status ?? 'unknown'}
+            {formatProbeStatus(health?.redis.status)}
             {health?.redis.latencyMs !== undefined ? ` · ${health.redis.latencyMs}ms` : ''}
           </Badge>
         </div>
         <div className="flex justify-between gap-2">
-          <span className="text-slate-500">Socket.IO</span>
+          <span className="text-slate-500">{t('system.services.liveMessaging')}</span>
           <Badge tone={health ? 'green' : 'gray'}>
-            {health ? `${health.sockets.connectedClients} clients` : 'unknown'}
+            {health
+              ? t('system.connectedClients', { count: health.sockets.connectedClients })
+              : t('system.statusUnknown')}
           </Badge>
         </div>
       </div>
@@ -44,23 +53,29 @@ export function SystemHealthBreakdown({ health }: { health?: HealthCheck }) {
 }
 
 export function SystemRuntimeCard({ health }: { health?: HealthCheck }) {
-  const { t } = useTranslation('admin');
+  const { t, i18n } = useTranslation('admin');
+  const formatProbeStatus = (status?: string) =>
+    status
+      ? t(`system.probeStatuses.${status}`, { defaultValue: status })
+      : t('system.statusUnknown');
+  const updatedLabel = health
+    ? t('system.updatedAt', {
+        time: new Date(health.timestamp).toLocaleTimeString(getIntlLocale(i18n.language)),
+      })
+    : undefined;
+
   return (
-    <Panel
-      title={t('system.events.title')}
-      subtitle={health ? `Updated ${new Date(health.timestamp).toLocaleTimeString()}` : undefined}
-      icon={<ScrollText size={19} />}
-    >
+    <Panel title={t('system.events.title')} subtitle={updatedLabel} icon={<ScrollText size={19} />}>
       <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs">
         <div className="flex justify-between gap-2">
           <span className="text-slate-500">{t('system.uptime')}</span>
           <Badge tone={health ? 'green' : 'gray'}>
-            {health ? `${Math.floor(health.uptimeSeconds)}s` : 'unknown'}
+            {health ? `${Math.floor(health.uptimeSeconds)}s` : t('system.statusUnknown')}
           </Badge>
         </div>
         <div className="flex justify-between gap-2">
           <span className="text-slate-500">{t('system.overallStatus')}</span>
-          <Badge tone={probeTone(health?.status)}>{health?.status ?? 'unknown'}</Badge>
+          <Badge tone={probeTone(health?.status)}>{formatProbeStatus(health?.status)}</Badge>
         </div>
       </div>
     </Panel>

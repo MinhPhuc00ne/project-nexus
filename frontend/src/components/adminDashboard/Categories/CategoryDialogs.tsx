@@ -7,6 +7,7 @@ import Popup from '../../Popup';
 import { Input } from '../../ui/input';
 import { Button } from '../shared/AdminUI';
 import { useToast } from '../../ToastNotification';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 
 export type CategoryAction =
   | { kind: 'create'; parent: CategoryTreeItem | null }
@@ -105,7 +106,7 @@ export default function CategoryDialogs({
         onSuccess(result.message);
       }
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : t('categories.dialogs.updateErr');
+      const message = toUserErrorMessage(cause, t('categories.dialogs.updateErr'));
       setError(message);
       toast.error(message);
     } finally {

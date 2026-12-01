@@ -2,6 +2,7 @@ import { useState, type ReactElement } from 'react';
 import { Check as CheckOutlined } from 'lucide-react';
 import { Printer as PrinterOutlined, Truck as TruckOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatShortCode } from '../../i18n/formatters';
 import type { SellerOrderStatus } from '@/features/orders/types/order.types';
 import { confirmSellerOrder } from '@/features/orders/services/sellerOrders';
 import Popup from '../Popup';
@@ -60,7 +61,9 @@ export default function SellerOrderActions({
           showCloseButton={!action.pending}
         >
           <p className="break-words text-sm leading-7 text-slate-600">
-            {t('orders.actions.confirmModalBody', { id })}
+            {t('orders.actions.confirmModalBody', {
+              id: formatShortCode(id, 'ORD').replace(/^#/, ''),
+            })}
           </p>
           {action.error && (
             <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">

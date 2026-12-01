@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Headset, MessageCircle } from 'lucide-react';
 import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
 import { requestAuctionSupportChatApi } from '@/features/auction/services/auction.service';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import { openChatConversation } from '../chat/chatEvents';
 
 export default function AuctionSupportRequest({ auctionId }: { auctionId: string }) {
@@ -29,7 +30,7 @@ export default function AuctionSupportRequest({ auctionId }: { auctionId: string
       setMessage('');
       openChatConversation(conversation.id);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('supportRequest.sendError'));
+      setError(toUserErrorMessage(cause, t('supportRequest.sendError')));
     } finally {
       setPending(false);
     }

@@ -22,6 +22,7 @@ import {
 } from '@/features/reviews/services/reviews.service';
 import { getBuyerOrdersApi } from '@/features/orders/services/orders';
 import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { getBuyerReviewEligibility } from '../../utils/buyerReviewEligibility';
 import ReviewMediaPicker from '../reviews/ReviewMediaPicker';
 import ReviewItem from './ReviewItem';
@@ -292,7 +293,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         refreshedShop?.items?.find((review) => review.reviewer?.id === currentUserId) ?? null,
       );
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : t('product.submitReviewFailed');
+      const msg = toUserErrorMessage(err, t('product.submitReviewFailed'));
       setErrorMsg(msg);
       toast.error(msg);
     } finally {
@@ -332,7 +333,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         refreshedShop?.items?.find((review) => review.reviewer?.id === currentUserId) ?? null,
       );
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : t('product.reviewDeleteFailed');
+      const message = toUserErrorMessage(error, t('product.reviewDeleteFailed'));
       toast.error(message);
       setErrorMsg(message);
     } finally {

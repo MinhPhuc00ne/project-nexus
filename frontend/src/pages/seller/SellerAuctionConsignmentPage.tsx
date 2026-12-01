@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
-import i18n from '../../i18n/index';
-import { ApiRequestError } from '../../services/api';
 import {
   getAuctionsApi,
   getSellerAuctionConsignmentsApi,
@@ -12,16 +10,12 @@ import {
 } from '@/features/auction/services/auction.service';
 import SellerConsignmentForm from '../../components/seller/SellerConsignmentForm';
 import SellerConsignmentHistoryPanel from '../../components/seller/SellerConsignmentHistoryPanel';
-import { canSubmitConsignment } from '../../components/seller/sellerConsignmentHelpers';
+import {
+  canSubmitConsignment,
+  getConsignmentErrorMessage,
+} from '../../components/seller/sellerConsignmentHelpers';
 import { PageHeading, Panel, SellerButton, SellerLink } from '../../components/seller/SellerUI';
 import { useSellerWorkspace } from '../../components/seller/SellerWorkspace';
-
-function getErrorMessage(error: unknown): string {
-  if (error instanceof ApiRequestError) return `${error.message} (HTTP ${error.status})`;
-  return error instanceof Error
-    ? error.message
-    : i18n.t('auctions.consignment.unknownErr', { ns: 'seller' });
-}
 
 /**
  * Seller auction consignment page allowing sellers to submit items and monitor appraisal progress.
@@ -50,7 +44,7 @@ export default function SellerAuctionConsignmentPage(): ReactElement {
       setAuctions(auctionResponse.items);
       setConsignments(submittedItems);
     } catch (error) {
-      const message = getErrorMessage(error);
+      const message = getConsignmentErrorMessage(error);
       setLoadError(message);
       notify(message, 'error');
     } finally {

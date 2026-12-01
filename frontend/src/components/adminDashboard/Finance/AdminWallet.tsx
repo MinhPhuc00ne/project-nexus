@@ -13,6 +13,8 @@ import type {
   DepositAdminWalletResult,
 } from '@/features/admin/types/admin-wallet.types';
 import { getIntlLocale } from '../../../i18n/config';
+import { toUserErrorMessage, UserFacingError } from '@/lib/apiErrors';
+import { formatShortCode, isUuid } from '@/lib/formatters';
 import { formatMoney } from '../shared/adminData';
 import { Button, Panel } from '../shared/AdminUI';
 import { TRANSACTION_TYPES } from './transactionPresentation';
@@ -104,7 +106,7 @@ export default function AdminWallet() {
       })
       .catch((cause) => {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : t('finance.wallet.loadErr'));
+          setError(toUserErrorMessage(cause, t('finance.wallet.loadErr')));
         }
       })
       .finally(() => {
@@ -137,7 +139,7 @@ export default function AdminWallet() {
         !result.qrCode ||
         !result.orderCode
       ) {
-        throw new Error(t('finance.wallet.qrError'));
+        throw new UserFacingError(t('finance.wallet.qrError'));
       }
       setPayment(result);
       setCompletedPayment(null);
@@ -148,7 +150,7 @@ export default function AdminWallet() {
       setPage(1);
       setRefreshKey((current) => current + 1);
     } catch (cause) {
-      setDepositError(cause instanceof Error ? cause.message : t('finance.wallet.depositErr'));
+      setDepositError(toUserErrorMessage(cause, t('finance.wallet.depositErr')));
     } finally {
       depositLock.current = false;
       setDepositPending(false);
@@ -336,7 +338,13 @@ export default function AdminWallet() {
                     <td className="whitespace-nowrap p-3">{formatDate(transaction.createdAt)}</td>
                     <td className="p-3">{t(`finance.types.${transaction.type}`)}</td>
                     <td className="max-w-64 break-words p-3">{transaction.description || '—'}</td>
-                    <td className="max-w-48 break-all p-3">{transaction.referenceId || '—'}</td>
+                    <td className="max-w-48 break-all p-3">
+                      {transaction.referenceId
+                        ? isUuid(transaction.referenceId)
+                          ? formatShortCode(transaction.referenceId, 'REF')
+                          : transaction.referenceId
+                        : '—'}
+                    </td>
                     <td className="whitespace-nowrap p-3 font-semibold">
                       {transaction.type === 'DEPOSIT' || transaction.type === 'PLATFORM_FEE'
                         ? '+'

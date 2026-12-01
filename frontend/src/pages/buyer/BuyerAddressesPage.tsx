@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Plus, AlertCircle, Home } from 'lucide-react';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import AddressFormModal, { type AddressFormData } from '../../components/address/AddressFormModal';
 import AddressCard from '../../components/address/AddressCard';
 import {
@@ -46,7 +47,7 @@ export default function BuyerAddressesPage() {
       const data = await getAddresses();
       setAddresses(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t('addresses.loadError'));
+      setError(toUserErrorMessage(err, t('addresses.loadError')));
     } finally {
       setLoading(false);
     }
@@ -134,7 +135,7 @@ export default function BuyerAddressesPage() {
       }
       setIsModalOpen(false);
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : t('addresses.actionFailed'));
+      setFormError(toUserErrorMessage(err, t('addresses.actionFailed')));
     } finally {
       setSaving(false);
     }
@@ -151,7 +152,7 @@ export default function BuyerAddressesPage() {
       );
       toast.success(t('addresses.setDefaultToast'));
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : t('addresses.setDefaultError'));
+      toast.error(toUserErrorMessage(err, t('addresses.setDefaultError')));
     }
   };
 
@@ -162,7 +163,7 @@ export default function BuyerAddressesPage() {
       setAddresses((prev) => prev.filter((addr) => addr.id !== id));
       toast.success(t('addresses.deletedToast'));
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : t('addresses.deleteError'));
+      toast.error(toUserErrorMessage(err, t('addresses.deleteError')));
     } finally {
       setDeletingId(null);
     }

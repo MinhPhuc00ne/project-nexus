@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../../components/common/LanguageSwitcher';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   Menu,
   Bell,
@@ -84,9 +85,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
       setNotifications(page.items);
       setUnreadCount(count.unreadCount);
     } catch (error) {
-      setNotificationError(
-        error instanceof Error ? error.message : t('header.loadNotificationsErr'),
-      );
+      setNotificationError(toUserErrorMessage(error, t('header.loadNotificationsErr')));
     } finally {
       setNotificationLoading(false);
     }
@@ -99,8 +98,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
         if (!cancelled) setProfile(result);
       })
       .catch((error: unknown) => {
-        if (!cancelled)
-          setProfileError(error instanceof Error ? error.message : t('header.loadProfileErr'));
+        if (!cancelled) setProfileError(toUserErrorMessage(error, t('header.loadProfileErr')));
       });
     void getNotificationUnreadCount()
       .then((result) => {
@@ -245,7 +243,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
       setProfile(updated);
       setIsProfileEditorOpen(false);
     } catch (error) {
-      setProfileFormError(error instanceof Error ? error.message : t('header.updateProfileErr'));
+      setProfileFormError(toUserErrorMessage(error, t('header.updateProfileErr')));
     } finally {
       setProfileSaving(false);
       setIsUploadingAvatar(false);
@@ -262,7 +260,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
       clearAuthSession();
       navigate('/login', { replace: true, state: { passwordChanged: true } });
     } catch (error) {
-      setPasswordFormError(error instanceof Error ? error.message : t('header.changePasswordErr'));
+      setPasswordFormError(toUserErrorMessage(error, t('header.changePasswordErr')));
     } finally {
       setPasswordSaving(false);
     }
@@ -347,9 +345,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
                         setUnreadCount(0);
                       } catch (error) {
                         setNotificationError(
-                          error instanceof Error
-                            ? error.message
-                            : t('header.updateNotificationErr'),
+                          toUserErrorMessage(error, t('header.updateNotificationErr')),
                         );
                       }
                     }}
@@ -392,9 +388,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
                             setUnreadCount((count) => Math.max(0, count - 1));
                           } catch (error) {
                             setNotificationError(
-                              error instanceof Error
-                                ? error.message
-                                : t('header.updateNotificationErr'),
+                              toUserErrorMessage(error, t('header.updateNotificationErr')),
                             );
                           }
                         }

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ShoppingBag, ArrowRight, ChevronRight, Loader2 } from 'lucide-react';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   getCartItems,
   fetchCart,
@@ -140,7 +141,7 @@ export default function CartPage() {
     try {
       await updateCartQty(id, qty);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('commerce:cart.updateFailed'), 'error');
+      showToast(toUserErrorMessage(err, t('commerce:cart.updateFailed')), 'error');
     }
   };
 
@@ -149,7 +150,7 @@ export default function CartPage() {
       await removeFromCart(id);
       showToast(t('commerce:cart.removedToast'));
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('commerce:cart.removeFailed'), 'error');
+      showToast(toUserErrorMessage(err, t('commerce:cart.removeFailed')), 'error');
     }
   };
 

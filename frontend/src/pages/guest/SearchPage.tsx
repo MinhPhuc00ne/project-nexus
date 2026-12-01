@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Search, X, Sparkles, SlidersHorizontal } from 'lucide-react';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode, isUuid } from '../../i18n/formatters';
 import CatalogListing from '../../components/products/CatalogListing';
 import SearchFilterSidebar, {
   type SearchFilterState,
@@ -94,7 +94,10 @@ export default function SearchPage() {
   const activeBadges: { label: string; key: keyof SearchFilterState }[] = [];
   if (categoryId || categoryName) {
     activeBadges.push({
-      label: t('search.badgeCategory', { name: categoryName || categoryId }),
+      label: t('search.badgeCategory', {
+        name:
+          categoryName || (isUuid(categoryId) ? formatShortCode(categoryId, 'CAT') : categoryId),
+      }),
       key: 'categoryId',
     });
   }

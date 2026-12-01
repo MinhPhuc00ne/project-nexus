@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { getCartItems } from '@/features/cart/services/cart';
 import { useAuth } from '../../contexts/AuthContext';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { SUPPORTED_LANGUAGES, normalizeLanguage } from '../../i18n/config';
 import { getNotificationUnreadCount } from '@/features/notifications/services/notifications';
 import {
@@ -160,7 +161,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
       showToast(t('header.sellerModeActivated'));
       if (profile.role === Role.SELLER) window.location.assign('/seller');
     } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : t('header.modeSwitchFailed'));
+      showToast(toUserErrorMessage(err, t('header.modeSwitchFailed')));
     } finally {
       setIsTogglingSeller(false);
     }
@@ -178,7 +179,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           window.location.assign('/seller/settings');
         })
         .catch((err: unknown) => {
-          showToast(err instanceof Error ? err.message : t('header.cannotSwitchSellerMode'));
+          showToast(toUserErrorMessage(err, t('header.cannotSwitchSellerMode')));
         });
       return;
     }

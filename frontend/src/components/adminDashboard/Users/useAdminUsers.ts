@@ -4,6 +4,7 @@ import { listUsers } from '@/features/admin/services/admin';
 import type { PaginatedResult } from '@/features/admin/types/admin.types';
 import type { AdminUser, QueryUsersParams } from '@/features/account/types/user.types';
 import { useAuth } from '../../../contexts/AuthContext';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 
 export function useAdminUsers(preview: boolean) {
   const { t } = useTranslation('admin');
@@ -43,7 +44,7 @@ export function useAdminUsers(preview: boolean) {
       })
       .catch((cause) => {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : t('users.loadErr'));
+          setError(toUserErrorMessage(cause, t('users.loadErr')));
         }
       })
       .finally(() => {

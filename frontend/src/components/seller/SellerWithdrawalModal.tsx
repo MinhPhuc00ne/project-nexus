@@ -4,6 +4,7 @@ import { ShieldCheck as SafetyCertificateOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Popup from '../Popup';
 import { useToast } from '../ToastNotification';
+import { UserFacingError } from '../../lib/apiErrors';
 import { createSellerWithdrawal } from '@/features/wallet/services/sellerFinance';
 import { SellerButton } from './SellerUI';
 import { useSellerSession } from './SellerSession';
@@ -57,16 +58,17 @@ export default function SellerWithdrawalModal({
     event.preventDefault();
     void action.run(
       async () => {
-        if (suspended) throw new Error(t('finance.withdrawalModal.suspendedErr'));
+        if (suspended) throw new UserFacingError(t('finance.withdrawalModal.suspendedErr'));
         const amount = Number(form.amount);
         if (!Number.isSafeInteger(amount) || amount < 50000)
-          throw new Error(t('finance.withdrawalModal.minAmountErr'));
-        if (amount > balance) throw new Error(t('finance.withdrawalModal.exceedBalanceErr'));
+          throw new UserFacingError(t('finance.withdrawalModal.minAmountErr'));
+        if (amount > balance)
+          throw new UserFacingError(t('finance.withdrawalModal.exceedBalanceErr'));
         const bankName = form.bankName.trim();
         const accountNumber = form.accountNumber.trim();
         const accountHolderName = form.accountHolderName.trim().toUpperCase();
         if (!bankName || !accountNumber || !accountHolderName)
-          throw new Error(t('finance.withdrawalModal.missingBankErr'));
+          throw new UserFacingError(t('finance.withdrawalModal.missingBankErr'));
         return createSellerWithdrawal({
           amount,
           bankName,

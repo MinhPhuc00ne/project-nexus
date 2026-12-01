@@ -18,8 +18,7 @@
     "closeMenu": "Đóng menu",
     "overviewAria": "NEXUS Admin - Tổng quan",
     "navAria": "Điều hướng quản trị",
-    "engineLabel": "Nexus",
-    "demoBadge": "DEMO"
+    "engineLabel": "Nexus"
   },
   "notifications": {
     "bellAria": "Thông báo quản trị",
@@ -46,7 +45,6 @@
   "shared": {
     "searchPlaceholder": "Tìm kiếm...",
     "emptyDefault": "Không có yêu cầu nào trong danh sách.",
-    "demoNotice": "Dữ liệu minh họa. Thao tác chỉ áp dụng trong phiên hiện tại, chưa thay đổi dữ liệu trên hệ thống hoặc thực hiện chuyển tiền.",
     "searchCodeOrName": "Tìm theo mã hoặc tên...",
     "exportCsv": "Xuất CSV",
     "emptyFiltered": "Không có dữ liệu khớp với bộ lọc.",
@@ -68,7 +66,6 @@
     "title": "Trung tâm điều hành NEXUS",
     "loading": "Đang tải…",
     "refresh": "Làm mới",
-    "goToStudio": "Đi đến Studio",
     "partialLoadError": "Một số số liệu chưa tải được. Vui lòng thử làm mới.",
     "metricsAria": "Chỉ số tổng quan",
     "revenueTitle": "Doanh thu phí sàn",
@@ -88,7 +85,7 @@
     "queueSeller": "Seller",
     "queueDispute": "Khiếu nại",
     "queue3d": "Vật phẩm 3D",
-    "usersTitle": "Người dùng & phân quyền",
+    "usersTitle": "Người dùng và phân quyền",
     "usersSubtitle": "THÀNH VIÊN NỀN TẢNG",
     "usersUnit": "users",
     "usersDesc": "Tổng tài khoản trong hệ thống",
@@ -106,8 +103,6 @@
     "bidFreqTooltip": "{{label}}: {{count}} lượt trả giá",
     "noData": "Chưa có dữ liệu",
     "hourlyMatchTitle": "Tần suất khớp lệnh theo giờ",
-    "hourlyMatchSubtitle": "Tải WebGL 6 nodes & khung giờ vàng",
-    "demoBidTooltip": "{{label}}: {{count}} lượt trả giá (demo)",
     "peakWindowPrefix": "Khung {{window}} đạt:",
     "bidsPerMin": "{{count}} bids/phút",
     "loadErrFallback": "Không tải được dữ liệu.",
@@ -141,7 +136,7 @@
     },
     "security": {
       "title": "Quản lí tài khoản",
-      "subtitle": "Quản lý tài khoản Buyer / Seller / Staff / Admin trong hệ thống",
+      "subtitle": "Quản lý tài khoản Buyer, Seller, Staff và Admin trong hệ thống",
       "searchPlaceholder": "Tìm theo tên, email hoặc số điện thoại...",
       "roleAria": "Lọc vai trò",
       "allRoles": "Tất cả vai trò",
@@ -169,7 +164,7 @@
       "unlockTitle": "Mở khóa tài khoản",
       "lockTitle": "Khóa tài khoản",
       "updateErr": "Không thể cập nhật trạng thái tài khoản.",
-      "reasonLabel": "Lý do (không bắt buộc)",
+      "reasonLabel": "Lý do, không bắt buộc",
       "cancel": "Hủy",
       "processing": "Đang xử lý…"
     },
@@ -206,10 +201,10 @@
       "statOrdersSeller": "Đơn bán",
       "statAuctions": "Phiên đấu giá",
       "statDisputes": "Tranh chấp đã mở",
-      "addressesTitle": "Sổ địa chỉ ({{count}})",
+      "addressesTitle": "Sổ địa chỉ · {{count}}",
       "addressIndex": "Địa chỉ {{index}}",
       "defaultBadge": "Mặc định",
-      "recipientLabel": "Người nhận / liên hệ: {{name}}",
+      "recipientLabel": "Người nhận hoặc liên hệ: {{name}}",
       "noAddresses": "Tài khoản chưa có địa chỉ."
     },
     "shopSummary": {
@@ -249,7 +244,7 @@
     "rejectionReason": "Lý do từ chối: {{reason}}",
     "viewApp": "Xem hồ sơ",
     "rejectBtn": "Từ chối",
-    "approveBtn": "Phê duyệt & mở gian hàng",
+    "approveBtn": "Phê duyệt và mở gian hàng",
     "empty": "Không có hồ sơ phù hợp.",
     "pagination": "{{total}} hồ sơ • Trang {{page}}/{{totalPages}}",
     "prevPage": "Trang trước",
@@ -262,8 +257,8 @@
       "accountEmail": "Email tài khoản",
       "phone": "Điện thoại",
       "businessEmail": "Email kinh doanh",
-      "address": "Địa chỉ cửa hàng / kho lấy hàng",
-      "identity": "CCCD / Mã doanh nghiệp",
+      "address": "Địa chỉ cửa hàng hoặc kho lấy hàng",
+      "identity": "CCCD hoặc Mã doanh nghiệp",
       "submittedAt": "Ngày gửi",
       "status": "Trạng thái",
       "reviewedAt": "Ngày xét duyệt"
@@ -319,7 +314,7 @@
       "confirmPrefix": "Gửi cảnh báo cho ",
       "reasonLabel": "Lý do cảnh báo",
       "reasonPlaceholder": "Nêu rõ hành vi vi phạm và yêu cầu shop khắc phục",
-      "penaltyLabel": "Điểm uy tín cần trừ (không bắt buộc)",
+      "penaltyLabel": "Điểm uy tín cần trừ, không bắt buộc",
       "cancel": "Hủy",
       "sending": "Đang gửi…",
       "submit": "Xác nhận cảnh báo"
@@ -333,7 +328,7 @@
       "suspendNotice": "Sản phẩm đang hoạt động của shop sẽ bị ẩn. Tài khoản cá nhân vẫn có thể mua hàng.",
       "restoreNotice": "Shop sẽ được mở bán trở lại. Các sản phẩm đã bị ẩn cần được kích hoạt lại riêng.",
       "suspendReasonLabel": "Lý do đình chỉ",
-      "restoreNoteLabel": "Ghi chú (không bắt buộc)",
+      "restoreNoteLabel": "Ghi chú, không bắt buộc",
       "cancel": "Hủy",
       "processing": "Đang xử lý…",
       "confirm": "Xác nhận"
@@ -372,26 +367,26 @@
       "openedAt": "Ngày mở cửa hàng",
       "identityDoc": "Giấy tờ định danh",
       "address": "Địa chỉ",
-      "reputationTrust": "Uy tín / Mức tin cậy",
+      "reputationTrust": "Uy tín và Mức tin cậy",
       "productsSection": "Sản phẩm",
       "totalProducts": "Tổng sản phẩm",
       "activeProducts": "Đang hiển thị",
       "outOfStock": "Hết hàng",
       "hiddenProducts": "Đã ẩn",
       "draftProducts": "Bản nháp",
-      "sampleCount": "Hiển thị {{shown}} sản phẩm mới nhất / {{total}} sản phẩm.",
+      "sampleCount": "Hiển thị {{shown}} trong tổng số {{total}} sản phẩm mới nhất.",
       "productCols": {
         "product": "Sản phẩm",
         "category": "Danh mục",
         "price": "Giá",
-        "stock": "Tồn khả dụng / Tổng",
+        "stock": "Tồn khả dụng và Tổng",
         "status": "Trạng thái"
       },
       "uncategorized": "Chưa phân loại",
       "noProducts": "Cửa hàng chưa có sản phẩm.",
       "violationsSection": "Vi phạm và báo cáo",
       "recordViolationBtn": "Ghi nhận vi phạm",
-      "violationsSummary": "Tổng: {{total}} · Chờ xử lý / xác minh: {{pending}} · Đã xác nhận: {{confirmed}}",
+      "violationsSummary": "Tổng: {{total}} · Chờ xử lý hoặc xác minh: {{pending}} · Đã xác nhận: {{confirmed}}",
       "reportedBy": "Người báo cáo: {{name}}",
       "penaltyLevel": "Mức xử lý: {{level}}",
       "resolutionNotes": "Kết quả xử lý: {{notes}}",
@@ -407,7 +402,7 @@
         "subtitlePrefix": "Ghi nhận hồ sơ vi phạm cho ",
         "titleLabel": "Tiêu đề vi phạm",
         "descLabel": "Mô tả",
-        "evidenceLabel": "Link bằng chứng (mỗi dòng một link)",
+        "evidenceLabel": "Liên kết bằng chứng, mỗi dòng một liên kết",
         "penaltyLabel": "Mức xử lý",
         "penalties": {
           "WARNING": "Cảnh cáo",
@@ -416,7 +411,7 @@
           "PERMANENT_BAN": "Cấm vĩnh viễn"
         },
         "statusLabel": "Trạng thái hồ sơ",
-        "notesLabel": "Ghi chú xử lý (không bắt buộc)",
+        "notesLabel": "Ghi chú xử lý, không bắt buộc",
         "cancel": "Hủy",
         "saving": "Đang lưu…",
         "submit": "Ghi nhận vi phạm"
@@ -430,7 +425,7 @@
         "scoreLabel": "Điểm uy tín khôi phục",
         "cancel": "Hủy",
         "restoring": "Đang khôi phục…",
-        "submit": "Chấp nhận & khôi phục shop"
+        "submit": "Chấp nhận và khôi phục shop"
       }
     },
     "orders": {
@@ -465,7 +460,7 @@
     "addAria": "Thêm danh mục",
     "refresh": "Làm mới",
     "dragHint": "Kéo biểu tượng ⋮⋮ rồi thả vào danh mục cha mới; xác nhận để lưu. Dùng nút bút chì để sửa bằng bàn phím hoặc trên điện thoại.",
-    "dropToRoot": "Thả vào đây để chuyển thành danh mục gốc (cấp 1)",
+    "dropToRoot": "Thả vào đây để chuyển thành danh mục gốc cấp 1",
     "loading": "Đang tải danh mục…",
     "retry": "Thử lại",
     "empty": "Chưa có danh mục sản phẩm.",
@@ -473,7 +468,7 @@
     "rootListAria": "Danh mục gốc",
     "levelBadge": "Cấp {{level}}",
     "alreadyInThisParent": "Danh mục này đã nằm trong mục cha này.",
-    "dropToMoveHint": "Thả để chuyển vào \"{{name}}\" (cấp {{level}}), rồi xác nhận.",
+    "dropToMoveHint": "Thả để chuyển vào \"{{name}}\" ở cấp {{level}}, rồi xác nhận.",
     "dragAria": "Kéo để chuyển danh mục {{name}}",
     "dragTitle": "Kéo để đổi danh mục cha; hoặc dùng nút sửa",
     "editAria": "Sửa danh mục {{name}}",
@@ -498,12 +493,12 @@
       "updateErr": "Không thể cập nhật danh mục.",
       "editDesc": "Chỉnh sửa thông tin và chọn danh mục cha. Cả nhánh con sẽ được chuyển theo.",
       "createChildDesc": "Thêm danh mục cấp {{level}} vào \"{{name}}\".",
-      "createRootDesc": "Tạo danh mục gốc (cấp 1) cho toàn sàn.",
+      "createRootDesc": "Tạo danh mục gốc cấp 1 cho toàn sàn.",
       "nameLabel": "Tên danh mục",
-      "slugLabel": "Slug (không bắt buộc)",
+      "slugLabel": "Slug, không bắt buộc",
       "slugPlaceholder": "Để trống để tự tạo từ tên",
       "parentLabel": "Danh mục cha",
-      "noParent": "Không có cha (danh mục gốc)",
+      "noParent": "Không có danh mục cha",
       "rootLevel": "Cấp gốc",
       "movePrefix": "Chuyển ",
       "moveFrom": " từ ",
@@ -559,11 +554,11 @@
       "createTitle": "Thêm banner",
       "subtitle": "Chọn ảnh từ máy. Gợi ý ảnh ngang tỉ lệ 3:1, nội dung nằm trong ảnh.",
       "titleLabel": "Tiêu đề",
-      "targetUrlLabel": "Link khi bấm (không bắt buộc)",
+      "targetUrlLabel": "Liên kết khi bấm, không bắt buộc",
       "startsAtLabel": "Bắt đầu",
       "endsAtLabel": "Kết thúc",
       "scheduleHint": "Thời gian theo múi giờ thiết bị. Bỏ trống để không giới hạn.",
-      "priorityLabel": "Thứ tự ưu tiên (1 hiển thị đầu tiên)",
+      "priorityLabel": "Thứ tự ưu tiên, 1 hiển thị đầu tiên",
       "activeLabel": "Bật banner",
       "imageSectionTitle": "Ảnh banner",
       "chooseImageAria": "Chọn ảnh banner",
@@ -590,32 +585,33 @@
     }
   },
   "system": {
-    "wsEngine": "WebSocket engine",
-    "webglCluster": "WebGL cluster",
+    "wsEngine": "Kết nối trực tiếp",
     "uptime": "Uptime hệ thống",
     "overallStatus": "Trạng thái tổng thể",
-    "demoState": "Trạng thái minh họa • chưa kết nối API",
     "logistics": {
-      "title": "Kết nối GHN Logistics API",
-      "subtitle": "Tự động kích hoạt webhook khi đấu giá gõ chốt phiên thành công",
-      "webhookEndpoint": "Webhook endpoint",
+      "title": "Dịch vụ cốt lõi",
       "autoShipment": "Tạo vận đơn tự động",
       "activeStatus": "Hoạt động",
       "latencyPrefix": "Độ trễ phản hồi:",
-      "demoNotice": "Chưa kết nối API GHN. Đây là trạng thái minh họa.",
       "retryFailed": "Tạo lại vận đơn lỗi"
     },
     "events": {
-      "title": "Nhật ký sự kiện thời gian thực",
-      "subtitle": "Theo dõi hoạt động hệ thống (dữ liệu demo)",
-      "exportJson": "Xuất event log (JSON)",
-      "items": {
-        "0": "Admin Alex Tran bật Stream Broadcast 3D #AUCT-109.",
-        "1": "Atomic Bid #9802 khớp lệnh thành công 128.5M (Queue: 0ms).",
-        "2": "Vận đơn GHN #VN88231 đã giao thành công.",
-        "3": "Support Staff đã gửi hồ sơ hoàn tiền #NX-ORD-991204.",
-        "4": "WebGL node #06 hoàn tất kiểm tra trạng thái."
-      }
+      "title": "Tổng quan vận hành"
+    },
+    "pageTitle": "Tình trạng dịch vụ nền tảng",
+    "errorLoadingHealth": "Chưa thể tải trạng thái dịch vụ nền tảng lúc này.",
+    "connectedClients": "{{count}} đang kết nối",
+    "updatedAt": "Cập nhật lúc {{time}}",
+    "statusUnknown": "Chưa xác định",
+    "services": {
+      "database": "Cơ sở dữ liệu chính",
+      "cache": "Dịch vụ bộ nhớ đệm",
+      "liveMessaging": "Kết nối thời gian thực"
+    },
+    "probeStatuses": {
+      "ok": "Hoạt động tốt",
+      "degraded": "Suy giảm",
+      "down": "Ngừng hoạt động"
     }
   },
   "settings": {
@@ -637,20 +633,19 @@
       "antiSniping": "Gia hạn khi trả giá sát giờ"
     },
     "fields": {
-      "platformFeePercentage": "Phí sàn (%)",
-      "cartExpirationDays": "Thời hạn giỏ hàng không hoạt động (ngày)",
-      "checkoutTimeoutMinutes": "Thời gian giữ tồn kho khi checkout (phút)",
-      "inventoryReservationTimeout": "Thời hạn khóa tồn kho (phút)",
+      "platformFeePercentage": "Phí sàn theo phần trăm",
+      "cartExpirationDays": "Thời hạn giỏ hàng không hoạt động tính theo ngày",
+      "checkoutTimeoutMinutes": "Thời gian giữ tồn kho khi thanh toán tính theo phút",
+      "inventoryReservationTimeout": "Thời hạn khóa tồn kho tính theo phút",
       "maxActiveCartPerUser": "Số giỏ hàng hoạt động tối đa mỗi người dùng",
       "categoryMaxLevel": "Số cấp danh mục tối đa",
       "maxProductImages": "Số ảnh tối đa mỗi sản phẩm",
-      "antiSnipingTriggerMinutes": "Gia hạn nếu có người trả giá trong bao nhiêu phút cuối?",
-      "antiSnipingExtendMinutes": "Mỗi lần thêm bao nhiêu phút?"
+      "antiSnipingTriggerMinutes": "Số phút cuối kích hoạt gia hạn",
+      "antiSnipingExtendMinutes": "Số phút cộng thêm mỗi lần gia hạn"
     },
     "moderation": {
       "title": "Kiểm duyệt từ khóa cấm",
       "subtitle": "Bộ lọc hỗ trợ chặn đăng tin chứa hàng hóa vi phạm",
-      "updatedToast": "Đã cập nhật từ khóa trong bản demo.",
       "label": "Các từ khóa cách nhau bằng dấu ;",
       "listAria": "Danh sách từ khóa cấm",
       "save": "Lưu từ khóa",
@@ -669,7 +664,7 @@
       "dialogTitle": "Quản lý tag Xu hướng",
       "purchaseCount": "Đã bán {{count}} sản phẩm",
       "removeHint": "Nếu sản phẩm bán chạy nhưng không đạt chuẩn, bạn có thể gỡ khỏi mục Xu hướng trên trang chủ. Sản phẩm vẫn được bán bình thường; seller sẽ nhận thông báo kèm lý do nếu có.",
-      "reasonLabel": "Lý do gỡ tag (không bắt buộc)",
+      "reasonLabel": "Lý do gỡ nhãn, không bắt buộc",
       "reasonPlaceholder": "VD: Sản phẩm không đạt chuẩn chất lượng, có dấu hiệu gian lận lượt mua…",
       "removeButton": "Gỡ tag Xu hướng",
       "removing": "Đang gỡ…",
@@ -679,13 +674,13 @@
       "statusUnavailable": "Chưa kiểm tra được tag Xu hướng. Bấm Thử lại để cập nhật.",
       "tabAll": "Tất cả sản phẩm sàn",
       "tabTrending": "Bảng Xếp Hạng Xu Hướng",
-      "tabTrendingCount": "Bảng Xếp Hạng Xu Hướng ({{count}})",
+      "tabTrendingCount": "Bảng xếp hạng xu hướng · {{count}}",
       "loading": "Đang tải danh sách sản phẩm xu hướng…",
       "empty": "Chưa có sản phẩm nào đạt tiêu chí Xu hướng. Sản phẩm sẽ tự động lọt vào danh sách khi có đủ lượt mua thành công.",
       "cols": {
         "rank": "Thứ hạng",
         "product": "Sản phẩm",
-        "seller": "Gian hàng (Seller)",
+        "seller": "Gian hàng và người bán",
         "purchaseCount": "Lượt mua",
         "price": "Giá bán",
         "status": "Trạng thái Xu hướng",
@@ -699,7 +694,7 @@
       "statusExcludedShort": "Đã loại trừ",
       "removeBtn": "Gỡ khỏi Xu hướng",
       "processing": "Đang xử lý…",
-      "removePrompt": "Nhập lý do gỡ sản phẩm \"{{title}}\" khỏi danh sách Xu hướng (Hệ thống sẽ gửi thông báo đến Seller):",
+      "removePrompt": "Nhập lý do gỡ sản phẩm \"{{title}}\" khỏi danh sách Xu hướng; hệ thống sẽ gửi thông báo đến Người bán:",
       "removePromptDefault": "Không đáp ứng tiêu chuẩn chất lượng trang chủ",
       "removeSuccess": "Đã gỡ sản phẩm khỏi Xu hướng thành công và gửi thông báo cho Seller.",
       "loadErr": "Không thể tải danh sách xu hướng",
@@ -716,7 +711,7 @@
     "title": "Sản phẩm của Seller",
     "subtitle": "Xem thông tin, quản lý trạng thái và xử lý sản phẩm trên hệ thống",
     "refresh": "Làm mới",
-    "searchPlaceholder": "Tìm tên, mô tả sản phẩm hoặc tên/email seller…",
+    "searchPlaceholder": "Tìm tên, mô tả sản phẩm hoặc tên, email seller…",
     "statusAria": "Lọc trạng thái sản phẩm",
     "allStatuses": "Tất cả trạng thái",
     "categoryAria": "Lọc danh mục sản phẩm",
@@ -762,7 +757,7 @@
         "available": "Số lượng có thể bán",
         "totalStock": "Tổng tồn kho",
         "weight": "Khối lượng",
-        "dimensions": "Kích thước (dài × rộng × cao)",
+        "dimensions": "Kích thước dài × rộng × cao",
         "model3d": "Mô hình 3D",
         "createdAt": "Ngày tạo",
         "updatedAt": "Cập nhật lần cuối"
@@ -789,7 +784,7 @@
       "updateErr": "Không thể cập nhật sản phẩm.",
       "deleteWarning": "Sản phẩm chưa có đơn hàng sẽ bị xóa vĩnh viễn. Nếu đã có lịch sử đơn hàng, hệ thống sẽ ẩn sản phẩm để giữ lại lịch sử giao dịch.",
       "hideReasonLabel": "Lý do ẩn sản phẩm",
-      "activateNoteLabel": "Ghi chú (không bắt buộc)",
+      "activateNoteLabel": "Ghi chú, không bắt buộc",
       "cancel": "Hủy",
       "processing": "Đang xử lý…",
       "confirm": "Xác nhận"
@@ -827,14 +822,14 @@
     "title": "Đơn hàng toàn sàn",
     "subtitle": "Tra cứu đơn hàng, thanh toán, vận chuyển và hậu mãi",
     "reload": "Tải lại",
-    "searchPlaceholder": "Tìm mã đơn, mã vận đơn, tên/email người mua hoặc người bán...",
+    "searchPlaceholder": "Tìm mã đơn, mã vận đơn, tên hoặc email người mua và người bán...",
     "statusAria": "Lọc trạng thái đơn hàng",
     "allStatuses": "Tất cả trạng thái đơn",
     "loading": "Đang tải danh sách đơn hàng…",
     "retry": "Thử lại",
     "cols": {
       "order": "Đơn hàng",
-      "parties": "Người mua / Người bán",
+      "parties": "Người mua và Người bán",
       "total": "Tổng tiền",
       "shipping": "Vận chuyển",
       "status": "Trạng thái",
@@ -869,8 +864,8 @@
         "recipient": "Người nhận",
         "address": "Địa chỉ giao hàng",
         "cancelledBy": "Bên hủy đơn",
-        "escrowStatus": "Trạng thái ký quỹ",
-        "escrowTotal": "Tiền ký quỹ",
+        "escrowStatus": "Trạng thái tạm giữ",
+        "escrowTotal": "Số tiền tạm giữ",
         "platformFee": "Phí nền tảng",
         "sellerPayout": "Tiền trả người bán",
         "afterSales": "Yêu cầu hậu mãi",
@@ -923,7 +918,7 @@
       },
       "noReturnWaybill": "Chưa gắn vận đơn riêng",
       "receivedAt": "Nhận: {{date}}",
-      "viewAndProcess": "Xem & xử lý",
+      "viewAndProcess": "Xem và xử lý",
       "pagination": "{{total}} yêu cầu · Trang {{page}}/{{pages}}",
       "prev": "Trước",
       "next": "Sau",
@@ -955,7 +950,7 @@
           "returnWaybill": "Vận đơn chiều về",
           "receivedAt": "Đã nhận hàng lúc",
           "restockedAt": "Đã nhập lại kho lúc",
-          "escrow": "Ký quỹ"
+          "escrow": "Tiền tạm giữ"
         },
         "sourceAuction": "Mua từ phiên đấu giá",
         "sourceNormal": "Mua hàng thông thường",
@@ -1014,8 +1009,8 @@
     "retry": "Thử lại",
     "empty": "Không tìm thấy khiếu nại phù hợp.",
     "cols": {
-      "dispute": "Khiếu nại / đơn hàng",
-      "parties": "Người mở / bên bán",
+      "dispute": "Khiếu nại và đơn hàng",
+      "parties": "Người mở và bên bán",
       "reason": "Nội dung",
       "status": "Trạng thái",
       "actions": "Thao tác"
@@ -1038,9 +1033,9 @@
       "status": "Trạng thái",
       "openedAt": "Ngày mở",
       "orderTotal": "Tổng tiền đơn hàng",
-      "escrow": "Tiền ký quỹ",
+      "escrow": "Số tiền tạm giữ",
       "reason": "Lý do khiếu nại",
-      "resolution": "Kết luận / ghi chú",
+      "resolution": "Kết luận và ghi chú",
       "resolvedBy": "Người xử lý",
       "resolvedAt": "Ngày xử lý"
     },
@@ -1056,7 +1051,7 @@
       "confirmSuffix": " khiếu nại của đơn hàng ",
       "reasonTitle": "Lý do xử lý",
       "buyerFavorHint": "Bên mua thắng. Hệ thống sẽ xử lý hoàn tiền theo phương thức thanh toán của đơn hàng.",
-      "sellerFavorHint": "Bên bán thắng. Hệ thống sẽ giải ngân tiền ký quỹ cho người bán.",
+      "sellerFavorHint": "Bên bán thắng. Hệ thống sẽ giải ngân khoản tiền tạm giữ cho người bán.",
       "backBtn": "Quay lại",
       "processing": "Đang xử lý…",
       "confirmApproveBtn": "Đồng ý xác nhận",
@@ -1071,7 +1066,7 @@
     "loadAnalyticsErr": "Không tải được thống kê tài chính.",
     "tabsAria": "Nội dung tài chính",
     "tabs": {
-      "transactions": "Giao dịch & đối soát",
+      "transactions": "Giao dịch và đối soát",
       "withdrawals": "Yêu cầu rút tiền",
       "overview": "Tổng quan doanh thu",
       "wallet": "Ví nền tảng"
@@ -1082,9 +1077,9 @@
     "types": {
       "DEPOSIT": "Nạp tiền",
       "WITHDRAW": "Rút tiền",
-      "ESCROW_LOCK": "Giữ ký quỹ",
-      "ESCROW_PAYOUT": "Giải ngân ký quỹ",
-      "ESCROW_REFUND": "Hoàn ký quỹ",
+      "ESCROW_LOCK": "Tạm giữ thanh toán",
+      "ESCROW_PAYOUT": "Giải ngân người bán",
+      "ESCROW_REFUND": "Hoàn tiền tạm giữ",
       "ORDER_PAYMENT": "Thanh toán đơn hàng",
       "PLATFORM_FEE": "Phí sàn"
     },
@@ -1117,9 +1112,9 @@
       "summaryFooter": "{{count}} giao dịch · Cập nhật lần cuối {{date}}",
       "depositTitle": "Nạp tiền vào ví hệ thống",
       "depositSubtitle": "Ghi nhận khoản nạp vào số dư ví và lịch sử giao dịch",
-      "amountLabel": "Số tiền (VND)",
+      "amountLabel": "Số tiền tính theo VND",
       "amountPlaceholder": "Tối thiểu 10.000",
-      "noteLabel": "Ghi chú (không bắt buộc)",
+      "noteLabel": "Ghi chú, không bắt buộc",
       "notePlaceholder": "Lý do nạp tiền",
       "depositing": "Đang nạp…",
       "depositSubmit": "Nạp vào ví",
@@ -1173,7 +1168,7 @@
     },
     "transactions": {
       "loadErr": "Không thể tải lịch sử giao dịch.",
-      "title": "Lịch sử giao dịch & đối soát",
+      "title": "Lịch sử giao dịch và đối soát",
       "subtitle": "Tra cứu các giao dịch của ví nền tảng và thông tin đơn hàng liên quan",
       "reload": "Tải lại",
       "searchPlaceholder": "Tìm mã tham chiếu hoặc mô tả giao dịch...",
@@ -1187,9 +1182,9 @@
       "loading": "Đang tải lịch sử giao dịch…",
       "retry": "Thử lại",
       "cols": {
-        "tx": "Giao dịch / Tham chiếu",
-        "typeTime": "Loại / Thời gian",
-        "orderSeller": "Đơn hàng / Người bán",
+        "tx": "Giao dịch và tham chiếu",
+        "typeTime": "Loại và thời gian",
+        "orderSeller": "Đơn hàng và người bán",
         "amount": "Số tiền",
         "status": "Trạng thái",
         "actions": "Thao tác"
@@ -1262,7 +1257,7 @@
       "modalApproveTitle": "Duyệt yêu cầu rút tiền",
       "modalRejectTitle": "Từ chối yêu cầu rút tiền",
       "rejectReasonLabel": "Lý do từ chối",
-      "adminNoteLabel": "Ghi chú Admin (không bắt buộc)",
+      "adminNoteLabel": "Ghi chú Admin, không bắt buộc",
       "cancel": "Hủy",
       "processing": "Đang xử lý…",
       "confirmApprove": "Xác nhận duyệt",
@@ -1314,7 +1309,7 @@
       "product": "Sản phẩm",
       "reporter": "Người báo cáo",
       "status": "Trạng thái",
-      "resolution": "Kết luận / ghi chú",
+      "resolution": "Kết luận và ghi chú",
       "handledBy": "Người xử lý",
       "handledAt": "Ngày xử lý"
     },
@@ -1340,63 +1335,33 @@
   },
   "groups": {
     "operations": "ĐIỀU HÀNH TRỰC TIẾP",
-    "members": "THÀNH VIÊN & PHÊ DUYỆT",
-    "content": "NỘI DUNG & HIỂN THỊ",
-    "financeTech": "TÀI CHÍNH & KỸ THUẬT"
+    "members": "THÀNH VIÊN VÀ PHÊ DUYỆT",
+    "content": "NỘI DUNG VÀ HIỂN THỊ",
+    "financeTech": "TÀI CHÍNH VÀ KỸ THUẬT"
   },
   "nav": {
     "overview": "Tổng quan",
     "users": "Quản trị người dùng",
     "sellers": "Phê duyệt nâng cấp Seller",
-    "stores": "Seller & cửa hàng",
+    "stores": "Seller và cửa hàng",
     "categories": "Quản lý danh mục",
     "products": "Quản lý sản phẩm",
     "orders": "Quản lý đơn hàng",
     "auctions": "Quản lí đấu giá",
     "banners": "Quản lý banner",
     "refunds": "Phê duyệt hoàn tiền",
-    "finance": "Tài chính & phí sàn",
-    "reports": "Khiếu nại & báo cáo",
+    "finance": "Tài chính và phí sàn",
+    "reports": "Khiếu nại và báo cáo",
     "chat": "Quản lý Chat",
-    "studio": "Studio phát trực tiếp",
-    "system": "Hệ thống & nhật ký",
-    "settings": "Cài đặt & kiểm duyệt"
+    "system": "Hệ thống và nhật ký",
+    "settings": "Cài đặt và kiểm duyệt"
   },
   "layout": {
     "forbiddenDesc": "Chỉ tài khoản có vai trò ADMIN mới được truy cập khu vực quản trị.",
-    "sampleDataUpdated": "Đã cập nhật dữ liệu mẫu. Thay đổi sẽ mất khi tải lại trang.",
     "breadcrumbRoot": "Quản trị",
     "fallbackTitle": "Admin",
     "footerOps": "© 2026 NEXUS • Admin Operations",
-    "footerPlatform": "Auction & Commerce Platform"
-  },
-  "studio": {
-    "title": "Studio phát trực tiếp 3D",
-    "subtitle": "Điều khiển phiên đấu giá và kiểm tra thiết lập trước khi phát sóng",
-    "statusSimulating": "Đang mô phỏng phát sóng",
-    "webglTitle": "Không gian đấu giá WebGL",
-    "webglSubtitle": "Camera, âm thanh và mô hình 3D chưa kết nối dịch vụ trực tiếp.",
-    "micOn": "Mic bật",
-    "micOff": "Mic tắt",
-    "cameraOn": "Camera bật",
-    "cameraOff": "Camera tắt",
-    "toastStopped": "Đã dừng mô phỏng phát sóng.",
-    "toastStarted": "Đã bắt đầu mô phỏng phát sóng, chưa truyền video thực tế.",
-    "stopDemo": "Dừng phát demo",
-    "startDemo": "Bắt đầu phát demo",
-    "sessionSettingsTitle": "Thiết lập phiên",
-    "auctionSession": "Phiên đấu giá",
-    "selectApprovedSession": "Chọn phiên đã duyệt",
-    "streamQuality": "Chất lượng phát",
-    "antiSnipingSeconds": "+{{seconds}} giây",
-    "platformFee": "Phí sàn",
-    "manageAuctionSchedule": "Quản lý lịch đấu giá",
-    "signalCheckTitle": "Kiểm tra tín hiệu",
-    "signalChecks": {
-      "ws": "Kết nối WebSocket",
-      "webgl": "WebGL renderer",
-      "audio": "Âm thanh đầu vào"
-    }
+    "footerPlatform": "Auction and Commerce Platform"
   },
   "chat": {
     "title": "Quản lý Chat",
@@ -1458,7 +1423,7 @@
       "activeStatus": "Đang hoạt động",
       "lockedStatus": "Đã khóa",
       "shopIdAria": "Lọc theo mã shop",
-      "shopIdPlaceholder": "Mã shop (tùy chọn)",
+      "shopIdPlaceholder": "Mã shop, tùy chọn",
       "loading": "Đang tải cấu hình…",
       "empty": "Chưa có tin nhắn tự động phù hợp.",
       "defaultName": "Tin nhắn tự động",
@@ -1594,7 +1559,7 @@
       "lockModalBody": "Bạn muốn chốt ký gửi phiên <strong>{{title}}</strong>? Sau khi chốt, seller sẽ không thể gửi thêm sản phẩm vào phiên. Phiên chỉ bắt đầu khi bạn bấm “Bắt đầu”.",
       "lockSuccess": "Đã chốt ký gửi phiên đấu giá.",
       "lockError": "Không thể chốt ký gửi.",
-      "startSuccess": "Đã mở phiên \"{{title}}\" & phát sóng video giới thiệu trực tiếp!",
+      "startSuccess": "Đã mở phiên \"{{title}}\" và phát sóng video giới thiệu trực tiếp!",
       "startError": "Không thể bắt đầu phiên đấu giá."
     },
     "row": {
@@ -1607,7 +1572,7 @@
       "createdBy": "Người tạo: {{name}}",
       "productLabel": "Sản phẩm: {{title}}",
       "startingPriceLabel": "Khởi điểm: {{price}}",
-      "viewProducts": "Xem sản phẩm ({{count}})",
+      "viewProducts": "Xem sản phẩm · {{count}}",
       "manageLots": "Điều hành lô",
       "lockTooltip": "Khóa nhận ký gửi cho phiên",
       "consignmentLocked": "Đã chốt ký gửi",
@@ -1633,8 +1598,8 @@
       "errCreate": "Không thể tạo phiên đấu giá.",
       "nameLabel": "Tên phiên đấu giá",
       "namePlaceholder": "Ví dụ: Phiên đấu giá đồng hồ tháng 11",
-      "descriptionLabel": "Mô tả / thể lệ",
-      "bannerLabel": "Ảnh đại diện / Banner phiên đấu giá",
+      "descriptionLabel": "Mô tả và thể lệ",
+      "bannerLabel": "Ảnh đại diện hoặc Banner phiên đấu giá",
       "bannerAlt": "Ảnh đại diện phiên đấu giá",
       "removeImage": "Xóa ảnh",
       "uploadPrompt": "Tải ảnh đại diện cho phiên đấu giá",
@@ -1649,7 +1614,7 @@
       "creating": "Đang tạo…",
       "deadline": {
         "label": "Hạn ký gửi",
-        "optional": "(không bắt buộc)",
+        "optional": "không bắt buộc",
         "clear": "Bỏ hạn ký gửi",
         "hintNoSchedule": "Chọn lịch bắt đầu và kết thúc phiên trước khi chọn hạn ký gửi.",
         "hintTooShort": "Lịch phiên cần cách nhau ít nhất 2 phút để chọn hạn ký gửi ở giữa.",
@@ -1705,14 +1670,14 @@
     },
     "itemDetails": {
       "backToList": "← Quay lại danh sách duyệt",
-      "shopTitle": "Chi tiết shop / seller",
+      "shopTitle": "Chi tiết shop và seller",
       "loadShopError": "Không thể tải chi tiết shop.",
       "loadingShop": "Đang tải thông tin shop…",
       "fallbackNotice": "Thông tin seller trong hồ sơ ký gửi vẫn hiển thị bên dưới.",
       "shopAvatarAlt": "Ảnh shop",
       "sellerName": "Người bán: {{name}}",
       "reputationScore": "Điểm uy tín",
-      "reputationSummary": "{{score}} / Yêu cầu phiên: {{min}}",
+      "reputationSummary": "{{score}} — Yêu cầu phiên: {{min}}",
       "trustLevel": "Mức uy tín",
       "accountEmail": "Email tài khoản",
       "shopStatus": "Trạng thái shop",
@@ -1732,7 +1697,7 @@
       "noDescription": "Chưa có mô tả.",
       "itemMeta": "Người gửi: {{seller}} · Số lô: {{lot}} · Trạng thái: {{status}}",
       "unassigned": "Chưa gán",
-      "descOriginCondition": "Mô tả, nguồn gốc & tình trạng",
+      "descOriginCondition": "Mô tả, nguồn gốc và tình trạng",
       "itemImages": "Ảnh vật phẩm",
       "openImage": "Mở ảnh {{index}}",
       "noImages": "Chưa có ảnh.",
@@ -1748,7 +1713,7 @@
     },
     "lotsPage": {
       "backToAuctions": "Danh sách phiên đấu giá",
-      "awardsShortcut": "Quyền mua & thanh toán",
+      "awardsShortcut": "Quyền mua và thanh toán",
       "fallbackTitle": "Điều hành đấu giá từng lô",
       "subtitle": "Theo dõi giá, thời gian và chốt kết quả riêng cho từng lô đã được duyệt.",
       "liveConnected": "Đang cập nhật trực tiếp",
@@ -1762,7 +1727,7 @@
       "navAria": "Nội dung quản trị phiên",
       "tabs": {
         "lots": "Điều hành lô",
-        "awards": "Quyền mua & thanh toán",
+        "awards": "Quyền mua và thanh toán",
         "complaints": "Khiếu nại"
       },
       "introNotice": "Đang trình chiếu giới thiệu 3D · Còn {{seconds}} giây trước khi mở đặt giá.",
@@ -1845,7 +1810,7 @@
       "actionErrorSuffix": "Hãy tải lại trạng thái trước khi thử lại."
     },
     "awardsPanel": {
-      "title": "Quyền mua & thanh toán",
+      "title": "Quyền mua và thanh toán",
       "subtitle": "Theo dõi quyền mua, tiền cọc, hạn thanh toán và xử lý sau đấu giá.",
       "stats": {
         "total": "Tổng quyền mua",
@@ -1886,7 +1851,7 @@
       "warningDefault": "Người mua sẽ mất 30% cọc và bị trừ 10 điểm uy tín. Với người thắng đầu tiên, hệ thống sẽ mời người mua thứ hai nếu đủ điều kiện.",
       "warningWithdraw": "Hệ thống hoàn 30% cọc nếu đã đóng và đóng lô hàng. Thao tác chỉ áp dụng cho người mua thứ hai.",
       "noteLabel": "Ghi chú xử lý",
-      "notePlaceholder": "Nhập ghi chú (không bắt buộc)",
+      "notePlaceholder": "Nhập ghi chú, không bắt buộc",
       "confirmCheckbox": "Tôi đã kiểm tra thông tin và xác nhận thực hiện thao tác này.",
       "ineligible": "Máy chủ không cho phép thao tác này ở trạng thái hiện tại. Hãy làm mới để cập nhật.",
       "confirmWithdrawBtn": "Xác nhận không mua nữa"
@@ -1915,7 +1880,7 @@
     "bannerLoadError": "Không tải được trạng thái banner. Bấm Làm mới để thử lại.",
     "bannerUnknown": "Chưa xác định được trạng thái. Vui lòng kiểm tra tại Quản lý banner.",
     "viewProductsAria": "Xem sản phẩm của phiên {{value1}}, {{value2}} sản phẩm",
-    "viewProducts": "Xem sản phẩm ({{value1}})",
+    "viewProducts": "Xem sản phẩm · {{value1}}",
     "manageLotsAria": "Điều hành lô phiên {{value1}}",
     "manageLots": "Điều hành lô",
     "manageBannerAria": "Quản lý banner của phiên {{value1}}",
@@ -2011,11 +1976,11 @@
     "addCategory": "Thêm danh mục mới",
     "newCategoryName": "Tên danh mục mới",
     "parentCategory": "Danh mục cha",
-    "rootCategory": "Không có cha (danh mục gốc)",
+    "rootCategory": "Không có danh mục cha",
     "creating": "Đang tạo…",
     "createAndSelect": "Tạo và chọn",
     "cancelCreate": "Hủy tạo",
-    "sellerNote": "Ghi chú cho seller (không bắt buộc)",
+    "sellerNote": "Ghi chú cho seller, không bắt buộc",
     "sellerCategoryNotice": "Seller sẽ nhận thông báo khi danh mục sản phẩm thay đổi.",
     "close": "Đóng",
     "saveCategory": "Lưu danh mục",
@@ -2029,5 +1994,8 @@
     "deletePrompt": "Bạn muốn xóa phiên <strong>{{title}}</strong>?",
     "promotePrompt": "Bạn muốn đưa phiên <strong>{{title}}</strong> lên banner trang chủ?",
     "buyer": "Buyer"
+  },
+  "common": {
+    "refresh": "Làm mới"
   }
 }

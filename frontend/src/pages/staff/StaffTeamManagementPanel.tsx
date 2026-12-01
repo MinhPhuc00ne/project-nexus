@@ -5,6 +5,7 @@ import { listStaff, inviteStaff } from '@/features/admin/services/admin';
 import type { StaffUser } from '@/features/admin/types/admin.types';
 import Popup from '../../components/Popup';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 
 interface StaffTeamManagementPanelProps {
   notify: (message: string) => void;
@@ -30,7 +31,7 @@ export default function StaffTeamManagementPanel({ notify }: StaffTeamManagement
       const res = await listStaff({ limit: 50 });
       setStaffList(res.items || []);
     } catch (err: unknown) {
-      setStaffError(err instanceof Error ? err.message : t('team.loadErr'));
+      setStaffError(toUserErrorMessage(err, t('team.loadErr')));
     } finally {
       setIsLoadingStaff(false);
     }
@@ -69,7 +70,7 @@ export default function StaffTeamManagementPanel({ notify }: StaffTeamManagement
       setStaffPhone('');
       // Current list includes activated accounts only, excluding pending invitations.
     } catch (err: unknown) {
-      setStaffFormError(err instanceof Error ? err.message : t('team.inviteErr'));
+      setStaffFormError(toUserErrorMessage(err, t('team.inviteErr')));
     } finally {
       staffRequestInFlight.current = false;
       setStaffPending(false);

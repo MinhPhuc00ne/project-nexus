@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatShortCode } from '../../i18n/formatters';
 import type { SellerWaybill } from '@/features/orders/types/order.types';
 import { financeDate, financeMoney } from './financeFormat';
 
@@ -29,7 +30,11 @@ export default function SellerWaybillSheet({
         </div>
         <div className="text-right">
           <p>{t('orders.waybill.orderDate', { date: financeDate(bill.orderDate) })}</p>
-          <p className="mt-1 break-all">{t('orders.waybill.orderRef', { id: bill.orderId })}</p>
+          <p className="mt-1 break-all">
+            {t('orders.waybill.orderRef', {
+              id: formatShortCode(bill.orderId, 'ORD').replace(/^#/, ''),
+            })}
+          </p>
         </div>
       </header>
       <section className="break-inside-avoid border-b border-slate-300 pb-4 text-center">

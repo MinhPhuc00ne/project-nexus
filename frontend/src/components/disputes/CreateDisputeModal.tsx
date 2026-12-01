@@ -1,6 +1,6 @@
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import type { BuyerOrder } from '@/features/orders/services/orders';
 import type { BuyerDisputeReason } from '../../pages/buyer/BuyerDisputesPage';
 
@@ -65,7 +65,9 @@ export default function CreateDisputeModal({
             ))}
             {selectedOrderId && !orders.some((o) => o.id === selectedOrderId) && (
               <option value={selectedOrderId}>
-                {t('disputeModal.orderFallback', { id: selectedOrderId })}
+                {t('disputeModal.orderFallback', {
+                  id: formatShortCode(selectedOrderId, 'ORD').replace(/^#/, ''),
+                })}
               </option>
             )}
           </select>

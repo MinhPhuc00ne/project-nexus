@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { register, RegistrationError, verifyEmail } from '@/features/auth/services/auth';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   ArrowRight,
   Eye,
@@ -139,9 +140,7 @@ export default function RegisterForm() {
         else generalMessages.push(message);
       }
     } else {
-      generalMessages.push(
-        error instanceof Error ? error.message : t('registerForm.errors.requestFailed'),
-      );
+      generalMessages.push(toUserErrorMessage(error, t('registerForm.errors.requestFailed')));
     }
     setFieldErrors(errors);
     setFailed(true);

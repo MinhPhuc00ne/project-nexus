@@ -6,6 +6,7 @@ import {
   ShieldCheck as SafetyCertificateOutlined,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatShortCode } from '../../i18n/formatters';
 import { money, type SellerAuction } from './sellerData';
 import { canSubmitConsignment } from './sellerConsignmentHelpers';
 import { Badge, SellerLink } from './SellerUI';
@@ -66,7 +67,11 @@ export default function SellerAuctionCard({ auction }: SellerAuctionCardProps) {
           <span>{t('auctions.card.collectionLabel')}</span>
         </div>
         <div>
-          <small>{t('auctions.card.lotPrefix', { id: auction.id })}</small>
+          <small>
+            {t('auctions.card.lotPrefix', {
+              id: formatShortCode(auction.id, 'AUC').replace(/^#/, ''),
+            })}
+          </small>
           <h2>{auction.title}</h2>
           <p>{auction.description}</p>
           <div

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getIntlLocale } from '../../i18n/config';
 import i18n from '../../i18n/index';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import {
   Box as CodeSandboxOutlined,
   Clock as ClockCircleOutlined,
@@ -93,7 +94,7 @@ export default function SellerAuctionsPage() {
       })
       .catch((error: unknown) => {
         if (active) {
-          setLoadError(error instanceof Error ? error.message : t('auctions.list.loadErr'));
+          setLoadError(toUserErrorMessage(error, t('auctions.list.loadErr')));
         }
       })
       .finally(() => {

@@ -11,6 +11,7 @@ import type { SellerShopProfile } from '@/features/catalog/types/shop.types';
 import { VIETNAM_PROVINCES } from '../../constants/vietnamProvinces';
 import { updateSellerShopProfile, uploadShopAvatarFile } from '@/features/catalog/services/shops';
 import { useToast } from '../ToastNotification';
+import { UserFacingError } from '../../lib/apiErrors';
 import { SellerButton } from './SellerUI';
 import useSellerAction from './useSellerAction';
 import { sellerInputClass, sellerLabelClass } from './SellerResourceState';
@@ -54,7 +55,7 @@ export default function SellerShopEditor({
     event.preventDefault();
     void action.run(
       async () => {
-        if (profile.isShopSuspended) throw new Error(t('settings.editor.suspendedErr'));
+        if (profile.isShopSuspended) throw new UserFacingError(t('settings.editor.suspendedErr'));
 
         let finalShopAvatar: string | null = shopAvatarUrl || null;
 

@@ -3,18 +3,6 @@ import { useTranslation } from 'react-i18next';
 import Popup from '../../Popup';
 import { Badge, Button, EmptyState, SearchInput } from './AdminUI';
 
-export function DemoNotice() {
-  const { t } = useTranslation('admin');
-  return (
-    <p
-      role="note"
-      className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800"
-    >
-      {t('shared.demoNotice')}
-    </p>
-  );
-}
-
 export function StatusBadge({ status, label }: { status: string; label: string }) {
   const tone = ['active', 'delivered', 'resolved', 'reconciled', 'paid'].includes(status)
     ? 'green'

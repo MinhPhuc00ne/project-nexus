@@ -16,6 +16,7 @@ import {
 import { WS_AUCTION_EVENTS } from '@nexus/contracts';
 import { AuctionShowcaseHUD } from '../../components/auction/showcase/AuctionShowcaseHUD';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import type {
   AdminAuctionAward,
   AdminAuctionComplaint,
@@ -119,7 +120,7 @@ export default function StaffAuctionSupportPanel() {
         }
       } catch (cause: unknown) {
         if (mountedRef.current && lifecycleGenerationRef.current === generation) {
-          setError(cause instanceof Error ? cause.message : t('auctionSupport.loadIntroErr'));
+          setError(toUserErrorMessage(cause, t('auctionSupport.loadIntroErr')));
         }
       } finally {
         if (introRequestsRef.current.get(auctionId) === generation) {
@@ -149,7 +150,7 @@ export default function StaffAuctionSupportPanel() {
       await Promise.all(liveSessions.map((session) => loadIntro(session.id)));
     } catch (cause: unknown) {
       if (mountedRef.current && lifecycleGenerationRef.current === generation) {
-        setError(cause instanceof Error ? cause.message : t('auctionSupport.loadOverviewErr'));
+        setError(toUserErrorMessage(cause, t('auctionSupport.loadOverviewErr')));
       }
     } finally {
       if (mountedRef.current && lifecycleGenerationRef.current === generation) {
@@ -207,9 +208,7 @@ export default function StaffAuctionSupportPanel() {
         }));
       } catch (cause: unknown) {
         if (mountedRef.current && detailsRequestRef.current === requestId) {
-          setDetailsError(
-            cause instanceof Error ? cause.message : t('auctionSupport.loadDetailsErr'),
-          );
+          setDetailsError(toUserErrorMessage(cause, t('auctionSupport.loadDetailsErr')));
         }
       } finally {
         if (mountedRef.current && detailsRequestRef.current === requestId)
@@ -273,7 +272,7 @@ export default function StaffAuctionSupportPanel() {
       }
     } catch (cause: unknown) {
       if (mountedRef.current && selectedDetailsIdRef.current === auctionId) {
-        setDetailsError(cause instanceof Error ? cause.message : t('auctionSupport.saveNoteErr'));
+        setDetailsError(toUserErrorMessage(cause, t('auctionSupport.saveNoteErr')));
       }
     } finally {
       if (mountedRef.current) setSavingNoteId(null);
@@ -290,7 +289,7 @@ export default function StaffAuctionSupportPanel() {
       await refreshOverview();
       if (selectedDetailsIdRef.current === auction.id) await loadSessionDetails(auction.id);
     } catch (cause: unknown) {
-      setError(cause instanceof Error ? cause.message : t('auctionSupport.actionError'));
+      setError(toUserErrorMessage(cause, t('auctionSupport.actionError')));
     } finally {
       setActionId(null);
     }
@@ -304,7 +303,7 @@ export default function StaffAuctionSupportPanel() {
       await adminEndAuctionLotApi(auctionId, itemId);
       await Promise.all([refreshOverview(), loadSessionDetails(auctionId)]);
     } catch (cause: unknown) {
-      setDetailsError(cause instanceof Error ? cause.message : t('auctionSupport.actionError'));
+      setDetailsError(toUserErrorMessage(cause, t('auctionSupport.actionError')));
     } finally {
       setActionId(null);
     }
@@ -328,7 +327,7 @@ export default function StaffAuctionSupportPanel() {
       await loadSessionDetails(auctionId);
       await refreshOverview();
     } catch (cause: unknown) {
-      setDetailsError(cause instanceof Error ? cause.message : t('auctionSupport.actionError'));
+      setDetailsError(toUserErrorMessage(cause, t('auctionSupport.actionError')));
     } finally {
       setActionId(null);
     }

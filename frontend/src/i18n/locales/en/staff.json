@@ -7,15 +7,15 @@
   "nav": {
     "team": "Team Management",
     "inbox": "Live Inbox",
-    "disputes": "Disputes & Claims",
-    "orders": "Orders & After-sales",
+    "disputes": "Disputes and Claims",
+    "orders": "Orders and After-sales",
     "auctionSupport": "Auction Support",
-    "faq": "Guides & FAQ",
+    "faq": "Guides and FAQ",
     "banners": "Banner Management",
     "reviews": "Review Moderation"
   },
   "layout": {
-    "forbiddenDesc": "Only Support Staff or Administrators (Admin) can access this area."
+    "forbiddenDesc": "Only Support Staff or Administrators can access this area."
   },
   "sections": {
     "team": {
@@ -27,13 +27,13 @@
       "description": "Accept conversations, respond to customers, and monitor the support queue."
     },
     "disputes": {
-      "title": "Disputes & Claims Resolution",
+      "title": "Disputes and Claims Resolution",
       "description": "Receive order claims, review evidence, and track resolution progress.",
       "topics": ["Receive disputes", "Verify evidence", "Track resolution outcome"]
     },
     "orders": {
-      "title": "Order & After-sales Support",
-      "description": "Look up orders, review shipping and escrow, and process return requests."
+      "title": "Order and After-sales Support",
+      "description": "Look up orders, review shipping and payment holds, and process return requests."
     },
     "auctionSupport": {
       "title": "Auction Session Support",
@@ -41,7 +41,7 @@
       "topics": ["Auction room issues", "Bidding inquiries", "3D product showcase"]
     },
     "faq": {
-      "title": "Operations Guide & FAQ",
+      "title": "Operations Guide and FAQ",
       "description": "Look up support intake and resolution workflows on NEXUS.",
       "topics": [
         "Intake: identify the customer, order or auction ID, and support request details.",
@@ -60,7 +60,7 @@
   },
   "dashboard": {
     "checkingPermission": "Checking permissions…",
-    "adminOnlyNotice": "Only Administrators (Admin) can manage and invite Staff accounts.",
+    "adminOnlyNotice": "Only Administrators can manage and invite Staff accounts.",
     "backToInbox": "Back to support inbox",
     "channelBreadcrumb": "Staff Center",
     "staffSession": "Staff Session",
@@ -109,7 +109,7 @@
     "hideUrl": "Hide link",
     "pasteUrl": "Paste URL",
     "selectedFile": "Selected: {{name}}",
-    "photoHint": "Supports JPG, PNG, WEBP (max 10 MB)",
+    "photoHint": "Supports JPG, PNG, and WEBP up to 10 MB",
     "avatarUrlLabel": "Avatar URL:",
     "fullNameLabel": "Full name",
     "fullNamePlaceholder": "John Doe",
@@ -181,7 +181,7 @@
       "catAuction": "Auction",
       "catShipping": "GHN Shipping",
       "catGeneral": "Support",
-      "catEscrow": "Escrow",
+      "catEscrow": "Payment Hold",
       "statusChatting": "● Active",
       "statusResolved": "✓ Resolved",
       "statusWaiting": "⏱ Waiting",
@@ -259,7 +259,7 @@
       "relatedTitle": "Related Details",
       "categoryLabel": "Category:",
       "catShipping": "GHN Shipping",
-      "catEscrow": "Escrow Payment",
+      "catEscrow": "Protected Payment",
       "catAuction": "Auction",
       "catGeneral": "General Support",
       "subjectLabel": "Subject:",
@@ -402,7 +402,7 @@
     "next": "Next",
     "empty": "No matching disputes.",
     "modalTitle": "Dispute Resolution",
-    "modalDesc": "The verdict updates the dispute status and processes escrow funds for order {{orderId}}.",
+    "modalDesc": "The verdict updates the dispute status and processes held funds for order {{orderId}}.",
     "verdictLabel": "Verdict",
     "verdictBuyer": "Buyer favor",
     "verdictSeller": "Seller favor",
@@ -414,7 +414,7 @@
   "ordersSupport": {
     "sectionAria": "Order and after-sales support",
     "lookupTitle": "Look up an order",
-    "lookupDescription": "Search all orders by order ID or shipment waybill, then open an order to review payments, shipping, escrow, and history.",
+    "lookupDescription": "Search all orders by order ID or shipment waybill, then open an order to review payments, shipping, held funds, and history.",
     "orderIdLabel": "Order ID",
     "orderIdPlaceholder": "Enter order ID or shipment waybill",
     "lookupBtn": "Look up",
@@ -428,7 +428,7 @@
     "refresh": "Refresh",
     "searchAria": "Filter after-sales requests",
     "searchPlaceholder": "Order ID, return waybill, or reason…",
-    "searchScope": "The API paginates the list and filters by status. Search text and request type apply to the current page only.",
+    "searchScope": "Results are paginated and filtered by status. Search text and request type apply to the current page only.",
     "kindAria": "After-sales request type",
     "allKinds": "All types",
     "cancelKind": "Cancellation",
@@ -481,12 +481,12 @@
     "shippingTitle": "Shipping",
     "shippingStatus": "Shipping status",
     "carrierStatus": "Carrier status",
-    "escrowTitle": "Escrow",
-    "escrowStatus": "Escrow status",
-    "escrowTotal": "Escrow total",
+    "escrowTitle": "Payment Hold",
+    "escrowStatus": "Payment hold status",
+    "escrowTotal": "Protected total",
     "platformFee": "Platform fee",
     "sellerPayout": "Seller payout",
-    "noEscrow": "No escrow record is available for this order.",
+    "noEscrow": "No payment hold record is available for this order.",
     "paymentTitle": "Payments",
     "noPayments": "No payment transactions have been recorded.",
     "historyTitle": "Order and processing history",
@@ -511,7 +511,7 @@
     "sectionAria": "Review moderation",
     "title": "Marketplace reviews",
     "description": "Search product reviews and shop ratings; remove violating content with a reason.",
-    "editUnavailable": "The Staff API supports viewing and deleting reviews, but does not provide an edit operation.",
+    "editUnavailable": "Staff tools support viewing and deleting reviews, but do not provide an edit operation.",
     "refresh": "Refresh",
     "searchLabel": "Search reviews",
     "searchPlaceholder": "Search review text…",
@@ -538,7 +538,7 @@
     "deleteTitle": "Remove violating review",
     "deleteDescription": "Remove {{name}}’s review of “{{target}}”?",
     "penaltyNotice": "This removes the review, deducts reputation points, and notifies its author. Current score: {{score}}.",
-    "reasonLabel": "Reason (at least 5 characters)",
+    "reasonLabel": "Reason, at least 5 characters",
     "pointsLabel": "Reputation points to deduct",
     "reasonRequired": "Enter a reason with at least 5 characters.",
     "pointsInvalid": "Points must be between 1 and {{max}}.",
@@ -548,7 +548,7 @@
     "cancel": "Cancel"
   },
   "banners": {
-    "continuous": "Always visible (no schedule)",
+    "continuous": "Always visible without a schedule",
     "now": "Now",
     "indefinite": "No end date",
     "loadErr": "Unable to load banners.",
@@ -557,9 +557,9 @@
     "confirmDeactivate": "Disable banner \"{{title}}\"?",
     "deactivateErr": "Unable to disable banner.",
     "sectionAria": "Event banner management",
-    "filterAll": "All ({{count}})",
-    "filterActive": "Active ({{count}})",
-    "filterInactive": "Inactive ({{count}})",
+    "filterAll": "All · {{count}}",
+    "filterActive": "Active · {{count}}",
+    "filterInactive": "Inactive · {{count}}",
     "historyBtn": "Disable history",
     "createBtn": "Create new banner",
     "historyTitle": "Banner disable history",
@@ -600,10 +600,10 @@
     "previewAlt": "Banner preview",
     "previewPlaceholderTitle": "Banner preview frame",
     "previewPlaceholderHint": "Choose a banner image to preview",
-    "auctionLinkLabel": "Link to auction session (optional)",
+    "auctionLinkLabel": "Optional link to auction session",
     "noAuctionLink": "Do not link an auction session",
     "auctionLinkHint": "When a session is selected, the link automatically points to the auction page.",
-    "targetUrlLabel": "Click destination URL (optional)",
+    "targetUrlLabel": "Optional click destination URL",
     "targetUrlPlaceholder": "https://... or marketplace event path",
     "startsAtLabel": "Start displaying",
     "endsAtLabel": "Stop displaying",
@@ -611,15 +611,15 @@
     "priorityHint": "Higher numbers are displayed first",
     "quickSelect": "Quick select:",
     "priorityPresets": {
-      "high": "🔥 Very high (100)",
-      "medium": "⭐ High (50)",
-      "normal": "Normal (0)"
+      "high": "🔥 Very high · 100",
+      "medium": "⭐ High · 50",
+      "normal": "Normal · 0"
     },
     "activateNowTitle": "Enable display immediately",
     "activateNowHint": "Banner will appear on the marketplace per schedule",
     "cancel": "Cancel",
     "saving": "Saving…",
     "saveChanges": "Save changes",
-    "createAndActivate": "Create & Activate"
+    "createAndActivate": "Create and Activate"
   }
 }

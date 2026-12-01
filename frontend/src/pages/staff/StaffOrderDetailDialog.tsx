@@ -8,6 +8,7 @@ import type {
   StaffReturnAction,
 } from '@/features/staff/services/staff';
 import { canReceiveStaffReturn } from './afterSales.helpers';
+import { formatShortCode } from '@/lib/formatters';
 
 type StaffOrderDetailDialogProps = {
   isOpen: boolean;
@@ -79,7 +80,7 @@ export default function StaffOrderDetailDialog({
         <div className="space-y-5">
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {[
-              [t('ordersSupport.orderIdLabel'), order.id],
+              [t('ordersSupport.orderIdLabel'), formatShortCode(order.id, 'ORD')],
               [
                 t('ordersSupport.orderStatus'),
                 t(`ordersSupport.orderStatuses.${order.status}`, { defaultValue: order.status }),

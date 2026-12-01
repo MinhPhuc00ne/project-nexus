@@ -16,8 +16,9 @@ import {
   type StaffAdminOrderListItem,
   type StaffReturnAction,
 } from '@/features/staff/services/staff';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import StaffOrderDetailDialog from './StaffOrderDetailDialog';
 import {
   filterStaffAfterSalesPage,
@@ -102,7 +103,7 @@ export default function StaffOrdersPanel() {
         if (!controller.signal.aborted) {
           setRequests([]);
           setRequestsTotal(0);
-          setError(cause instanceof Error ? cause.message : t('ordersSupport.loadError'));
+          setError(toUserErrorMessage(cause, t('ordersSupport.loadError')));
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -134,9 +135,7 @@ export default function StaffOrdersPanel() {
         const [orderResult, trackingResult] = await Promise.all([
           getStaffAdminOrderDetail(normalizedId),
           getStaffOrderTracking(normalizedId, sync).catch((cause: unknown) => {
-            setTrackingError(
-              cause instanceof Error ? cause.message : t('ordersSupport.trackingError'),
-            );
+            setTrackingError(toUserErrorMessage(cause, t('ordersSupport.trackingError')));
             return null;
           }),
         ]);
@@ -146,7 +145,7 @@ export default function StaffOrdersPanel() {
         setReturnWaybill(orderResult.afterSales?.returnWaybillCode ?? '');
         setRestock(Boolean(orderResult.afterSales?.restockedAt));
       } catch (cause: unknown) {
-        setDetailError(cause instanceof Error ? cause.message : t('ordersSupport.detailError'));
+        setDetailError(toUserErrorMessage(cause, t('ordersSupport.detailError')));
       } finally {
         setDetailLoading(false);
         setSyncingTracking(false);
@@ -173,7 +172,7 @@ export default function StaffOrdersPanel() {
         setOrderMatches([]);
         setOrderSearchTotal(0);
         setOrderSearchPages(1);
-        setOrderSearchError(cause instanceof Error ? cause.message : t('ordersSupport.loadError'));
+        setOrderSearchError(toUserErrorMessage(cause, t('ordersSupport.loadError')));
       })
       .finally(() => setOrderSearchLoading(false));
   }
@@ -199,7 +198,7 @@ export default function StaffOrdersPanel() {
         setOrderSearchPages(result.totalPages);
       })
       .catch((cause: unknown) => {
-        setOrderSearchError(cause instanceof Error ? cause.message : t('ordersSupport.loadError'));
+        setOrderSearchError(toUserErrorMessage(cause, t('ordersSupport.loadError')));
       })
       .finally(() => setOrderSearchLoading(false));
   }
@@ -213,7 +212,7 @@ export default function StaffOrdersPanel() {
       await loadOrder(order.id);
       setRevision((value) => value + 1);
     } catch (cause: unknown) {
-      setActionError(cause instanceof Error ? cause.message : t('ordersSupport.actionError'));
+      setActionError(toUserErrorMessage(cause, t('ordersSupport.actionError')));
     } finally {
       setProcessing(false);
     }
@@ -266,7 +265,9 @@ export default function StaffOrdersPanel() {
               <tbody className="divide-y divide-slate-100">
                 {orderMatches.map((match) => (
                   <tr key={match.id} className="align-top hover:bg-slate-50">
-                    <td className="max-w-52 break-all p-3 font-medium">{match.id}</td>
+                    <td className="max-w-52 break-all p-3 font-medium">
+                      {formatShortCode(match.id, 'ORD')}
+                    </td>
                     <td className="max-w-40 break-all p-3">{match.shipment?.waybillCode ?? '—'}</td>
                     <td className="p-3">
                       {t(`ordersSupport.orderStatuses.${match.status}`, {
@@ -331,7 +332,7 @@ export default function StaffOrdersPanel() {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="min-w-0">
               <p className="break-all text-sm font-semibold text-slate-900">
-                {t('ordersSupport.orderIdLabel')}: {order.id}
+                {t('ordersSupport.orderIdLabel')}: {formatShortCode(order.id, 'ORD')}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 {t(`ordersSupport.orderStatuses.${order.status}`, { defaultValue: order.status })}
@@ -434,7 +435,9 @@ export default function StaffOrdersPanel() {
               <tbody className="divide-y divide-slate-100">
                 {filteredRequests.map((request) => (
                   <tr key={request.id} className="align-top hover:bg-slate-50">
-                    <td className="max-w-48 break-all p-3 font-medium">{request.orderId}</td>
+                    <td className="max-w-48 break-all p-3 font-medium">
+                      {formatShortCode(request.orderId, 'ORD')}
+                    </td>
                     <td className="p-3">
                       {t(`ordersSupport.kinds.${request.kind}`, { defaultValue: request.kind })}
                     </td>

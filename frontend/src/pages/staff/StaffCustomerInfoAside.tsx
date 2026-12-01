@@ -1,6 +1,7 @@
 import { useState, type JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import ChatAvatar from '../../components/chat/ChatAvatar';
+import { formatShortCode } from '@/lib/formatters';
 import { Copy, Check, ShieldCheck, Clock, Tag, UserCheck, AlertCircle } from 'lucide-react';
 import type { SupportTicket } from './StaffTicketConversationView';
 
@@ -58,13 +59,10 @@ export default function StaffCustomerInfoAside({
                   {activeTicket.customer}
                 </b>
                 <div className="mt-1 flex items-center gap-1">
-                  <span
-                    className="truncate font-mono text-[10px] text-slate-400"
-                    title={activeTicket.customerId}
-                  >
+                  <span className="truncate font-mono text-[10px] text-slate-400">
                     ID:{' '}
                     {activeTicket.customerId
-                      ? `${activeTicket.customerId.slice(0, 12)}…`
+                      ? formatShortCode(activeTicket.customerId, 'USR')
                       : t('inbox.aside.idEmpty')}
                   </span>
                   {activeTicket.customerId && (

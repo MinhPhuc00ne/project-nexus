@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import Popup from '../../Popup';
+import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
 import { Button } from '../shared/AdminUI';
 import {
   adminDeleteAuctionApi,
@@ -42,14 +43,14 @@ export default function DeleteAuctionDialog({
     try {
       const result = await adminDeleteAuctionApi(auction.id);
       if (!result.success || result.deletedId !== auction.id)
-        throw new Error(t('management.deleteUnconfirmed'));
+        throw new UserFacingError(t('management.deleteUnconfirmed'));
       if (active.current && token === getStoredToken()) {
         toast.success(t('management.auctionDeleted'));
         onDeleted();
       }
     } catch (cause) {
       if (active.current && token === getStoredToken())
-        setError(cause instanceof Error ? cause.message : t('management.deleteAuctionError'));
+        setError(toUserErrorMessage(cause, t('management.deleteAuctionError')));
     } finally {
       lock.current = false;
       if (active.current) setSaving(false);

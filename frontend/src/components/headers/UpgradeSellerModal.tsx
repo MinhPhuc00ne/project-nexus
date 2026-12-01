@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Role } from '@nexus/contracts';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { ShoppingBag, Clock, AlertCircle, CheckCircle2, Upload } from 'lucide-react';
 import Popup from '../Popup';
 import { createSellerRequest, getMySellerRequests } from '@/features/account/services/users';
@@ -73,9 +74,7 @@ export const UpgradeSellerModal: React.FC<UpgradeSellerModalProps> = ({
       })
       .catch((err: unknown) => {
         if (active) {
-          setUpgradeError(
-            err instanceof Error ? err.message : t('upgradeSeller.loadHistoryFailed'),
-          );
+          setUpgradeError(toUserErrorMessage(err, t('upgradeSeller.loadHistoryFailed')));
         }
       })
       .finally(() => {
@@ -102,9 +101,7 @@ export const UpgradeSellerModal: React.FC<UpgradeSellerModalProps> = ({
       })
       .catch((err: unknown) => {
         if (active) {
-          setLocationError(
-            err instanceof Error ? err.message : t('upgradeSeller.loadProvincesFailed'),
-          );
+          setLocationError(toUserErrorMessage(err, t('upgradeSeller.loadProvincesFailed')));
         }
       })
       .finally(() => {
@@ -132,9 +129,7 @@ export const UpgradeSellerModal: React.FC<UpgradeSellerModalProps> = ({
       })
       .catch((err: unknown) => {
         if (active) {
-          setLocationError(
-            err instanceof Error ? err.message : t('upgradeSeller.loadDistrictsFailed'),
-          );
+          setLocationError(toUserErrorMessage(err, t('upgradeSeller.loadDistrictsFailed')));
         }
       })
       .finally(() => {
@@ -162,7 +157,7 @@ export const UpgradeSellerModal: React.FC<UpgradeSellerModalProps> = ({
       })
       .catch((err: unknown) => {
         if (active) {
-          setLocationError(err instanceof Error ? err.message : t('upgradeSeller.loadWardsFailed'));
+          setLocationError(toUserErrorMessage(err, t('upgradeSeller.loadWardsFailed')));
         }
       })
       .finally(() => {
@@ -228,7 +223,7 @@ export const UpgradeSellerModal: React.FC<UpgradeSellerModalProps> = ({
       setIdentityCardNumber('');
       setProofFile(null);
     } catch (err: unknown) {
-      setUpgradeError(err instanceof Error ? err.message : t('upgradeSeller.submitFailed'));
+      setUpgradeError(toUserErrorMessage(err, t('upgradeSeller.submitFailed')));
     } finally {
       setIsSubmittingUpgrade(false);
     }

@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactElement } from 'react';
 import { Landmark as BankOutlined, Pencil as EditOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import { UserFacingError } from '../../lib/apiErrors';
 import { updateSellerBankAccount } from '@/features/account/services/profile';
 import Popup from '../Popup';
 import { useToast } from '../ToastNotification';
@@ -44,10 +45,10 @@ function LinkedBankModal({
         const accountNumber = form.accountNumber.replace(/[\s-]+/g, '').trim();
         const accountHolderName = form.accountHolderName.trim().toUpperCase();
         if (!bankName || !accountNumber || !accountHolderName) {
-          throw new Error(t('finance.linkedBank.missingFieldsErr'));
+          throw new UserFacingError(t('finance.linkedBank.missingFieldsErr'));
         }
         if (!/^[A-Za-z0-9]{4,50}$/.test(accountNumber)) {
-          throw new Error(t('finance.linkedBank.invalidAccountNumberErr'));
+          throw new UserFacingError(t('finance.linkedBank.invalidAccountNumberErr'));
         }
         await updateSellerBankAccount({ bankName, accountNumber, accountHolderName });
       },

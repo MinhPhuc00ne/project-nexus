@@ -4,7 +4,8 @@ import { OrderStatus } from '@nexus/contracts';
 import { getAdminShopOrders } from '@/features/admin/services/adminCommerce';
 import type { AdminShopOrderPage } from '@/features/admin/types/admin.types';
 import { getIntlLocale } from '../../../i18n/config';
-import { formatCurrency } from '../../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../../i18n/formatters';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { Badge, Button } from '../shared/AdminUI';
 
 const orderStatuses = Object.values(OrderStatus);
@@ -45,7 +46,7 @@ export default function ShopOrdersPanel({ shopId }: { shopId: string }) {
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : t('stores.orders.loadErr'));
+          setError(toUserErrorMessage(cause, t('stores.orders.loadErr')));
         }
       })
       .finally(() => {
@@ -114,7 +115,9 @@ export default function ShopOrdersPanel({ shopId }: { shopId: string }) {
               <li key={order.id} className="rounded-xl border border-slate-200 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="break-all text-xs font-semibold text-slate-700">#{order.id}</p>
+                    <p className="break-all text-xs font-semibold text-slate-700">
+                      {formatShortCode(order.id, 'ORD')}
+                    </p>
                     <p className="mt-1 text-sm font-medium text-slate-900">
                       {order.buyer?.fullName || t('stores.orders.defaultBuyer')}
                     </p>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '../../../i18n/formatters';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import {
   getAdminAuctionItemsApi,
   reviewAuctionItemApi,
@@ -48,10 +49,7 @@ export default function AuctionItemsDialog({
         if (current) setData(result);
       })
       .catch((cause: unknown) => {
-        if (current)
-          setLoadError(
-            cause instanceof Error ? cause.message : t('auctions.itemsDialog.loadError'),
-          );
+        if (current) setLoadError(toUserErrorMessage(cause, t('auctions.itemsDialog.loadError')));
       })
       .finally(() => {
         if (current) setLoading(false);

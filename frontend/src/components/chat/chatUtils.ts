@@ -1,9 +1,10 @@
 import i18n from '../../i18n';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import type { ChatMessage } from '@/features/chat/types/chat.types';
 
 export const getChatErrorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : i18n.t('common:chat.loadMessagesError');
+  toUserErrorMessage(error, i18n.t('common:chat.loadMessagesError'));
 
 export const formatChatTime = (value: string): string =>
   new Date(value).toLocaleTimeString(getIntlLocale(i18n.language), {

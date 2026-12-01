@@ -1,6 +1,7 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { forgotPassword, resetPassword } from '@/features/auth/services/auth';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import Popup from '../../components/Popup';
 import { KeyRound, Mail } from 'lucide-react';
 
@@ -56,18 +57,11 @@ export default function ForgotPasswordModal({
     setForgotError('');
     setForgotSuccess('');
     try {
-      const res = await forgotPassword(targetEmail);
-      if (res.devOtpCode) {
-        setForgotCode(res.devOtpCode);
-        setForgotSuccess(
-          `${res.message || t('forgotPasswordModal.otpGenerated')} ${t('forgotPasswordModal.devOtpAutoFilled', { code: res.devOtpCode })}`,
-        );
-      } else {
-        setForgotSuccess(res.message || t('forgotPasswordModal.otpSentDefault'));
-      }
+      await forgotPassword(targetEmail);
+      setForgotSuccess(t('forgotPasswordModal.otpSentDefault'));
       setForgotStep(2);
     } catch (err: unknown) {
-      setForgotError(err instanceof Error ? err.message : t('forgotPasswordModal.sendOtpFailed'));
+      setForgotError(toUserErrorMessage(err, t('forgotPasswordModal.sendOtpFailed')));
     } finally {
       setForgotPending(false);
     }
@@ -90,8 +84,8 @@ export default function ForgotPasswordModal({
     setForgotPending(true);
     setForgotError('');
     try {
-      const res = await resetPassword(forgotEmail.trim(), forgotCode.trim(), forgotNewPassword);
-      onSuccess(forgotEmail.trim(), res.message || t('forgotPasswordModal.resetSuccessDefault'));
+      await resetPassword(forgotEmail.trim(), forgotCode.trim(), forgotNewPassword);
+      onSuccess(forgotEmail.trim(), t('forgotPasswordModal.resetSuccessDefault'));
       setForgotStep(1);
       setForgotCode('');
       setForgotNewPassword('');
@@ -99,7 +93,7 @@ export default function ForgotPasswordModal({
       setForgotSuccess('');
       onClose();
     } catch (err: unknown) {
-      setForgotError(err instanceof Error ? err.message : t('forgotPasswordModal.resetFailed'));
+      setForgotError(toUserErrorMessage(err, t('forgotPasswordModal.resetFailed')));
     } finally {
       setForgotPending(false);
     }

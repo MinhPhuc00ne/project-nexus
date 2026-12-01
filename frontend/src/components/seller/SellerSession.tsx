@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Role } from '@nexus/contracts';
 import { useAuth } from '../../contexts/AuthContext';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import type { UserProfile } from '@/features/account/services/users';
 
 const SellerContext = createContext<UserProfile | null>(null);
@@ -32,7 +33,7 @@ export default function SellerSession({ children }: { children: ReactNode }) {
     if (!needsSellerMode || modeError) return;
     void switchActiveMode('SELLER').catch((error: unknown) => {
       if (!cancelled) {
-        setModeError(error instanceof Error ? error.message : t('session.switchModeFailed'));
+        setModeError(toUserErrorMessage(error, t('session.switchModeFailed')));
       }
     });
     return () => {

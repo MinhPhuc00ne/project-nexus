@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Landmark, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { updateSellerBankAccount } from '@/features/account/services/profile';
 import type { UserProfile } from '@/features/account/types/user.types';
 import Popup from '../Popup';
@@ -79,7 +80,7 @@ export default function BuyerLinkedBankCard({ profile }: { profile: UserProfile 
       toast.success(t('walletPage.linkedBank.saveSuccess'));
       setModalOpen(false);
     } catch (cause) {
-      const msg = cause instanceof Error ? cause.message : t('walletPage.linkedBank.saveError');
+      const msg = toUserErrorMessage(cause, t('walletPage.linkedBank.saveError'));
       setError(msg);
       toast.error(msg);
     } finally {

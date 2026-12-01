@@ -2,6 +2,7 @@ import { useCallback, useState, type FormEvent } from 'react';
 import { Loader2, MessageSquare, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import ReviewMediaPicker from './ReviewMediaPicker';
 import {
   createReviewReplyApi,
@@ -197,7 +198,7 @@ export default function ReviewMediaAndReplies({
         setTotalPages(Math.max(1, res.totalPages || 1));
         setLoaded(true);
       } catch (err) {
-        setLoadError(err instanceof Error ? err.message : t('product.reviewReplies.loadError'));
+        setLoadError(toUserErrorMessage(err, t('product.reviewReplies.loadError')));
       } finally {
         setLoading(false);
       }
@@ -238,7 +239,7 @@ export default function ReviewMediaAndReplies({
       setFiles([]);
       toast.success(t('product.reviewReplies.sendSuccess'));
     } catch (err) {
-      const msg = err instanceof Error ? err.message : t('product.reviewReplies.sendError');
+      const msg = toUserErrorMessage(err, t('product.reviewReplies.sendError'));
       setFormError(msg);
       toast.error(msg);
     } finally {

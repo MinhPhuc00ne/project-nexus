@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '../../i18n/formatters';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { Inbox as InboxOutlined } from 'lucide-react';
 import {
   Plus as PlusOutlined,
@@ -247,7 +248,7 @@ export default function SellerProductsPage({ inventory = false }: { inventory?: 
       setSaleModalProduct(null);
       reload();
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : t('products.saleToastErr'));
+      toast.error(toUserErrorMessage(cause, t('products.saleToastErr')));
     } finally {
       setSaleSaving(false);
     }

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getIntlLocale } from '../../../i18n/config';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
+import { formatShortCode, isUuid } from '../../../lib/formatters';
 import Popup from '../../Popup';
 import { Badge, Button, EmptyState, Panel } from '../shared/AdminUI';
 import { DetailFields } from '../shared/CommerceUI';
@@ -66,7 +68,7 @@ export default function ReportQueue() {
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
           setResult(null);
-          setError(cause instanceof Error ? cause.message : t('reports.loadErr'));
+          setError(toUserErrorMessage(cause, t('reports.loadErr')));
         }
       })
       .finally(() => {
@@ -85,7 +87,7 @@ export default function ReportQueue() {
       setDetail(null);
       setRefresh((value) => value + 1);
     } catch (cause) {
-      setSaveError(cause instanceof Error ? cause.message : t('reports.processErr'));
+      setSaveError(toUserErrorMessage(cause, t('reports.processErr')));
     } finally {
       setSaving(false);
     }
@@ -170,7 +172,10 @@ export default function ReportQueue() {
                         name={item.productId ? productName(item) : shopName(item)}
                         id={item.productId || item.shopId}
                         idLabel={t('reports.codePrefix', {
-                          id: item.productId || item.shopId || '',
+                          id: formatShortCode(
+                            item.productId || item.shopId,
+                            item.productId ? 'PRD' : 'SHP',
+                          ),
                         })}
                       />
                       {item.productId && (
@@ -259,7 +264,7 @@ export default function ReportQueue() {
           <div className="space-y-4">
             <DetailFields
               fields={[
-                [t('reports.fields.id'), detail.id],
+                [t('reports.fields.id'), formatShortCode(detail.id, 'RPT')],
                 [t('reports.fields.title'), detail.title],
                 [t('reports.fields.content'), detail.description],
                 [
@@ -271,7 +276,7 @@ export default function ReportQueue() {
                   <ReportIdentity
                     name={shopName(detail)}
                     id={detail.shopId}
-                    idLabel={t('reports.codePrefix', { id: detail.shopId ?? '' })}
+                    idLabel={t('reports.codePrefix', { id: formatShortCode(detail.shopId, 'SHP') })}
                   />,
                 ],
                 ...(detail.productId
@@ -281,7 +286,9 @@ export default function ReportQueue() {
                         <ReportIdentity
                           name={productName(detail)}
                           id={detail.productId}
-                          idLabel={t('reports.codePrefix', { id: detail.productId })}
+                          idLabel={t('reports.codePrefix', {
+                            id: formatShortCode(detail.productId, 'PRD'),
+                          })}
                         />,
                       ] satisfies [string, React.ReactNode],
                     ]
@@ -295,12 +302,19 @@ export default function ReportQueue() {
                       t('reports.noReporterName')
                     }
                     id={detail.reporterId}
-                    idLabel={t('reports.codePrefix', { id: detail.reporterId ?? '' })}
+                    idLabel={t('reports.codePrefix', {
+                      id: formatShortCode(detail.reporterId, 'USR'),
+                    })}
                   />,
                 ],
                 [t('reports.fields.status'), t(`reports.statuses.${detail.status}`)],
                 [t('reports.fields.resolution'), detail.resolutionNotes],
-                [t('reports.fields.handledBy'), detail.handledByAdminId],
+                [
+                  t('reports.fields.handledBy'),
+                  detail.handledByAdminId && isUuid(detail.handledByAdminId)
+                    ? formatShortCode(detail.handledByAdminId, 'ADM')
+                    : detail.handledByAdminId,
+                ],
                 [
                   t('reports.fields.handledAt'),
                   detail.handledAt ? new Date(detail.handledAt).toLocaleString(locale) : '—',

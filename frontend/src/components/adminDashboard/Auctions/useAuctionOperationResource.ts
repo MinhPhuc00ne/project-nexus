@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../contexts/AuthContext';
+import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
 
 export function useAuctionOperationResource<T>(
   load: () => Promise<T[]>,
@@ -33,7 +34,8 @@ export function useAuctionOperationResource<T>(
     if (initialLoad) setError('');
     void load()
       .then((result) => {
-        if (!Array.isArray(result)) throw new Error(t('auctions.operationResource.invalidData'));
+        if (!Array.isArray(result))
+          throw new UserFacingError(t('auctions.operationResource.invalidData'));
         if (active) {
           loadedScope.current = { load, token };
           setRows(result);
@@ -41,10 +43,7 @@ export function useAuctionOperationResource<T>(
         }
       })
       .catch((cause: unknown) => {
-        if (active)
-          setError(
-            cause instanceof Error ? cause.message : t('auctions.operationResource.loadError'),
-          );
+        if (active) setError(toUserErrorMessage(cause, t('auctions.operationResource.loadError')));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -75,7 +74,7 @@ export function useAuctionOperationResource<T>(
     } catch (cause) {
       if (mounted.current)
         setActionError(
-          `${cause instanceof Error ? cause.message : t('auctions.operationResource.actionErrorFallback')} ${t('auctions.operationResource.actionErrorSuffix')}`,
+          `${toUserErrorMessage(cause, t('auctions.operationResource.actionErrorFallback'))} ${t('auctions.operationResource.actionErrorSuffix')}`,
         );
       return false;
     } finally {

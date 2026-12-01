@@ -23,9 +23,9 @@ import type { AdminTab } from '../shared/adminTypes';
 
 const groupKeys: Record<string, 'operations' | 'members' | 'content' | 'financeTech'> = {
   'LIVE OPERATIONS': 'operations',
-  'MEMBERS & APPROVALS': 'members',
-  'CONTENT & DISPLAY': 'content',
-  'FINANCE & TECH': 'financeTech',
+  'MEMBERS AND APPROVALS': 'members',
+  'CONTENT AND DISPLAY': 'content',
+  'FINANCE AND TECH': 'financeTech',
 };
 
 // Menu config: id must match the child route in AppRouter and the AdminTab union.
@@ -47,25 +47,25 @@ export const adminNavigation: {
     ],
   },
   {
-    label: 'MEMBERS & APPROVALS',
+    label: 'MEMBERS AND APPROVALS',
     items: [
       { id: 'users', label: 'Users', icon: Users },
       { id: 'sellers', label: 'Seller Approvals', icon: Store },
-      { id: 'stores', label: 'Sellers & Stores', icon: Store },
-      { id: 'reports', label: 'Disputes & Reports', icon: Flag },
+      { id: 'stores', label: 'Sellers and Stores', icon: Store },
+      { id: 'reports', label: 'Disputes and Reports', icon: Flag },
       { id: 'refunds', label: 'Refund Approvals', icon: ShieldCheck },
     ],
   },
   {
-    label: 'CONTENT & DISPLAY',
+    label: 'CONTENT AND DISPLAY',
     items: [{ id: 'banners', label: 'Banners', icon: Image }],
   },
   {
-    label: 'FINANCE & TECH',
+    label: 'FINANCE AND TECH',
     items: [
-      { id: 'finance', label: 'Finance & Fees', icon: Wallet },
-      { id: 'system', label: 'System & Logs', icon: Activity },
-      { id: 'settings', label: 'Settings & Moderation', icon: Settings2 },
+      { id: 'finance', label: 'Finance and Fees', icon: Wallet },
+      { id: 'system', label: 'System and Logs', icon: Activity },
+      { id: 'settings', label: 'Settings and Moderation', icon: Settings2 },
       { id: 'chat', label: 'Chat Moderation', icon: MessageCircle },
     ],
   },
@@ -173,10 +173,7 @@ export default function Sidebar({
           <div className="flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2.5 text-[10px] font-medium text-primary">
             <ChartNoAxesCombined size={15} />
             <span>{t('sidebar.engineLabel')}</span>
-            <span className="ml-auto flex items-center gap-1 text-emerald-600">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
-              {t('sidebar.demoBadge')}
-            </span>
+            <span className="ml-auto size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
           </div>
         </div>
       </aside>

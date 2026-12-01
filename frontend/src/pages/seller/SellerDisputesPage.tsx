@@ -27,6 +27,7 @@ import {
   getDisputeLabel,
 } from '../../components/seller/orderPresentation';
 import { financeDate, financeMoney } from '../../components/seller/financeFormat';
+import { formatShortCode } from '@/lib/formatters';
 
 export default function SellerDisputesPage(): ReactElement {
   const user = useSellerSession();
@@ -105,7 +106,9 @@ function DisputesWorkspace(): ReactElement {
                             to={`/seller/orders/${item.orderId}`}
                             className="text-xs font-semibold text-blue-700"
                           >
-                            {t('disputes.orderNumber', { id: item.orderId.slice(0, 8) })}
+                            {t('disputes.orderNumber', {
+                              id: formatShortCode(item.orderId, 'ORD').replace(/^#/, ''),
+                            })}
                           </Link>
                           <p className="mt-2 text-xs text-slate-500">
                             {item.openedBy.fullName} · {financeDate(item.createdAt)}

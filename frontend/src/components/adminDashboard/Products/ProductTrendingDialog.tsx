@@ -7,6 +7,7 @@ import { removeAdminProductFromTrending } from '@/features/admin/services/admin'
 import type { AdminProduct } from '@/features/admin/types/admin-product.types';
 import Popup from '../../Popup';
 import { useToast } from '../../ToastNotification';
+import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
 import { Button } from '../shared/AdminUI';
 
 export default function ProductTrendingDialog({
@@ -51,12 +52,12 @@ export default function ProductTrendingDialog({
       const result = await removeAdminProductFromTrending(product.id, reason);
       if (!isCurrentSession()) return;
       if (!result.success || result.product?.id !== product.id || !result.product.trendingExcluded)
-        throw new Error(t('products.trending.removeError'));
+        throw new UserFacingError(t('products.trending.removeError'));
       toast.success(t('products.trending.removed', { title: product.title }));
       onRemoved();
     } catch (cause) {
       if (isCurrentSession()) {
-        const message = cause instanceof Error ? cause.message : t('products.trending.removeError');
+        const message = toUserErrorMessage(cause, t('products.trending.removeError'));
         setError(message);
         toast.error(message);
       }

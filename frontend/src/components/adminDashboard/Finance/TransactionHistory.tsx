@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Wallet } from 'lucide-react';
 import { Badge, Button, EmptyState, Panel, SearchInput } from '../shared/AdminUI';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
+import { formatShortCode, isUuid } from '../../../lib/formatters';
 import { formatMoney } from '../shared/adminData';
 import { getAdminWalletTransactions } from '@/features/admin/services/admin';
 import type {
@@ -69,7 +71,7 @@ export default function TransactionHistory() {
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
           setResult(null);
-          setError(cause instanceof Error ? cause.message : t('finance.transactions.loadErr'));
+          setError(toUserErrorMessage(cause, t('finance.transactions.loadErr')));
         }
       })
       .finally(() => {
@@ -231,8 +233,14 @@ export default function TransactionHistory() {
                       {result.items.map((row) => (
                         <tr key={row.id} className="align-top hover:bg-slate-50/70">
                           <td className="max-w-56 break-all p-3 leading-5">
-                            <p className="font-semibold">{row.id}</p>
-                            <p className="text-slate-500">{row.referenceId || '—'}</p>
+                            <p className="font-semibold">{formatShortCode(row.id, 'TX')}</p>
+                            <p className="text-slate-500">
+                              {row.referenceId
+                                ? isUuid(row.referenceId)
+                                  ? formatShortCode(row.referenceId, 'REF')
+                                  : row.referenceId
+                                : '—'}
+                            </p>
                           </td>
                           <td className="p-3 leading-5">
                             <p>{t(`finance.types.${row.type}`, { defaultValue: row.type })}</p>
@@ -241,7 +249,9 @@ export default function TransactionHistory() {
                           <td className="max-w-64 break-words p-3 leading-5">
                             {row.orderDetails ? (
                               <>
-                                <p className="break-all">{row.orderDetails.orderId}</p>
+                                <p className="break-all">
+                                  {formatShortCode(row.orderDetails.orderId, 'ORD')}
+                                </p>
                                 <p>{row.orderDetails.shopName || '—'}</p>
                               </>
                             ) : (

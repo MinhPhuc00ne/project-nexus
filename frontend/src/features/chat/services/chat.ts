@@ -1,5 +1,6 @@
 import { type AxiosRequestConfig } from 'axios';
 import i18n from '@/i18n';
+import { UserFacingError } from '@/lib/apiErrors';
 import { request } from '@/services/api';
 import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
 import type {
@@ -27,7 +28,7 @@ import type {
  * @returns The payload.
  */
 async function chatRequest<T>(config: AxiosRequestConfig, nestedData = false): Promise<T> {
-  if (!getStoredToken()) throw new Error(i18n.t('errors:services.chatAuthRequired'));
+  if (!getStoredToken()) throw new UserFacingError(i18n.t('errors:services.chatAuthRequired'));
   return request<T>(config, {
     nested: nestedData,
     fallbackMessage: i18n.t('errors:services.chatConnectFailed'),

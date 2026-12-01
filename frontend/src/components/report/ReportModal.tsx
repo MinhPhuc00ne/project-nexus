@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flag, CheckCircle2, AlertCircle, Upload, X } from 'lucide-react';
 import Popup from '../Popup';
+import { toUserErrorMessage } from '@/lib/apiErrors';
+import { formatShortCode } from '@/lib/formatters';
 import {
   PRODUCT_REPORT_REASONS,
   SHOP_REPORT_REASONS,
@@ -70,18 +72,19 @@ export const ReportModal: React.FC<ReportModalProps> = ({
         description: description.trim(),
         evidenceUrls,
       });
-      setSubmittedCode(result.id ?? t('reportModal.receivedFallback'));
+      const shortReportCode = result.id ? formatShortCode(result.id, 'RPT').replace(/^#/, '') : '';
+      setSubmittedCode(shortReportCode || t('reportModal.receivedFallback'));
       if (onReported) {
         onReported(
           t('reportModal.reportedToast', {
             targetType: targetNoun,
             name: targetName,
-            id: result.id,
+            id: shortReportCode,
           }),
         );
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t('reportModal.submitFailed'));
+      setError(toUserErrorMessage(err, t('reportModal.submitFailed')));
     } finally {
       setSubmitting(false);
     }

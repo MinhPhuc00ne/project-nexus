@@ -37,7 +37,7 @@ import AuctionAwardCheckoutModal from '../../components/auction/AuctionAwardChec
 import AuctionComplaintModal from '../../components/auction/AuctionComplaintModal';
 import { openChatConversation } from '../../components/chat/chatEvents';
 import { useToast } from '../../components/ToastNotification/useToast';
-import { getApiErrorMessage } from '../../lib/apiErrors';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 
 export type BuyerBidStatus = 'ALL' | 'WINNING' | 'ACTIVE' | 'OUTBID' | 'WON' | 'LOST' | 'ENDED';
 
@@ -196,12 +196,7 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
       });
       setBids(mapped);
     } catch (err) {
-      setActionError(
-        getApiErrorMessage(
-          (err as { response?: { data?: unknown } })?.response?.data,
-          t('bidsPage.loadError'),
-        ),
-      );
+      setActionError(toUserErrorMessage(err, t('bidsPage.loadError')));
     } finally {
       setLoading(false);
     }
@@ -259,11 +254,7 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
       }
       void loadData();
     } catch (err: unknown) {
-      const msg = getApiErrorMessage(
-        (err as { response?: { data?: unknown } })?.response?.data,
-        t('bidsPage.respondError'),
-      );
-      setActionError(msg);
+      setActionError(toUserErrorMessage(err, t('bidsPage.respondError')));
       setTimeout(() => setActionError(null), 5000);
     } finally {
       setRespondingAwardId(null);
@@ -293,7 +284,7 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
     } catch (error) {
       // Without a conversation there is nothing to open, so say so rather than
       // sending them somewhere.
-      toast.error(error instanceof Error ? error.message : t('bidsPage.supportChatFailed'));
+      toast.error(toUserErrorMessage(error, t('bidsPage.supportChatFailed')));
     }
   };
 

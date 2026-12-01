@@ -10,6 +10,7 @@ import CategoryDialogs, {
 } from '../../components/adminDashboard/Categories/CategoryDialogs';
 import { Input } from '../../components/ui/input';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { getCategoryTree } from '@/features/admin/services/admin';
 import type { CategoryTreeItem } from '@/features/catalog/types/category.types';
 
@@ -60,7 +61,7 @@ export default function AdminCategoriesPage() {
       })
       .catch((cause) => {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : t('categories.loadErr'));
+          setError(toUserErrorMessage(cause, t('categories.loadErr')));
         }
       })
       .finally(() => {

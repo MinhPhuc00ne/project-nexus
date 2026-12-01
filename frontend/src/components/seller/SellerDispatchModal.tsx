@@ -2,6 +2,8 @@ import { useCallback, useState, type FormEvent, type ReactElement } from 'react'
 import { Send as SendOutlined } from 'lucide-react';
 import { ShieldCheck as SafetyCertificateOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatShortCode } from '../../i18n/formatters';
+import { UserFacingError } from '../../lib/apiErrors';
 import Popup from '../Popup';
 import useProductResource from '../productDetail/useProductResource';
 import { useToast } from '../ToastNotification';
@@ -113,7 +115,7 @@ function DispatchForm({
     void action.run(
       async () => {
         if (uncertain || !ready || !recipientReady || !eligible || !consent)
-          throw new Error(t('orders.dispatch.validationErr'));
+          throw new UserFacingError(t('orders.dispatch.validationErr'));
         const values = {
           weightGrams: Number(form.weightGrams),
           lengthCm: Number(form.lengthCm),
@@ -126,7 +128,7 @@ function DispatchForm({
             value < (key === 'weightGrams' ? 50 : 1) ||
             value > 2147483647
           )
-            throw new Error(t('orders.dispatch.dimensionsErr'));
+            throw new UserFacingError(t('orders.dispatch.dimensionsErr'));
         }
         try {
           return await dispatchSellerOrder(order.id, user.id, {
@@ -151,7 +153,9 @@ function DispatchForm({
     <form onSubmit={submit} className="space-y-5">
       <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs leading-6 text-slate-600">
         <strong className="block break-all text-blue-800">
-          {t('orders.dispatch.orderId', { id: order.id })}
+          {t('orders.dispatch.orderId', {
+            id: formatShortCode(order.id, 'ORD').replace(/^#/, ''),
+          })}
         </strong>
         <p>
           {address?.recipientName || order.buyer.fullName} ·{' '}

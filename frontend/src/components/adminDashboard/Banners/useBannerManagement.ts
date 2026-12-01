@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { useToast } from '../../ToastNotification';
 import {
   listBanners,
@@ -20,8 +21,7 @@ const blank: BannerInput = {
 };
 export function useBannerManagement() {
   const { t } = useTranslation('admin');
-  const errorMessage = (error: unknown) =>
-    error instanceof Error ? error.message : t('banners.hook.updateErr');
+  const errorMessage = (error: unknown) => toUserErrorMessage(error, t('banners.hook.updateErr'));
   const toast = useToast();
   const [banners, setBanners] = useState<Banner[]>([]);
   const [loading, setLoading] = useState(true);

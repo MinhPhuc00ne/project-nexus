@@ -28,6 +28,7 @@ import {
   type BuyerWalletResponse,
 } from '@/features/wallet/services/wallet.service';
 import { useToast } from '../ToastNotification/useToast';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 
 /**
  * Props for the post-auction award checkout modal.
@@ -89,7 +90,7 @@ export default function AuctionAwardCheckoutModal({
         }
       } catch (err: unknown) {
         if (isMounted) {
-          setErrorMsg(err instanceof Error ? err.message : t('awardCheckout.loadInfoError'));
+          setErrorMsg(toUserErrorMessage(err, t('awardCheckout.loadInfoError')));
         }
       } finally {
         if (isMounted) setLoadingInitial(false);
@@ -111,8 +112,7 @@ export default function AuctionAwardCheckoutModal({
         const res = await quoteAuctionAwardApi(award.id, { addressId });
         setQuote(res);
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : t('awardCheckout.ghnQuoteError');
-        setErrorMsg(msg);
+        setErrorMsg(toUserErrorMessage(err, t('awardCheckout.ghnQuoteError')));
       } finally {
         setLoadingQuote(false);
       }
@@ -171,8 +171,7 @@ export default function AuctionAwardCheckoutModal({
         navigate(`/buyer/orders/${orderId}`);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : t('awardCheckout.checkoutError');
-      setErrorMsg(msg);
+      setErrorMsg(toUserErrorMessage(err, t('awardCheckout.checkoutError')));
     } finally {
       setSubmitting(false);
     }

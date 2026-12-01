@@ -10,6 +10,7 @@ import {
 } from '@/features/admin/types/admin-return.types';
 import { Badge, Button, EmptyState, Panel } from '../shared/AdminUI';
 import { date, message } from './orderPresentation';
+import { formatShortCode } from '../../../lib/formatters';
 import ReturnDetail from './ReturnDetail';
 
 export default function ReturnManagement() {
@@ -128,7 +129,9 @@ export default function ReturnManagement() {
                   {rows.slice((currentPage - 1) * 10, currentPage * 10).map((row) => (
                     <tr key={row.id} className="align-top hover:bg-slate-50">
                       <td className="p-3">
-                        <p className="max-w-52 break-all font-semibold">{row.orderId}</p>
+                        <p className="max-w-52 break-all font-semibold">
+                          {formatShortCode(row.orderId, 'ORD')}
+                        </p>
                         <p className="mt-2 text-slate-400">{date(row.createdAt)}</p>
                       </td>
                       <td className="max-w-72 p-3">

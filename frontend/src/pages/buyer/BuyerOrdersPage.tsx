@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Package, Search, ShoppingBag, Loader2 } from 'lucide-react';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { formatCurrency } from '../../i18n/formatters';
 import { getIntlLocale } from '../../i18n/config';
 import {
@@ -88,7 +89,7 @@ export default function BuyerOrdersPage() {
       }
     } catch (err) {
       console.error('Failed to initialize PayOS payment:', err);
-      toast.error(err instanceof Error ? err.message : t('ordersPage.paymentLinkError'));
+      toast.error(toUserErrorMessage(err, t('ordersPage.paymentLinkError')));
     } finally {
       setPayingOrderId(null);
     }
@@ -107,7 +108,7 @@ export default function BuyerOrdersPage() {
       await fetchOrders();
     } catch (err: unknown) {
       console.error('Failed to confirm delivery:', err);
-      toast.error(err instanceof Error ? err.message : t('ordersPage.confirmDeliveryError'));
+      toast.error(toUserErrorMessage(err, t('ordersPage.confirmDeliveryError')));
     } finally {
       setConfirmingOrderId(null);
     }

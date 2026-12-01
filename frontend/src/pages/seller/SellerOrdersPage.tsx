@@ -24,6 +24,7 @@ import {
   sellerOrderLabelKeys,
 } from '../../components/seller/orderPresentation';
 import { financeDate, financeMoney } from '../../components/seller/financeFormat';
+import { formatShortCode } from '@/lib/formatters';
 
 export default function SellerOrdersPage(): ReactElement {
   const user = useSellerSession();
@@ -187,7 +188,7 @@ function OrdersWorkspace(): ReactElement {
                               className="font-semibold text-blue-700"
                               to={`/seller/orders/${order.id}`}
                             >
-                              #{order.id.slice(0, 8)}
+                              {formatShortCode(order.id, 'ORD')}
                             </Link>
                             <p className="mt-2 font-medium">{order.buyer.fullName}</p>
                             <p className="mt-1 text-slate-500">

@@ -22,6 +22,7 @@ import useProductResource from '../../components/productDetail/useProductResourc
 import { PayosQrModal } from '../../components/checkout/PayosQrModal';
 import Popup from '../../components/Popup';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import WalletTopUpModal from '../../components/wallet/WalletTopUpModal';
 import { useSellerSession } from '../../components/seller/SellerSession';
 import { PageHeading, Panel, SellerButton } from '../../components/seller/SellerUI';
@@ -182,7 +183,7 @@ function FinanceWorkspace(): ReactElement {
       setTopUpAmount('');
       saved();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('finance.topUp.connectErr'));
+      toast.error(toUserErrorMessage(error, t('finance.topUp.connectErr')));
     } finally {
       setSubmittingTopUp(false);
     }

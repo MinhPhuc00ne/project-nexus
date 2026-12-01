@@ -31,6 +31,7 @@ import {
   type AuctionBidItem,
 } from '@/features/auction/services/auction.service';
 import { getStoredToken } from '@/features/auth/services/auth';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import { useAuth } from '../../contexts/AuthContext';
 
 /**
@@ -364,7 +365,7 @@ export const AuctionPage: React.FC = () => {
                   : tRef.current('page.priceLabelStart'),
                 price: formatCurrency(currentBid, languageRef.current),
                 usdPrice: (() => {
-                  if (currentBid <= 0) return '(≈ $0 USD)';
+                  if (currentBid <= 0) return '≈ $0 USD';
                   const rawUsd = currentBid / 24000;
                   const formatted =
                     rawUsd < 10
@@ -380,7 +381,7 @@ export const AuctionPage: React.FC = () => {
                         : new Intl.NumberFormat('en-US', {
                             maximumFractionDigits: 0,
                           }).format(Math.round(rawUsd));
-                  return `(≈ $${formatted} USD)`;
+                  return `≈ $${formatted} USD`;
                 })(),
                 statusLabel: isLive
                   ? tRef.current('page.statusLabelLive')
@@ -514,12 +515,7 @@ export const AuctionPage: React.FC = () => {
       setBidSuccessToast(t('page.bidSuccessToast', { amount: formatVND(newPrice) }));
       setTimeout(() => setBidSuccessToast(null), 4500);
     } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-            t('page.bidFailedToast');
-      setBidErrorToast(message);
+      setBidErrorToast(toUserErrorMessage(err, t('page.bidFailedToast')));
       setTimeout(() => setBidErrorToast(null), 5000);
     }
   };

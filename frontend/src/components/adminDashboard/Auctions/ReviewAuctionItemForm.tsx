@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '../../../i18n/formatters';
+import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
 import type {
   AdminAuctionItem,
   ReviewAuctionItemInput,
@@ -35,18 +36,18 @@ export default function ReviewAuctionItemForm({
       let payload: ReviewAuctionItemInput;
       if (action === 'REJECT') {
         const reason = String(values.get('reason') || '').trim();
-        if (!reason) throw new Error(t('auctions.reviewForm.errRejectReason'));
+        if (!reason) throw new UserFacingError(t('auctions.reviewForm.errRejectReason'));
         payload = { action, rejectionReason: reason };
       } else {
         const lot = String(values.get('lot') || '').trim();
         const lotNumber = lot ? Number(lot) : undefined;
         if (lotNumber !== undefined && (!Number.isSafeInteger(lotNumber) || lotNumber < 1))
-          throw new Error(t('auctions.reviewForm.errLotNumber'));
+          throw new UserFacingError(t('auctions.reviewForm.errLotNumber'));
         payload = lotNumber === undefined ? { action } : { action, lotNumber };
       }
       await onReview(item.id, payload);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('auctions.reviewForm.errProcess'));
+      setError(toUserErrorMessage(cause, t('auctions.reviewForm.errProcess')));
     }
   }
 

@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatShortCode } from '../../i18n/formatters';
 import Popup from '../Popup';
 import type { SellerWithdrawal } from '@/features/wallet/types/seller-finance.types';
 import { financeDate, financeMoney, getWithdrawalLabel } from './financeFormat';
@@ -16,7 +17,7 @@ export default function SellerWithdrawalDetail({
     <Popup isOpen onClose={onClose} title={t('finance.withdrawalDetail.title')}>
       <dl className="divide-y divide-slate-100 text-sm">
         {[
-          [t('finance.withdrawalDetail.requestId'), item.id],
+          [t('finance.withdrawalDetail.requestId'), formatShortCode(item.id, 'WDR')],
           [t('finance.withdrawalDetail.amount'), financeMoney(item.amount)],
           [t('finance.withdrawalDetail.status'), getWithdrawalLabel(item.status)],
           [t('finance.withdrawalDetail.bank'), item.bankName],

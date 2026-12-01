@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   activateStaff,
   getStaffInvitationInfo,
@@ -45,8 +46,7 @@ export default function StaffActivationPage() {
         setPhoneNumber(result.phoneNumber ?? '');
       })
       .catch((cause) => {
-        if (active)
-          setError(cause instanceof Error ? cause.message : t('activation.loadInviteErr'));
+        if (active) setError(toUserErrorMessage(cause, t('activation.loadInviteErr')));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -82,7 +82,7 @@ export default function StaffActivationPage() {
       setPassword('');
       setConfirmation('');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('activation.activateErr'));
+      setError(toUserErrorMessage(cause, t('activation.activateErr')));
     } finally {
       inFlight.current = false;
       setPending(false);

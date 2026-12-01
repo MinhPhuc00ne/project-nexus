@@ -8,6 +8,7 @@ import {
   type AdminWithdrawalStatus,
 } from '@/features/admin/services/admin';
 import { getIntlLocale } from '../../../i18n/config';
+import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
 import { Badge, Button, EmptyState, Panel } from '../shared/AdminUI';
 import { formatMoney } from '../shared/adminData';
 import { useToast } from '../../ToastNotification';
@@ -55,7 +56,7 @@ export default function WithdrawalManagement() {
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
           setResult(null);
-          setError(cause instanceof Error ? cause.message : t('finance.withdrawals.loadErr'));
+          setError(toUserErrorMessage(cause, t('finance.withdrawals.loadErr')));
         }
       })
       .finally(() => {
@@ -83,8 +84,7 @@ export default function WithdrawalManagement() {
         ...(decision === 'REJECTED' ? { rejectionReason: rejectionReason.trim() } : {}),
         ...(adminNote.trim() ? { adminNote: adminNote.trim() } : {}),
       });
-      if (!response.success)
-        throw new Error(response.message || t('finance.withdrawals.processErr'));
+      if (!response.success) throw new UserFacingError(t('finance.withdrawals.processErr'));
       toast.success(
         t(
           decision === 'APPROVED'
@@ -95,7 +95,7 @@ export default function WithdrawalManagement() {
       setTarget(null);
       setRevision((value) => value + 1);
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : t('finance.withdrawals.processErr');
+      const message = toUserErrorMessage(cause, t('finance.withdrawals.processErr'));
       setActionError(message);
       toast.error(message);
     } finally {

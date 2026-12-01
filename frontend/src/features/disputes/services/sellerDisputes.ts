@@ -1,4 +1,5 @@
 import i18n from '@/i18n';
+import { UserFacingError } from '@/lib/apiErrors';
 import { apiRequest } from '@/services/api';
 import { getSellerResource } from '@/services/sellerResources';
 import type {
@@ -19,7 +20,8 @@ export async function respondSellerDispute(
   responseNotes: string,
   evidenceUrls: string[],
 ): Promise<{ success: boolean; message: string }> {
-  if (!responseNotes.trim()) throw new Error(i18n.t('errors:services.disputeResponseRequired'));
+  if (!responseNotes.trim())
+    throw new UserFacingError(i18n.t('errors:services.disputeResponseRequired'));
   const result = await apiRequest<{ success: boolean; message: string }>(
     `/seller/disputes/${encodeURIComponent(id)}/respond`,
     {
@@ -28,8 +30,7 @@ export async function respondSellerDispute(
       requireAuth: true,
     },
   );
-  if (!result.success)
-    throw new Error(result.message || i18n.t('errors:services.disputeSubmitFailed'));
+  if (!result.success) throw new UserFacingError(i18n.t('errors:services.disputeSubmitFailed'));
   return result;
 }
 export function safeEvidenceUrls(value: unknown): string[] {
@@ -48,9 +49,9 @@ export async function uploadDisputeEvidence(file: File): Promise<string> {
     !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
     !/\.(jpe?g|png|webp)$/i.test(file.name)
   )
-    throw new Error(i18n.t('errors:services.imageJpgPngWebp'));
+    throw new UserFacingError(i18n.t('errors:services.imageJpgPngWebp'));
   if (!file.size || file.size > 25 * 1024 * 1024)
-    throw new Error(i18n.t('errors:services.imageSize1To25'));
+    throw new UserFacingError(i18n.t('errors:services.imageSize1To25'));
   const body = new FormData();
   body.append('file', file);
   const result = await apiRequest<{ url: string }>('/media/upload', {
@@ -60,6 +61,6 @@ export async function uploadDisputeEvidence(file: File): Promise<string> {
     requireAuth: true,
   });
   const url = safeEvidenceUrls([result.url])[0];
-  if (!url) throw new Error(i18n.t('errors:services.invalidImageUrl'));
+  if (!url) throw new UserFacingError(i18n.t('errors:services.invalidImageUrl'));
   return url;
 }

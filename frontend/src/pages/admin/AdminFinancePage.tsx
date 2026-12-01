@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/adminDashboard/shared/AdminUI';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   RevenueChart,
   RevenueComposition,
@@ -32,7 +33,7 @@ export default function AdminFinancePage() {
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted)
-          setAnalyticsError(cause instanceof Error ? cause.message : t('finance.loadAnalyticsErr'));
+          setAnalyticsError(toUserErrorMessage(cause, t('finance.loadAnalyticsErr')));
       })
       .finally(() => {
         if (!controller.signal.aborted) setAnalyticsLoading(false);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { saveAdminAuctionLotNoteApi } from '@/features/auction/services/auction.service';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { Button } from '../shared/AdminUI';
 
 export default function AuctionLotNote({
@@ -68,9 +69,7 @@ export default function AuctionLotNote({
               })
               .catch((cause: unknown) => {
                 if (active.current)
-                  setError(
-                    cause instanceof Error ? cause.message : t('auctions.lotNote.saveError'),
-                  );
+                  setError(toUserErrorMessage(cause, t('auctions.lotNote.saveError')));
               })
               .finally(() => {
                 busy.current = false;

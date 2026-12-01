@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Flag } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { getIntlLocale } from '../../../i18n/config';
-import { formatCurrency } from '../../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../../i18n/formatters';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import Popup from '../../Popup';
 import { Badge, Button, EmptyState, Panel, SearchInput } from '../shared/AdminUI';
 import { DetailFields } from '../shared/CommerceUI';
@@ -94,7 +95,7 @@ export default function OrderDisputes() {
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
           setResult(null);
-          setError(cause instanceof Error ? cause.message : t('refunds.loadErr'));
+          setError(toUserErrorMessage(cause, t('refunds.loadErr')));
         }
       })
       .finally(() => {
@@ -195,9 +196,9 @@ export default function OrderDisputes() {
                   {result.items.map((item) => (
                     <tr key={item.id} className="border-b border-slate-100 align-top">
                       <td className="max-w-56 break-words px-3 py-4">
-                        <p className="font-semibold">{item.id}</p>
+                        <p className="font-semibold">{formatShortCode(item.id, 'DSP')}</p>
                         <p className="mt-1 text-xs text-slate-500">
-                          {t('refunds.orderPrefix', { id: item.orderId })}
+                          {t('refunds.orderPrefix', { id: formatShortCode(item.orderId, 'ORD') })}
                         </p>
                         <p className="mt-1 text-xs text-slate-400">{date(item.createdAt)}</p>
                       </td>
@@ -283,8 +284,8 @@ export default function OrderDisputes() {
               <>
                 <DetailFields
                   fields={[
-                    [t('refunds.fields.id'), detail.id],
-                    [t('refunds.fields.orderId'), detail.orderId],
+                    [t('refunds.fields.id'), formatShortCode(detail.id, 'DSP')],
+                    [t('refunds.fields.orderId'), formatShortCode(detail.orderId, 'ORD')],
                     [
                       t('refunds.fields.openedBy'),
                       `${detail.openedBy.fullName} (${detail.openedBy.email})`,

@@ -7,6 +7,7 @@ import { Button } from '../shared/AdminUI';
 import Popup from '../../Popup';
 import { Input } from '../../ui/input';
 import { minEndDateTime } from '../../../utils/date-time';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 
 const localDate = (value: string | null) => {
   if (!value) return '';
@@ -52,7 +53,7 @@ export default function BannerForm({
       update({ imageUrl });
       setFileName(file.name);
     } catch (error) {
-      setUploadError(error instanceof Error ? error.message : t('banners.form.uploadErr'));
+      setUploadError(toUserErrorMessage(error, t('banners.form.uploadErr')));
     } finally {
       setUploading(false);
     }

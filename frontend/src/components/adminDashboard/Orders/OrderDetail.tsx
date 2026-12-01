@@ -5,6 +5,7 @@ import { DetailFields } from '../shared/CommerceUI';
 import { getAdminOrderById } from '@/features/admin/services/admin';
 import type { AdminOrderDetail } from '@/features/admin/types/admin-order.types';
 import { money, date, message, OrderBadge } from './orderPresentation';
+import { formatShortCode } from '../../../lib/formatters';
 
 export default function OrderDetail({ id }: { id: string }) {
   const { t } = useTranslation('admin');
@@ -44,7 +45,7 @@ export default function OrderDetail({ id }: { id: string }) {
     <div className="space-y-5">
       <DetailFields
         fields={[
-          [t('orders.detail.fields.id'), detail.id],
+          [t('orders.detail.fields.id'), formatShortCode(detail.id, 'ORD')],
           [t('orders.detail.fields.status'), <OrderBadge status={detail.status} />],
           [t('orders.detail.fields.buyer'), `${detail.buyer.fullName}\n${detail.buyer.email}`],
           [t('orders.detail.fields.seller'), `${detail.seller.fullName}\n${detail.seller.email}`],
@@ -103,7 +104,7 @@ export default function OrderDetail({ id }: { id: string }) {
                 })}
               </p>
               <p className="mt-1 break-all text-xs text-slate-500">
-                {payment.id} · {date(payment.createdAt)}
+                {formatShortCode(payment.id, 'PAY')} · {date(payment.createdAt)}
               </p>
             </div>
           ))
@@ -136,7 +137,10 @@ export default function OrderDetail({ id }: { id: string }) {
       {detail.dispute && (
         <DetailFields
           fields={[
-            [t('orders.detail.fields.dispute'), `${detail.dispute.id} · ${detail.dispute.status}`],
+            [
+              t('orders.detail.fields.dispute'),
+              `${formatShortCode(detail.dispute.id, 'DSP')} · ${detail.dispute.status}`,
+            ],
           ]}
         />
       )}

@@ -23,6 +23,7 @@ import useProductResource from '../../components/productDetail/useProductResourc
 import ReportModal from '../../components/report/ReportModal';
 import CheckoutModal from '../../components/cart/CheckoutModal';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import { recordBuyerProductView } from '../../utils/buyerProductInterest';
 
 async function buildBuyNowCartItem(
@@ -165,7 +166,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
       console.error('Unable to update the wishlist:', error);
       setToast({
         type: 'error',
-        message: error instanceof Error ? error.message : t('product.wishlistFailed'),
+        message: toUserErrorMessage(error, t('product.wishlistFailed')),
       });
     }
   };
@@ -227,7 +228,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
     } catch (err: unknown) {
       setToast({
         type: 'error',
-        message: err instanceof Error ? err.message : t('product.addToCartFailed'),
+        message: toUserErrorMessage(err, t('product.addToCartFailed')),
       });
     } finally {
       setIsSubmitting(false);

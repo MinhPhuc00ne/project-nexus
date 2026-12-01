@@ -15,6 +15,7 @@ import type {
   TransactionType,
 } from '@/features/wallet/types/seller-finance.types';
 import { Badge, EmptyState, Panel, SellerButton } from './SellerUI';
+import { formatShortCode } from '@/lib/formatters';
 import SellerResourceState from './SellerResourceState';
 import SellerWithdrawalDetail from './SellerWithdrawalDetail';
 import {
@@ -147,8 +148,8 @@ export default function SellerFinanceHistory({ revision }: { revision: number })
                         <tr key={item.id} className="align-top hover:bg-blue-50/30">
                           <td className="px-3 py-4">
                             <p>{financeDate(item.createdAt)}</p>
-                            <small className="mt-1 block text-slate-400" title={item.id}>
-                              {item.id.slice(0, 8)}
+                            <small className="mt-1 block text-slate-400">
+                              {formatShortCode(item.id, 'TX')}
                             </small>
                           </td>
                           <td className="px-3 py-4 font-medium">
@@ -179,8 +180,8 @@ export default function SellerFinanceHistory({ revision }: { revision: number })
                         <tr key={item.id} className="align-top hover:bg-blue-50/30">
                           <td className="px-3 py-4">
                             <p>{financeDate(item.createdAt)}</p>
-                            <small className="mt-1 block text-slate-400" title={item.id}>
-                              {item.id.slice(0, 8)}
+                            <small className="mt-1 block text-slate-400">
+                              {formatShortCode(item.id, 'WDR')}
                             </small>
                           </td>
                           <td className="px-3 py-4">

@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveAdminDispute } from '@/features/admin/services/admin';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
+import { formatShortCode } from '../../../lib/formatters';
 import { Button } from '../shared/AdminUI';
 
 export default function DisputeResolution({
@@ -33,7 +35,7 @@ export default function DisputeResolution({
       await resolveAdminDispute(orderId, decision, reason.trim());
       onResolved();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('refunds.resolution.resolveErr'));
+      setError(toUserErrorMessage(cause, t('refunds.resolution.resolveErr')));
     } finally {
       submitting.current = false;
       setSaving(false);
@@ -57,7 +59,7 @@ export default function DisputeResolution({
               : t('refunds.resolution.confirmRejectVerb')}
           </strong>
           {t('refunds.resolution.confirmSuffix')}
-          <strong className="break-all">{orderId}</strong>?
+          <strong className="break-all">{formatShortCode(orderId, 'ORD')}</strong>?
         </p>
         <div className="rounded-lg bg-slate-50 p-3 text-sm">
           <p className="mb-1 font-semibold">{t('refunds.resolution.reasonTitle')}</p>

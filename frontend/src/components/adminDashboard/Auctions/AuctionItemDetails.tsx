@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getIntlLocale } from '../../../i18n/config';
 import { formatCurrency } from '../../../i18n/formatters';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import type { AdminAuctionItem } from '@/features/auction/services/auction.service';
 import {
   getShopDetailApi,
@@ -77,10 +78,7 @@ export default function AuctionItemDetails({
         if (active) setShop(result.shop);
       })
       .catch((cause: unknown) => {
-        if (active)
-          setError(
-            cause instanceof Error ? cause.message : t('auctions.itemDetails.loadShopError'),
-          );
+        if (active) setError(toUserErrorMessage(cause, t('auctions.itemDetails.loadShopError')));
       })
       .finally(() => {
         if (active) setLoading(false);

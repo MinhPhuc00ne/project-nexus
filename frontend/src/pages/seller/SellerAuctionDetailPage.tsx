@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuctionStatus } from '@nexus/contracts';
 import { formatCurrency } from '../../i18n/formatters';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   ArrowLeft,
   Clock3,
@@ -65,7 +66,7 @@ export default function SellerAuctionDetailPage(): ReactElement {
       setConsignments(sellerItems.filter((item) => item.auctionId === id));
       setShowcase(showcaseData);
     } catch (loadError: unknown) {
-      setError(loadError instanceof Error ? loadError.message : t('auctions.detail.loadErr'));
+      setError(toUserErrorMessage(loadError, t('auctions.detail.loadErr')));
     } finally {
       setLoading(false);
     }

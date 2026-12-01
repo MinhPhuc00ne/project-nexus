@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import { getIntlLocale } from '../../i18n/config';
 import {
   Gavel,
@@ -127,7 +127,7 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
 
   const formatUSD = (vnd: number) => {
     const val = Number(vnd) || 0;
-    if (val <= 0) return '(≈ $0 USD)';
+    if (val <= 0) return '≈ $0 USD';
     const rawUsd = val / 24000;
     const formatted =
       rawUsd < 10
@@ -144,7 +144,7 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
               maximumFractionDigits: 0,
             }).format(Math.round(rawUsd));
 
-    return `(≈ $${formatted} USD)`;
+    return `≈ $${formatted} USD`;
   };
 
   const quickButtons = isFirstBid
@@ -211,7 +211,7 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
   const lotNumber = selectedItem?.lotNumber
     ? t('terminal.lotPrefix', { number: selectedItem.lotNumber })
     : auction?.id
-      ? t('terminal.batchPrefix', { code: auction.id.slice(0, 8).toUpperCase() })
+      ? t('terminal.batchPrefix', { code: formatShortCode(auction.id, 'AUC').replace(/^#/, '') })
       : t('terminal.awaitingListing');
 
   return (

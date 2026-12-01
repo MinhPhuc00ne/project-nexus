@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import StaffMetricCards from './StaffMetricCards';
 import StaffTicketConversationView, {
   type SupportTicket,
@@ -119,7 +120,7 @@ export default function StaffTicketChatPanel({
         setListError('');
       } catch (error) {
         if (!cancelled) {
-          setListError(error instanceof Error ? error.message : t('inbox.loadConversationsErr'));
+          setListError(toUserErrorMessage(error, t('inbox.loadConversationsErr')));
         }
       }
     };
@@ -297,7 +298,7 @@ export default function StaffTicketChatPanel({
       notify(t('inbox.claimedToast'));
       refresh();
     } catch (error) {
-      setListError(error instanceof Error ? error.message : t('inbox.claimErr'));
+      setListError(toUserErrorMessage(error, t('inbox.claimErr')));
     } finally {
       setUpdatingStatus(false);
     }
@@ -317,7 +318,7 @@ export default function StaffTicketChatPanel({
       notify(t('inbox.resolvedToast'));
       refresh();
     } catch (error) {
-      setListError(error instanceof Error ? error.message : t('inbox.resolveErr'));
+      setListError(toUserErrorMessage(error, t('inbox.resolveErr')));
     } finally {
       setUpdatingStatus(false);
     }

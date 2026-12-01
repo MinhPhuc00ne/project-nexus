@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { X as CloseOutlined } from 'lucide-react';
 import { Image as PictureOutlined, Upload as UploadOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { toUserErrorMessage, UserFacingError } from '../../lib/apiErrors';
 import {
   PRODUCT_IMAGE_LIMIT,
   validateProductImages,
@@ -32,10 +33,10 @@ export default function SellerProductImages({
     const next = [...files, ...Array.from(selected)];
     try {
       if (next.length + existingImages.length > PRODUCT_IMAGE_LIMIT)
-        throw new Error(t('productForm.images.maxImagesErr'));
+        throw new UserFacingError(t('productForm.images.maxImagesErr'));
       validateProductImages(next);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('productForm.images.invalidErr'));
+      setError(toUserErrorMessage(cause, t('productForm.images.invalidErr')));
       return;
     }
     setError('');

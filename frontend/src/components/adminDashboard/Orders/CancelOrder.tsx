@@ -4,6 +4,7 @@ import Popup from '../../Popup';
 import { Button } from '../shared/AdminUI';
 import { cancelAdminOrder } from '@/features/admin/services/admin';
 import type { AdminOrder } from '@/features/admin/types/admin-order.types';
+import { formatShortCode } from '../../../lib/formatters';
 import { message } from './orderPresentation';
 
 export default function CancelOrder({
@@ -53,7 +54,7 @@ export default function CancelOrder({
         }}
       >
         <p className="mb-4 break-words text-sm text-slate-600">
-          {t('orders.cancelDialog.descPrefix', { id: order.id })}
+          {t('orders.cancelDialog.descPrefix', { id: formatShortCode(order.id, 'ORD') })}
         </p>
         <label className="block text-sm font-semibold">
           {t('orders.cancelDialog.reasonLabel')}

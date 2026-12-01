@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import {
   FastForward,
   Play,
@@ -176,7 +176,7 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
 
   const sessionItems: AuctionConsignmentItem[] = auction?.items || [];
   const sessionTitle = auction?.title || t('cinematic.defaultTitle');
-  const sessionCode = auction?.id ? `#${auction.id.slice(0, 8).toUpperCase()}` : '#LIVE';
+  const sessionCode = auction?.id ? formatShortCode(auction.id, 'AUC') : '#LIVE';
   const isLive = auction?.status === 'ACTIVE' || auction?.status === 'EXTENDED';
 
   // Calculate countdown progress ratio for the SVG ring

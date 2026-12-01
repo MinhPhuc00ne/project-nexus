@@ -1,5 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { getIntlLocale } from '../../../i18n/config';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Popup from '../../Popup';
@@ -48,7 +49,7 @@ export default function PromoteAuctionDialog({
       }
     } catch (cause) {
       if (active.current && token === getStoredToken())
-        setError(cause instanceof Error ? cause.message : t('management.promoteAuctionError'));
+        setError(toUserErrorMessage(cause, t('management.promoteAuctionError')));
     } finally {
       lock.current = false;
       if (active.current) setSaving(false);

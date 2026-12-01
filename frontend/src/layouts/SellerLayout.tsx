@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useSellerSession } from '../components/seller/SellerSession';
 import { useAuth } from '../contexts/AuthContext';
+import { toUserErrorMessage } from '../lib/apiErrors';
 import { clearAuthSession } from '@/features/auth/services/auth';
 import { useSellerStore } from '../components/seller/useSellerStore';
 import SellerNotifications from '../components/seller/SellerNotifications';
@@ -28,6 +29,7 @@ import type { SellerDraft } from '../components/seller/sellerData';
 import { useToast } from '../components/ToastNotification';
 import LogoutConfirmDialog from '../components/auth/LogoutConfirmDialog';
 import LanguageSwitcher from '../components/common/LanguageSwitcher';
+import { formatShortCode } from '@/lib/formatters';
 import { dashboardChrome } from '../components/dashboard/dashboardChrome';
 
 const linkDefs = [
@@ -138,7 +140,7 @@ function SellerWorkspace() {
       toast.success(t('layout.switchedToBuyer'));
       navigate('/buyer');
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : t('layout.switchModeFailed'));
+      toast.error(toUserErrorMessage(cause, t('layout.switchModeFailed')));
     } finally {
       toggleLock.current = false;
       setPending(false);
@@ -312,7 +314,9 @@ function SellerWorkspace() {
                     data-seller="account-copy"
                   >
                     <strong>{user.fullName}</strong>
-                    <small>{t('layout.sellerIdPrefix', { id: user.id.slice(0, 8) })}</small>
+                    <small>
+                      {t('layout.sellerIdPrefix', { id: formatShortCode(user.id, 'USR') })}
+                    </small>
                   </span>
                   <DownOutlined size={13} className="order-3 text-slate-400" aria-hidden="true" />
                 </button>

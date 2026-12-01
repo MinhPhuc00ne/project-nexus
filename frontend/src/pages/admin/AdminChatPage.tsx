@@ -4,6 +4,8 @@ import { ClipboardList, MessageCircle, Plus, RefreshCw, ShieldAlert } from 'luci
 import { Badge, Button, EmptyState, Panel } from '../../components/adminDashboard/shared/AdminUI';
 import { useToast } from '../../components/ToastNotification';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
+import { formatShortCode } from '../../lib/formatters';
 import {
   auditAdminChatConversation,
   cancelSellerAutoReply,
@@ -33,8 +35,7 @@ const formatDateTime = (value: string | null | undefined, language: string) =>
         timeStyle: 'short',
       }).format(new Date(value))
     : '—';
-const errorText = (cause: unknown, fallback: string) =>
-  cause instanceof Error ? cause.message : fallback;
+const errorText = (cause: unknown, fallback: string) => toUserErrorMessage(cause, fallback);
 
 function Pager({
   page,
@@ -398,7 +399,7 @@ function AutoReplyPanel() {
                       {reply.shop && (
                         <p className="mt-1 break-all text-xs text-slate-500">
                           {t('chat.list.shopPrefix')} {reply.shop.fullName} · {reply.shop.email} ·{' '}
-                          {reply.shop.id}
+                          {formatShortCode(reply.shop.id, 'SHP')}
                         </p>
                       )}
                     </div>
@@ -449,7 +450,7 @@ function AutoReplyPanel() {
         >
           <p className="mb-3 text-sm text-slate-600">
             {cancelTarget.name || t('chat.list.defaultName')} ·{' '}
-            {cancelTarget.shop?.fullName || cancelTarget.shopId}
+            {cancelTarget.shop?.fullName || formatShortCode(cancelTarget.shopId, 'SHP')}
           </p>
           <form onSubmit={(event) => void submitCancel(event)}>
             <label className="grid gap-1.5 text-xs font-medium text-slate-600">
@@ -646,7 +647,9 @@ function ConversationAuditPanel() {
                       <p className="font-semibold text-slate-800">
                         {participantNames(conversation)}
                       </p>
-                      <p className="mt-1 break-all text-[10px] text-slate-400">{conversation.id}</p>
+                      <p className="mt-1 break-all text-[10px] text-slate-400">
+                        {formatShortCode(conversation.id, 'CHT')}
+                      </p>
                     </td>
                     <td className="px-3 py-3">
                       <Badge tone="gray">{conversation.type}</Badge>
@@ -678,7 +681,9 @@ function ConversationAuditPanel() {
         <Overlay title={t('chat.audit.modalTitle')} onClose={() => setSelected(null)}>
           <div className="mb-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
             <p className="font-semibold text-slate-800">{participantNames(selected)}</p>
-            <p className="mt-1 break-all">{t('chat.audit.conversationId', { id: selected.id })}</p>
+            <p className="mt-1 break-all">
+              {t('chat.audit.conversationId', { id: formatShortCode(selected.id, 'CHT') })}
+            </p>
           </div>
           {auditLoading ? (
             <p role="status" className="py-8 text-center text-sm text-slate-500">

@@ -21,6 +21,8 @@ import { flattenCategories } from '../../../utils/category-tree';
 import { Badge, Button, EmptyState, Panel, SearchInput } from '../shared/AdminUI';
 import { ProductActionDialog, ProductDetailDialog } from './ProductDialogs';
 import { formatMoney } from '../shared/adminData';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
+import { formatShortCode } from '../../../lib/formatters';
 import type { AdminTabProps } from '../shared/adminTypes';
 import { useAdminProducts, type TrendingFilter } from './useAdminProducts';
 import ProductCategoryDialog from './ProductCategoryDialog';
@@ -76,7 +78,7 @@ export default function ProductManagement({ actions }: AdminTabProps) {
       })
       .catch((cause) => {
         if (!controller.signal.aborted)
-          setCategoryError(cause instanceof Error ? cause.message : t('products.loadCategoryErr'));
+          setCategoryError(toUserErrorMessage(cause, t('products.loadCategoryErr')));
       });
     return () => controller.abort();
   }, [token, categoryRevision, t]);
@@ -161,7 +163,7 @@ export default function ProductManagement({ actions }: AdminTabProps) {
                               </button>
                             )}
                             <p className="mt-1 break-all text-[10px] text-slate-400">
-                              {product.id}
+                              {formatShortCode(product.id, 'PRD')}
                             </p>
                           </div>
                         </div>

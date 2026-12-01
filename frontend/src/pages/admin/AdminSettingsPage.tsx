@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import { toUserErrorMessage, UserFacingError } from '../../lib/apiErrors';
 import { getAdminSettings, updateAdminSettings } from '@/features/admin/services/admin';
 import type {
   SystemSettings,
@@ -51,7 +52,7 @@ export default function AdminSettingsPage() {
       })
       .catch((cause) => {
         if (!controller.signal.aborted) {
-          setLoadError(cause instanceof Error ? cause.message : t('settings.loadErr'));
+          setLoadError(toUserErrorMessage(cause, t('settings.loadErr')));
         }
       })
       .finally(() => {
@@ -95,13 +96,13 @@ export default function AdminSettingsPage() {
     try {
       const result = await updateAdminSettings(changes, controller.signal);
       if (controller.signal.aborted) return;
-      if (!result.success) throw new Error(result.message || t('settings.saveErr'));
+      if (!result.success) throw new UserFacingError(t('settings.saveErr'));
       setSaved(result.settings);
       setForm(toForm(result.settings));
       toast.success(result.message);
     } catch (cause) {
       if (!controller.signal.aborted) {
-        const message = cause instanceof Error ? cause.message : t('settings.saveErr');
+        const message = toUserErrorMessage(cause, t('settings.saveErr'));
         setSaveError(message);
         toast.error(message);
       }

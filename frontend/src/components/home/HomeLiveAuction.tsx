@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import { HomeCountdown } from './HomeCountdown';
 import { HomeAuctionCard } from './HomeAuctionCard';
 import {
@@ -34,7 +34,7 @@ function resolveRealImage(auc: AuctionEntity): string {
 function getAuctionLotLabel(auc: AuctionEntity, t: TFunction<'guest'>): string {
   const lotNumber = auc.items?.[0]?.lotNumber;
   if (lotNumber) return t('home.liveAuction.lotNumber', { num: lotNumber });
-  if (auc.id) return `LOT #${auc.id.slice(0, 8).toUpperCase()}`;
+  if (auc.id) return `LOT ${formatShortCode(auc.id, 'AUC')}`;
   return t('home.liveAuction.specialLot');
 }
 

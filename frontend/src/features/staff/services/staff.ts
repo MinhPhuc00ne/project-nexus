@@ -1,5 +1,6 @@
 import { type AxiosRequestConfig } from 'axios';
 import i18n from '@/i18n';
+import { UserFacingError } from '@/lib/apiErrors';
 import { apiRequest, request } from '@/services/api';
 
 export interface StaffInvitationInfo {
@@ -323,10 +324,10 @@ export function updateStaffProfile(
 export async function uploadStaffAvatarFile(file: File): Promise<string> {
   const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
   if (!validTypes.includes(file.type)) {
-    throw new Error(i18n.t('errors:services.staffAvatarFormat'));
+    throw new UserFacingError(i18n.t('errors:services.staffAvatarFormat'));
   }
   if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
-    throw new Error(i18n.t('errors:services.staffAvatarSize'));
+    throw new UserFacingError(i18n.t('errors:services.staffAvatarSize'));
   }
   const formData = new FormData();
   formData.append('file', file);
@@ -336,7 +337,7 @@ export async function uploadStaffAvatarFile(file: File): Promise<string> {
     isFormData: true,
     requireAuth: true,
   });
-  if (!uploaded?.url) throw new Error(i18n.t('errors:services.invalidImageUrl'));
+  if (!uploaded?.url) throw new UserFacingError(i18n.t('errors:services.invalidImageUrl'));
 
   let url = uploaded.url.trim();
   if (url.startsWith('/')) {

@@ -11,6 +11,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import type { AdminProduct } from '@/features/admin/types/admin-product.types';
 import type { CategoryTreeItem } from '@/features/catalog/types/category.types';
 import { flattenCategories } from '../../../utils/category-tree';
+import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
 import Popup from '../../Popup';
 import { Button } from '../shared/AdminUI';
 
@@ -69,9 +70,7 @@ export default function ProductCategoryDialog({
       })
       .catch((cause) => {
         if (!controller.signal.aborted)
-          setLoadError(
-            cause instanceof Error ? cause.message : t('management.loadCategoriesError'),
-          );
+          setLoadError(toUserErrorMessage(cause, t('management.loadCategoriesError')));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -106,7 +105,7 @@ export default function ProductCategoryDialog({
       }
     } catch (cause) {
       if (currentSession())
-        setError(cause instanceof Error ? cause.message : t('management.createCategoryError'));
+        setError(toUserErrorMessage(cause, t('management.createCategoryError')));
     } finally {
       lock.current = false;
       if (currentSession()) setPending(null);
@@ -128,11 +127,11 @@ export default function ProductCategoryDialog({
         categoryId,
         reason: reason.trim() || undefined,
       });
-      if (!result.success) throw new Error(result.message || t('management.updateCategoryError'));
+      if (!result.success) throw new UserFacingError(t('management.updateCategoryError'));
       if (currentSession()) onSaved(result.message);
     } catch (cause) {
       if (currentSession())
-        setError(cause instanceof Error ? cause.message : t('management.updateCategoryError'));
+        setError(toUserErrorMessage(cause, t('management.updateCategoryError')));
     } finally {
       lock.current = false;
       if (currentSession()) setPending(null);

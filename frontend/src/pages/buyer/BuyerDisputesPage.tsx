@@ -18,6 +18,7 @@ import {
 } from '@/features/orders/services/orders';
 import CreateDisputeModal, { reasonLabels } from '../../components/disputes/CreateDisputeModal';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 
 export type BuyerDisputeStatus = 'ALL' | 'OPEN' | 'UNDER_REVIEW' | 'RESOLVED' | 'REJECTED';
 export type BuyerDisputeReason =
@@ -155,8 +156,7 @@ export default function BuyerDisputesPage() {
       setDescription('');
       void loadData();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : t('disputesPage.submitError');
-      toast.error(msg);
+      toast.error(toUserErrorMessage(err, t('disputesPage.submitError')));
     } finally {
       setSubmitting(false);
     }

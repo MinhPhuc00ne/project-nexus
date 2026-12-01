@@ -12,6 +12,7 @@ import {
   type ReturnAction,
   type ReturnStatus,
 } from '@/features/admin/types/admin-return.types';
+import { formatShortCode } from '../../../lib/formatters';
 import { date, message, money, OrderBadge } from './orderPresentation';
 
 type Action = 'approve' | 'reject' | 'waybill' | 'receive';
@@ -131,7 +132,7 @@ export default function ReturnDetail({
           <>
             <DetailFields
               fields={[
-                [t('orders.returns.detail.fields.order'), data.order.id],
+                [t('orders.returns.detail.fields.order'), formatShortCode(data.order.id, 'ORD')],
                 [
                   t('orders.returns.detail.fields.source'),
                   data.returns.isAuction

@@ -15,6 +15,8 @@ import type {
 import Popup from '../../Popup';
 import { useToast } from '../../ToastNotification';
 import { Badge, Button, EmptyState, Panel, SearchInput } from '../shared/AdminUI';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
+import { formatShortCode } from '../../../lib/formatters';
 import ShopDetail from './ShopDetail';
 
 export default function SellerStoreManagement() {
@@ -58,8 +60,7 @@ export default function SellerStoreManagement() {
         setResult(value);
       })
       .catch((cause) => {
-        if (!controller.signal.aborted)
-          setError(cause instanceof Error ? cause.message : t('stores.loadErr'));
+        if (!controller.signal.aborted) setError(toUserErrorMessage(cause, t('stores.loadErr')));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -141,7 +142,9 @@ export default function SellerStoreManagement() {
                       <tr key={shop.id} className="align-top hover:bg-slate-50/70">
                         <td className="max-w-60 break-words p-3">
                           <p className="font-semibold">{shop.storeName}</p>
-                          <p className="mt-1 break-all text-[10px] text-slate-400">{shop.id}</p>
+                          <p className="mt-1 break-all text-[10px] text-slate-400">
+                            {formatShortCode(shop.id, 'SHP')}
+                          </p>
                         </td>
                         <td className="max-w-56 break-words p-3">
                           <p>{shop.sellerFullName}</p>
@@ -306,7 +309,7 @@ function ShopWarningDialog({
       });
       onSuccess(result.message);
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : t('stores.warningDialog.sendErr');
+      const message = toUserErrorMessage(cause, t('stores.warningDialog.sendErr'));
       setError(message);
       toast.error(message);
     } finally {
@@ -412,7 +415,7 @@ function ShopStatusDialog({
       });
       onSuccess(result.message);
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : t('stores.statusDialog.updateErr');
+      const message = toUserErrorMessage(cause, t('stores.statusDialog.updateErr'));
       setError(message);
       toast.error(message);
     } finally {

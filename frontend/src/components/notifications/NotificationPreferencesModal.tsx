@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Mail, Bell, BellRing, Save, Loader2, Check } from 'lucide-react';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import {
   getNotificationPreferences,
   saveNotificationPreferences,
@@ -84,7 +85,7 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
         onClose();
       }, 1500);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : t('notificationPrefs.saveFailed'));
+      setErrorMsg(toUserErrorMessage(err, t('notificationPrefs.saveFailed')));
     } finally {
       setSaving(false);
     }

@@ -8,6 +8,7 @@ import type {
   AdminUserStatus,
 } from '@/features/account/types/user.types';
 import { Badge, Button, EmptyState, Panel, SearchInput } from '../shared/AdminUI';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import type { AdminTabProps } from '../shared/adminTypes';
 import { useAdminUsers } from './useAdminUsers';
 import UserAccountDetail from './UserAccountDetail';
@@ -45,7 +46,7 @@ export function StaffInvite({ actions }: AdminTabProps) {
       setEmail('');
       setPhoneNumber('');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('users.invite.sendErr'));
+      setError(toUserErrorMessage(cause, t('users.invite.sendErr')));
     } finally {
       inFlight.current = false;
       setPending(false);
@@ -331,7 +332,7 @@ function UserStatusDialog({
       );
       onSuccess(result.message);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('users.statusDialog.updateErr'));
+      setError(toUserErrorMessage(cause, t('users.statusDialog.updateErr')));
     } finally {
       inFlight.current = false;
       setPending(false);

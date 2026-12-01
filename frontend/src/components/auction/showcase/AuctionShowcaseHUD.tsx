@@ -29,7 +29,7 @@ export interface AuctionShowcaseHUDProps {
   items: AuctionConsignmentItem[];
   /**
    * 'live': Live broadcast when the session opens (no stop/skip/lot-switch buttons).
-   * 'admin-replay': Admin demo replay mode (includes lot switcher and local close button).
+   * 'admin-replay': Admin preview replay mode (includes lot switcher and local close button).
    */
   playbackMode?: 'live' | 'admin-replay';
   /**
@@ -112,7 +112,7 @@ const RealProductPhotoSpotlight: React.FC<{ title: string; images: string[] }> =
 
 /**
  * 3D Cinematic Auction Session Intro Video (without external MP4 files).
- * Supports synchronized live playback (live) and admin demo replay mode (admin-replay).
+ * Supports synchronized live playback (live) and admin preview replay mode (admin-replay).
  */
 export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
   auctionTitle,

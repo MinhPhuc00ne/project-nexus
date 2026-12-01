@@ -14,6 +14,8 @@ import {
 import { uploadChatAttachments } from '@/features/chat/services/chat';
 import ChatAvatar from '../../components/chat/ChatAvatar';
 import ChatMessageContent from '../../components/chat/ChatMessageContent';
+import { toUserErrorMessage } from '@/lib/apiErrors';
+import { formatShortCode } from '@/lib/formatters';
 
 export interface ChatMessage {
   avatarUrl?: string | null;
@@ -125,7 +127,7 @@ export default function StaffTicketConversationView({
       setAttachments((current) => [...new Set([...current, ...urls])].slice(0, 5));
       notify(t('inbox.conversation.attachedToast', { count: urls.length }));
     } catch (error) {
-      notify(error instanceof Error ? error.message : t('inbox.conversation.uploadErr'));
+      notify(toUserErrorMessage(error, t('inbox.conversation.uploadErr')));
     } finally {
       setUploading(false);
       if (fileInput.current) fileInput.current.value = '';
@@ -195,7 +197,7 @@ export default function StaffTicketConversationView({
                 className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-mono text-slate-500 hover:bg-slate-200 transition-colors cursor-pointer"
               >
                 {copiedId ? <Check size={10} className="text-emerald-600" /> : <Copy size={10} />}
-                <span>#{activeTicket.id.slice(0, 8)}</span>
+                <span>{formatShortCode(activeTicket.id, 'TKT')}</span>
               </button>
             </div>
             <small className="block truncate text-[11px] text-slate-500">

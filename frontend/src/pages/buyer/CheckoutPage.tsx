@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShoppingBag, ArrowLeft, ChevronRight, Package } from 'lucide-react';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { fetchCart, clearCart, type CartItem } from '@/features/cart/services/cart';
 import { getAddresses, createAddress, type UserAddress } from '@/features/account/services/address';
 import {
@@ -120,7 +121,7 @@ export default function CheckoutPage() {
       showToast(t('commerce:checkoutExtra.addressSavedToast'));
     } catch (err) {
       showToast(
-        err instanceof Error ? err.message : t('commerce:checkoutExtra.addressSaveFailedToast'),
+        toUserErrorMessage(err, t('commerce:checkoutExtra.addressSaveFailedToast')),
         'error',
       );
     }
@@ -157,9 +158,7 @@ export default function CheckoutPage() {
       await clearCart();
     } catch (err: unknown) {
       console.error('Checkout failed:', err);
-      const msg =
-        err instanceof Error ? err.message : t('commerce:checkoutExtra.checkoutFailedToast');
-      showToast(msg);
+      showToast(toUserErrorMessage(err, t('commerce:checkoutExtra.checkoutFailedToast')), 'error');
     } finally {
       setIsSubmitting(false);
     }

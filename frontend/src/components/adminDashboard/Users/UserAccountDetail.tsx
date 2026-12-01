@@ -5,6 +5,8 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { getUserById } from '@/features/admin/services/admin';
 import type { AdminUserDetail } from '@/features/account/types/user.types';
 import { getIntlLocale } from '../../../i18n/config';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
+import { formatShortCode } from '../../../lib/formatters';
 import Popup from '../../Popup';
 import { Badge, Button } from '../shared/AdminUI';
 import ShopDetail from '../Stores/ShopDetail';
@@ -66,7 +68,7 @@ export default function UserAccountDetail({
       })
       .catch((cause) => {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : t('users.detail.loadErr'));
+          setError(toUserErrorMessage(cause, t('users.detail.loadErr')));
         }
       })
       .finally(() => {
@@ -141,7 +143,7 @@ export default function UserAccountDetail({
             </h3>
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <DetailField label={t('users.detail.idLabel')} emptyLabel={emptyValue}>
-                {user.id}
+                {formatShortCode(user.id, 'USR')}
               </DetailField>
               <DetailField label={t('users.detail.phoneLabel')} emptyLabel={emptyValue}>
                 {user.phoneNumber}

@@ -23,6 +23,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import type { AuctionViewerMode } from './types';
+import { formatShortCode } from '@/lib/formatters';
 import {
   formatAuctionImage,
   type AuctionEntity,
@@ -488,7 +489,7 @@ export const AuctionGallery: React.FC<AuctionGalleryProps> = ({
             const firstItem = currentLot || auction?.items?.[0];
             const certCode =
               firstItem?.appraisalCertificateNumber ||
-              (auction?.id ? `NX-CERT-${auction.id.slice(0, 8).toUpperCase()}` : null);
+              (auction?.id ? formatShortCode(auction.id, 'NX-CERT').replace(/^#/, '') : null);
 
             return (
               <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(6,182,212,0.15)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.15)_1px,transparent_1px)] bg-[size:24px_24px]">

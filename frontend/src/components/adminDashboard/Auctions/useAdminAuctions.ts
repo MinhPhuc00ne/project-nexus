@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuctionStatus } from '@nexus/contracts';
 import { useAuth } from '../../../contexts/AuthContext';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import {
   adminStartAuctionApi,
   adminLockConsignmentApi,
@@ -153,7 +154,7 @@ export function useAdminAuctions() {
       setLockingAuction(null);
       toast.success(t('auctions.page.lockSuccess'));
     } catch (cause: unknown) {
-      setLockError(cause instanceof Error ? cause.message : t('auctions.page.lockError'));
+      setLockError(toUserErrorMessage(cause, t('auctions.page.lockError')));
     } finally {
       setLocking(false);
     }
@@ -194,7 +195,7 @@ export function useAdminAuctions() {
         playbackMode: 'live',
       });
     } catch (cause: unknown) {
-      toast.error(cause instanceof Error ? cause.message : t('auctions.page.startError'));
+      toast.error(toUserErrorMessage(cause, t('auctions.page.startError')));
     } finally {
       setStartingId(null);
     }
@@ -223,7 +224,7 @@ export function useAdminAuctions() {
         if (active) setData(result);
       })
       .catch((cause: unknown) => {
-        if (active) setError(cause instanceof Error ? cause.message : t('auctions.page.loadError'));
+        if (active) setError(toUserErrorMessage(cause, t('auctions.page.loadError')));
       })
       .finally(() => {
         if (active) setLoading(false);

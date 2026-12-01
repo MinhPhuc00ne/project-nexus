@@ -3,6 +3,7 @@ import { ArrowLeft as ArrowLeftOutlined } from 'lucide-react';
 import { Calculator as CalculatorOutlined, MapPin as EnvironmentOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import { toUserErrorMessage, UserFacingError } from '../../lib/apiErrors';
 import { useToast } from '../../components/ToastNotification';
 import { useSellerSession } from '../../components/seller/SellerSession';
 import useProductResource from '../../components/productDetail/useProductResource';
@@ -72,10 +73,10 @@ function ShippingCalculator(): ReactElement {
     if (lock.current) return;
     invalidate();
     try {
-      if (!product) throw new Error(t('shipping.selectProductErr'));
+      if (!product) throw new UserFacingError(t('shipping.selectProductErr'));
       const qty = Number(quantity);
       if (!Number.isSafeInteger(qty) || qty < 1 || qty > 2147483647)
-        throw new Error(t('shipping.invalidQtyErr'));
+        throw new UserFacingError(t('shipping.invalidQtyErr'));
       const destLat = parseCoordinate(coords.destLat, true);
       const destLon = parseCoordinate(coords.destLon, false);
       const hasOrigin = Boolean(coords.originLat.trim() || coords.originLon.trim());
@@ -85,7 +86,7 @@ function ShippingCalculator(): ReactElement {
             originLon: parseCoordinate(coords.originLon, false),
           }
         : null;
-      if (mode === 'distance' && !origin) throw new Error(t('shipping.missingOriginErr'));
+      if (mode === 'distance' && !origin) throw new UserFacingError(t('shipping.missingOriginErr'));
       lock.current = true;
       setPending(true);
       if (mode === 'distance' && origin) {
@@ -121,7 +122,7 @@ function ShippingCalculator(): ReactElement {
       }
     } catch (cause) {
       if (active.current && token === getStoredToken()) {
-        const message = cause instanceof Error ? cause.message : t('shipping.calcFailed');
+        const message = toUserErrorMessage(cause, t('shipping.calcFailed'));
         setError(message);
         toast.error(message);
       }

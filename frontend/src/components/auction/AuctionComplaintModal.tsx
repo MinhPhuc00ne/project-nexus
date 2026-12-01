@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { X, AlertCircle, Send, Loader2 } from 'lucide-react';
 import { createAuctionComplaintApi } from '@/features/auction/services/auction.service';
 import { useToast } from '../ToastNotification/useToast';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 
 /**
  * Props for the buyer auction complaint modal.
@@ -57,7 +58,7 @@ export default function AuctionComplaintModal({
       onSuccess?.();
       onClose();
     } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : t('complaintModal.submitError'));
+      setErrorMsg(toUserErrorMessage(err, t('complaintModal.submitError')));
     } finally {
       setSubmitting(false);
     }

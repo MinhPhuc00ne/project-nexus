@@ -26,6 +26,7 @@ import { getAuctionsApi, type AuctionEntity } from '@/features/auction/services/
 import { uploadBannerImage } from '@/features/catalog/services/banners.service';
 import StaffBannerEditorDialog from './StaffBannerEditorDialog';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 
 function toLocalDateTime(value: string | null): string {
   if (!value) return '';
@@ -98,7 +99,7 @@ export default function StaffBannersPanel(): JSX.Element {
     try {
       setItems(await getStaffBanners());
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('banners.loadErr'));
+      setError(toUserErrorMessage(cause, t('banners.loadErr')));
     } finally {
       setLoading(false);
     }
@@ -120,7 +121,7 @@ export default function StaffBannersPanel(): JSX.Element {
       const response = await getStaffBannerDisableHistory({ limit: 20 });
       setHistoryItems(response.items);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('banners.loadHistoryErr'));
+      setError(toUserErrorMessage(cause, t('banners.loadHistoryErr')));
     } finally {
       setHistoryLoading(false);
     }
@@ -176,7 +177,7 @@ export default function StaffBannersPanel(): JSX.Element {
       setImageError(false);
       setUploadedFileName(file.name);
     } catch (cause) {
-      setImageUploadError(cause instanceof Error ? cause.message : t('banners.imageUploadErr'));
+      setImageUploadError(toUserErrorMessage(cause, t('banners.imageUploadErr')));
     } finally {
       setUploadingImage(false);
     }
@@ -205,7 +206,7 @@ export default function StaffBannersPanel(): JSX.Element {
       setEditingId(null);
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('banners.saveErr'));
+      setError(toUserErrorMessage(cause, t('banners.saveErr')));
     } finally {
       setSaving(false);
     }
@@ -219,7 +220,7 @@ export default function StaffBannersPanel(): JSX.Element {
       await load();
       if (showHistory) await loadHistory();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('banners.deactivateErr'));
+      setError(toUserErrorMessage(cause, t('banners.deactivateErr')));
     }
   }
 

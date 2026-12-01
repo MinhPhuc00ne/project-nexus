@@ -5,6 +5,7 @@ import { Save as SaveOutlined, User as UserOutlined } from 'lucide-react';
 import { Role } from '@nexus/contracts';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { updateMyProfile, type ProfileChanges } from '@/features/account/services/profile';
 import type { UserProfile } from '@/features/account/types/user.types';
 import AvatarPicker from './AvatarPicker';
@@ -84,7 +85,7 @@ export default function ProfileEditor({ profile }: { profile: UserProfile }) {
       await refreshProfile();
       toast.success(t('profileEditor.updateSuccess'));
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : t('profileEditor.updateFailed');
+      const message = toUserErrorMessage(cause, t('profileEditor.updateFailed'));
       setError(message);
       toast.error(message);
     } finally {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import { getIntlLocale } from '../../i18n/config';
 import {
   ShieldCheck,
@@ -147,7 +147,9 @@ export const AuctionDetailTabs: React.FC<AuctionDetailTabsProps> = ({
             const activeItem = selectedItem || auction?.items?.[0];
             const certNumber =
               activeItem?.appraisalCertificateNumber ||
-              (auction?.id ? `NX-3D-${auction.id.slice(0, 8).toUpperCase()}` : 'NX-3D-AP2025X');
+              (auction?.id
+                ? formatShortCode(auction.id, 'NX-3D').replace(/^#/, '')
+                : 'NX-3D-AP2025X');
             const appraisalAgency = activeItem?.appraisalAgency || t('tabs.defaultAgency');
 
             return (
@@ -316,7 +318,7 @@ export const AuctionDetailTabs: React.FC<AuctionDetailTabsProps> = ({
                   <tr>
                     <td className="py-2.5 font-bold text-slate-500">{t('tabs.auctionIdLabel')}</td>
                     <td className="py-2.5 font-mono text-slate-700">
-                      {auction?.id || t('tabs.updating')}
+                      {auction?.id ? formatShortCode(auction.id, 'AUC') : t('tabs.updating')}
                     </td>
                   </tr>
                   <tr>
@@ -358,10 +360,12 @@ export const AuctionDetailTabs: React.FC<AuctionDetailTabsProps> = ({
                   <tr>
                     <td className="py-2.5 font-bold text-slate-500">{t('tabs.escrowMech')}</td>
                     <td className="py-2.5 text-slate-800">
-                      <span className="font-semibold text-emerald-700">AUCTION_BID_LOCK</span>{' '}
-                      {t('tabs.escrowMechLock')}{' '}
-                      <span className="font-semibold text-blue-700">AUCTION_BID_REFUND</span>{' '}
-                      {t('tabs.escrowMechRefund')}
+                      <span className="font-semibold text-emerald-700">
+                        {t('tabs.escrowMechLock')}
+                      </span>{' '}
+                      <span className="font-semibold text-blue-700">
+                        {t('tabs.escrowMechRefund')}
+                      </span>
                     </td>
                   </tr>
                   <tr>
@@ -437,7 +441,7 @@ export const AuctionDetailTabs: React.FC<AuctionDetailTabsProps> = ({
 
                       const rawName = bid.bidder?.fullName || t('tabs.anonymousUser');
                       const displayName = isMe
-                        ? currentUser?.fullName || rawName.replace(' (Current account)', '')
+                        ? currentUser?.fullName || rawName.replace(/\s*\(Current account\)$/i, '')
                         : rawName;
 
                       return (

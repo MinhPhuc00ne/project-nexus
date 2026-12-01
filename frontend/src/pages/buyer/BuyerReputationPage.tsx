@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getIntlLocale } from '../../i18n/config';
+import { formatShortCode } from '@/lib/formatters';
 import {
   Award,
   ShieldCheck,
@@ -329,7 +330,9 @@ export default function BuyerReputationPage() {
                             <p>{log.reason}</p>
                             {log.referenceId && (
                               <p className="text-[10px] text-slate-400 font-mono mt-0.5">
-                                Ref: #{log.referenceId}
+                                {t('reputationPage.referenceCode', {
+                                  code: formatShortCode(log.referenceId, 'REF'),
+                                })}
                               </p>
                             )}
                           </td>

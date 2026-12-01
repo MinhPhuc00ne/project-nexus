@@ -24,6 +24,7 @@ import ShopReviewsSection from '../../components/shop/ShopReviewsSection';
 import { useAuth } from '../../contexts/AuthContext';
 import { openChatWithUser } from '../../components/chat/chatEvents';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 
 export const ShopDetailPage: React.FC = () => {
   const { t } = useTranslation('guest');
@@ -126,7 +127,7 @@ export const ShopDetailPage: React.FC = () => {
       toast.success(t('shop.addedToCart', { title: product.title }));
     } catch (err) {
       console.error('Add to cart failed:', err);
-      toast.error(err instanceof Error ? err.message : t('shop.addToCartFailed'));
+      toast.error(toUserErrorMessage(err, t('shop.addToCartFailed')));
     }
   };
 
@@ -168,7 +169,7 @@ export const ShopDetailPage: React.FC = () => {
               await navigator.clipboard.writeText(window.location.href);
               toast.success(t('shop.shareCopied'));
             } catch (err) {
-              toast.error(err instanceof Error ? err.message : t('shop.shareFailed'));
+              toast.error(toUserErrorMessage(err, t('shop.shareFailed')));
             }
           })();
         }}

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
 import { MapPin, RefreshCw, Save } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   getSellerPickupPoint,
   saveSellerPickupPoint,
@@ -36,7 +37,7 @@ export default function SellerPickupPointPanel(): ReactElement {
     try {
       setPoint((await getSellerPickupPoint()) ?? emptyPoint);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('shipping.pickup.loadErr'));
+      setError(toUserErrorMessage(cause, t('shipping.pickup.loadErr')));
     } finally {
       setLoading(false);
     }
@@ -55,7 +56,7 @@ export default function SellerPickupPointPanel(): ReactElement {
       setPoint(saved);
       toast.success(t('shipping.pickup.saveSuccess'));
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : t('shipping.pickup.saveErr');
+      const message = toUserErrorMessage(cause, t('shipping.pickup.saveErr'));
       setError(message);
       toast.error(message);
     } finally {

@@ -13,6 +13,7 @@ import SellerResourceState from './SellerResourceState';
 import SellerOrderActions from './SellerOrderActions';
 import { getSellerOrderLabel } from './orderPresentation';
 import { financeDate, financeMoney } from './financeFormat';
+import { formatShortCode } from '@/lib/formatters';
 
 export default function SellerLiveOrderDetail({ id }: { id: string }): ReactElement {
   const { t } = useTranslation('seller');
@@ -26,7 +27,9 @@ export default function SellerLiveOrderDetail({ id }: { id: string }): ReactElem
       {order && (
         <div className="space-y-5">
           <Panel
-            title={t('orders.orderNumber', { id: order.id.slice(0, 8) })}
+            title={t('orders.orderNumber', {
+              id: formatShortCode(order.id, 'ORD').replace(/^#/, ''),
+            })}
             action={
               <SellerButton secondary onClick={resource.retry}>
                 <ReloadOutlined />

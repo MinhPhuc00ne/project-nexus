@@ -4,6 +4,8 @@ import { RefreshCw, Search, Star, Trash2 } from 'lucide-react';
 import Popup from '../../components/Popup';
 import { Button, EmptyState, Panel } from '../../components/adminDashboard/shared/AdminUI';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '@/lib/apiErrors';
+import { formatShortCode } from '@/lib/formatters';
 import {
   deleteStaffModeratedReview,
   getStaffModeratedReviews,
@@ -63,7 +65,7 @@ export default function StaffReviewsPanel() {
         if (cancelled) return;
         setItems([]);
         setTotal(0);
-        setError(cause instanceof Error ? cause.message : t('reviews.loadError'));
+        setError(toUserErrorMessage(cause, t('reviews.loadError')));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -107,7 +109,7 @@ export default function StaffReviewsPanel() {
       setPage((current) => Math.min(current, lastPage));
       setRevision((current) => current + 1);
     } catch (cause: unknown) {
-      setDeleteError(cause instanceof Error ? cause.message : t('reviews.deleteError'));
+      setDeleteError(toUserErrorMessage(cause, t('reviews.deleteError')));
     } finally {
       setDeleting(false);
     }
@@ -189,8 +191,8 @@ export default function StaffReviewsPanel() {
                     <td className="max-w-48 p-3">
                       <span className="font-semibold text-slate-800">{review.target.name}</span>
                       <span className="mt-1 block text-slate-500">
-                        {t(review.type === 'PRODUCT' ? 'reviews.product' : 'reviews.shop')} · #
-                        {review.orderId.slice(0, 8)}
+                        {t(review.type === 'PRODUCT' ? 'reviews.product' : 'reviews.shop')} ·{' '}
+                        {formatShortCode(review.orderId, 'ORD')}
                       </span>
                     </td>
                     <td className="max-w-48 p-3">

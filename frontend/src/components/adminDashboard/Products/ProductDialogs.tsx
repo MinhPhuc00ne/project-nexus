@@ -8,6 +8,8 @@ import {
 } from '@/features/admin/services/admin';
 import type { AdminProduct, AdminProductDetail } from '@/features/admin/types/admin-product.types';
 import { getIntlLocale } from '../../../i18n/config';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
+import { formatShortCode } from '../../../lib/formatters';
 import Popup from '../../Popup';
 import { Button } from '../shared/AdminUI';
 import { DetailFields } from '../shared/CommerceUI';
@@ -39,7 +41,7 @@ export function ProductDetailDialog({
       })
       .catch((cause) => {
         if (!controller.signal.aborted)
-          setError(cause instanceof Error ? cause.message : t('products.detail.loadErr'));
+          setError(toUserErrorMessage(cause, t('products.detail.loadErr')));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -90,7 +92,7 @@ export function ProductDetailDialog({
           )}
           <DetailFields
             fields={[
-              [t('products.detail.fields.id'), detail.id],
+              [t('products.detail.fields.id'), formatShortCode(detail.id, 'PRD')],
               [t('products.detail.fields.title'), detail.title],
               [t('products.detail.fields.seller'), detail.seller.fullName],
               [t('products.detail.fields.sellerEmail'), detail.seller.email],
@@ -227,7 +229,7 @@ export function ProductActionDialog({
             });
       onSuccess(result.message);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('products.actionDialog.updateErr'));
+      setError(toUserErrorMessage(cause, t('products.actionDialog.updateErr')));
     } finally {
       inFlight.current = false;
       setPending(false);

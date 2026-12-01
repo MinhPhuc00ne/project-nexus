@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ImagePlus, X } from 'lucide-react';
 import { apiRequest } from '../../../services/api';
+import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
 import {
   adminCreateAuctionApi,
   adminUpdateAuctionApi,
@@ -105,12 +106,13 @@ export default function CreateAuctionDialog({
         isFormData: true,
         requireAuth: true,
       });
-      if (!result?.url) throw new Error(t('auctions.create.errImageUrl'));
+      if (!result?.url) throw new UserFacingError(t('auctions.create.errImageUrl'));
       return result.url;
     } catch (cause) {
-      throw new Error(
-        cause instanceof Error
-          ? t('auctions.create.errUploadWithDetail', { message: cause.message })
+      const detail = toUserErrorMessage(cause, '');
+      throw new UserFacingError(
+        detail
+          ? t('auctions.create.errUploadWithDetail', { message: detail })
           : t('auctions.create.errUpload'),
       );
     }
@@ -147,7 +149,7 @@ export default function CreateAuctionDialog({
       await promoteAuctionBanner(saved);
       return '';
     } catch (cause) {
-      return cause instanceof Error ? cause.message : t('management.promoteError');
+      return toUserErrorMessage(cause, t('management.promoteError'));
     }
   }
 
@@ -179,8 +181,7 @@ export default function CreateAuctionDialog({
         });
       onCreated(saved);
     } catch (cause) {
-      if (currentSession())
-        setError(cause instanceof Error ? cause.message : t('management.saveAuctionError'));
+      if (currentSession()) setError(toUserErrorMessage(cause, t('management.saveAuctionError')));
     } finally {
       lock.current = false;
       if (active.current) setSaving(false);

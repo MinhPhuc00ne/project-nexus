@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Star, CheckCircle2, AlertCircle, Loader2, Store, Package } from 'lucide-react';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import Popup from '../Popup';
 import {
   getProductReviewsApi,
@@ -215,7 +216,7 @@ export default function OrderReviewModal({
       toast.success(t('orders.reviewModal.reviewUpdatedToast'));
       if (onSuccess) onSuccess();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : t('orders.reviewModal.submitFailed');
+      const msg = toUserErrorMessage(err, t('orders.reviewModal.submitFailed'));
       setError(msg);
       toast.error(msg);
     } finally {
@@ -238,7 +239,9 @@ export default function OrderReviewModal({
         <div className="flex items-center gap-2 text-base font-bold text-slate-900">
           <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
           <span>
-            {t('orders.reviewModal.title', { code: order.orderNumber || order.id?.slice(0, 8) })}
+            {t('orders.reviewModal.title', {
+              code: order.orderNumber || formatShortCode(order.id, 'ORD').replace(/^#/, ''),
+            })}
           </span>
         </div>
       }

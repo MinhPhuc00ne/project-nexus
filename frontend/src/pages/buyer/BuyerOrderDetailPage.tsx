@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import { getIntlLocale } from '../../i18n/config';
 import {
   Package,
@@ -27,6 +27,7 @@ import OrderAddressCard from '../../components/orders/OrderAddressCard';
 import OrderItemsSummary from '../../components/orders/OrderItemsSummary';
 import OrderReviewModal from '../../components/orders/OrderReviewModal';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 
 const statusMap = {
   PENDING_PAYMENT: {
@@ -111,8 +112,7 @@ export default function BuyerOrderDetailPage() {
       const data = await getBuyerOrderDetailApi(id);
       setOrder(data);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : t('orderDetailPage.loadError');
-      setError(msg);
+      setError(toUserErrorMessage(err, t('orderDetailPage.loadError')));
     } finally {
       setLoading(false);
     }
@@ -131,7 +131,7 @@ export default function BuyerOrderDetailPage() {
         window.open(paymentInfo.checkoutUrl, '_blank');
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('orderDetailPage.paymentLinkError'));
+      toast.error(toUserErrorMessage(err, t('orderDetailPage.paymentLinkError')));
     } finally {
       setIsPaying(false);
     }
@@ -149,7 +149,7 @@ export default function BuyerOrderDetailPage() {
       await fetchOrderDetail();
     } catch (err: unknown) {
       console.error('Failed to confirm delivery:', err);
-      toast.error(err instanceof Error ? err.message : t('orderDetailPage.confirmDeliveryError'));
+      toast.error(toUserErrorMessage(err, t('orderDetailPage.confirmDeliveryError')));
     } finally {
       setIsConfirming(false);
     }
@@ -203,7 +203,9 @@ export default function BuyerOrderDetailPage() {
           </Link>
           <h1 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
             <span>
-              {t('orderDetailPage.title', { number: order.orderNumber || order.id?.slice(0, 8) })}
+              {t('orderDetailPage.title', {
+                number: order.orderNumber || formatShortCode(order.id, 'ORD').replace(/^#/, ''),
+              })}
             </span>
             <span
               className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${statusConfig.color} ${statusConfig.bg} ${statusConfig.border}`}

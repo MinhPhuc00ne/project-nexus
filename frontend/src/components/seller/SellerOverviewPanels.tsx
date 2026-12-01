@@ -20,6 +20,7 @@ import {
 import { useSellerSession } from './SellerSession';
 import { useSellerWorkspace } from './SellerWorkspace';
 import { Badge, EmptyState, Panel, SellerLink, StatCard, exportCsv } from './SellerUI';
+import { formatShortCode } from '@/lib/formatters';
 import { money } from './sellerData';
 import {
   isLiveAuction,
@@ -109,7 +110,7 @@ export function StoreIdentity() {
 export function SellerStats() {
   const { t } = useTranslation('seller');
   const user = useSellerSession();
-  const { overview, liveAuctions, isLoading } = useSellerOverview();
+  const { overview, liveAuctions, liveAuctionBids, isLoading } = useSellerOverview();
   // A dash while the figures are being read, and when they could not be: a
   // zero would claim the shop has sold nothing, which is a different thing.
   const unknown = isLoading || !overview;
@@ -157,7 +158,7 @@ export function SellerStats() {
         icon={<TruckOutlined className="text-[20px]" aria-hidden="true" />}
         detail={
           metrics && metrics.pendingOrdersCount > 0
-            ? t('dashboard.stats.pendingOrdersDetail')
+            ? t('dashboard.stats.pendingOrdersDetail', { count: metrics.pendingOrdersCount })
             : t('dashboard.stats.noOrdersData')
         }
         note={
@@ -178,7 +179,7 @@ export function SellerStats() {
                 className="w-1.5 h-1.5 inline-block rounded-full bg-[#14b58a] shrink-0"
                 data-seller="dot"
               />{' '}
-              {t('dashboard.stats.liveAuctionsDetail')}
+              {t('dashboard.stats.liveAuctionsDetail', { count: liveAuctionBids ?? 0 })}
             </span>
           ) : (
             t('dashboard.stats.noAuctionsData')
@@ -444,7 +445,7 @@ export function OrdersPreview() {
               <div>
                 <strong>{order.items[0]?.title ?? t('dashboard.ordersPreview.untitled')}</strong>
                 <small>
-                  #{order.id.slice(0, 8).toUpperCase()} · {order.buyer.fullName}
+                  {formatShortCode(order.id, 'ORD')} · {order.buyer.fullName}
                 </small>
               </div>
               <div

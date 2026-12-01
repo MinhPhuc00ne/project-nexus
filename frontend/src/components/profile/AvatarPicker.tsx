@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Upload as UploadOutlined } from 'lucide-react';
 import { User as UserOutlined } from 'lucide-react';
 import { validateAvatarFile } from '@/features/account/services/profile';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 
 interface AvatarPickerProps {
   savedUrl: string;
@@ -58,11 +59,7 @@ export default function AvatarPicker({ savedUrl, file, onChange }: AvatarPickerP
                   setError('');
                   onChange(selected);
                 } catch (cause) {
-                  setError(
-                    cause instanceof Error
-                      ? cause.message
-                      : t('profileEditor.avatarPicker.invalidImage'),
-                  );
+                  setError(toUserErrorMessage(cause, t('profileEditor.avatarPicker.invalidImage')));
                 }
               }}
             />

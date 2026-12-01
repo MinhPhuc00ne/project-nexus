@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { useSellerSession } from '../../components/seller/SellerSession';
 import SellerReviewReplyThread from '../../components/seller/SellerReviewReplyThread';
 import { EmptyState, PageHeading, Panel } from '../../components/seller/SellerUI';
@@ -57,7 +58,7 @@ export default function SellerReviewsPage() {
         if (!active) return;
         if (productResult.status === 'rejected' && shopResult.status === 'rejected') {
           const firstErr = productResult.reason;
-          setError(firstErr instanceof Error ? firstErr.message : t('reviews.loadFailed'));
+          setError(toUserErrorMessage(firstErr, t('reviews.loadFailed')));
           return;
         }
 

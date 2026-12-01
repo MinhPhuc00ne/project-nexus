@@ -5,6 +5,7 @@ import { Heart, ShoppingCart, Trash2, Search, Tag, ShoppingBag } from 'lucide-re
 import { addToCart } from '@/features/cart/services/cart';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import {
   getBuyerWishlist,
   removeBuyerWishlistItem,
@@ -30,7 +31,7 @@ export default function BuyerWishlistPage() {
       .catch((error: unknown) => {
         if (cancelled) return;
         console.error('Unable to load the wishlist:', error);
-        toast.error(error instanceof Error ? error.message : t('wishlist.loadFailed'));
+        toast.error(toUserErrorMessage(error, t('wishlist.loadFailed')));
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -47,7 +48,7 @@ export default function BuyerWishlistPage() {
       toast.success(t('wishlist.removedToast'));
     } catch (error) {
       console.error('Unable to remove the wishlist item:', error);
-      toast.error(error instanceof Error ? error.message : t('wishlist.removeFailed'));
+      toast.error(toUserErrorMessage(error, t('wishlist.removeFailed')));
     }
   };
 
@@ -73,7 +74,7 @@ export default function BuyerWishlistPage() {
       toast.success(t('wishlist.addedToCartToast', { name: item.name.slice(0, 40) }));
     } catch (error) {
       console.error('Unable to add wishlist item to cart:', error);
-      toast.error(error instanceof Error ? error.message : t('wishlist.addToCartFailed'));
+      toast.error(toUserErrorMessage(error, t('wishlist.addToCartFailed')));
     }
   };
 
@@ -91,11 +92,7 @@ export default function BuyerWishlistPage() {
     if (addedCount > 0) toast.success(t('wishlist.addedAllToCartToast'));
     if (failedResult) {
       console.error('Unable to add all wishlist items to cart:', failedResult.reason);
-      toast.error(
-        failedResult.reason instanceof Error
-          ? failedResult.reason.message
-          : t('wishlist.addToCartFailed'),
-      );
+      toast.error(toUserErrorMessage(failedResult.reason, t('wishlist.addToCartFailed')));
     }
   };
 

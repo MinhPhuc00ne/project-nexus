@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import ChatAvatar from '../../components/chat/ChatAvatar';
+import { formatShortCode } from '@/lib/formatters';
 import { Gavel, Inbox, Search, ShieldCheck, Truck, X } from 'lucide-react';
 import type { SupportTicket, TicketStatus } from './StaffTicketConversationView';
 
@@ -176,8 +177,8 @@ export default function StaffTicketQueueSidebar({
                       </small>
                     </div>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="font-mono text-[9.5px] text-slate-400" title={ticket.id}>
-                        #{ticket.id.slice(0, 8)}
+                      <span className="font-mono text-[9.5px] text-slate-400">
+                        {formatShortCode(ticket.id, 'TKT')}
                       </span>
                       <span
                         className={`rounded px-1.5 py-0.2 text-[8.5px] font-bold ${

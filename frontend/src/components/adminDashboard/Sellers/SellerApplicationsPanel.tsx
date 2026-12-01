@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import Popup from '../../Popup';
 import { useToast } from '../../ToastNotification';
 import { getIntlLocale } from '../../../i18n/config';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
+import { formatShortCode } from '../../../lib/formatters';
 import { API_BASE_URL } from '../../../services/api';
 import {
   approveSellerRequest,
@@ -83,7 +85,7 @@ export default function SellerApplicationsPanel({
       if (current === detailRevision.current) setDetail(request);
     } catch (cause) {
       if (current === detailRevision.current)
-        setDetailError(cause instanceof Error ? cause.message : t('sellers.loadDetailErr'));
+        setDetailError(toUserErrorMessage(cause, t('sellers.loadDetailErr')));
     } finally {
       if (current === detailRevision.current) setDetailLoading(false);
     }
@@ -113,7 +115,7 @@ export default function SellerApplicationsPanel({
       setDetailOpen(false);
     } catch (cause) {
       if (active.current) {
-        const message = cause instanceof Error ? cause.message : t('sellers.processErr');
+        const message = toUserErrorMessage(cause, t('sellers.processErr'));
         setActionError(message);
         toast.error(message);
       }
@@ -187,7 +189,10 @@ export default function SellerApplicationsPanel({
                     <h3 className="break-words text-sm font-bold">{request.storeName}</h3>
                     <p className="mt-1 break-words text-xs text-slate-600">
                       {t('sellers.applicant', {
-                        name: request.user?.fullName || request.user?.email || request.userId,
+                        name:
+                          request.user?.fullName ||
+                          request.user?.email ||
+                          formatShortCode(request.userId, 'USR'),
                       })}
                     </p>
                     <p className="mt-1 break-all text-xs text-slate-500">{request.user?.email}</p>
@@ -301,7 +306,10 @@ export default function SellerApplicationsPanel({
               <h3 className="font-bold">{detail.storeName}</h3>
               <dl className="grid gap-3 break-words sm:grid-cols-2">
                 {[
-                  [t('sellers.fields.applicant'), detail.user?.fullName || detail.userId],
+                  [
+                    t('sellers.fields.applicant'),
+                    detail.user?.fullName || formatShortCode(detail.userId, 'USR'),
+                  ],
                   [t('sellers.fields.accountEmail'), detail.user?.email],
                   [t('sellers.fields.phone'), detail.phone],
                   [t('sellers.fields.businessEmail'), detail.businessEmail],

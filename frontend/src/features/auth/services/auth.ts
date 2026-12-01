@@ -165,10 +165,11 @@ async function post<T>(path: string, body: object): Promise<T> {
   try {
     const payload = await request<T>({ url: `/auth/${path}`, method: 'POST', data: body });
     if (payload === undefined || payload === null) {
-      throw new Error(
+      throw new ApiRequestError(
         i18n.t('errors:services.unexpectedEmptyResponse', {
           defaultValue: 'Unexpected empty response from server.',
         }),
+        0,
       );
     }
     return payload;
@@ -177,7 +178,7 @@ async function post<T>(path: string, body: object): Promise<T> {
       if (needsFieldErrors && error.status > 0) {
         throw new RegistrationError(error.messages, error.status);
       }
-      throw new Error(error.message);
+      throw error;
     }
     throw error;
   }
@@ -195,9 +196,7 @@ export function verifyEmail(email: string, code: string): Promise<AuthMessage> {
   return post('verify-email', { email, code });
 }
 
-export function forgotPassword(
-  email: string,
-): Promise<{ message: string; email: string; devOtpCode?: string }> {
+export function forgotPassword(email: string): Promise<{ message: string; email: string }> {
   return post('forgot-password', { email });
 }
 
@@ -212,7 +211,7 @@ export function resetPassword(
 export function refreshToken(): Promise<{ accessToken: string; refreshToken: string }> {
   const currentRefreshToken = getStoredRefreshToken();
   if (!currentRefreshToken) {
-    throw new Error(i18n.t('errors:services.missingRefreshToken'));
+    throw new ApiRequestError(i18n.t('errors:services.missingRefreshToken'), 401);
   }
   return post('refresh', { refreshToken: currentRefreshToken });
 }

@@ -12,6 +12,7 @@ import {
 } from '@/features/auth/services/authNotice';
 import { ROUTES } from '../../routes/paths';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import ForgotPasswordModal from './ForgotPasswordModal';
 import AuthHeroSection from './AuthHeroSection';
 import { ArrowLeft, Lock, Eye, EyeOff, Gift, Shield, User } from 'lucide-react';
@@ -111,7 +112,7 @@ const Login: React.FC = () => {
       navigate(target, { replace: true });
     } catch (error: unknown) {
       setFailed(true);
-      const msg = error instanceof Error ? error.message : t('login.failedDefault');
+      const msg = toUserErrorMessage(error, t('login.failedDefault'));
       setFeedback(msg);
       toast.error(msg);
     } finally {
@@ -167,7 +168,9 @@ const Login: React.FC = () => {
                     />
                   </div>
                   {errors.email && (
-                    <p className="mt-1 text-xs text-rose-600">{errors.email.message}</p>
+                    <p className="mt-1 text-xs text-rose-600">
+                      {t('login.validation.emailInvalid')}
+                    </p>
                   )}
                 </div>
 
@@ -214,7 +217,12 @@ const Login: React.FC = () => {
                     </button>
                   </div>
                   {errors.password && (
-                    <p className="mt-1 text-xs text-rose-600">{errors.password.message}</p>
+                    <p className="mt-1 text-xs text-rose-600">
+                      {errors.password.type === 'too_small' &&
+                      (getValues('password') ?? '').trim().length > 0
+                        ? t('login.validation.passwordMin')
+                        : t('login.validation.passwordRequired')}
+                    </p>
                   )}
                 </div>
 

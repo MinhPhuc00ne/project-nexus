@@ -8,6 +8,7 @@ import { listAdminOrders } from '@/features/admin/services/admin';
 import type { AdminOrder, AdminOrderPage } from '@/features/admin/types/admin-order.types';
 import type { SellerOrderStatus } from '@/features/orders/types/order.types';
 import { ORDER_STATUS_KEYS, money, date, message, OrderBadge } from './orderPresentation';
+import { formatShortCode } from '../../../lib/formatters';
 import OrderDetail from './OrderDetail';
 import CancelOrder from './CancelOrder';
 
@@ -152,7 +153,9 @@ export default function OrderManagement() {
                       {result.items.map((row) => (
                         <tr key={row.id} className="align-top hover:bg-slate-50/70">
                           <td className="p-3 leading-5">
-                            <p className="max-w-56 break-all font-semibold">{row.id}</p>
+                            <p className="max-w-56 break-all font-semibold">
+                              {formatShortCode(row.id, 'ORD')}
+                            </p>
                             <p>{t('orders.itemLines', { count: row._count.items })}</p>
                             <span className="text-slate-400">{date(row.createdAt)}</span>
                           </td>

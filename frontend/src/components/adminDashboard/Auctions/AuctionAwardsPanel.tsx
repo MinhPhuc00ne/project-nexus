@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { getIntlLocale } from '../../../i18n/config';
-import { formatCurrency } from '../../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../../i18n/formatters';
 import {
   confirmAdminAuctionAwardApi,
   listAdminAuctionAwardsApi,
@@ -221,7 +221,7 @@ export default function AuctionAwardsPanel({
                 <p className="text-xs">
                   {t('auctions.awardsPanel.orderLabel')}{' '}
                   <Link to="/admin/orders" className="break-all text-blue-600 underline">
-                    {award.order.id}
+                    {formatShortCode(award.order.id, 'ORD')}
                   </Link>{' '}
                   · {award.order.status}
                 </p>

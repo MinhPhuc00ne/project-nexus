@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import {
   getNotifications,
   getNotificationPreferences,
@@ -75,7 +76,7 @@ export const BuyerNotificationsPage: React.FC = () => {
       }
     } catch (err) {
       console.warn('Failed to fetch notifications:', err);
-      toast.error(err instanceof Error ? err.message : t('notificationsPage.loadFailed'));
+      toast.error(toUserErrorMessage(err, t('notificationsPage.loadFailed')));
     } finally {
       setLoading(false);
     }
@@ -90,7 +91,7 @@ export const BuyerNotificationsPage: React.FC = () => {
       }
     } catch (err) {
       console.warn('Failed to load preferences:', err);
-      toast.error(err instanceof Error ? err.message : t('notificationsPage.prefsLoadFailed'));
+      toast.error(toUserErrorMessage(err, t('notificationsPage.prefsLoadFailed')));
     } finally {
       setLoadingPrefs(false);
     }
@@ -115,7 +116,7 @@ export const BuyerNotificationsPage: React.FC = () => {
       setUnreadCount((prev) => Math.max(0, prev - 1));
     } catch (err) {
       console.warn('Failed to mark as read:', err);
-      toast.error(err instanceof Error ? err.message : t('notificationsPage.markOneFailed'));
+      toast.error(toUserErrorMessage(err, t('notificationsPage.markOneFailed')));
     }
   };
 
@@ -148,7 +149,7 @@ export const BuyerNotificationsPage: React.FC = () => {
       toast.success(t('notificationsPage.markedAllToast'));
     } catch (err) {
       console.warn('Failed to mark all as read:', err);
-      toast.error(err instanceof Error ? err.message : t('notificationsPage.markAllFailed'));
+      toast.error(toUserErrorMessage(err, t('notificationsPage.markAllFailed')));
     }
   };
 
@@ -164,7 +165,7 @@ export const BuyerNotificationsPage: React.FC = () => {
       const res = await saveNotificationPreferences(preferences);
       toast.success(res.message || t('notificationsPage.prefsSavedToast'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('notificationsPage.prefsSaveError'));
+      toast.error(toUserErrorMessage(err, t('notificationsPage.prefsSaveError')));
     } finally {
       setSavingPrefs(false);
     }

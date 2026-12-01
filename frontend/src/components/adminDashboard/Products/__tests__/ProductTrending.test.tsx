@@ -183,7 +183,10 @@ describe('admin product Trending moderation', () => {
     fireEvent.change(screen.getByLabelText(trendingFilterLabel), {
       target: { value: 'trending' },
     });
-    expect(await screen.findByText('Trending unavailable')).toBeInTheDocument();
+    expect(
+      await screen.findByText(i18n.t('products.trending.loadError', { ns: 'admin' })),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Trending unavailable')).not.toBeInTheDocument();
     expect(screen.queryByText(normalTitle)).not.toBeInTheDocument();
   });
 
@@ -193,7 +196,7 @@ describe('admin product Trending moderation', () => {
       screen.queryByRole('button', { name: 'Quản lý tag Xu hướng của sản phẩm Product normal' }),
     ).not.toBeInTheDocument();
     expect(within(dialog).getByText('Đã bán 42 sản phẩm')).toBeInTheDocument();
-    fireEvent.change(within(dialog).getByLabelText('Lý do gỡ tag (không bắt buộc)'), {
+    fireEvent.change(within(dialog).getByLabelText('Lý do gỡ nhãn, không bắt buộc'), {
       target: { value: 'Không đạt chuẩn' },
     });
     vi.mocked(removeAdminProductFromTrending).mockResolvedValue({
@@ -216,13 +219,16 @@ describe('admin product Trending moderation', () => {
 
   it('keeps the dialog, reason and tag when removal fails', async () => {
     const dialog = await openTrendingDialog();
-    const reason = within(dialog).getByLabelText('Lý do gỡ tag (không bắt buộc)');
+    const reason = within(dialog).getByLabelText('Lý do gỡ nhãn, không bắt buộc');
     fireEvent.change(reason, { target: { value: 'Chất lượng kém' } });
     vi.mocked(removeAdminProductFromTrending).mockRejectedValue(new Error('Request failed'));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Gỡ tag Xu hướng' }));
     await waitFor(() =>
-      expect(within(dialog).getByRole('alert')).toHaveTextContent('Request failed'),
+      expect(within(dialog).getByRole('alert')).toHaveTextContent(
+        i18n.t('products.trending.removeError', { ns: 'admin' }),
+      ),
     );
+    expect(within(dialog).queryByText('Request failed')).not.toBeInTheDocument();
     expect(reason).toHaveValue('Chất lượng kém');
     expect(screen.getByRole('button', { name: trendingAria })).toBeInTheDocument();
     expect(listAdminTrendingProducts).toHaveBeenCalledTimes(1);
@@ -264,7 +270,7 @@ describe('admin product Trending moderation', () => {
       await i18n.changeLanguage('en');
     });
     const dialog = screen.getByRole('dialog', { name: 'Manage Trending tag' });
-    expect(within(dialog).getByLabelText('Reason for removing the tag (optional)')).toHaveAttribute(
+    expect(within(dialog).getByLabelText('Optional reason for removing the tag')).toHaveAttribute(
       'maxLength',
       '500',
     );
