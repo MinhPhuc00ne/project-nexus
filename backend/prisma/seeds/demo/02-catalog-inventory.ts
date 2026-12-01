@@ -1,16 +1,16 @@
 /**
- * Demo catalogue: categories, products, images, options and stock.
- *
- * Some products carry a live sale window so the home page's flash sale section
- * has real discounted products to show instead of the invented percentages it
- * used to display.
+ * Demo catalogue: 8 root categories, 16 child categories, 72 multi-category products,
+ * Cloudinary images, product options, and warehouse stock ledgers.
  */
 import { PrismaClient, ProductStatus } from '@prisma/client';
+import { SEED_CATEGORIES, SEED_PRODUCTS, type SeedProductSpec } from './catalog-data';
+import { getManifestAssetUrl } from './cloudinary-manifest';
 import { DemoClock, SeededRandom } from './random';
 import type { DemoPeople } from './01-users-shops';
 
 export interface DemoProduct {
   id: string;
+  slug: string;
   sellerId: string;
   title: string;
   basePrice: number;
@@ -23,104 +23,74 @@ export interface DemoCatalog {
   products: DemoProduct[];
 }
 
-interface CategorySpec {
-  name: string;
-  slug: string;
-  children: Array<{ name: string; slug: string }>;
+interface SaleSchedule {
+  salePrice: number | null;
+  saleStartsAt: Date | null;
+  saleEndsAt: Date | null;
+  createdAt: Date;
 }
 
-const CATEGORIES: CategorySpec[] = [
-  {
-    name: 'Đồ gỗ & Nội thất cổ',
-    slug: 'do-go-noi-that-co',
-    children: [
-      { name: 'Tủ chè, sập gụ', slug: 'tu-che-sap-gu' },
-      { name: 'Hoành phi, câu đối', slug: 'hoanh-phi-cau-doi' },
-    ],
-  },
-  {
-    name: 'Gốm sứ & Thuỷ tinh',
-    slug: 'gom-su-thuy-tinh',
-    children: [
-      { name: 'Gốm Chu Đậu', slug: 'gom-chu-dau' },
-      { name: 'Sứ Bát Tràng', slug: 'su-bat-trang' },
-    ],
-  },
-  {
-    name: 'Tiền cổ & Tem',
-    slug: 'tien-co-tem',
-    children: [
-      { name: 'Tiền giấy Đông Dương', slug: 'tien-giay-dong-duong' },
-      { name: 'Tem thư trước 1975', slug: 'tem-thu-truoc-1975' },
-    ],
-  },
-  {
-    name: 'Đồng hồ & Máy ảnh',
-    slug: 'dong-ho-may-anh',
-    children: [
-      { name: 'Đồng hồ cơ', slug: 'dong-ho-co' },
-      { name: 'Máy ảnh phim', slug: 'may-anh-phim' },
-    ],
-  },
-  {
-    name: 'Tranh & Thư pháp',
-    slug: 'tranh-thu-phap',
-    children: [
-      { name: 'Tranh sơn mài', slug: 'tranh-son-mai' },
-      { name: 'Thư pháp Hán Nôm', slug: 'thu-phap-han-nom' },
-    ],
-  },
-];
+function buildRandomSaleWindow(
+  basePrice: number,
+  clock: DemoClock,
+  random: SeededRandom,
+): SaleSchedule {
+  const onSaleNow = random.chance(0.28);
+  const scheduled = !onSaleNow && random.chance(0.15);
+  const rawSale =
+    onSaleNow || scheduled
+      ? Math.round((basePrice * (0.65 + random.next() * 0.2)) / 1000) * 1000
+      : null;
+  const validSale = rawSale && rawSale >= 1000 && rawSale < basePrice ? rawSale : null;
 
-/** Product names per leaf category slug, so a listing reads like a real shop. */
-const PRODUCT_NAMES: Record<string, string[]> = {
-  'tu-che-sap-gu': [
-    'Tủ chè gỗ gụ chạm tứ quý đầu thế kỷ 20',
-    'Sập gụ chân quỳ nguyên bản Bắc Bộ',
-    'Trường kỷ gỗ trắc khảm trai',
-  ],
-  'hoanh-phi-cau-doi': ['Hoành phi sơn thếp vàng "Đức Lưu Quang"', 'Đôi câu đối gỗ mít chạm triện'],
-  'gom-chu-dau': [
-    'Bình gốm Chu Đậu hoa lam vẽ sen',
-    'Ấm gốm Chu Đậu men ngọc phục chế',
-    'Đĩa gốm Chu Đậu vẽ cá chép',
-  ],
-  'su-bat-trang': [
-    'Lọ sứ Bát Tràng men rạn cổ',
-    'Bộ ấm chén sứ Bát Tràng vẽ tay',
-    'Choé sứ Bát Tràng men lam',
-  ],
-  'tien-giay-dong-duong': [
-    'Tờ 1 đồng Đông Dương 1921 còn nguyên',
-    'Bộ 5 tờ tiền Đông Dương thập niên 1930',
-  ],
-  'tem-thu-truoc-1975': ['Bộ tem Việt Nam Cộng hoà 1968', 'Tem thư Bắc Việt 1954 còn keo'],
-  'dong-ho-co': [
-    'Đồng hồ Poljot 17 Jewels Liên Xô',
-    'Đồng hồ Seiko 5 Automatic thập niên 70',
-    'Đồng hồ treo tường Odo 36 gông',
-  ],
-  'may-anh-phim': ['Máy ảnh Zenit-E kèm ống Helios 44-2', 'Canon AE-1 Program còn hoạt động tốt'],
-  'tranh-son-mai': ['Tranh sơn mài "Thiếu nữ bên hoa sen"', 'Tranh sơn mài phong cảnh Hồ Tây'],
-  'thu-phap-han-nom': ['Thư pháp "Tâm An" trên giấy dó', 'Thư pháp Hán Nôm khắc gỗ lưu niên'],
-};
+  let saleStartsAt: Date | null = null;
+  let saleEndsAt: Date | null = null;
+  if (validSale !== null) {
+    saleStartsAt = onSaleNow
+      ? clock.hoursAgo(random.int(2, 48))
+      : clock.hoursFromNow(random.int(6, 72));
+    saleEndsAt = onSaleNow
+      ? clock.hoursFromNow(random.int(6, 96))
+      : clock.daysFromNow(random.int(5, 14));
+  }
 
-const CONDITIONS = [
-  'Nguyên bản, chưa qua phục chế.',
-  'Đã vệ sinh nhẹ, giữ nguyên lớp men gốc.',
-  'Có vết thời gian tự nhiên, không nứt vỡ.',
-  'Phục chế một phần, có ảnh trước và sau.',
-];
+  return {
+    salePrice: validSale,
+    saleStartsAt,
+    saleEndsAt,
+    createdAt: clock.daysAgo(random.int(2, 120)),
+  };
+}
 
-/**
- * Creates the demo catalogue and stocks it.
- *
- * @param prisma - A connected client.
- * @param clock - The run's clock.
- * @param random - The run's generator.
- * @param people - The sellers that own the products and the warehouse to stock.
- * @returns The catalogue other modules order from.
- */
+function buildSaleSchedule(
+  spec: SeedProductSpec,
+  heroIndex: number,
+  clock: DemoClock,
+  random: SeededRandom,
+): SaleSchedule {
+  if (!spec.isFlashSaleHero) {
+    return buildRandomSaleWindow(spec.basePrice, clock, random);
+  }
+  const rawSale = Math.round((spec.basePrice * (0.72 + random.next() * 0.1)) / 1000) * 1000;
+  const validSale = rawSale >= 1000 && rawSale < spec.basePrice ? rawSale : null;
+  return {
+    salePrice: validSale,
+    saleStartsAt: validSale ? clock.hoursAgo(6) : null,
+    saleEndsAt: validSale ? clock.daysFromNow(3) : null,
+    createdAt: clock.hoursAgo(2 + heroIndex * 3),
+  };
+}
+
+function buildDescription(spec: SeedProductSpec): string {
+  return [
+    spec.title,
+    spec.subtitle,
+    `Tình trạng: ${spec.condition}`,
+    `Xuất xứ: ${spec.origin}.`,
+    'Cam kết kiểm định chất lượng và hoàn tiền nếu sản phẩm không đúng mô tả.',
+  ].join('\n');
+}
+
 export async function seedCatalogAndInventory(
   prisma: PrismaClient,
   clock: DemoClock,
@@ -128,10 +98,9 @@ export async function seedCatalogAndInventory(
   people: DemoPeople,
 ): Promise<DemoCatalog> {
   const categories: DemoCatalog['categories'] = [];
-  const leafSlugs: string[] = [];
   const leafIds = new Map<string, string>();
 
-  for (const spec of CATEGORIES) {
+  for (const spec of SEED_CATEGORIES) {
     const parent = await prisma.category.create({
       data: { name: spec.name, slug: spec.slug, level: 1 },
       select: { id: true, name: true, slug: true },
@@ -144,116 +113,97 @@ export async function seedCatalogAndInventory(
         select: { id: true, name: true, slug: true },
       });
       categories.push(leaf);
-      leafSlugs.push(child.slug);
       leafIds.set(child.slug, leaf.id);
     }
   }
 
-  const products: DemoProduct[] = [];
-
-  for (const slug of leafSlugs) {
-    const names = PRODUCT_NAMES[slug] ?? [];
-    for (const [index, title] of names.entries()) {
-      const seller = people.sellers[(products.length + index) % people.sellers.length];
-      const basePrice = random.money(450_000, 48_000_000, 50_000);
-
-      // Roughly a third of the catalogue is on sale right now, and a few sales
-      // are scheduled to start later so the admin can see an upcoming one.
-      const onSaleNow = random.chance(0.34);
-      const scheduled = !onSaleNow && random.chance(0.15);
-      const salePrice =
-        onSaleNow || scheduled
-          ? Math.round((basePrice * (0.6 + random.next() * 0.25)) / 1000) * 1000
-          : null;
-      const saleStartsAt = onSaleNow
-        ? clock.hoursAgo(random.int(2, 48))
-        : scheduled
-          ? clock.hoursFromNow(random.int(6, 72))
-          : null;
-      const saleEndsAt = onSaleNow
-        ? clock.hoursFromNow(random.int(6, 96))
-        : scheduled
-          ? clock.daysFromNow(random.int(5, 14))
-          : null;
-
-      const createdAt = clock.daysAgo(random.int(1, 120));
-      const product = await prisma.product.create({
-        data: {
-          sellerId: seller.id,
-          categoryId: leafIds.get(slug)!,
-          title,
-          description: [
-            title,
-            '',
-            `Tình trạng: ${random.pick(CONDITIONS)}`,
-            `Xuất xứ: ${random.pick(['Bắc Bộ', 'Trung Bộ', 'Nam Bộ', 'Nhập khẩu trước 1975'])}.`,
-            'Cam kết hoàn tiền nếu hiện vật không đúng mô tả.',
-          ].join('\n'),
-          basePrice,
-          // A sale price must stay under the base price and at or above 1000, or
-          // the products_sale_price_check constraint rejects the row.
-          salePrice: salePrice && salePrice >= 1000 && salePrice < basePrice ? salePrice : null,
-          saleStartsAt,
-          saleEndsAt,
-          weightGrams: random.int(200, 8000),
-          lengthCm: random.int(10, 80),
-          widthCm: random.int(10, 60),
-          heightCm: random.int(5, 50),
-          status: ProductStatus.ACTIVE,
-          createdAt,
-          updatedAt: createdAt,
-          images: {
-            create: Array.from({ length: random.int(2, 4) }, (_, imageIndex) => ({
-              imageUrl: `https://picsum.photos/seed/${encodeURIComponent(`${slug}-${index}-${imageIndex}`)}/800/600`,
-              isThumbnail: imageIndex === 0,
-              sortOrder: imageIndex,
-            })),
-          },
-          options: random.chance(0.4)
-            ? {
-                create: {
-                  name: 'Tình trạng',
-                  values: ['Nguyên bản', 'Đã phục chế'],
-                },
-              }
-            : undefined,
-        },
-        select: { id: true, title: true },
-      });
-
-      const inventory = await prisma.inventory.create({
-        data: {
-          warehouseId: people.warehouse.id,
-          productId: product.id,
-          totalQty: random.int(1, 12),
-          availableQty: 0,
-          reservedQty: 0,
-        },
-        select: { id: true, totalQty: true },
-      });
-      // Available stock starts equal to the total, with a ledger row recording it.
-      await prisma.inventory.update({
-        where: { id: inventory.id },
-        data: { availableQty: inventory.totalQty },
-      });
-      await prisma.inventoryLedger.create({
-        data: {
-          inventoryId: inventory.id,
-          changeQty: inventory.totalQty,
-          balanceAfter: inventory.totalQty,
-          reason: 'Nhập kho ban đầu (demo)',
-        },
-      });
-
-      products.push({
-        id: product.id,
-        sellerId: seller.id,
-        title: product.title,
-        basePrice,
-        salePrice,
-        inventoryId: inventory.id,
-      });
+  const sellerByShopKey = new Map<string, string>();
+  for (const seller of people.sellers) {
+    if (seller.shopKey) {
+      sellerByShopKey.set(seller.shopKey, seller.id);
     }
+  }
+
+  const products: DemoProduct[] = [];
+  let heroCounter = 0;
+
+  for (const [index, spec] of SEED_PRODUCTS.entries()) {
+    const sellerId =
+      sellerByShopKey.get(spec.sellerKey) ?? people.sellers[index % people.sellers.length].id;
+    const categoryId = leafIds.get(spec.categorySlug);
+    if (!categoryId) {
+      throw new Error(`Unknown category slug "${spec.categorySlug}" for product "${spec.slug}".`);
+    }
+
+    const schedule = buildSaleSchedule(spec, heroCounter, clock, random);
+    if (spec.isFlashSaleHero) {
+      heroCounter += 1;
+    }
+
+    const imageCount = random.int(2, 3);
+    const productImages = Array.from({ length: imageCount }, (_, imageIndex) => ({
+      imageUrl: getManifestAssetUrl(`product:${spec.slug}:${imageIndex}`),
+      isThumbnail: imageIndex === 0,
+      sortOrder: imageIndex,
+    }));
+
+    const product = await prisma.product.create({
+      data: {
+        sellerId,
+        categoryId,
+        title: spec.title,
+        description: buildDescription(spec),
+        basePrice: spec.basePrice,
+        salePrice: schedule.salePrice,
+        saleStartsAt: schedule.saleStartsAt,
+        saleEndsAt: schedule.saleEndsAt,
+        weightGrams: spec.weightGrams,
+        lengthCm: spec.lengthCm,
+        widthCm: spec.widthCm,
+        heightCm: spec.heightCm,
+        threeModelKey: spec.threeModelKey,
+        status: ProductStatus.ACTIVE,
+        createdAt: schedule.createdAt,
+        updatedAt: schedule.createdAt,
+        images: { create: productImages },
+        options:
+          spec.optionName && spec.optionValues?.length
+            ? { create: { name: spec.optionName, values: spec.optionValues } }
+            : undefined,
+      },
+      select: { id: true, title: true },
+    });
+
+    const totalQty = random.int(2, 16);
+    const inventory = await prisma.inventory.create({
+      data: {
+        warehouseId: people.warehouse.id,
+        productId: product.id,
+        totalQty,
+        availableQty: totalQty,
+        reservedQty: 0,
+      },
+      select: { id: true },
+    });
+
+    await prisma.inventoryLedger.create({
+      data: {
+        inventoryId: inventory.id,
+        changeQty: totalQty,
+        balanceAfter: totalQty,
+        reason: 'Nhập kho ban đầu',
+      },
+    });
+
+    products.push({
+      id: product.id,
+      slug: spec.slug,
+      sellerId,
+      title: product.title,
+      basePrice: spec.basePrice,
+      salePrice: schedule.salePrice,
+      inventoryId: inventory.id,
+    });
   }
 
   return { categories, products };

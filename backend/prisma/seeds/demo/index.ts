@@ -192,7 +192,7 @@ async function main(): Promise<void> {
       console.log(`  ${person.role.padEnd(14)} ${person.email}`);
     }
     console.log('');
-    console.log('Two auctions are live right now and close within the hour.');
+    console.log('Three auctions are live right now.');
     console.log('Two more have just ended with a winner still inside the payment window.');
   } finally {
     await prisma.$disconnect();

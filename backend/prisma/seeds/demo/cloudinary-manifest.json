@@ -1,0 +1,3806 @@
+{
+  "version": 1,
+  "cloudName": "bo805zcp",
+  "assets": {
+    "auction:session-ended-diamond": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133452/nexus/demo/auctions/session-ended-diamond.webp",
+      "publicId": "nexus/demo/auctions/session-ended-diamond",
+      "format": "webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 39942,
+      "contentHash": "0706f86c3311f4227dc66be5625271d3a55be5a265eb28310b074dc769fee05d",
+      "uploadedAt": "2026-12-01T13:57:33.979Z"
+    },
+    "auction:session-ended-heritage": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133453/nexus/demo/auctions/session-ended-heritage.webp",
+      "publicId": "nexus/demo/auctions/session-ended-heritage",
+      "format": "webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 36398,
+      "contentHash": "95d4b4b298488a870cb30b24c3615d5d5e645481270cb8d50a39e337611e0a84",
+      "uploadedAt": "2026-12-01T13:57:34.522Z"
+    },
+    "auction:session-live-audio-camera": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133452/nexus/demo/auctions/session-live-audio-camera.webp",
+      "publicId": "nexus/demo/auctions/session-live-audio-camera",
+      "format": "webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 38402,
+      "contentHash": "e38125eaa4cd8035eca53e6b670fd1d440bb2fc622007beb10eb7e087dc6f6f6",
+      "uploadedAt": "2026-12-01T13:57:33.833Z"
+    },
+    "auction:session-live-horology": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133452/nexus/demo/auctions/session-live-horology.webp",
+      "publicId": "nexus/demo/auctions/session-live-horology",
+      "format": "webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 41566,
+      "contentHash": "db589014ce676d699a4a55ecdb46735017e57abf308d076cb45df725d987ee9e",
+      "uploadedAt": "2026-12-01T13:57:33.653Z"
+    },
+    "auction:session-live-tech": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133452/nexus/demo/auctions/session-live-tech.webp",
+      "publicId": "nexus/demo/auctions/session-live-tech",
+      "format": "webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 38442,
+      "contentHash": "b56e1be5eed8bbd593e274693fc11cbd95fc15e31cd741765f988c882310dcca",
+      "uploadedAt": "2026-12-01T13:57:34.670Z"
+    },
+    "auction:session-settled-chronos": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133453/nexus/demo/auctions/session-settled-chronos.webp",
+      "publicId": "nexus/demo/auctions/session-settled-chronos",
+      "format": "webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 41448,
+      "contentHash": "76f228e7d459ed839232d679d0084d88390a77208206d185c37ac5047649112e",
+      "uploadedAt": "2026-12-01T13:57:34.667Z"
+    },
+    "auction:session-settled-collector": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133453/nexus/demo/auctions/session-settled-collector.webp",
+      "publicId": "nexus/demo/auctions/session-settled-collector",
+      "format": "webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 37908,
+      "contentHash": "b1aabc32480c75d5d573e5b63afd148bf4bd6b8b4cab5dfbf8c52d62008ca58c",
+      "uploadedAt": "2026-12-01T13:57:34.844Z"
+    },
+    "auction:session-settled-gallery": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133453/nexus/demo/auctions/session-settled-gallery.webp",
+      "publicId": "nexus/demo/auctions/session-settled-gallery",
+      "format": "webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 32248,
+      "contentHash": "bd430ab63c61fee3c9d08ca3d358bfad61a57587d00275a1e84bdaf4c603137f",
+      "uploadedAt": "2026-12-01T13:57:34.669Z"
+    },
+    "auction:session-upcoming-art": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133452/nexus/demo/auctions/session-upcoming-art.webp",
+      "publicId": "nexus/demo/auctions/session-upcoming-art",
+      "format": "webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 38144,
+      "contentHash": "3316744a865cb58cb05bc556f642fb7144846d437fd344442d88d429512bd333",
+      "uploadedAt": "2026-12-01T13:57:33.835Z"
+    },
+    "auction:session-upcoming-estate-auto": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133452/nexus/demo/auctions/session-upcoming-estate-auto.webp",
+      "publicId": "nexus/demo/auctions/session-upcoming-estate-auto",
+      "format": "webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 40318,
+      "contentHash": "1a5adee3b672ec007f8effc403df7962856128c277d01ab3198366a35b4418a7",
+      "uploadedAt": "2026-12-01T13:57:34.021Z"
+    },
+    "banner:banner-ceramic-art": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133466/nexus/demo/banners/banner-ceramic-art.webp",
+      "publicId": "nexus/demo/banners/banner-ceramic-art",
+      "format": "webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 35712,
+      "contentHash": "9b36c916f102c432c1260d41131415eb43b66904099165048837961650f6402d",
+      "uploadedAt": "2026-12-01T14:15:53.523Z"
+    },
+    "banner:banner-collector-motors": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133467/nexus/demo/banners/banner-collector-motors.webp",
+      "publicId": "nexus/demo/banners/banner-collector-motors",
+      "format": "webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 39450,
+      "contentHash": "139847bf69c91bb1ddbfe505f6bcff324e558722c4b7662c5b7c77103ff9ab46",
+      "uploadedAt": "2026-12-01T14:15:55.692Z"
+    },
+    "banner:banner-horology-auction": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796134554/nexus/demo/banners/banner-horology-auction.webp",
+      "publicId": "nexus/demo/banners/banner-horology-auction",
+      "format": "webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 40876,
+      "contentHash": "aba9cdcdde2da0a961b30bfc6c6f549d2c330d36f93004560ec5ceb2fa2a4fae",
+      "uploadedAt": "2026-12-01T14:15:55.812Z"
+    },
+    "banner:banner-keyboard-desk": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133467/nexus/demo/banners/banner-keyboard-desk.webp",
+      "publicId": "nexus/demo/banners/banner-keyboard-desk",
+      "format": "webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 40238,
+      "contentHash": "68d2ff615dbc10ac9dd72a5ade83e6e72e815092e2f8bb78c48b9a65d5a521c5",
+      "uploadedAt": "2026-12-01T13:57:48.390Z"
+    },
+    "banner:banner-tech-flash-sale": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133466/nexus/demo/banners/banner-tech-flash-sale.webp",
+      "publicId": "nexus/demo/banners/banner-tech-flash-sale",
+      "format": "webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 37246,
+      "contentHash": "a4cce47d519329005cb5ae30d601a3a253ec3d7e305b2481841b90a4b2d5926c",
+      "uploadedAt": "2026-12-01T13:57:48.000Z"
+    },
+    "category:ban-phim-co-tuy-chinh": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-ban-phim-co-tuy-chinh.webp",
+      "publicId": "nexus/demo/categories/cat-ban-phim-co-tuy-chinh",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 13590,
+      "contentHash": "1c79f08865159a71c2d6f3777703d6cef2011dc6128b7d1a7c8df5bf9d98af68",
+      "uploadedAt": "2026-12-01T13:56:47.354Z"
+    },
+    "category:co-vat-di-san": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133408/nexus/demo/categories/cat-co-vat-di-san.webp",
+      "publicId": "nexus/demo/categories/cat-co-vat-di-san",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 13616,
+      "contentHash": "6393985cc833648e8e6ce2309743773409c7bc6bad971eb49db0d6ccaecb93f5",
+      "uploadedAt": "2026-12-01T13:56:49.410Z"
+    },
+    "category:cong-nghe-va-dien-tu": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-cong-nghe-va-dien-tu.webp",
+      "publicId": "nexus/demo/categories/cat-cong-nghe-va-dien-tu",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 8848,
+      "contentHash": "9efba200ad87f4009c3774e8fcf07c1a6d0a6faa4e14a0d4eec930608d98e154",
+      "uploadedAt": "2026-12-01T13:56:46.480Z"
+    },
+    "category:default": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133404/nexus/demo/categories/cat-default.webp",
+      "publicId": "nexus/demo/categories/cat-default",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 14464,
+      "contentHash": "53fb8eff01c4006b69a27f1eda4fabb22b0c588111541c63bc6ff1bcce055fc2",
+      "uploadedAt": "2026-12-01T13:56:45.258Z"
+    },
+    "category:den-va-do-trang-tri": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133406/nexus/demo/categories/cat-den-va-do-trang-tri.webp",
+      "publicId": "nexus/demo/categories/cat-den-va-do-trang-tri",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 7128,
+      "contentHash": "9f24a8c5f5eadc932eb34a050c5de38803a303d34923afe746bc5daa0cdbaf92",
+      "uploadedAt": "2026-12-01T13:56:48.152Z"
+    },
+    "category:dien-thoai-thong-minh": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-dien-thoai-thong-minh.webp",
+      "publicId": "nexus/demo/categories/cat-dien-thoai-thong-minh",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 9160,
+      "contentHash": "c4b739269c9454e2e1eadb49c5aa29a7c85f4cabc647ad7b3b6d4fe67c2a932e",
+      "uploadedAt": "2026-12-01T13:56:46.926Z"
+    },
+    "category:dong-ho-co-cao-cap": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133403/nexus/demo/categories/cat-dong-ho-co-cao-cap.webp",
+      "publicId": "nexus/demo/categories/cat-dong-ho-co-cao-cap",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 14388,
+      "contentHash": "5d496ff6c9861a2bdcb78abd06f21938a131c9eec4be7d345583016ea63ec695",
+      "uploadedAt": "2026-12-01T13:56:45.039Z"
+    },
+    "category:dong-ho-va-trang-suc": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133403/nexus/demo/categories/cat-dong-ho-va-trang-suc.webp",
+      "publicId": "nexus/demo/categories/cat-dong-ho-va-trang-suc",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 14532,
+      "contentHash": "6f63428c4cbc919639c549045fe897f0c7aa14756419a0aaa739158cd435a83a",
+      "uploadedAt": "2026-12-01T13:56:45.153Z"
+    },
+    "category:giay-the-thao-suu-tam": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133406/nexus/demo/categories/cat-giay-the-thao-suu-tam.webp",
+      "publicId": "nexus/demo/categories/cat-giay-the-thao-suu-tam",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 10600,
+      "contentHash": "9d4b91829358eb480f2fd3ad7e97551ebabefe059273bb7cfbdc2eccedca491c",
+      "uploadedAt": "2026-12-01T13:56:47.914Z"
+    },
+    "category:gom-su-nghe-thuat": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133406/nexus/demo/categories/cat-gom-su-nghe-thuat.webp",
+      "publicId": "nexus/demo/categories/cat-gom-su-nghe-thuat",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 10866,
+      "contentHash": "3e74e0baa590de66c4933ceb3b94d3af95023c03e94dc8e905ff39ced739f304",
+      "uploadedAt": "2026-12-01T13:56:47.944Z"
+    },
+    "category:laptop-may-tinh-xach-tay": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133403/nexus/demo/categories/cat-laptop-may-tinh-xach-tay.webp",
+      "publicId": "nexus/demo/categories/cat-laptop-may-tinh-xach-tay",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 6404,
+      "contentHash": "099b159fb260eb8261d6876d0b676cacf7f2add284d562332ba98c7fdb99dcb0",
+      "uploadedAt": "2026-12-01T13:56:45.044Z"
+    },
+    "category:may-anh-ky-thuat-so": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133404/nexus/demo/categories/cat-may-anh-ky-thuat-so.webp",
+      "publicId": "nexus/demo/categories/cat-may-anh-ky-thuat-so",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 8814,
+      "contentHash": "eacf178db1117d0cfab5c85b07c689c9121f003cfb86f598f2624fb574df46b6",
+      "uploadedAt": "2026-12-01T13:56:46.090Z"
+    },
+    "category:may-anh-va-am-thanh": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133404/nexus/demo/categories/cat-may-anh-va-am-thanh.webp",
+      "publicId": "nexus/demo/categories/cat-may-anh-va-am-thanh",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 11258,
+      "contentHash": "ec4279ce225f07b8a9d1a04afda8f9efa49e57e6f78783b520fedfc31b2047c7",
+      "uploadedAt": "2026-12-01T13:56:46.311Z"
+    },
+    "category:mo-hinh-xe-va-phu-kien": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-mo-hinh-xe-va-phu-kien.webp",
+      "publicId": "nexus/demo/categories/cat-mo-hinh-xe-va-phu-kien",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 12314,
+      "contentHash": "e88457e976527b448865edba4582585367e644036d036e1febe75d546abb1b98",
+      "uploadedAt": "2026-12-01T13:56:48.900Z"
+    },
+    "category:nghe-thuat-va-suu-tam": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-nghe-thuat-va-suu-tam.webp",
+      "publicId": "nexus/demo/categories/cat-nghe-thuat-va-suu-tam",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 8956,
+      "contentHash": "efd6f4bb74d48617185bb084a5ac65f0aed0435bf16585d173c87a1c6c32a67d",
+      "uploadedAt": "2026-12-01T13:56:48.835Z"
+    },
+    "category:nhan-da-quy-va-kim-cuong": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133404/nexus/demo/categories/cat-nhan-da-quy-va-kim-cuong.webp",
+      "publicId": "nexus/demo/categories/cat-nhan-da-quy-va-kim-cuong",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 13212,
+      "contentHash": "a34ba17da94ab073eb5ee1660df36da691122f935e52de008595d61f9ab2d543",
+      "uploadedAt": "2026-12-01T13:56:46.166Z"
+    },
+    "category:noi-that-va-gom-su": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133406/nexus/demo/categories/cat-noi-that-va-gom-su.webp",
+      "publicId": "nexus/demo/categories/cat-noi-that-va-gom-su",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 9738,
+      "contentHash": "aed2aeb9493993468ded989e8fd21131838892a8d2c3a85da674e705597f428b",
+      "uploadedAt": "2026-12-01T13:56:47.740Z"
+    },
+    "category:phu-kien-ban-lam-viec": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-phu-kien-ban-lam-viec.webp",
+      "publicId": "nexus/demo/categories/cat-phu-kien-ban-lam-viec",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 8010,
+      "contentHash": "d8d8ffb26dbb49ba2096d7f01387a2ba2b6b5179d6f3d9e723d697fdbd63ad26",
+      "uploadedAt": "2026-12-01T13:56:47.132Z"
+    },
+    "category:phu-kien-va-ban-phim-co": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-phu-kien-va-ban-phim-co.webp",
+      "publicId": "nexus/demo/categories/cat-phu-kien-va-ban-phim-co",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 14052,
+      "contentHash": "0eeb474f59f606ea1e69110b6d946a9652732319a6e53e0ca6af2c6b61e1a46a",
+      "uploadedAt": "2026-12-01T13:56:46.948Z"
+    },
+    "category:tai-nghe-va-am-thanh": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-tai-nghe-va-am-thanh.webp",
+      "publicId": "nexus/demo/categories/cat-tai-nghe-va-am-thanh",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 12170,
+      "contentHash": "0354a480961b6d60eda40d6cdb376096d2fcab4e41689a6aafec1af8e097dad8",
+      "uploadedAt": "2026-12-01T13:56:46.388Z"
+    },
+    "category:thoi-trang-va-giay-dep": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133406/nexus/demo/categories/cat-thoi-trang-va-giay-dep.webp",
+      "publicId": "nexus/demo/categories/cat-thoi-trang-va-giay-dep",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 10920,
+      "contentHash": "85713a77a6e712a7cde12624eff7426adb6ab725baa2fc0d0b367fd1b3c75b3c",
+      "uploadedAt": "2026-12-01T13:56:47.666Z"
+    },
+    "category:tranh-son-mai-va-hoi-hoa": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-tranh-son-mai-va-hoi-hoa.webp",
+      "publicId": "nexus/demo/categories/cat-tranh-son-mai-va-hoi-hoa",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 8126,
+      "contentHash": "d71078621a1d45870a88c6eaf6b755be2ef4591fb10e25909d3736e9b7e6b949",
+      "uploadedAt": "2026-12-01T13:56:48.476Z"
+    },
+    "category:tui-xach-va-phu-kien-da": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-tui-xach-va-phu-kien-da.webp",
+      "publicId": "nexus/demo/categories/cat-tui-xach-va-phu-kien-da",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 9546,
+      "contentHash": "3fd9c60dd3756eb03a54b29287ccaca5619f9a331d7a2a2ab488a4e8ea0a62e4",
+      "uploadedAt": "2026-12-01T13:56:48.877Z"
+    },
+    "category:tuong-va-mo-hinh-suu-tam": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133408/nexus/demo/categories/cat-tuong-va-mo-hinh-suu-tam.webp",
+      "publicId": "nexus/demo/categories/cat-tuong-va-mo-hinh-suu-tam",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 7264,
+      "contentHash": "d928d5c085fa99510a44314638c9e69a630fe8337e08d8196419ce6449f09081",
+      "uploadedAt": "2026-12-01T13:56:49.530Z"
+    },
+    "category:xe-co-va-co-vat": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-xe-co-va-co-vat.webp",
+      "publicId": "nexus/demo/categories/cat-xe-co-va-co-vat",
+      "format": "webp",
+      "width": 600,
+      "height": 600,
+      "bytes": 12438,
+      "contentHash": "6e4980574fcede153bd310a1ee97ca39feabf021ad013abd7af324708e932b32",
+      "uploadedAt": "2026-12-01T13:56:49.532Z"
+    },
+    "cert:lot-bronze-lac-bird": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133459/nexus/demo/certificates/cert-lot-bronze-lac-bird.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-bronze-lac-bird",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 39036,
+      "contentHash": "3f6e6ee5072c53e5e103ac3a02652756e44bdb88c248d1a3ce897a2080e4a496",
+      "uploadedAt": "2026-12-01T13:57:40.902Z"
+    },
+    "cert:lot-chudau-dragon-vase": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133462/nexus/demo/certificates/cert-lot-chudau-dragon-vase.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-chudau-dragon-vase",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 41738,
+      "contentHash": "b679038300a93c475b15c62b6b02f91335de51da3ca2c44ff52962b7b8c82c7c",
+      "uploadedAt": "2026-12-01T13:57:43.509Z"
+    },
+    "cert:lot-classic-jaguar-etype": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133465/nexus/demo/certificates/cert-lot-classic-jaguar-etype.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-classic-jaguar-etype",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 39952,
+      "contentHash": "86a7468a3716f1b522a79008835becb83b40131a36285e8fffa1d81a3bb1146e",
+      "uploadedAt": "2026-12-01T13:57:47.261Z"
+    },
+    "cert:lot-custom-kohaku-keyboard": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133456/nexus/demo/certificates/cert-lot-custom-kohaku-keyboard.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-custom-kohaku-keyboard",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 45590,
+      "contentHash": "aeb0c8876ed7cefa9b75a083a2321e619c6cb6d88a12b2ce63272d53cc3afd36",
+      "uploadedAt": "2026-12-01T13:57:38.244Z"
+    },
+    "cert:lot-diamond-halo-ring-18k": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133461/nexus/demo/certificates/cert-lot-diamond-halo-ring-18k.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-diamond-halo-ring-18k",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 40462,
+      "contentHash": "69bd91047c0d67ec82da3582a92f4c990be102a7778b5f06b2c402f47ed1f9ff",
+      "uploadedAt": "2026-12-01T13:57:43.285Z"
+    },
+    "cert:lot-flagship-titan-phone": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133456/nexus/demo/certificates/cert-lot-flagship-titan-phone.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-flagship-titan-phone",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 41590,
+      "contentHash": "e90e4a9257e6b8d42d634d3d065eecb5156b682884d1a11436e4fbb3a9d04e43",
+      "uploadedAt": "2026-12-01T13:57:37.664Z"
+    },
+    "cert:lot-focal-utopia-headphone": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133457/nexus/demo/certificates/cert-lot-focal-utopia-headphone.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-focal-utopia-headphone",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 41056,
+      "contentHash": "76f5b611413e5e9d9db101c1e937c7160581d9fcc582713f27bec264d2c7ce7b",
+      "uploadedAt": "2026-12-01T13:57:38.957Z"
+    },
+    "cert:lot-gia-flawless-diamond-2ct": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133461/nexus/demo/certificates/cert-lot-gia-flawless-diamond-2ct.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-gia-flawless-diamond-2ct",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 41356,
+      "contentHash": "89933ef0cca0b6923d51ac26d97b6d560f4566a27f207bdbe6bd3fa9e0197421",
+      "uploadedAt": "2026-12-01T13:57:42.560Z"
+    },
+    "cert:lot-gu-cabinet-dragon": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133462/nexus/demo/certificates/cert-lot-gu-cabinet-dragon.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-gu-cabinet-dragon",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 39878,
+      "contentHash": "728b094e6f87fb8d20166514c0d46dfab3985b32484e6d933e793ea7082bb15b",
+      "uploadedAt": "2026-12-01T13:57:44.223Z"
+    },
+    "cert:lot-lacquer-halong-dawn": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133458/nexus/demo/certificates/cert-lot-lacquer-halong-dawn.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-lacquer-halong-dawn",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 42070,
+      "contentHash": "d5f3dfe6d66a03a89334095c142502c2ba2f5ceae5d2dd6fdad06780bb423ed8",
+      "uploadedAt": "2026-12-01T13:57:40.092Z"
+    },
+    "cert:lot-lacquer-lotus-pond": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133464/nexus/demo/certificates/cert-lot-lacquer-lotus-pond.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-lacquer-lotus-pond",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 37714,
+      "contentHash": "79197d46dc29624da7d46b94dd6ea5738ee1762fd3fce4f539a4466f179f4afe",
+      "uploadedAt": "2026-12-01T13:57:45.828Z"
+    },
+    "cert:lot-leica-m11-monochrom": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133457/nexus/demo/certificates/cert-lot-leica-m11-monochrom.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-leica-m11-monochrom",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 45272,
+      "contentHash": "f6069346ea2d4ecf9eb6ddd96be2cafa90cee65246f796df5602768fdbb90a74",
+      "uploadedAt": "2026-12-01T13:57:39.209Z"
+    },
+    "cert:lot-macbook-studio-max": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133456/nexus/demo/certificates/cert-lot-macbook-studio-max.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-macbook-studio-max",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 41346,
+      "contentHash": "1a5b577242b7bef6ae1ea26e9c7c5f78eea85875afd48a0f8a03fa15eabc1d14",
+      "uploadedAt": "2026-12-01T13:57:37.480Z"
+    },
+    "cert:lot-montblanc-meisterstuck-149": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133464/nexus/demo/certificates/cert-lot-montblanc-meisterstuck-149.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-montblanc-meisterstuck-149",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 41848,
+      "contentHash": "df893eb1e89225dc35eff620ec28e64c0fb84997d547b19b92d4745da4e000f7",
+      "uploadedAt": "2026-12-01T13:57:45.638Z"
+    },
+    "cert:lot-patek-calatrava": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133454/nexus/demo/certificates/cert-lot-patek-calatrava.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-patek-calatrava",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 45576,
+      "contentHash": "1aa4c865872b96ec8b1baf1ca93976761f4f6709c1626739082186cf8601e024",
+      "uploadedAt": "2026-12-01T13:57:35.749Z"
+    },
+    "cert:lot-planar-headphone-lcd5": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133466/nexus/demo/certificates/cert-lot-planar-headphone-lcd5.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-planar-headphone-lcd5",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 41894,
+      "contentHash": "657efb5d0ecad4d6e4bb30a00587b421e8591c1c5a05c389dc5b164deaba80a3",
+      "uploadedAt": "2026-12-01T13:57:47.938Z"
+    },
+    "cert:lot-porsche-918-spyder-model": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133460/nexus/demo/certificates/cert-lot-porsche-918-spyder-model.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-porsche-918-spyder-model",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 41568,
+      "contentHash": "7fa56740de7420f797131449ad71ce876252941d96d9c15681eaea0ae5376ae1",
+      "uploadedAt": "2026-12-01T13:57:42.521Z"
+    },
+    "cert:lot-rolex-datejust-fluted": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133463/nexus/demo/certificates/cert-lot-rolex-datejust-fluted.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-rolex-datejust-fluted",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 40224,
+      "contentHash": "fba6e7dffff10cb14fa28bf496298d61dead6fa10db489f6df853221dc739aa5",
+      "uploadedAt": "2026-12-01T13:57:44.992Z"
+    },
+    "cert:lot-royal-sapphire-ring": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133455/nexus/demo/certificates/cert-lot-royal-sapphire-ring.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-royal-sapphire-ring",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 41134,
+      "contentHash": "288f63c4de0c449bb605a74ab50517c88a209a69c4461de1b392ed28909d2a64",
+      "uploadedAt": "2026-12-01T13:57:36.680Z"
+    },
+    "cert:lot-sculpture-phoenix-bronze": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133465/nexus/demo/certificates/cert-lot-sculpture-phoenix-bronze.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-sculpture-phoenix-bronze",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 38322,
+      "contentHash": "f7fb1dec3cd4dd1065200c2297015602f3ed2534e3d2f355b1e48824e36ee187",
+      "uploadedAt": "2026-12-01T13:57:46.446Z"
+    },
+    "cert:lot-solitaire-diamond-2ct": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133454/nexus/demo/certificates/cert-lot-solitaire-diamond-2ct.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-solitaire-diamond-2ct",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 40092,
+      "contentHash": "b4eaa5dabc43389c2b40ea0d54fc1d48548ac9b3ae4df3507e4dfc6472f73a1c",
+      "uploadedAt": "2026-12-01T13:57:36.194Z"
+    },
+    "cert:lot-villa-heritage-maquette": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133460/nexus/demo/certificates/cert-lot-villa-heritage-maquette.webp",
+      "publicId": "nexus/demo/certificates/cert-lot-villa-heritage-maquette",
+      "format": "webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 42232,
+      "contentHash": "c805de88395c8637335beb9c874125019451a8d2644629731431610c2888090b",
+      "uploadedAt": "2026-12-01T13:57:41.836Z"
+    },
+    "complaint:complaint-corner-packaging": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133469/nexus/demo/complaints/complaint-corner-packaging.webp",
+      "publicId": "nexus/demo/complaints/complaint-corner-packaging",
+      "format": "webp",
+      "width": 900,
+      "height": 675,
+      "bytes": 15644,
+      "contentHash": "8914724e73440ed20b6062227534331a4acdb36d9629e821862c04d5c35aedd5",
+      "uploadedAt": "2026-12-01T13:57:50.208Z"
+    },
+    "complaint:complaint-frame-edge": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133469/nexus/demo/complaints/complaint-frame-edge.webp",
+      "publicId": "nexus/demo/complaints/complaint-frame-edge",
+      "format": "webp",
+      "width": 900,
+      "height": 675,
+      "bytes": 13452,
+      "contentHash": "d9b358ff10e6901cb217cc3ae89ef1cb416f887254db32e38ae11c2cca442eaf",
+      "uploadedAt": "2026-12-01T13:57:50.314Z"
+    },
+    "complaint:complaint-surface-hairline": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133468/nexus/demo/complaints/complaint-surface-hairline.webp",
+      "publicId": "nexus/demo/complaints/complaint-surface-hairline",
+      "format": "webp",
+      "width": 900,
+      "height": 675,
+      "bytes": 16498,
+      "contentHash": "72d4dcb74da69c798d8f43665176b5c734da0eabc129c4ab8e56056b466e4f28",
+      "uploadedAt": "2026-12-01T13:57:50.042Z"
+    },
+    "lot:lot-bronze-lac-bird:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133458/nexus/demo/lots/lot-bronze-lac-bird-0.webp",
+      "publicId": "nexus/demo/lots/lot-bronze-lac-bird-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 14964,
+      "contentHash": "dcc5d24ee62321a85d83ba36a6cb59284ce42d5daf5e0e6ff6520e60dcba8dfc",
+      "uploadedAt": "2026-12-01T13:57:40.148Z"
+    },
+    "lot:lot-bronze-lac-bird:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133458/nexus/demo/lots/lot-bronze-lac-bird-1.webp",
+      "publicId": "nexus/demo/lots/lot-bronze-lac-bird-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20434,
+      "contentHash": "225eca5f84985e8780d4e1701c15ce9c79dfce54f78d07d47be585f18630a04b",
+      "uploadedAt": "2026-12-01T13:57:40.472Z"
+    },
+    "lot:lot-bronze-lac-bird:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133459/nexus/demo/lots/lot-bronze-lac-bird-2.webp",
+      "publicId": "nexus/demo/lots/lot-bronze-lac-bird-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16696,
+      "contentHash": "d661145ce762eda6602cad672fe0cddabd7fd2ec8bef28f40622ff8087d7c389",
+      "uploadedAt": "2026-12-01T13:57:40.537Z"
+    },
+    "lot:lot-chudau-dragon-vase:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133462/nexus/demo/lots/lot-chudau-dragon-vase-0.webp",
+      "publicId": "nexus/demo/lots/lot-chudau-dragon-vase-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19370,
+      "contentHash": "70cff4def8d92bc08c7ea3b9955512f336908e5371c304fa4f98f8f5dc7503cc",
+      "uploadedAt": "2026-12-01T13:57:43.226Z"
+    },
+    "lot:lot-chudau-dragon-vase:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133462/nexus/demo/lots/lot-chudau-dragon-vase-1.webp",
+      "publicId": "nexus/demo/lots/lot-chudau-dragon-vase-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24244,
+      "contentHash": "f495a9fc89926b7824acb402eb5f933e759f0d66a66389e035a6783d0ed74501",
+      "uploadedAt": "2026-12-01T13:57:43.433Z"
+    },
+    "lot:lot-chudau-dragon-vase:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133462/nexus/demo/lots/lot-chudau-dragon-vase-2.webp",
+      "publicId": "nexus/demo/lots/lot-chudau-dragon-vase-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20176,
+      "contentHash": "92ecf8e9b8c7ec676069e57267902c8126b1307fefac2796be4a179c9887ec8e",
+      "uploadedAt": "2026-12-01T13:57:43.629Z"
+    },
+    "lot:lot-classic-jaguar-etype:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133465/nexus/demo/lots/lot-classic-jaguar-etype-0.webp",
+      "publicId": "nexus/demo/lots/lot-classic-jaguar-etype-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20222,
+      "contentHash": "727d567895fd39558a084bc8c3325feffeb002ad501f24e56cb97e03ecc217fa",
+      "uploadedAt": "2026-12-01T13:57:46.671Z"
+    },
+    "lot:lot-classic-jaguar-etype:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133465/nexus/demo/lots/lot-classic-jaguar-etype-1.webp",
+      "publicId": "nexus/demo/lots/lot-classic-jaguar-etype-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 28510,
+      "contentHash": "87357129d5cf2a750b4663302048f574020307c75383c6821c7ebda9b70e1b19",
+      "uploadedAt": "2026-12-01T13:57:47.030Z"
+    },
+    "lot:lot-classic-jaguar-etype:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133465/nexus/demo/lots/lot-classic-jaguar-etype-2.webp",
+      "publicId": "nexus/demo/lots/lot-classic-jaguar-etype-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22822,
+      "contentHash": "a2c03d992fb59cf0da4cc30c9077dac311f87d349f26fb41ebc43154cbb3c776",
+      "uploadedAt": "2026-12-01T13:57:46.935Z"
+    },
+    "lot:lot-custom-kohaku-keyboard:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133456/nexus/demo/lots/lot-custom-kohaku-keyboard-0.webp",
+      "publicId": "nexus/demo/lots/lot-custom-kohaku-keyboard-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22714,
+      "contentHash": "0f1ce7dbe8a48f41d282c2d5b01427d748d605b8b936c16ee8314e7d6bc8e046",
+      "uploadedAt": "2026-12-01T13:57:37.763Z"
+    },
+    "lot:lot-custom-kohaku-keyboard:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133456/nexus/demo/lots/lot-custom-kohaku-keyboard-1.webp",
+      "publicId": "nexus/demo/lots/lot-custom-kohaku-keyboard-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 40584,
+      "contentHash": "0dc914e82c9cd740b571ef8c4e769afc2d3d664c4d4eb8348ef50bbd3111a90e",
+      "uploadedAt": "2026-12-01T13:57:38.162Z"
+    },
+    "lot:lot-custom-kohaku-keyboard:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133456/nexus/demo/lots/lot-custom-kohaku-keyboard-2.webp",
+      "publicId": "nexus/demo/lots/lot-custom-kohaku-keyboard-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 31178,
+      "contentHash": "244e79f77e661fb22861d0faa1c1cfd7915a834aeacd2abef559a42683534165",
+      "uploadedAt": "2026-12-01T13:57:38.090Z"
+    },
+    "lot:lot-diamond-halo-ring-18k:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133461/nexus/demo/lots/lot-diamond-halo-ring-18k-0.webp",
+      "publicId": "nexus/demo/lots/lot-diamond-halo-ring-18k-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20690,
+      "contentHash": "3ebc4c5d2580ba5448f20d0b0b574f3a148c5aa7ac36366c81842eaacbb34802",
+      "uploadedAt": "2026-12-01T13:57:42.703Z"
+    },
+    "lot:lot-diamond-halo-ring-18k:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133461/nexus/demo/lots/lot-diamond-halo-ring-18k-1.webp",
+      "publicId": "nexus/demo/lots/lot-diamond-halo-ring-18k-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 27420,
+      "contentHash": "d5e20339df91e846758de1eb5b69737afa0f47b51596fb032363ab6597cc12cf",
+      "uploadedAt": "2026-12-01T13:57:42.708Z"
+    },
+    "lot:lot-diamond-halo-ring-18k:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133461/nexus/demo/lots/lot-diamond-halo-ring-18k-2.webp",
+      "publicId": "nexus/demo/lots/lot-diamond-halo-ring-18k-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20740,
+      "contentHash": "6c8a474e71045f17cd3380400b6b62f3df5b81610a396383c493d3157742cfaa",
+      "uploadedAt": "2026-12-01T13:57:43.124Z"
+    },
+    "lot:lot-flagship-titan-phone:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133456/nexus/demo/lots/lot-flagship-titan-phone-0.webp",
+      "publicId": "nexus/demo/lots/lot-flagship-titan-phone-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 15274,
+      "contentHash": "ab630b051e22d2daecb7647e11c42c65028f23acd14a408b36b181635ba1c17c",
+      "uploadedAt": "2026-12-01T13:57:37.317Z"
+    },
+    "lot:lot-flagship-titan-phone:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133456/nexus/demo/lots/lot-flagship-titan-phone-1.webp",
+      "publicId": "nexus/demo/lots/lot-flagship-titan-phone-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25886,
+      "contentHash": "6c7117ead40355a08a181113370585735ab6d37cea9d931bf79c8c973b7ddd56",
+      "uploadedAt": "2026-12-01T13:57:37.421Z"
+    },
+    "lot:lot-flagship-titan-phone:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133456/nexus/demo/lots/lot-flagship-titan-phone-2.webp",
+      "publicId": "nexus/demo/lots/lot-flagship-titan-phone-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20810,
+      "contentHash": "31d745178f892f85bfcff24045b22e73de062742e47b7c5f008c171d8ffc89aa",
+      "uploadedAt": "2026-12-01T13:57:37.377Z"
+    },
+    "lot:lot-focal-utopia-headphone:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133456/nexus/demo/lots/lot-focal-utopia-headphone-0.webp",
+      "publicId": "nexus/demo/lots/lot-focal-utopia-headphone-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20652,
+      "contentHash": "2f91bf71d56a052c8a467d211aeebd959f32471f5f690d283a482f5a4abb90e7",
+      "uploadedAt": "2026-12-01T13:57:38.401Z"
+    },
+    "lot:lot-focal-utopia-headphone:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133457/nexus/demo/lots/lot-focal-utopia-headphone-1.webp",
+      "publicId": "nexus/demo/lots/lot-focal-utopia-headphone-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25584,
+      "contentHash": "fc3db95129a2c81078582bd4ee4e755a699511577ad494f577726f4fa53fede3",
+      "uploadedAt": "2026-12-01T13:57:38.433Z"
+    },
+    "lot:lot-focal-utopia-headphone:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133457/nexus/demo/lots/lot-focal-utopia-headphone-2.webp",
+      "publicId": "nexus/demo/lots/lot-focal-utopia-headphone-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21332,
+      "contentHash": "0a782d722e659c7610b3e29a6cca22c644daf9438701250520ae560ca5c204aa",
+      "uploadedAt": "2026-12-01T13:57:38.547Z"
+    },
+    "lot:lot-gia-flawless-diamond-2ct:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133460/nexus/demo/lots/lot-gia-flawless-diamond-2ct-0.webp",
+      "publicId": "nexus/demo/lots/lot-gia-flawless-diamond-2ct-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19494,
+      "contentHash": "25378923688d1a189876a77d00fbd33fc4be1fe0ce94007779de17abdc744115",
+      "uploadedAt": "2026-12-01T13:57:41.892Z"
+    },
+    "lot:lot-gia-flawless-diamond-2ct:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133461/nexus/demo/lots/lot-gia-flawless-diamond-2ct-1.webp",
+      "publicId": "nexus/demo/lots/lot-gia-flawless-diamond-2ct-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26870,
+      "contentHash": "a575049c42729b952bae19358c551887a34e8d82ff336993349f5c488b1c7ba8",
+      "uploadedAt": "2026-12-01T13:57:42.402Z"
+    },
+    "lot:lot-gia-flawless-diamond-2ct:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133461/nexus/demo/lots/lot-gia-flawless-diamond-2ct-2.webp",
+      "publicId": "nexus/demo/lots/lot-gia-flawless-diamond-2ct-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20990,
+      "contentHash": "1f7f7c6bb5191e78d4dc8ce29c9289230d87c5819565d8e92fb3e9bcf94117ff",
+      "uploadedAt": "2026-12-01T13:57:42.359Z"
+    },
+    "lot:lot-gu-cabinet-dragon:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133462/nexus/demo/lots/lot-gu-cabinet-dragon-0.webp",
+      "publicId": "nexus/demo/lots/lot-gu-cabinet-dragon-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21486,
+      "contentHash": "ee74f35cf15732c9909826d3da7f9af936e3c9933bebac64efc4edb54e7b3d3a",
+      "uploadedAt": "2026-12-01T13:57:43.949Z"
+    },
+    "lot:lot-gu-cabinet-dragon:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133462/nexus/demo/lots/lot-gu-cabinet-dragon-1.webp",
+      "publicId": "nexus/demo/lots/lot-gu-cabinet-dragon-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 30220,
+      "contentHash": "d9cbdebf4212d528752366c5368e44cdabe8b84fb47a84af55266f7ab94a8383",
+      "uploadedAt": "2026-12-01T13:57:44.154Z"
+    },
+    "lot:lot-gu-cabinet-dragon:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133462/nexus/demo/lots/lot-gu-cabinet-dragon-2.webp",
+      "publicId": "nexus/demo/lots/lot-gu-cabinet-dragon-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22266,
+      "contentHash": "3d980cb78ba4b0e2c89fb7c7042d85e92fc18ff90c3131c648f3ca2c1b5d3416",
+      "uploadedAt": "2026-12-01T13:57:44.723Z"
+    },
+    "lot:lot-lacquer-halong-dawn:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133458/nexus/demo/lots/lot-lacquer-halong-dawn-0.webp",
+      "publicId": "nexus/demo/lots/lot-lacquer-halong-dawn-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16094,
+      "contentHash": "42299c1307c868389b05a7d97e06701b3af7088a261eddfa039309665badc2df",
+      "uploadedAt": "2026-12-01T13:57:39.621Z"
+    },
+    "lot:lot-lacquer-halong-dawn:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133458/nexus/demo/lots/lot-lacquer-halong-dawn-1.webp",
+      "publicId": "nexus/demo/lots/lot-lacquer-halong-dawn-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 29368,
+      "contentHash": "d96da831620c84a68eb318158bdbc1135825b0a083b400bcdf8b358ea20a550d",
+      "uploadedAt": "2026-12-01T13:57:40.229Z"
+    },
+    "lot:lot-lacquer-halong-dawn:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133458/nexus/demo/lots/lot-lacquer-halong-dawn-2.webp",
+      "publicId": "nexus/demo/lots/lot-lacquer-halong-dawn-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22654,
+      "contentHash": "17ed12501d64094933f56d582b4d1e24d737da43655fad86c92421455270e717",
+      "uploadedAt": "2026-12-01T13:57:40.145Z"
+    },
+    "lot:lot-lacquer-lotus-pond:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133464/nexus/demo/lots/lot-lacquer-lotus-pond-0.webp",
+      "publicId": "nexus/demo/lots/lot-lacquer-lotus-pond-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 14226,
+      "contentHash": "3eba11eb853c34134c1971dbb8a7f6ee4c1b39f007be625c0baa24cb195fcd57",
+      "uploadedAt": "2026-12-01T13:57:45.571Z"
+    },
+    "lot:lot-lacquer-lotus-pond:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133464/nexus/demo/lots/lot-lacquer-lotus-pond-1.webp",
+      "publicId": "nexus/demo/lots/lot-lacquer-lotus-pond-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25634,
+      "contentHash": "9f665ac0627571d7b2492e342d7bd9f18b461cb7a461c17b5d7f46aa0c030c47",
+      "uploadedAt": "2026-12-01T13:57:45.640Z"
+    },
+    "lot:lot-lacquer-lotus-pond:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133464/nexus/demo/lots/lot-lacquer-lotus-pond-2.webp",
+      "publicId": "nexus/demo/lots/lot-lacquer-lotus-pond-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20764,
+      "contentHash": "eb13e4e7c1aafc695266066baed709ec8e69736ad21c0d4ff0f6762add964992",
+      "uploadedAt": "2026-12-01T13:57:45.780Z"
+    },
+    "lot:lot-leica-m11-monochrom:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133457/nexus/demo/lots/lot-leica-m11-monochrom-0.webp",
+      "publicId": "nexus/demo/lots/lot-leica-m11-monochrom-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17194,
+      "contentHash": "dfb249ce06eaf7bdaf32f07b4322e62ef66233b9a419e411c97a3f590d71ee79",
+      "uploadedAt": "2026-12-01T13:57:38.862Z"
+    },
+    "lot:lot-leica-m11-monochrom:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133457/nexus/demo/lots/lot-leica-m11-monochrom-1.webp",
+      "publicId": "nexus/demo/lots/lot-leica-m11-monochrom-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25732,
+      "contentHash": "2b742686d50701dfeae6f61fca30607875887306de35be189061e70df8e1d5c5",
+      "uploadedAt": "2026-12-01T13:57:39.076Z"
+    },
+    "lot:lot-leica-m11-monochrom:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133457/nexus/demo/lots/lot-leica-m11-monochrom-2.webp",
+      "publicId": "nexus/demo/lots/lot-leica-m11-monochrom-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19742,
+      "contentHash": "ed7f9d16724138d0e95e3190ee43965200eb4fad70f8fd2a62cc9bdcef7bafd4",
+      "uploadedAt": "2026-12-01T13:57:39.453Z"
+    },
+    "lot:lot-macbook-studio-max:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133455/nexus/demo/lots/lot-macbook-studio-max-0.webp",
+      "publicId": "nexus/demo/lots/lot-macbook-studio-max-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 13752,
+      "contentHash": "18ff56f8778afa93dc07f2674c70985404decf7b26cd82a40c392f66b9078923",
+      "uploadedAt": "2026-12-01T13:57:36.508Z"
+    },
+    "lot:lot-macbook-studio-max:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133455/nexus/demo/lots/lot-macbook-studio-max-1.webp",
+      "publicId": "nexus/demo/lots/lot-macbook-studio-max-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 27080,
+      "contentHash": "883981e8e4d903cff8688b0c78e97f4408116e50f0ff155c821958e738ff09ae",
+      "uploadedAt": "2026-12-01T13:57:36.896Z"
+    },
+    "lot:lot-macbook-studio-max:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133455/nexus/demo/lots/lot-macbook-studio-max-2.webp",
+      "publicId": "nexus/demo/lots/lot-macbook-studio-max-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20254,
+      "contentHash": "d99ee29478b3b90315313c98eee6bd7ca2440b69dd252d4785d00a255ba7df72",
+      "uploadedAt": "2026-12-01T13:57:37.053Z"
+    },
+    "lot:lot-montblanc-meisterstuck-149:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133463/nexus/demo/lots/lot-montblanc-meisterstuck-149-0.webp",
+      "publicId": "nexus/demo/lots/lot-montblanc-meisterstuck-149-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 15724,
+      "contentHash": "0e2aacad8ca2bac501e99fe09a7cba769e5a6331a218dded08bc3b2c39b60668",
+      "uploadedAt": "2026-12-01T13:57:44.954Z"
+    },
+    "lot:lot-montblanc-meisterstuck-149:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133463/nexus/demo/lots/lot-montblanc-meisterstuck-149-1.webp",
+      "publicId": "nexus/demo/lots/lot-montblanc-meisterstuck-149-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 27794,
+      "contentHash": "95ea9a9e2f5d4ba5e54693e5447e09fe4288639063b23ce216786df681064b86",
+      "uploadedAt": "2026-12-01T13:57:45.039Z"
+    },
+    "lot:lot-montblanc-meisterstuck-149:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133463/nexus/demo/lots/lot-montblanc-meisterstuck-149-2.webp",
+      "publicId": "nexus/demo/lots/lot-montblanc-meisterstuck-149-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20166,
+      "contentHash": "0abf4adbc09ab834dbbe61d255e037d30f0ec20e369f1dc3ef9d3971000fe348",
+      "uploadedAt": "2026-12-01T13:57:45.284Z"
+    },
+    "lot:lot-patek-calatrava:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133453/nexus/demo/lots/lot-patek-calatrava-0.webp",
+      "publicId": "nexus/demo/lots/lot-patek-calatrava-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23916,
+      "contentHash": "6916b33bf7699697ef8435ca212dad5d98c85f381260adc3bd104f656f5d0d94",
+      "uploadedAt": "2026-12-01T13:57:34.847Z"
+    },
+    "lot:lot-patek-calatrava:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133454/nexus/demo/lots/lot-patek-calatrava-1.webp",
+      "publicId": "nexus/demo/lots/lot-patek-calatrava-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 33120,
+      "contentHash": "1be92adba621388ad7c9cbfa9ebbda4ba44e456816b1e3f1ecbc7940a90dc062",
+      "uploadedAt": "2026-12-01T13:57:35.420Z"
+    },
+    "lot:lot-patek-calatrava:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133454/nexus/demo/lots/lot-patek-calatrava-2.webp",
+      "publicId": "nexus/demo/lots/lot-patek-calatrava-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25436,
+      "contentHash": "d233c583131d61cc9f2e95fa805fdf85b2277756c431fa8244de36c3054ea317",
+      "uploadedAt": "2026-12-01T13:57:35.531Z"
+    },
+    "lot:lot-planar-headphone-lcd5:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133466/nexus/demo/lots/lot-planar-headphone-lcd5-0.webp",
+      "publicId": "nexus/demo/lots/lot-planar-headphone-lcd5-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20982,
+      "contentHash": "bede409e67be48336173b2b09233306df07f5abc015f497d523366f6a5231e1b",
+      "uploadedAt": "2026-12-01T13:57:47.341Z"
+    },
+    "lot:lot-planar-headphone-lcd5:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133466/nexus/demo/lots/lot-planar-headphone-lcd5-1.webp",
+      "publicId": "nexus/demo/lots/lot-planar-headphone-lcd5-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26780,
+      "contentHash": "139ab9c0701f669be7465fd102944bc55ea6a84b4106379eb4c26a9069c420f1",
+      "uploadedAt": "2026-12-01T13:57:47.455Z"
+    },
+    "lot:lot-planar-headphone-lcd5:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133466/nexus/demo/lots/lot-planar-headphone-lcd5-2.webp",
+      "publicId": "nexus/demo/lots/lot-planar-headphone-lcd5-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22030,
+      "contentHash": "bf76e93d9d4214d17156bdfab677bd8f0c651111be9a7dba2787c2a31d32f7a0",
+      "uploadedAt": "2026-12-01T13:57:47.501Z"
+    },
+    "lot:lot-porsche-918-spyder-model:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133459/nexus/demo/lots/lot-porsche-918-spyder-model-0.webp",
+      "publicId": "nexus/demo/lots/lot-porsche-918-spyder-model-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20772,
+      "contentHash": "45a1db23d12514b34e3634a8a510fadcf9d52dd97867fef0f927dda7b776236c",
+      "uploadedAt": "2026-12-01T13:57:41.668Z"
+    },
+    "lot:lot-porsche-918-spyder-model:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133459/nexus/demo/lots/lot-porsche-918-spyder-model-1.webp",
+      "publicId": "nexus/demo/lots/lot-porsche-918-spyder-model-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 30002,
+      "contentHash": "9cfb01b487a0776d2e1640be27a68b2a77832222a3e0678631cea0eaf8644d8e",
+      "uploadedAt": "2026-12-01T13:57:40.940Z"
+    },
+    "lot:lot-porsche-918-spyder-model:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133459/nexus/demo/lots/lot-porsche-918-spyder-model-2.webp",
+      "publicId": "nexus/demo/lots/lot-porsche-918-spyder-model-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23396,
+      "contentHash": "c4ea84d6f962e7a34c5ba090eab4bce4c3199824e703a6c6a5ee066ea38c6a69",
+      "uploadedAt": "2026-12-01T13:57:40.997Z"
+    },
+    "lot:lot-rolex-datejust-fluted:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133463/nexus/demo/lots/lot-rolex-datejust-fluted-0.webp",
+      "publicId": "nexus/demo/lots/lot-rolex-datejust-fluted-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25416,
+      "contentHash": "e49b52a7b70606ff3d9696f79ea4c8f0a9c201814c6cb48d1dca9d7365446138",
+      "uploadedAt": "2026-12-01T13:57:44.225Z"
+    },
+    "lot:lot-rolex-datejust-fluted:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133463/nexus/demo/lots/lot-rolex-datejust-fluted-1.webp",
+      "publicId": "nexus/demo/lots/lot-rolex-datejust-fluted-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 33990,
+      "contentHash": "401b4a67374e82e69414d6a8175c6ae2b75f02e2a78179d72e9c0a1e59eadd2b",
+      "uploadedAt": "2026-12-01T13:57:44.419Z"
+    },
+    "lot:lot-rolex-datejust-fluted:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133463/nexus/demo/lots/lot-rolex-datejust-fluted-2.webp",
+      "publicId": "nexus/demo/lots/lot-rolex-datejust-fluted-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 27184,
+      "contentHash": "226d7dbc31f1836b84cd90fa7428bf2f5c688aa41ecf03cf3f7b37d2bcb9ba8a",
+      "uploadedAt": "2026-12-01T13:57:44.829Z"
+    },
+    "lot:lot-royal-sapphire-ring:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133455/nexus/demo/lots/lot-royal-sapphire-ring-0.webp",
+      "publicId": "nexus/demo/lots/lot-royal-sapphire-ring-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23662,
+      "contentHash": "eb75b2e28e028b84ecd7af7aeb4b5028aebfd77123dfcb9ed91e5f132f01c7ef",
+      "uploadedAt": "2026-12-01T13:57:36.333Z"
+    },
+    "lot:lot-royal-sapphire-ring:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133455/nexus/demo/lots/lot-royal-sapphire-ring-1.webp",
+      "publicId": "nexus/demo/lots/lot-royal-sapphire-ring-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 30648,
+      "contentHash": "be792d117991bed75f8048b2a52cc5f1d19ed3215b9d40096ddb97d7724a54b9",
+      "uploadedAt": "2026-12-01T13:57:36.330Z"
+    },
+    "lot:lot-royal-sapphire-ring:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133455/nexus/demo/lots/lot-royal-sapphire-ring-2.webp",
+      "publicId": "nexus/demo/lots/lot-royal-sapphire-ring-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24300,
+      "contentHash": "d3c6ce04d91192aeae14f0d4f1e08ed1247de91f1d840a40e18b2c995e17e7d5",
+      "uploadedAt": "2026-12-01T13:57:36.504Z"
+    },
+    "lot:lot-sculpture-phoenix-bronze:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133464/nexus/demo/lots/lot-sculpture-phoenix-bronze-0.webp",
+      "publicId": "nexus/demo/lots/lot-sculpture-phoenix-bronze-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 14738,
+      "contentHash": "0597e141b5e738d6145408cd0cc813084e1ec9c37cc1efe41c7db35a5f06ebe5",
+      "uploadedAt": "2026-12-01T13:57:46.145Z"
+    },
+    "lot:lot-sculpture-phoenix-bronze:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133465/nexus/demo/lots/lot-sculpture-phoenix-bronze-1.webp",
+      "publicId": "nexus/demo/lots/lot-sculpture-phoenix-bronze-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20202,
+      "contentHash": "a249b2084b91fb77d13255bbae2a8de20869117457ba44d23ca1623dd959a4ae",
+      "uploadedAt": "2026-12-01T13:57:46.315Z"
+    },
+    "lot:lot-sculpture-phoenix-bronze:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133465/nexus/demo/lots/lot-sculpture-phoenix-bronze-2.webp",
+      "publicId": "nexus/demo/lots/lot-sculpture-phoenix-bronze-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16406,
+      "contentHash": "112e164b666a9061d04af4d4a39c254708be02b19d1c39b3d19b9b37e514a775",
+      "uploadedAt": "2026-12-01T13:57:46.448Z"
+    },
+    "lot:lot-solitaire-diamond-2ct:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133454/nexus/demo/lots/lot-solitaire-diamond-2ct-0.webp",
+      "publicId": "nexus/demo/lots/lot-solitaire-diamond-2ct-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21766,
+      "contentHash": "a453aee72fc59e1cdfa9867661b7da7cc4403e8a78054c0c2cc12a6d8e856ede",
+      "uploadedAt": "2026-12-01T13:57:35.665Z"
+    },
+    "lot:lot-solitaire-diamond-2ct:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133454/nexus/demo/lots/lot-solitaire-diamond-2ct-1.webp",
+      "publicId": "nexus/demo/lots/lot-solitaire-diamond-2ct-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 28306,
+      "contentHash": "f6880b867adc7ce9d468b5ee4c13741cbe8ece2dc6c0a4358bc3a2d5ff51282e",
+      "uploadedAt": "2026-12-01T13:57:35.576Z"
+    },
+    "lot:lot-solitaire-diamond-2ct:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133454/nexus/demo/lots/lot-solitaire-diamond-2ct-2.webp",
+      "publicId": "nexus/demo/lots/lot-solitaire-diamond-2ct-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22452,
+      "contentHash": "9c1cdcfa5b0a11cec6880476e004370a2ae5f103efee221018fc839b8ddc5e9c",
+      "uploadedAt": "2026-12-01T13:57:35.752Z"
+    },
+    "lot:lot-villa-heritage-maquette:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133460/nexus/demo/lots/lot-villa-heritage-maquette-0.webp",
+      "publicId": "nexus/demo/lots/lot-villa-heritage-maquette-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16416,
+      "contentHash": "343c62fe88f6095c6c6b14137107183a8e71d9152a5b5b8d93d08ab5ba27dcfc",
+      "uploadedAt": "2026-12-01T13:57:41.188Z"
+    },
+    "lot:lot-villa-heritage-maquette:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133460/nexus/demo/lots/lot-villa-heritage-maquette-1.webp",
+      "publicId": "nexus/demo/lots/lot-villa-heritage-maquette-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22986,
+      "contentHash": "e4038757cbcbb3e5fe40fd5078cdf0941bf3021e5695e7fc9746b67d56b7cf5c",
+      "uploadedAt": "2026-12-01T13:57:41.765Z"
+    },
+    "lot:lot-villa-heritage-maquette:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133460/nexus/demo/lots/lot-villa-heritage-maquette-2.webp",
+      "publicId": "nexus/demo/lots/lot-villa-heritage-maquette-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17988,
+      "contentHash": "af84d66e6f6cd65377c6ff061ff2251aba47df5a98b0a77251ccf2454e5f9bcc",
+      "uploadedAt": "2026-12-01T13:57:41.708Z"
+    },
+    "product:adidas-samba-og-pony-hair:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133436/nexus/demo/products/prod-adidas-samba-og-pony-hair-0.webp",
+      "publicId": "nexus/demo/products/prod-adidas-samba-og-pony-hair-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16672,
+      "contentHash": "988ddd7d8b2087a479f831d378ead04ba1a7a628df0f61702c34d49915aa099f",
+      "uploadedAt": "2026-12-01T13:57:17.507Z"
+    },
+    "product:adidas-samba-og-pony-hair:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133436/nexus/demo/products/prod-adidas-samba-og-pony-hair-1.webp",
+      "publicId": "nexus/demo/products/prod-adidas-samba-og-pony-hair-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24062,
+      "contentHash": "ec41adb5be4aeff37371133f7d16a08376f08ed86c01021f8c8c3d862ea74380",
+      "uploadedAt": "2026-12-01T13:57:18.706Z"
+    },
+    "product:adidas-samba-og-pony-hair:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133436/nexus/demo/products/prod-adidas-samba-og-pony-hair-2.webp",
+      "publicId": "nexus/demo/products/prod-adidas-samba-og-pony-hair-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17996,
+      "contentHash": "c7c69011ac599262a8f6fa5ebd53d14e3825a52bea696c886236f4168b056dc6",
+      "uploadedAt": "2026-12-01T13:57:18.613Z"
+    },
+    "product:am-tra-su-bat-trang-men-ngoc:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133440/nexus/demo/products/prod-am-tra-su-bat-trang-men-ngoc-0.webp",
+      "publicId": "nexus/demo/products/prod-am-tra-su-bat-trang-men-ngoc-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17784,
+      "contentHash": "dd48cd2436deafb4cce1123a464cfcc247a1e1ff0c79f07c734486260d94e316",
+      "uploadedAt": "2026-12-01T13:57:21.961Z"
+    },
+    "product:am-tra-su-bat-trang-men-ngoc:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133440/nexus/demo/products/prod-am-tra-su-bat-trang-men-ngoc-1.webp",
+      "publicId": "nexus/demo/products/prod-am-tra-su-bat-trang-men-ngoc-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21910,
+      "contentHash": "a4bece62441c7a67e0c2c95ad346383542950be003fc8bf2213200d3a3899606",
+      "uploadedAt": "2026-12-01T13:57:22.017Z"
+    },
+    "product:am-tra-su-bat-trang-men-ngoc:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133440/nexus/demo/products/prod-am-tra-su-bat-trang-men-ngoc-2.webp",
+      "publicId": "nexus/demo/products/prod-am-tra-su-bat-trang-men-ngoc-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18038,
+      "contentHash": "e7fd19e990d33c50ada99d43bd3f3d1874b51a85fcef9c24d40aad8fe3646553",
+      "uploadedAt": "2026-12-01T13:57:22.200Z"
+    },
+    "product:asics-gel-kayano-14-cream:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133436/nexus/demo/products/prod-asics-gel-kayano-14-cream-0.webp",
+      "publicId": "nexus/demo/products/prod-asics-gel-kayano-14-cream-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18672,
+      "contentHash": "34e3fbe9179158cece7f49e28a666620fa812bb0622b6dd14f5b0c05780df869",
+      "uploadedAt": "2026-12-01T13:57:17.574Z"
+    },
+    "product:asics-gel-kayano-14-cream:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133436/nexus/demo/products/prod-asics-gel-kayano-14-cream-1.webp",
+      "publicId": "nexus/demo/products/prod-asics-gel-kayano-14-cream-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25260,
+      "contentHash": "7e4f7fd6f344b3dd969911913b8f23f3837b6c380e215ee9b77d994593a65b1a",
+      "uploadedAt": "2026-12-01T13:57:17.288Z"
+    },
+    "product:asics-gel-kayano-14-cream:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133436/nexus/demo/products/prod-asics-gel-kayano-14-cream-2.webp",
+      "publicId": "nexus/demo/products/prod-asics-gel-kayano-14-cream-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20352,
+      "contentHash": "368967a729e8701cf16d7140f5998c19d5a8611de3240d31bb9039501f506f66",
+      "uploadedAt": "2026-12-01T13:57:17.336Z"
+    },
+    "product:asus-rog-zephyrus-g14-oled:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133413/nexus/demo/products/prod-asus-rog-zephyrus-g14-oled-0.webp",
+      "publicId": "nexus/demo/products/prod-asus-rog-zephyrus-g14-oled-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17004,
+      "contentHash": "4161e2d18ea67e77329ad5f2b6330dbee65c43c848086250fb56fca2cb2a14fc",
+      "uploadedAt": "2026-12-01T13:56:54.736Z"
+    },
+    "product:asus-rog-zephyrus-g14-oled:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133413/nexus/demo/products/prod-asus-rog-zephyrus-g14-oled-1.webp",
+      "publicId": "nexus/demo/products/prod-asus-rog-zephyrus-g14-oled-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 30366,
+      "contentHash": "bc9dc749b3c58e75e30172c4dbc50e12643144566e7b5c7bb3dbca49afce3b28",
+      "uploadedAt": "2026-12-01T13:56:55.127Z"
+    },
+    "product:asus-rog-zephyrus-g14-oled:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133416/nexus/demo/products/prod-asus-rog-zephyrus-g14-oled-2.webp",
+      "publicId": "nexus/demo/products/prod-asus-rog-zephyrus-g14-oled-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24522,
+      "contentHash": "2f4d16688615df60e6f90306eccf73533e8fbf6324c13fd2419122416952cd3c",
+      "uploadedAt": "2026-12-01T13:56:57.928Z"
+    },
+    "product:ba-lo-da-canvas-du-lich:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133439/nexus/demo/products/prod-ba-lo-da-canvas-du-lich-0.webp",
+      "publicId": "nexus/demo/products/prod-ba-lo-da-canvas-du-lich-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17650,
+      "contentHash": "e901768f0048902b7424c3cd801d956e32e7317b2e2dc292880c5f56288b9422",
+      "uploadedAt": "2026-12-01T13:57:20.974Z"
+    },
+    "product:ba-lo-da-canvas-du-lich:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133440/nexus/demo/products/prod-ba-lo-da-canvas-du-lich-1.webp",
+      "publicId": "nexus/demo/products/prod-ba-lo-da-canvas-du-lich-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24324,
+      "contentHash": "ea648873024650b7d0185c0103ab95345fc20a0241399ac5fa9db6179f630e25",
+      "uploadedAt": "2026-12-01T13:57:21.484Z"
+    },
+    "product:ba-lo-da-canvas-du-lich:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133439/nexus/demo/products/prod-ba-lo-da-canvas-du-lich-2.webp",
+      "publicId": "nexus/demo/products/prod-ba-lo-da-canvas-du-lich-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19944,
+      "contentHash": "1bd07e9e40491abb33733059242a96b9b085debdc56e304aa4668bddcd038cb9",
+      "uploadedAt": "2026-12-01T13:57:21.221Z"
+    },
+    "product:bang-olufsen-beoplay-h95:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133428/nexus/demo/products/prod-bang-olufsen-beoplay-h95-0.webp",
+      "publicId": "nexus/demo/products/prod-bang-olufsen-beoplay-h95-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21046,
+      "contentHash": "cd11c25d8ecbc808d44948b26a43f963c28e3b09c0b4f9e47af418e02bf7fc37",
+      "uploadedAt": "2026-12-01T13:57:10.704Z"
+    },
+    "product:bang-olufsen-beoplay-h95:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133429/nexus/demo/products/prod-bang-olufsen-beoplay-h95-1.webp",
+      "publicId": "nexus/demo/products/prod-bang-olufsen-beoplay-h95-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26988,
+      "contentHash": "a83c88dc3db8553dc3ae9a7ec62a74c9e677232ed65a58ad3e13d54cc575ece6",
+      "uploadedAt": "2026-12-01T13:57:11.130Z"
+    },
+    "product:bang-olufsen-beoplay-h95:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133429/nexus/demo/products/prod-bang-olufsen-beoplay-h95-2.webp",
+      "publicId": "nexus/demo/products/prod-bang-olufsen-beoplay-h95-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21998,
+      "contentHash": "c3d11fc44e22faf803b3a3c113c39c08f6dbbc58c9717646ac05c0592a6fec4b",
+      "uploadedAt": "2026-12-01T13:57:10.936Z"
+    },
+    "product:benq-screenbar-halo-light:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133433/nexus/demo/products/prod-benq-screenbar-halo-light-0.webp",
+      "publicId": "nexus/demo/products/prod-benq-screenbar-halo-light-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18118,
+      "contentHash": "62e0978943478c9bd8b6f96e2352ab78134da0881ce46574a34a829f47a77055",
+      "uploadedAt": "2026-12-01T13:57:14.653Z"
+    },
+    "product:benq-screenbar-halo-light:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133434/nexus/demo/products/prod-benq-screenbar-halo-light-1.webp",
+      "publicId": "nexus/demo/products/prod-benq-screenbar-halo-light-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 31614,
+      "contentHash": "625f5dde2526757bb3f41fde6aaab19f28b6d9009f0c9258b83660f9e95ecd2a",
+      "uploadedAt": "2026-12-01T13:57:15.756Z"
+    },
+    "product:benq-screenbar-halo-light:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133433/nexus/demo/products/prod-benq-screenbar-halo-light-2.webp",
+      "publicId": "nexus/demo/products/prod-benq-screenbar-halo-light-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23342,
+      "contentHash": "d7e612893dd0956637b87f38b3ab8223832667460a0a55fc45b048cea829a87d",
+      "uploadedAt": "2026-12-01T13:57:14.951Z"
+    },
+    "product:binh-gom-chu-dau-hoa-lam-sen:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133440/nexus/demo/products/prod-binh-gom-chu-dau-hoa-lam-sen-0.webp",
+      "publicId": "nexus/demo/products/prod-binh-gom-chu-dau-hoa-lam-sen-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18174,
+      "contentHash": "f83d492c1fba0c7511db6f029fd59849d81b9be7a1f25929c79b6bdbf0e5805e",
+      "uploadedAt": "2026-12-01T13:57:21.319Z"
+    },
+    "product:binh-gom-chu-dau-hoa-lam-sen:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133440/nexus/demo/products/prod-binh-gom-chu-dau-hoa-lam-sen-1.webp",
+      "publicId": "nexus/demo/products/prod-binh-gom-chu-dau-hoa-lam-sen-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23078,
+      "contentHash": "fffdc10d3072d7b711ac5d3d5ec900db20bf92f9a7437a54af8558b14edf23db",
+      "uploadedAt": "2026-12-01T13:57:21.440Z"
+    },
+    "product:binh-gom-chu-dau-hoa-lam-sen:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133440/nexus/demo/products/prod-binh-gom-chu-dau-hoa-lam-sen-2.webp",
+      "publicId": "nexus/demo/products/prod-binh-gom-chu-dau-hoa-lam-sen-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18644,
+      "contentHash": "f511644d7207cfb36e486161d7edb00024e923c3329bf429c8946939ea569898",
+      "uploadedAt": "2026-12-01T13:57:21.660Z"
+    },
+    "product:binh-hut-loc-gom-bien-hoa:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133441/nexus/demo/products/prod-binh-hut-loc-gom-bien-hoa-0.webp",
+      "publicId": "nexus/demo/products/prod-binh-hut-loc-gom-bien-hoa-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19236,
+      "contentHash": "c0b7ba6a7b6918c3f14a7607308aeb439840364a659ce60efaa419cb9cd9cafe",
+      "uploadedAt": "2026-12-01T13:57:22.981Z"
+    },
+    "product:binh-hut-loc-gom-bien-hoa:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133442/nexus/demo/products/prod-binh-hut-loc-gom-bien-hoa-1.webp",
+      "publicId": "nexus/demo/products/prod-binh-hut-loc-gom-bien-hoa-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23934,
+      "contentHash": "6a9d4c8610c0c2a889c3358286bc71cf3a51d618e30f39ded3f6f1d91fd07a20",
+      "uploadedAt": "2026-12-01T13:57:23.544Z"
+    },
+    "product:binh-hut-loc-gom-bien-hoa:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133442/nexus/demo/products/prod-binh-hut-loc-gom-bien-hoa-2.webp",
+      "publicId": "nexus/demo/products/prod-binh-hut-loc-gom-bien-hoa-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19656,
+      "contentHash": "ce25c5005a92e3cdd6c2ffac0efc7f5c507df31e753cf217457cbbfbdfdc6953",
+      "uploadedAt": "2026-12-01T13:57:23.814Z"
+    },
+    "product:bo-co-vua-go-mun-thien-tu:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133447/nexus/demo/products/prod-bo-co-vua-go-mun-thien-tu-0.webp",
+      "publicId": "nexus/demo/products/prod-bo-co-vua-go-mun-thien-tu-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 15256,
+      "contentHash": "6cb6377e85bd083390f5ec3cc636dabd62cb6b92aa593ce6164921f980bf4e20",
+      "uploadedAt": "2026-12-01T13:57:29.060Z"
+    },
+    "product:bo-co-vua-go-mun-thien-tu:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133448/nexus/demo/products/prod-bo-co-vua-go-mun-thien-tu-1.webp",
+      "publicId": "nexus/demo/products/prod-bo-co-vua-go-mun-thien-tu-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21498,
+      "contentHash": "c1d5725569576ef7a64cd2255a6c86150706440ef76a84387391a3317d8c5db4",
+      "uploadedAt": "2026-12-01T13:57:29.658Z"
+    },
+    "product:bo-co-vua-go-mun-thien-tu:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133448/nexus/demo/products/prod-bo-co-vua-go-mun-thien-tu-2.webp",
+      "publicId": "nexus/demo/products/prod-bo-co-vua-go-mun-thien-tu-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16474,
+      "contentHash": "6ae2ab03ad438f1fb2b3c532a3e6251b604bbd272c66dbe822e146773d31f995",
+      "uploadedAt": "2026-12-01T13:57:29.696Z"
+    },
+    "product:bo-tem-thu-viet-nam-1968:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133451/nexus/demo/products/prod-bo-tem-thu-viet-nam-1968-0.webp",
+      "publicId": "nexus/demo/products/prod-bo-tem-thu-viet-nam-1968-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25188,
+      "contentHash": "d6794783493c8b065e3fd2fe82fffa5ac58f4ab9d275c37aeca28a12747c94c2",
+      "uploadedAt": "2026-12-01T13:57:32.813Z"
+    },
+    "product:bo-tem-thu-viet-nam-1968:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133451/nexus/demo/products/prod-bo-tem-thu-viet-nam-1968-1.webp",
+      "publicId": "nexus/demo/products/prod-bo-tem-thu-viet-nam-1968-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 32500,
+      "contentHash": "8ea37e14b75a1f488224ee863b0f3c2330d5749b5760a6b577882a1190f821d3",
+      "uploadedAt": "2026-12-01T13:57:32.752Z"
+    },
+    "product:bo-tem-thu-viet-nam-1968:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133451/nexus/demo/products/prod-bo-tem-thu-viet-nam-1968-2.webp",
+      "publicId": "nexus/demo/products/prod-bo-tem-thu-viet-nam-1968-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25676,
+      "contentHash": "a14f0eef37e318f316a5e47af81f579859cdd17c5c58ee253c422a17d036cb36",
+      "uploadedAt": "2026-12-01T13:57:33.042Z"
+    },
+    "product:bo-tien-giay-dong-duong-1932:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133450/nexus/demo/products/prod-bo-tien-giay-dong-duong-1932-0.webp",
+      "publicId": "nexus/demo/products/prod-bo-tien-giay-dong-duong-1932-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22038,
+      "contentHash": "e1e00f9ec988f247370e798fbf19a85cc9a608c118d4a56e403765c754154db8",
+      "uploadedAt": "2026-12-01T13:57:32.157Z"
+    },
+    "product:bo-tien-giay-dong-duong-1932:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133450/nexus/demo/products/prod-bo-tien-giay-dong-duong-1932-1.webp",
+      "publicId": "nexus/demo/products/prod-bo-tien-giay-dong-duong-1932-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 30404,
+      "contentHash": "ea5569c70a6f82b8f835de909b364932de15d713065f32fd3aa9c029ee959321",
+      "uploadedAt": "2026-12-01T13:57:32.056Z"
+    },
+    "product:bo-tien-giay-dong-duong-1932:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133450/nexus/demo/products/prod-bo-tien-giay-dong-duong-1932-2.webp",
+      "publicId": "nexus/demo/products/prod-bo-tien-giay-dong-duong-1932-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22796,
+      "contentHash": "f5f1a8dab5edeea7710ebfc7b933e7dd8e2928e732d6342218d79b9732db0441",
+      "uploadedAt": "2026-12-01T13:57:32.305Z"
+    },
+    "product:caldigit-ts4-thunderbolt-dock:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133434/nexus/demo/products/prod-caldigit-ts4-thunderbolt-dock-0.webp",
+      "publicId": "nexus/demo/products/prod-caldigit-ts4-thunderbolt-dock-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 13514,
+      "contentHash": "ca88bde64f70c140a1dc916a11f1e10bcaa4b49f4b7431a277588762f341f264",
+      "uploadedAt": "2026-12-01T13:57:15.487Z"
+    },
+    "product:caldigit-ts4-thunderbolt-dock:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133434/nexus/demo/products/prod-caldigit-ts4-thunderbolt-dock-1.webp",
+      "publicId": "nexus/demo/products/prod-caldigit-ts4-thunderbolt-dock-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26106,
+      "contentHash": "e1caffc30a04de303f642b8479eb5657488174701c9d3c3f645278cc4d6238ee",
+      "uploadedAt": "2026-12-01T13:57:15.711Z"
+    },
+    "product:caldigit-ts4-thunderbolt-dock:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133435/nexus/demo/products/prod-caldigit-ts4-thunderbolt-dock-2.webp",
+      "publicId": "nexus/demo/products/prod-caldigit-ts4-thunderbolt-dock-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17600,
+      "contentHash": "87dfa457efd0e1f6b5f41e45caa40df4d6ef24f637e21d01c223b34a37183407",
+      "uploadedAt": "2026-12-01T13:57:16.590Z"
+    },
+    "product:cap-cong-so-da-buttero-y:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133438/nexus/demo/products/prod-cap-cong-so-da-buttero-y-0.webp",
+      "publicId": "nexus/demo/products/prod-cap-cong-so-da-buttero-y-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16662,
+      "contentHash": "7dd1b995e308ec4eee0cdbb9f5f7c196c58d2244e5197097ca5f50add853482f",
+      "uploadedAt": "2026-12-01T13:57:19.816Z"
+    },
+    "product:cap-cong-so-da-buttero-y:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133438/nexus/demo/products/prod-cap-cong-so-da-buttero-y-1.webp",
+      "publicId": "nexus/demo/products/prod-cap-cong-so-da-buttero-y-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22746,
+      "contentHash": "46293ac9135396fe94f2491eb3c785e219aeb0f05c8cbe330f4260cc05d9fab1",
+      "uploadedAt": "2026-12-01T13:57:19.462Z"
+    },
+    "product:cap-cong-so-da-buttero-y:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133438/nexus/demo/products/prod-cap-cong-so-da-buttero-y-2.webp",
+      "publicId": "nexus/demo/products/prod-cap-cong-so-da-buttero-y-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18726,
+      "contentHash": "f0e2fd98199321090bce8bb988e18c72157e75eb82cfef15e7e690bf0256aaab",
+      "uploadedAt": "2026-12-01T13:57:19.577Z"
+    },
+    "product:choe-su-bat-trang-long-van:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133440/nexus/demo/products/prod-choe-su-bat-trang-long-van-0.webp",
+      "publicId": "nexus/demo/products/prod-choe-su-bat-trang-long-van-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16534,
+      "contentHash": "f7e232fb61e2f2a0d560761f244aceee688c798e08bde4acf3f7220f22ce176d",
+      "uploadedAt": "2026-12-01T13:57:22.104Z"
+    },
+    "product:choe-su-bat-trang-long-van:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133441/nexus/demo/products/prod-choe-su-bat-trang-long-van-1.webp",
+      "publicId": "nexus/demo/products/prod-choe-su-bat-trang-long-van-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22000,
+      "contentHash": "331ce1cf9f28249fae06e9606db9a0d80195fa6e8a9165c795b05590147faa37",
+      "uploadedAt": "2026-12-01T13:57:23.028Z"
+    },
+    "product:choe-su-bat-trang-long-van:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133441/nexus/demo/products/prod-choe-su-bat-trang-long-van-2.webp",
+      "publicId": "nexus/demo/products/prod-choe-su-bat-trang-long-van-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17414,
+      "contentHash": "2a6843fe380c7e910da2f4c153b5f02af544df9d9268c861ee6601b41a65d40d",
+      "uploadedAt": "2026-12-01T13:57:22.629Z"
+    },
+    "product:dell-xps-13-oled-studio:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133412/nexus/demo/products/prod-dell-xps-13-oled-studio-0.webp",
+      "publicId": "nexus/demo/products/prod-dell-xps-13-oled-studio-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 12412,
+      "contentHash": "10254951ce718ec4e742bb86bf195e0a3096444ae63b5f7baac10b96393db8c1",
+      "uploadedAt": "2026-12-01T13:56:54.038Z"
+    },
+    "product:dell-xps-13-oled-studio:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133413/nexus/demo/products/prod-dell-xps-13-oled-studio-1.webp",
+      "publicId": "nexus/demo/products/prod-dell-xps-13-oled-studio-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24510,
+      "contentHash": "a0087ca39b67db773c1c2766dcbf64aeeb07f8ce6ba6847885e32009d0fa97cf",
+      "uploadedAt": "2026-12-01T13:56:54.307Z"
+    },
+    "product:dell-xps-13-oled-studio:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133414/nexus/demo/products/prod-dell-xps-13-oled-studio-2.webp",
+      "publicId": "nexus/demo/products/prod-dell-xps-13-oled-studio-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18810,
+      "contentHash": "c57f27bb153fa4b4817edec0cca3304a872af28f9ee86b533787d32c9b5d555c",
+      "uploadedAt": "2026-12-01T13:56:57.298Z"
+    },
+    "product:den-ban-dong-thau-tiffany:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133442/nexus/demo/products/prod-den-ban-dong-thau-tiffany-0.webp",
+      "publicId": "nexus/demo/products/prod-den-ban-dong-thau-tiffany-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18424,
+      "contentHash": "ed0ed8350e9cca22db9931599ab3a107de8b61790863c27659127289e4ea0f4f",
+      "uploadedAt": "2026-12-01T13:57:23.808Z"
+    },
+    "product:den-ban-dong-thau-tiffany:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133442/nexus/demo/products/prod-den-ban-dong-thau-tiffany-1.webp",
+      "publicId": "nexus/demo/products/prod-den-ban-dong-thau-tiffany-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25892,
+      "contentHash": "e24fe80cda54a0451420175e714960077986a6a604a05841aa458826ad605a9d",
+      "uploadedAt": "2026-12-01T13:57:23.812Z"
+    },
+    "product:den-ban-dong-thau-tiffany:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133442/nexus/demo/products/prod-den-ban-dong-thau-tiffany-2.webp",
+      "publicId": "nexus/demo/products/prod-den-ban-dong-thau-tiffany-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20182,
+      "contentHash": "5941239bb5b5bd8915a23bd53d563edc62c60500099eae04ac9131898155d69e",
+      "uploadedAt": "2026-12-01T13:57:23.811Z"
+    },
+    "product:den-san-go-oc-cho-toi-gian:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133443/nexus/demo/products/prod-den-san-go-oc-cho-toi-gian-0.webp",
+      "publicId": "nexus/demo/products/prod-den-san-go-oc-cho-toi-gian-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16364,
+      "contentHash": "f5bb94485f5001d39a1349c1ffb7638c6f8fe5a9de8fd37c7deed64a34bf8191",
+      "uploadedAt": "2026-12-01T13:57:24.969Z"
+    },
+    "product:den-san-go-oc-cho-toi-gian:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133443/nexus/demo/products/prod-den-san-go-oc-cho-toi-gian-1.webp",
+      "publicId": "nexus/demo/products/prod-den-san-go-oc-cho-toi-gian-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24014,
+      "contentHash": "59a90438c00e8ed9eb94ce7b8d22686dd1f64abe14d2f8cb862c57d801ee8e70",
+      "uploadedAt": "2026-12-01T13:57:24.458Z"
+    },
+    "product:den-san-go-oc-cho-toi-gian:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133443/nexus/demo/products/prod-den-san-go-oc-cho-toi-gian-2.webp",
+      "publicId": "nexus/demo/products/prod-den-san-go-oc-cho-toi-gian-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18166,
+      "contentHash": "ce36041120e31af7f6ee2603fa4cd042fc89d09159ef991c7aa1c7fac9bd0b41",
+      "uploadedAt": "2026-12-01T13:57:24.533Z"
+    },
+    "product:dia-gom-phu-lang-men-da-luon:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133441/nexus/demo/products/prod-dia-gom-phu-lang-men-da-luon-0.webp",
+      "publicId": "nexus/demo/products/prod-dia-gom-phu-lang-men-da-luon-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20526,
+      "contentHash": "7f9cfd86324f4dc1a7c211f8b2de1fd5dca34ad4b14478a8e29f044fe0f5c267",
+      "uploadedAt": "2026-12-01T13:57:22.831Z"
+    },
+    "product:dia-gom-phu-lang-men-da-luon:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133441/nexus/demo/products/prod-dia-gom-phu-lang-men-da-luon-1.webp",
+      "publicId": "nexus/demo/products/prod-dia-gom-phu-lang-men-da-luon-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24926,
+      "contentHash": "05404edb46bacbc682d051de032b89b01f50a85f17e700b94d5e6c0abe13cab1",
+      "uploadedAt": "2026-12-01T13:57:22.698Z"
+    },
+    "product:dia-gom-phu-lang-men-da-luon:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133441/nexus/demo/products/prod-dia-gom-phu-lang-men-da-luon-2.webp",
+      "publicId": "nexus/demo/products/prod-dia-gom-phu-lang-men-da-luon-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20646,
+      "contentHash": "0e1f02be213f6ddd77eef1acab2dc9e3f53ea2ea7977f95386fc01de5d140ac2",
+      "uploadedAt": "2026-12-01T13:57:22.874Z"
+    },
+    "product:dong-ho-treo-tuong-odo-36:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133451/nexus/demo/products/prod-dong-ho-treo-tuong-odo-36-0.webp",
+      "publicId": "nexus/demo/products/prod-dong-ho-treo-tuong-odo-36-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21334,
+      "contentHash": "f705d161993ee250416d873d6f7649ac17c873843dd32121ed287625e3c09c52",
+      "uploadedAt": "2026-12-01T13:57:32.921Z"
+    },
+    "product:dong-ho-treo-tuong-odo-36:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133451/nexus/demo/products/prod-dong-ho-treo-tuong-odo-36-1.webp",
+      "publicId": "nexus/demo/products/prod-dong-ho-treo-tuong-odo-36-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 27878,
+      "contentHash": "15f578bde7b80c3dd92fb3930f1ab713bd6e8308177276876363520f326ee756",
+      "uploadedAt": "2026-12-01T13:57:33.068Z"
+    },
+    "product:dong-ho-treo-tuong-odo-36:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133451/nexus/demo/products/prod-dong-ho-treo-tuong-odo-36-2.webp",
+      "publicId": "nexus/demo/products/prod-dong-ho-treo-tuong-odo-36-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21554,
+      "contentHash": "4560159f4c279127fb7c7b81f0d7bb0534c492d72a87005edb3d4a58479196b0",
+      "uploadedAt": "2026-12-01T13:57:33.141Z"
+    },
+    "product:fiio-k9-pro-ess-desktop-dac:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133429/nexus/demo/products/prod-fiio-k9-pro-ess-desktop-dac-0.webp",
+      "publicId": "nexus/demo/products/prod-fiio-k9-pro-ess-desktop-dac-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18668,
+      "contentHash": "40bffb758691bb4f0842062c4981b3c2e24e1db20a057563c51382a62fcfb411",
+      "uploadedAt": "2026-12-01T13:57:11.098Z"
+    },
+    "product:fiio-k9-pro-ess-desktop-dac:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133429/nexus/demo/products/prod-fiio-k9-pro-ess-desktop-dac-1.webp",
+      "publicId": "nexus/demo/products/prod-fiio-k9-pro-ess-desktop-dac-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24922,
+      "contentHash": "b5b00801e5498c765006b92d4540f472aa37c3f4b0156bfde2f221f1442a4f2d",
+      "uploadedAt": "2026-12-01T13:57:10.784Z"
+    },
+    "product:fiio-k9-pro-ess-desktop-dac:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133431/nexus/demo/products/prod-fiio-k9-pro-ess-desktop-dac-2.webp",
+      "publicId": "nexus/demo/products/prod-fiio-k9-pro-ess-desktop-dac-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18968,
+      "contentHash": "0f569ceeb1a3b4d900e39688feecaaf68333627c2a60b766bb8887c6ea95a411",
+      "uploadedAt": "2026-12-01T13:57:12.483Z"
+    },
+    "product:focal-bathys-wireless-dac:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133428/nexus/demo/products/prod-focal-bathys-wireless-dac-0.webp",
+      "publicId": "nexus/demo/products/prod-focal-bathys-wireless-dac-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18812,
+      "contentHash": "1ac6b1c6d012169126578b98e1ad29414e69866135555145034e5d433306762d",
+      "uploadedAt": "2026-12-01T13:57:09.454Z"
+    },
+    "product:focal-bathys-wireless-dac:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133429/nexus/demo/products/prod-focal-bathys-wireless-dac-1.webp",
+      "publicId": "nexus/demo/products/prod-focal-bathys-wireless-dac-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25798,
+      "contentHash": "ff9b3bc808791d6b2145e447dfa20fbd09cfeda3b1d92b7dcddf6cdc642043b5",
+      "uploadedAt": "2026-12-01T13:57:10.528Z"
+    },
+    "product:focal-bathys-wireless-dac:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133428/nexus/demo/products/prod-focal-bathys-wireless-dac-2.webp",
+      "publicId": "nexus/demo/products/prod-focal-bathys-wireless-dac-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19834,
+      "contentHash": "2a88d11bced44ec5778a743c21d2ee782dbe626e39b5c20ea1bad789b555648d",
+      "uploadedAt": "2026-12-01T13:57:10.067Z"
+    },
+    "product:fujifilm-x100vi-silver:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133425/nexus/demo/products/prod-fujifilm-x100vi-silver-0.webp",
+      "publicId": "nexus/demo/products/prod-fujifilm-x100vi-silver-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17448,
+      "contentHash": "fb1c8cd1b363bc4e97c27d97bb78064fcb64c14ff34d764e143106738f849455",
+      "uploadedAt": "2026-12-01T13:57:06.332Z"
+    },
+    "product:fujifilm-x100vi-silver:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133425/nexus/demo/products/prod-fujifilm-x100vi-silver-1.webp",
+      "publicId": "nexus/demo/products/prod-fujifilm-x100vi-silver-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26960,
+      "contentHash": "700e9cca8998276a5261eba1b03aa7f386011921679a47d4e2a664da5c9445a8",
+      "uploadedAt": "2026-12-01T13:57:06.524Z"
+    },
+    "product:fujifilm-x100vi-silver:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133425/nexus/demo/products/prod-fujifilm-x100vi-silver-2.webp",
+      "publicId": "nexus/demo/products/prod-fujifilm-x100vi-silver-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20952,
+      "contentHash": "577dade2ec0d30e9f5984caf2ecc054b25905de0aed972af866e68c795b9bb52",
+      "uploadedAt": "2026-12-01T13:57:06.925Z"
+    },
+    "product:gmk-botanical-keycap-set:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133432/nexus/demo/products/prod-gmk-botanical-keycap-set-0.webp",
+      "publicId": "nexus/demo/products/prod-gmk-botanical-keycap-set-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21372,
+      "contentHash": "d74804b08e59d2de7ac455d17534cd8e0529fde3119e070467a0107456f0dec1",
+      "uploadedAt": "2026-12-01T13:57:14.008Z"
+    },
+    "product:gmk-botanical-keycap-set:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133432/nexus/demo/products/prod-gmk-botanical-keycap-set-1.webp",
+      "publicId": "nexus/demo/products/prod-gmk-botanical-keycap-set-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 41294,
+      "contentHash": "515b58c76d978fd11f7542c39ce33c8e2937ac7b0fb28d93e22daf38e20aa24b",
+      "uploadedAt": "2026-12-01T13:57:13.554Z"
+    },
+    "product:gmk-botanical-keycap-set:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133432/nexus/demo/products/prod-gmk-botanical-keycap-set-2.webp",
+      "publicId": "nexus/demo/products/prod-gmk-botanical-keycap-set-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 29732,
+      "contentHash": "c1636e4b6523a74ef1b90045cf11f8f8f08d2782c3dc75eb878ae2ecc4ec7952",
+      "uploadedAt": "2026-12-01T13:57:14.226Z"
+    },
+    "product:google-pixel-9-pro-xl:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133416/nexus/demo/products/prod-google-pixel-9-pro-xl-0.webp",
+      "publicId": "nexus/demo/products/prod-google-pixel-9-pro-xl-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16552,
+      "contentHash": "60359e32eddcf343ce705790c66baef71295f5ba03ff86572cfe6c33a09ad356",
+      "uploadedAt": "2026-12-01T13:56:57.609Z"
+    },
+    "product:google-pixel-9-pro-xl:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133418/nexus/demo/products/prod-google-pixel-9-pro-xl-1.webp",
+      "publicId": "nexus/demo/products/prod-google-pixel-9-pro-xl-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25794,
+      "contentHash": "9b7ff978d5e6bb545ddd55094cdb4b473e8264120cccfb12e9881b09f7e44a30",
+      "uploadedAt": "2026-12-01T13:56:59.323Z"
+    },
+    "product:google-pixel-9-pro-xl:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133417/nexus/demo/products/prod-google-pixel-9-pro-xl-2.webp",
+      "publicId": "nexus/demo/products/prod-google-pixel-9-pro-xl-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21844,
+      "contentHash": "1b37385a9cac856b52f60b0903bb851dc2f4f70e267e640958b8fe2c1ff486d6",
+      "uploadedAt": "2026-12-01T13:56:58.398Z"
+    },
+    "product:grand-seiko-snowflake-spring-drive:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133418/nexus/demo/products/prod-grand-seiko-snowflake-spring-drive-0.webp",
+      "publicId": "nexus/demo/products/prod-grand-seiko-snowflake-spring-drive-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24700,
+      "contentHash": "575a6b260b88cef45b61b5cf16a057aa3739c1089cc40d23de1a48f083d02759",
+      "uploadedAt": "2026-12-01T13:57:00.155Z"
+    },
+    "product:grand-seiko-snowflake-spring-drive:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133419/nexus/demo/products/prod-grand-seiko-snowflake-spring-drive-1.webp",
+      "publicId": "nexus/demo/products/prod-grand-seiko-snowflake-spring-drive-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 34254,
+      "contentHash": "e9a69d14dfba756fb04675b443aad1c7ac3f63d87457f872a1af84c656ae03c6",
+      "uploadedAt": "2026-12-01T13:57:00.708Z"
+    },
+    "product:grand-seiko-snowflake-spring-drive:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133419/nexus/demo/products/prod-grand-seiko-snowflake-spring-drive-2.webp",
+      "publicId": "nexus/demo/products/prod-grand-seiko-snowflake-spring-drive-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25954,
+      "contentHash": "7c7f2d1cc4212bd48dce82d0eb4204d1c75dd8e6ae82c213e11d61d03cb6cf6c",
+      "uploadedAt": "2026-12-01T13:57:00.679Z"
+    },
+    "product:hhkb-professional-hybrid-type-s:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133431/nexus/demo/products/prod-hhkb-professional-hybrid-type-s-0.webp",
+      "publicId": "nexus/demo/products/prod-hhkb-professional-hybrid-type-s-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17920,
+      "contentHash": "c194402cb59af7523270a1e1f84c8473ab31936a4211d60f293e9123ad5f323b",
+      "uploadedAt": "2026-12-01T13:57:13.115Z"
+    },
+    "product:hhkb-professional-hybrid-type-s:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133431/nexus/demo/products/prod-hhkb-professional-hybrid-type-s-1.webp",
+      "publicId": "nexus/demo/products/prod-hhkb-professional-hybrid-type-s-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 31532,
+      "contentHash": "32d50f7104b1d850b5eaca97a25bb98a104c5e634c4b2e5c9056ae5991965c29",
+      "uploadedAt": "2026-12-01T13:57:13.429Z"
+    },
+    "product:hhkb-professional-hybrid-type-s:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133431/nexus/demo/products/prod-hhkb-professional-hybrid-type-s-2.webp",
+      "publicId": "nexus/demo/products/prod-hhkb-professional-hybrid-type-s-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26064,
+      "contentHash": "026b2834b0a1c1249bdafb156926bd707b58ee3c9748ca459a5d75cebc407ec3",
+      "uploadedAt": "2026-12-01T13:57:13.932Z"
+    },
+    "product:iphone-16-pro-max-titan:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133414/nexus/demo/products/prod-iphone-16-pro-max-titan-0.webp",
+      "publicId": "nexus/demo/products/prod-iphone-16-pro-max-titan-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 15144,
+      "contentHash": "10e8f2e01f7c29fb87af01758f9d8ebb0edb3acf5167bc0e8c423f4cd00300cc",
+      "uploadedAt": "2026-12-01T13:56:56.224Z"
+    },
+    "product:iphone-16-pro-max-titan:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133415/nexus/demo/products/prod-iphone-16-pro-max-titan-1.webp",
+      "publicId": "nexus/demo/products/prod-iphone-16-pro-max-titan-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25140,
+      "contentHash": "6df067011f1743ef34402bd8542b1b67da83fe0f6f228483e42e1f59b57b50fd",
+      "uploadedAt": "2026-12-01T13:56:56.694Z"
+    },
+    "product:iphone-16-pro-max-titan:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133415/nexus/demo/products/prod-iphone-16-pro-max-titan-2.webp",
+      "publicId": "nexus/demo/products/prod-iphone-16-pro-max-titan-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20690,
+      "contentHash": "2056b24625ff512b5c84c27ed57746783544f52bdac29479d605261dc122b84a",
+      "uploadedAt": "2026-12-01T13:56:56.832Z"
+    },
+    "product:ke-go-oc-cho-grovemade:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133433/nexus/demo/products/prod-ke-go-oc-cho-grovemade-0.webp",
+      "publicId": "nexus/demo/products/prod-ke-go-oc-cho-grovemade-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 15532,
+      "contentHash": "90c694d7ef4e81c026a0497742b7ea9366f37c20a3cd2d77d14ae4e3d8df3359",
+      "uploadedAt": "2026-12-01T13:57:15.545Z"
+    },
+    "product:ke-go-oc-cho-grovemade:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133434/nexus/demo/products/prod-ke-go-oc-cho-grovemade-1.webp",
+      "publicId": "nexus/demo/products/prod-ke-go-oc-cho-grovemade-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26582,
+      "contentHash": "0b5a6cc7945d6e7e02a7124ec9367a5351ed42780e80013a174e4fbbb2b6002a",
+      "uploadedAt": "2026-12-01T13:57:15.589Z"
+    },
+    "product:ke-go-oc-cho-grovemade:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133434/nexus/demo/products/prod-ke-go-oc-cho-grovemade-2.webp",
+      "publicId": "nexus/demo/products/prod-ke-go-oc-cho-grovemade-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20044,
+      "contentHash": "1883540de08175b66e18caf79c1444e9d767f5b5c5e7d82297b87ac9f54845f6",
+      "uploadedAt": "2026-12-01T13:57:15.659Z"
+    },
+    "product:keychron-q1-pro-custom-alu:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133430/nexus/demo/products/prod-keychron-q1-pro-custom-alu-0.webp",
+      "publicId": "nexus/demo/products/prod-keychron-q1-pro-custom-alu-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22878,
+      "contentHash": "e55c48f223f2988919069b776038d9dc244bb0b1c71b7d0d0a7fea8449dcb832",
+      "uploadedAt": "2026-12-01T13:57:11.676Z"
+    },
+    "product:keychron-q1-pro-custom-alu:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133430/nexus/demo/products/prod-keychron-q1-pro-custom-alu-1.webp",
+      "publicId": "nexus/demo/products/prod-keychron-q1-pro-custom-alu-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 46196,
+      "contentHash": "50df91ddcd4e949156310a7c46863d872ee9dcb71b4f01b16604df09d8fcef2d",
+      "uploadedAt": "2026-12-01T13:57:11.527Z"
+    },
+    "product:keychron-q1-pro-custom-alu:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133430/nexus/demo/products/prod-keychron-q1-pro-custom-alu-2.webp",
+      "publicId": "nexus/demo/products/prod-keychron-q1-pro-custom-alu-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 31106,
+      "contentHash": "4ae713638f6466390193b5ef67f18239720b37a7e35ac28ea1d957da1dbd36de",
+      "uploadedAt": "2026-12-01T13:57:12.057Z"
+    },
+    "product:khay-tra-go-trac-kham-oc:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133444/nexus/demo/products/prod-khay-tra-go-trac-kham-oc-0.webp",
+      "publicId": "nexus/demo/products/prod-khay-tra-go-trac-kham-oc-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17382,
+      "contentHash": "1f84a230933dba37da3c0dda5f271396710d2f69af27b944700a6d583208821e",
+      "uploadedAt": "2026-12-01T13:57:25.666Z"
+    },
+    "product:khay-tra-go-trac-kham-oc:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133444/nexus/demo/products/prod-khay-tra-go-trac-kham-oc-1.webp",
+      "publicId": "nexus/demo/products/prod-khay-tra-go-trac-kham-oc-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23190,
+      "contentHash": "b4681036b27b985e361a367e9bf5534f4f41be8e3c97c2835a3dc0063bcc60ad",
+      "uploadedAt": "2026-12-01T13:57:25.346Z"
+    },
+    "product:khay-tra-go-trac-kham-oc:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133444/nexus/demo/products/prod-khay-tra-go-trac-kham-oc-2.webp",
+      "publicId": "nexus/demo/products/prod-khay-tra-go-trac-kham-oc-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18866,
+      "contentHash": "0791312eaf564c7d59d5150bdb90c3eeca4d8efc4079f0aeaa6a6f72e86d16ef",
+      "uploadedAt": "2026-12-01T13:57:25.387Z"
+    },
+    "product:leica-q3-summilux-28:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133426/nexus/demo/products/prod-leica-q3-summilux-28-0.webp",
+      "publicId": "nexus/demo/products/prod-leica-q3-summilux-28-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18480,
+      "contentHash": "bec8661c10511adf63cf1efca90b2a44fd8716cbfa8b23c5b3a8f3de1a389813",
+      "uploadedAt": "2026-12-01T13:57:07.224Z"
+    },
+    "product:leica-q3-summilux-28:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133427/nexus/demo/products/prod-leica-q3-summilux-28-1.webp",
+      "publicId": "nexus/demo/products/prod-leica-q3-summilux-28-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26746,
+      "contentHash": "79b6e65436f003e59156ebdd42cfac57c053a099297caf0ada9e1d22a8757a5e",
+      "uploadedAt": "2026-12-01T13:57:08.541Z"
+    },
+    "product:leica-q3-summilux-28:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133426/nexus/demo/products/prod-leica-q3-summilux-28-2.webp",
+      "publicId": "nexus/demo/products/prod-leica-q3-summilux-28-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21144,
+      "contentHash": "a50e4f9ef5baaf625df4631f04f25a5ad5e15da1c1217be56b5640cf3e06071b",
+      "uploadedAt": "2026-12-01T13:57:08.373Z"
+    },
+    "product:logitech-mx-master-3s-graphite:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133432/nexus/demo/products/prod-logitech-mx-master-3s-graphite-0.webp",
+      "publicId": "nexus/demo/products/prod-logitech-mx-master-3s-graphite-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16024,
+      "contentHash": "bf9b64c33ec27c59c1a6f64267d57afd0878ea7b3b20c3788818783467aad0d6",
+      "uploadedAt": "2026-12-01T13:57:14.174Z"
+    },
+    "product:logitech-mx-master-3s-graphite:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133433/nexus/demo/products/prod-logitech-mx-master-3s-graphite-1.webp",
+      "publicId": "nexus/demo/products/prod-logitech-mx-master-3s-graphite-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 27982,
+      "contentHash": "054c49899fb2f5316ca22207b00e02c445830eae29ea4db8086f91e4ac560dca",
+      "uploadedAt": "2026-12-01T13:57:14.778Z"
+    },
+    "product:logitech-mx-master-3s-graphite:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133433/nexus/demo/products/prod-logitech-mx-master-3s-graphite-2.webp",
+      "publicId": "nexus/demo/products/prod-logitech-mx-master-3s-graphite-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20908,
+      "contentHash": "0949d8b9d4e1d3ab96ec4774484f73390cc1e5340c06e87c1efc0a6d86d3d001",
+      "uploadedAt": "2026-12-01T13:57:14.690Z"
+    },
+    "product:longines-master-moonphase:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133419/nexus/demo/products/prod-longines-master-moonphase-0.webp",
+      "publicId": "nexus/demo/products/prod-longines-master-moonphase-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24390,
+      "contentHash": "b85aa3d2a9ea847b4d9281d1fd98ca02519a7cd60173d89ee8e9503114db3c8e",
+      "uploadedAt": "2026-12-01T13:57:01.198Z"
+    },
+    "product:longines-master-moonphase:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133420/nexus/demo/products/prod-longines-master-moonphase-1.webp",
+      "publicId": "nexus/demo/products/prod-longines-master-moonphase-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 34352,
+      "contentHash": "f6ffcc2a47caaa013f0d0cf9d904172159823d1bba3801db0389b8d79dfb44ed",
+      "uploadedAt": "2026-12-01T13:57:02.194Z"
+    },
+    "product:longines-master-moonphase:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133420/nexus/demo/products/prod-longines-master-moonphase-2.webp",
+      "publicId": "nexus/demo/products/prod-longines-master-moonphase-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25004,
+      "contentHash": "58e5a37beac7318e1546470407088f63f9a1bc3d7a5b4ea65360bc14cbe4ad61",
+      "uploadedAt": "2026-12-01T13:57:01.513Z"
+    },
+    "product:lu-tram-dong-do-tinh-xao:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133443/nexus/demo/products/prod-lu-tram-dong-do-tinh-xao-0.webp",
+      "publicId": "nexus/demo/products/prod-lu-tram-dong-do-tinh-xao-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 15354,
+      "contentHash": "6fe813554ccc0d9f465645f735c0c542051c9a64fc0da13b302957710c89f7ed",
+      "uploadedAt": "2026-12-01T13:57:24.707Z"
+    },
+    "product:lu-tram-dong-do-tinh-xao:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133443/nexus/demo/products/prod-lu-tram-dong-do-tinh-xao-1.webp",
+      "publicId": "nexus/demo/products/prod-lu-tram-dong-do-tinh-xao-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21604,
+      "contentHash": "c1d2a1ed403a2ab51ec2a27489240c7e59f82080a372ddd6cd33f993bcf157e0",
+      "uploadedAt": "2026-12-01T13:57:24.636Z"
+    },
+    "product:lu-tram-dong-do-tinh-xao:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133443/nexus/demo/products/prod-lu-tram-dong-do-tinh-xao-2.webp",
+      "publicId": "nexus/demo/products/prod-lu-tram-dong-do-tinh-xao-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16954,
+      "contentHash": "46e003caa7899f9fae9bb46ec78c9e1ea4ee00243a8b0e7bf46f34b5d95dcaaa",
+      "uploadedAt": "2026-12-01T13:57:24.709Z"
+    },
+    "product:macbook-pro-14-m4-pro:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133411/nexus/demo/products/prod-macbook-pro-14-m4-pro-0.webp",
+      "publicId": "nexus/demo/products/prod-macbook-pro-14-m4-pro-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 13214,
+      "contentHash": "41c0111f058d7bff622b0fb6b210c07cb972bc1b9b2653cb866a18527dfb9dd7",
+      "uploadedAt": "2026-12-01T13:56:52.814Z"
+    },
+    "product:macbook-pro-14-m4-pro:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133413/nexus/demo/products/prod-macbook-pro-14-m4-pro-1.webp",
+      "publicId": "nexus/demo/products/prod-macbook-pro-14-m4-pro-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26708,
+      "contentHash": "06bef253e6780c300101fc188c45e47e86b5e297dd926af575720c4f70016294",
+      "uploadedAt": "2026-12-01T13:56:55.457Z"
+    },
+    "product:macbook-pro-14-m4-pro:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133413/nexus/demo/products/prod-macbook-pro-14-m4-pro-2.webp",
+      "publicId": "nexus/demo/products/prod-macbook-pro-14-m4-pro-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19648,
+      "contentHash": "ddece00c7ba22bdff092bdbb2908a25ece63fe1b1b70dc6fb1b7de836547748b",
+      "uploadedAt": "2026-12-01T13:56:54.552Z"
+    },
+    "product:mo-hinh-ducati-panigale-v4-s:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133449/nexus/demo/products/prod-mo-hinh-ducati-panigale-v4-s-0.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-ducati-panigale-v4-s-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21848,
+      "contentHash": "b5d21e5f09e9cef8a9bc22e20bc6074c72f7f4b45e1f3db053e80b61437402a0",
+      "uploadedAt": "2026-12-01T13:57:30.962Z"
+    },
+    "product:mo-hinh-ducati-panigale-v4-s:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133449/nexus/demo/products/prod-mo-hinh-ducati-panigale-v4-s-1.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-ducati-panigale-v4-s-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 29604,
+      "contentHash": "85b537ca7ab3e4611521bdd3639df779d6bfcc3be2c7d5475bbe88bd3a0cf57a",
+      "uploadedAt": "2026-12-01T13:57:31.195Z"
+    },
+    "product:mo-hinh-ducati-panigale-v4-s:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133450/nexus/demo/products/prod-mo-hinh-ducati-panigale-v4-s-2.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-ducati-panigale-v4-s-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23936,
+      "contentHash": "849600bb0f74546ce8df62c8c7a8822a0e2d93112f11deff9cd5c2d00a5db3a9",
+      "uploadedAt": "2026-12-01T13:57:31.376Z"
+    },
+    "product:mo-hinh-ferrari-250-gto-1962:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133448/nexus/demo/products/prod-mo-hinh-ferrari-250-gto-1962-0.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-ferrari-250-gto-1962-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21092,
+      "contentHash": "2742cde8b17d83a02ffcb1b79bfb7e27aeac4348378c6868e7e6b53d4bc13997",
+      "uploadedAt": "2026-12-01T13:57:30.043Z"
+    },
+    "product:mo-hinh-ferrari-250-gto-1962:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133449/nexus/demo/products/prod-mo-hinh-ferrari-250-gto-1962-1.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-ferrari-250-gto-1962-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 28184,
+      "contentHash": "9cb98bdb90f6baed74e489f9ba1ccef1be0599a87236159fa9c93a33cbb64323",
+      "uploadedAt": "2026-12-01T13:57:30.775Z"
+    },
+    "product:mo-hinh-ferrari-250-gto-1962:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133449/nexus/demo/products/prod-mo-hinh-ferrari-250-gto-1962-2.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-ferrari-250-gto-1962-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22844,
+      "contentHash": "522145b0ad4fd220d0ceba0932e8f353363d76c6f306e59d9e9bfe3a3546810d",
+      "uploadedAt": "2026-12-01T13:57:30.397Z"
+    },
+    "product:mo-hinh-mercedes-300sl-gullwing:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133449/nexus/demo/products/prod-mo-hinh-mercedes-300sl-gullwing-0.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-mercedes-300sl-gullwing-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18410,
+      "contentHash": "0ec8c575c4b06b8b7f4438caebfe66e93d914fb2e2e306f0efa09764ada226e0",
+      "uploadedAt": "2026-12-01T13:57:30.567Z"
+    },
+    "product:mo-hinh-mercedes-300sl-gullwing:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133449/nexus/demo/products/prod-mo-hinh-mercedes-300sl-gullwing-1.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-mercedes-300sl-gullwing-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 27736,
+      "contentHash": "c850a9e8a1e08097401c3759a481a3426cf5061f077a9c2fef3c42d7f75fee59",
+      "uploadedAt": "2026-12-01T13:57:30.959Z"
+    },
+    "product:mo-hinh-mercedes-300sl-gullwing:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133449/nexus/demo/products/prod-mo-hinh-mercedes-300sl-gullwing-2.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-mercedes-300sl-gullwing-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20168,
+      "contentHash": "d019192bbf583dd21d58743bb303f0af937ffe160aae184ab79a140af7e08eb2",
+      "uploadedAt": "2026-12-01T13:57:30.541Z"
+    },
+    "product:mo-hinh-porsche-911-gt3-rs:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133448/nexus/demo/products/prod-mo-hinh-porsche-911-gt3-rs-0.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-porsche-911-gt3-rs-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21126,
+      "contentHash": "d6384942cb3aaad3f399e921d0e311f368012fd8983b9017f1125e4f0d21b77f",
+      "uploadedAt": "2026-12-01T13:57:29.766Z"
+    },
+    "product:mo-hinh-porsche-911-gt3-rs:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133448/nexus/demo/products/prod-mo-hinh-porsche-911-gt3-rs-1.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-porsche-911-gt3-rs-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 29840,
+      "contentHash": "bf08c1fa7e122f19ddf0738e22105043a183f7932e825535ac0573292c7c9854",
+      "uploadedAt": "2026-12-01T13:57:29.661Z"
+    },
+    "product:mo-hinh-porsche-911-gt3-rs:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133448/nexus/demo/products/prod-mo-hinh-porsche-911-gt3-rs-2.webp",
+      "publicId": "nexus/demo/products/prod-mo-hinh-porsche-911-gt3-rs-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23434,
+      "contentHash": "0342b10bef646f318bf69c979132aef558e01f4e9b7b9329adb2ae1f817f0e40",
+      "uploadedAt": "2026-12-01T13:57:29.822Z"
+    },
+    "product:mode-sonnet-75-brass-weight:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133430/nexus/demo/products/prod-mode-sonnet-75-brass-weight-0.webp",
+      "publicId": "nexus/demo/products/prod-mode-sonnet-75-brass-weight-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21896,
+      "contentHash": "bde8266089ce2b43706f56cd9be2702ec8da127ebc87ece253034c516ac0ea36",
+      "uploadedAt": "2026-12-01T13:57:12.343Z"
+    },
+    "product:mode-sonnet-75-brass-weight:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133430/nexus/demo/products/prod-mode-sonnet-75-brass-weight-1.webp",
+      "publicId": "nexus/demo/products/prod-mode-sonnet-75-brass-weight-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 45592,
+      "contentHash": "576ee61120c8fad15454c296d0b90d12248dde3a5f31e1cb7fc1ce12394a3c8f",
+      "uploadedAt": "2026-12-01T13:57:12.159Z"
+    },
+    "product:mode-sonnet-75-brass-weight:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133431/nexus/demo/products/prod-mode-sonnet-75-brass-weight-2.webp",
+      "publicId": "nexus/demo/products/prod-mode-sonnet-75-brass-weight-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 31088,
+      "contentHash": "5f70152d290400b06da23f22889916bedb17ecfdf3ea72b0944b130ef04ca0ef",
+      "uploadedAt": "2026-12-01T13:57:12.454Z"
+    },
+    "product:new-balance-990v6-made-in-usa:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133435/nexus/demo/products/prod-new-balance-990v6-made-in-usa-0.webp",
+      "publicId": "nexus/demo/products/prod-new-balance-990v6-made-in-usa-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16480,
+      "contentHash": "d6b278c684bab050dfcce8945af47f7d068391a747d5928b90b22ef9ca1e7029",
+      "uploadedAt": "2026-12-01T13:57:16.487Z"
+    },
+    "product:new-balance-990v6-made-in-usa:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133436/nexus/demo/products/prod-new-balance-990v6-made-in-usa-1.webp",
+      "publicId": "nexus/demo/products/prod-new-balance-990v6-made-in-usa-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23790,
+      "contentHash": "0e60c4e8d7f1ee92caa5f6bda5aeb3954143adb2ca51691249c07409a29d4bd8",
+      "uploadedAt": "2026-12-01T13:57:17.475Z"
+    },
+    "product:new-balance-990v6-made-in-usa:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133436/nexus/demo/products/prod-new-balance-990v6-made-in-usa-2.webp",
+      "publicId": "nexus/demo/products/prod-new-balance-990v6-made-in-usa-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18296,
+      "contentHash": "4578446f12d47862db2bc29848e342bb9d5691be3e1bc3421d3986fcd02b36e8",
+      "uploadedAt": "2026-12-01T13:57:17.379Z"
+    },
+    "product:nhan-emerald-luc-bao-halo:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133424/nexus/demo/products/prod-nhan-emerald-luc-bao-halo-0.webp",
+      "publicId": "nexus/demo/products/prod-nhan-emerald-luc-bao-halo-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19808,
+      "contentHash": "0e5bd04a5af6de2e35265f78b33e1e5865ac16f25dbce386f17f6a0b8efc6ccc",
+      "uploadedAt": "2026-12-01T13:57:05.618Z"
+    },
+    "product:nhan-emerald-luc-bao-halo:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133424/nexus/demo/products/prod-nhan-emerald-luc-bao-halo-1.webp",
+      "publicId": "nexus/demo/products/prod-nhan-emerald-luc-bao-halo-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24884,
+      "contentHash": "fe03df9f225665d33d18fc6e22cb95cc104f4bc8e88b33405a5d54fd38a99bea",
+      "uploadedAt": "2026-12-01T13:57:06.328Z"
+    },
+    "product:nhan-emerald-luc-bao-halo:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133424/nexus/demo/products/prod-nhan-emerald-luc-bao-halo-2.webp",
+      "publicId": "nexus/demo/products/prod-nhan-emerald-luc-bao-halo-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19430,
+      "contentHash": "b3bb2f0f2bd4584048d31b0ed141b3e3e10439bb1c56f2d3bef854111cbf4f88",
+      "uploadedAt": "2026-12-01T13:57:05.654Z"
+    },
+    "product:nhan-kim-cuong-solitaire-gia:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133421/nexus/demo/products/prod-nhan-kim-cuong-solitaire-gia-0.webp",
+      "publicId": "nexus/demo/products/prod-nhan-kim-cuong-solitaire-gia-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22056,
+      "contentHash": "909e2c3f149c10c01a6f2731b4e2313103a322421f0f7863f5e3cddb86529258",
+      "uploadedAt": "2026-12-01T13:57:03.399Z"
+    },
+    "product:nhan-kim-cuong-solitaire-gia:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133421/nexus/demo/products/prod-nhan-kim-cuong-solitaire-gia-1.webp",
+      "publicId": "nexus/demo/products/prod-nhan-kim-cuong-solitaire-gia-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 28168,
+      "contentHash": "8fb86447b89ea3ecbbccde838bcb63d61fef5dfa74df2455dee8698d510be6b2",
+      "uploadedAt": "2026-12-01T13:57:03.278Z"
+    },
+    "product:nhan-kim-cuong-solitaire-gia:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133422/nexus/demo/products/prod-nhan-kim-cuong-solitaire-gia-2.webp",
+      "publicId": "nexus/demo/products/prod-nhan-kim-cuong-solitaire-gia-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22416,
+      "contentHash": "6112b297763eb4ccfb0618d3d937385f122532bb9eb578796cdb423c4b146759",
+      "uploadedAt": "2026-12-01T13:57:03.777Z"
+    },
+    "product:nhan-ruby-hoang-gia-18k:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133422/nexus/demo/products/prod-nhan-ruby-hoang-gia-18k-0.webp",
+      "publicId": "nexus/demo/products/prod-nhan-ruby-hoang-gia-18k-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20516,
+      "contentHash": "dc1eed3603f507e609320c98bea0a6f06556737ec8c571605879fcfb8af65196",
+      "uploadedAt": "2026-12-01T13:57:04.213Z"
+    },
+    "product:nhan-ruby-hoang-gia-18k:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133422/nexus/demo/products/prod-nhan-ruby-hoang-gia-18k-1.webp",
+      "publicId": "nexus/demo/products/prod-nhan-ruby-hoang-gia-18k-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25912,
+      "contentHash": "2e90af85b7590f056c1400949fc72b70f3913f1ff3c2643bef2befb0f858c3c6",
+      "uploadedAt": "2026-12-01T13:57:04.176Z"
+    },
+    "product:nhan-ruby-hoang-gia-18k:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133423/nexus/demo/products/prod-nhan-ruby-hoang-gia-18k-2.webp",
+      "publicId": "nexus/demo/products/prod-nhan-ruby-hoang-gia-18k-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21072,
+      "contentHash": "447479d14152ef597ea6f2974ff69fa86d3b5a7a3a49a9af764df5e81c5f4ad0",
+      "uploadedAt": "2026-12-01T13:57:04.708Z"
+    },
+    "product:nhan-sapphire-xanh-hoang-gia:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133423/nexus/demo/products/prod-nhan-sapphire-xanh-hoang-gia-0.webp",
+      "publicId": "nexus/demo/products/prod-nhan-sapphire-xanh-hoang-gia-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24056,
+      "contentHash": "1045252ca67e25299d296ae98221b1aa44d87dbfb22a9123efa9072df6eb8118",
+      "uploadedAt": "2026-12-01T13:57:04.454Z"
+    },
+    "product:nhan-sapphire-xanh-hoang-gia:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133425/nexus/demo/products/prod-nhan-sapphire-xanh-hoang-gia-1.webp",
+      "publicId": "nexus/demo/products/prod-nhan-sapphire-xanh-hoang-gia-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 30226,
+      "contentHash": "0313a51603a96c546271c6164f7f0826e696c8feeec0d7709ba5502f99a4165f",
+      "uploadedAt": "2026-12-01T13:57:06.653Z"
+    },
+    "product:nhan-sapphire-xanh-hoang-gia:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133423/nexus/demo/products/prod-nhan-sapphire-xanh-hoang-gia-2.webp",
+      "publicId": "nexus/demo/products/prod-nhan-sapphire-xanh-hoang-gia-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23574,
+      "contentHash": "f915f35ae5ccedff11b74c5893b1b34ad5c21ce687c4072f1bd6fb073798035a",
+      "uploadedAt": "2026-12-01T13:57:04.757Z"
+    },
+    "product:nike-air-jordan-1-chicago-lost:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133435/nexus/demo/products/prod-nike-air-jordan-1-chicago-lost-0.webp",
+      "publicId": "nexus/demo/products/prod-nike-air-jordan-1-chicago-lost-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19708,
+      "contentHash": "26c06520f8666960a0c2e4e2613efcdd5a698b2fc15e3aea4255e2b696c6ade9",
+      "uploadedAt": "2026-12-01T13:57:16.347Z"
+    },
+    "product:nike-air-jordan-1-chicago-lost:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133435/nexus/demo/products/prod-nike-air-jordan-1-chicago-lost-1.webp",
+      "publicId": "nexus/demo/products/prod-nike-air-jordan-1-chicago-lost-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25206,
+      "contentHash": "e1c6bcb55bbdfe384e6c8392567928b6c82df6120b5b52491515a7975e72e45f",
+      "uploadedAt": "2026-12-01T13:57:16.387Z"
+    },
+    "product:nike-air-jordan-1-chicago-lost:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133435/nexus/demo/products/prod-nike-air-jordan-1-chicago-lost-2.webp",
+      "publicId": "nexus/demo/products/prod-nike-air-jordan-1-chicago-lost-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21076,
+      "contentHash": "a6950b1393a10fb77ca2db7c4c4d6fce9247efe1a8674c115a3ccb608f3e0d43",
+      "uploadedAt": "2026-12-01T13:57:16.465Z"
+    },
+    "product:nuphy-air75-v2-low-profile:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133431/nexus/demo/products/prod-nuphy-air75-v2-low-profile-0.webp",
+      "publicId": "nexus/demo/products/prod-nuphy-air75-v2-low-profile-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23158,
+      "contentHash": "fcdc1bec11e79b8540880c384b619d63a0127c10352cf7091793aa908c6e2267",
+      "uploadedAt": "2026-12-01T13:57:12.380Z"
+    },
+    "product:nuphy-air75-v2-low-profile:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133431/nexus/demo/products/prod-nuphy-air75-v2-low-profile-1.webp",
+      "publicId": "nexus/demo/products/prod-nuphy-air75-v2-low-profile-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 43522,
+      "contentHash": "60fbd992ed0bb9d75c9b905510fd2b604a76fac8d9072c97edc32cd67a8ae72e",
+      "uploadedAt": "2026-12-01T13:57:12.805Z"
+    },
+    "product:nuphy-air75-v2-low-profile:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133431/nexus/demo/products/prod-nuphy-air75-v2-low-profile-2.webp",
+      "publicId": "nexus/demo/products/prod-nuphy-air75-v2-low-profile-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 31694,
+      "contentHash": "69f386689d92b4948c4a04e4bc8510ec99e99fc5072542efb180d62bca5d220e",
+      "uploadedAt": "2026-12-01T13:57:13.808Z"
+    },
+    "product:omega-seamaster-aqua-terra:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133418/nexus/demo/products/prod-omega-seamaster-aqua-terra-0.webp",
+      "publicId": "nexus/demo/products/prod-omega-seamaster-aqua-terra-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 25582,
+      "contentHash": "88f3e7883ea3a32c281edb07d81bc06d84a79948a5a990f7fb7be8485acaf9c4",
+      "uploadedAt": "2026-12-01T13:56:59.571Z"
+    },
+    "product:omega-seamaster-aqua-terra:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133418/nexus/demo/products/prod-omega-seamaster-aqua-terra-1.webp",
+      "publicId": "nexus/demo/products/prod-omega-seamaster-aqua-terra-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 35026,
+      "contentHash": "2ffbad143158768c8fd63c28052b2deb97e29bbf8f1439e72b29df96a007943c",
+      "uploadedAt": "2026-12-01T13:57:01.666Z"
+    },
+    "product:omega-seamaster-aqua-terra:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133419/nexus/demo/products/prod-omega-seamaster-aqua-terra-2.webp",
+      "publicId": "nexus/demo/products/prod-omega-seamaster-aqua-terra-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26886,
+      "contentHash": "565cbf456ffaa385a847198c984cb8ca6990b846badb94b9c90e18d9c7237a94",
+      "uploadedAt": "2026-12-01T13:57:01.231Z"
+    },
+    "product:ricoh-gr-iii-x-diary:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133426/nexus/demo/products/prod-ricoh-gr-iii-x-diary-0.webp",
+      "publicId": "nexus/demo/products/prod-ricoh-gr-iii-x-diary-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18686,
+      "contentHash": "e37630b6a122cb4b95bbf744112a8803e6846b69fb947f8997969dc72fc690de",
+      "uploadedAt": "2026-12-01T13:57:07.678Z"
+    },
+    "product:ricoh-gr-iii-x-diary:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133426/nexus/demo/products/prod-ricoh-gr-iii-x-diary-1.webp",
+      "publicId": "nexus/demo/products/prod-ricoh-gr-iii-x-diary-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 28506,
+      "contentHash": "3e2f6801c031d9b009ee51e9c054701e3a1501892eb81e103066b8ffe869d161",
+      "uploadedAt": "2026-12-01T13:57:07.866Z"
+    },
+    "product:ricoh-gr-iii-x-diary:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133426/nexus/demo/products/prod-ricoh-gr-iii-x-diary-2.webp",
+      "publicId": "nexus/demo/products/prod-ricoh-gr-iii-x-diary-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22274,
+      "contentHash": "5f6a3682315933ac02e8f278fa4ad9f468a6bcb3d5a9d15cf5713f26441b7478",
+      "uploadedAt": "2026-12-01T13:57:08.006Z"
+    },
+    "product:salomon-xt-6-gore-tex:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133437/nexus/demo/products/prod-salomon-xt-6-gore-tex-0.webp",
+      "publicId": "nexus/demo/products/prod-salomon-xt-6-gore-tex-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17532,
+      "contentHash": "72542e3b4206822d8d31792d22d29a84be2dbaf0764a15451f2c1c231ab16f98",
+      "uploadedAt": "2026-12-01T13:57:18.570Z"
+    },
+    "product:salomon-xt-6-gore-tex:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133438/nexus/demo/products/prod-salomon-xt-6-gore-tex-1.webp",
+      "publicId": "nexus/demo/products/prod-salomon-xt-6-gore-tex-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23086,
+      "contentHash": "fd93cf0a9e9c791fc41d4d973f40d90c97aacffeb403eaa7e33621ba05ded783",
+      "uploadedAt": "2026-12-01T13:57:19.880Z"
+    },
+    "product:salomon-xt-6-gore-tex:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133437/nexus/demo/products/prod-salomon-xt-6-gore-tex-2.webp",
+      "publicId": "nexus/demo/products/prod-salomon-xt-6-gore-tex-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19228,
+      "contentHash": "d8cdb729e863aa694bf6d9e4aec234a738872a6a1fd9f5df31b4dcb3597f9e07",
+      "uploadedAt": "2026-12-01T13:57:18.504Z"
+    },
+    "product:samsung-galaxy-s25-ultra:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133415/nexus/demo/products/prod-samsung-galaxy-s25-ultra-0.webp",
+      "publicId": "nexus/demo/products/prod-samsung-galaxy-s25-ultra-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16266,
+      "contentHash": "3fdf2c21147f074206d0f88c9f7a4bcdf445b3c8a4895d59ffe3399d879149ab",
+      "uploadedAt": "2026-12-01T13:56:57.737Z"
+    },
+    "product:samsung-galaxy-s25-ultra:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133416/nexus/demo/products/prod-samsung-galaxy-s25-ultra-1.webp",
+      "publicId": "nexus/demo/products/prod-samsung-galaxy-s25-ultra-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 29050,
+      "contentHash": "58053afdb9136ab986fdc51046d52d238abe01b02989191f46af8865c2e5c95a",
+      "uploadedAt": "2026-12-01T13:56:57.937Z"
+    },
+    "product:samsung-galaxy-s25-ultra:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133416/nexus/demo/products/prod-samsung-galaxy-s25-ultra-2.webp",
+      "publicId": "nexus/demo/products/prod-samsung-galaxy-s25-ultra-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22036,
+      "contentHash": "c9b4b22e81cb6992e0b20cec3796fb04040002f1e0d8737d4ebb5115ebe7fc46",
+      "uploadedAt": "2026-12-01T13:56:57.612Z"
+    },
+    "product:seiko-presage-cocktail-urushi:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133422/nexus/demo/products/prod-seiko-presage-cocktail-urushi-0.webp",
+      "publicId": "nexus/demo/products/prod-seiko-presage-cocktail-urushi-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24118,
+      "contentHash": "b3ca9c64d5578771421cb0a34f97456e66eb59e8c8840ad6ef2299c453e87e11",
+      "uploadedAt": "2026-12-01T13:57:03.752Z"
+    },
+    "product:seiko-presage-cocktail-urushi:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133420/nexus/demo/products/prod-seiko-presage-cocktail-urushi-1.webp",
+      "publicId": "nexus/demo/products/prod-seiko-presage-cocktail-urushi-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 34050,
+      "contentHash": "1e0120a6ca5b30c046bb743cee3814b4f3e88c350aceb68a0adfdd4fffae3e88",
+      "uploadedAt": "2026-12-01T13:57:02.344Z"
+    },
+    "product:seiko-presage-cocktail-urushi:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133421/nexus/demo/products/prod-seiko-presage-cocktail-urushi-2.webp",
+      "publicId": "nexus/demo/products/prod-seiko-presage-cocktail-urushi-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 24096,
+      "contentHash": "2216bbf7f950cde55ee103c9a0aa1821a24dbf6fc674ead1f2c787203ac770d8",
+      "uploadedAt": "2026-12-01T13:57:02.839Z"
+    },
+    "product:sennheiser-hd-660s2-audiophile:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133427/nexus/demo/products/prod-sennheiser-hd-660s2-audiophile-0.webp",
+      "publicId": "nexus/demo/products/prod-sennheiser-hd-660s2-audiophile-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21030,
+      "contentHash": "7b6d80344bb6177a204e53c509f3e270f7781d230662b62d5a32484d0ed2da52",
+      "uploadedAt": "2026-12-01T13:57:08.331Z"
+    },
+    "product:sennheiser-hd-660s2-audiophile:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133427/nexus/demo/products/prod-sennheiser-hd-660s2-audiophile-1.webp",
+      "publicId": "nexus/demo/products/prod-sennheiser-hd-660s2-audiophile-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26396,
+      "contentHash": "cc21eb79f1c49513810e00ff819a777164e274465abb6c4feb67ab67133332ef",
+      "uploadedAt": "2026-12-01T13:57:08.478Z"
+    },
+    "product:sennheiser-hd-660s2-audiophile:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133427/nexus/demo/products/prod-sennheiser-hd-660s2-audiophile-2.webp",
+      "publicId": "nexus/demo/products/prod-sennheiser-hd-660s2-audiophile-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22144,
+      "contentHash": "4c79e45dfd4f7fd485f01f5592c1bb65ad36829aeda6dc17adedcbbbba699472",
+      "uploadedAt": "2026-12-01T13:57:09.239Z"
+    },
+    "product:sony-alpha-a7c-ii-kit:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133425/nexus/demo/products/prod-sony-alpha-a7c-ii-kit-0.webp",
+      "publicId": "nexus/demo/products/prod-sony-alpha-a7c-ii-kit-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16842,
+      "contentHash": "96e1e9a07607736ce23ba3e84c59dbd1803e6a09503df68405d2c3293597f5cb",
+      "uploadedAt": "2026-12-01T13:57:06.743Z"
+    },
+    "product:sony-alpha-a7c-ii-kit:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133425/nexus/demo/products/prod-sony-alpha-a7c-ii-kit-1.webp",
+      "publicId": "nexus/demo/products/prod-sony-alpha-a7c-ii-kit-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23736,
+      "contentHash": "0c34e84c9ad94835b887eda24c111853e327e22bfefce32fcb4ad3a69f848c9e",
+      "uploadedAt": "2026-12-01T13:57:07.105Z"
+    },
+    "product:sony-alpha-a7c-ii-kit:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133425/nexus/demo/products/prod-sony-alpha-a7c-ii-kit-2.webp",
+      "publicId": "nexus/demo/products/prod-sony-alpha-a7c-ii-kit-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19102,
+      "contentHash": "ff0ad84a6c94d381f7cd2dc35a8066b9f6770aaf5312b6c26e6f8b2d16668f41",
+      "uploadedAt": "2026-12-01T13:57:07.258Z"
+    },
+    "product:sony-wh-1000xm5-anc:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133427/nexus/demo/products/prod-sony-wh-1000xm5-anc-0.webp",
+      "publicId": "nexus/demo/products/prod-sony-wh-1000xm5-anc-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17148,
+      "contentHash": "9feeee8b180d36142c4fbda03fad52ad807fd6a3927df6a0819e84de1a624d5d",
+      "uploadedAt": "2026-12-01T13:57:09.317Z"
+    },
+    "product:sony-wh-1000xm5-anc:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133427/nexus/demo/products/prod-sony-wh-1000xm5-anc-1.webp",
+      "publicId": "nexus/demo/products/prod-sony-wh-1000xm5-anc-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23254,
+      "contentHash": "5b958f01aab261be94f58727d6cc4588c3ccd26020c22873873d44132b00be38",
+      "uploadedAt": "2026-12-01T13:57:09.495Z"
+    },
+    "product:sony-wh-1000xm5-anc:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133428/nexus/demo/products/prod-sony-wh-1000xm5-anc-2.webp",
+      "publicId": "nexus/demo/products/prod-sony-wh-1000xm5-anc-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17750,
+      "contentHash": "2aa228f86cd9c16cad58bafa965371315c25396441d3dc43a114f99edb57a1c8",
+      "uploadedAt": "2026-12-01T13:57:09.898Z"
+    },
+    "product:sony-xperia-1-vi-cinema:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133417/nexus/demo/products/prod-sony-xperia-1-vi-cinema-0.webp",
+      "publicId": "nexus/demo/products/prod-sony-xperia-1-vi-cinema-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16800,
+      "contentHash": "4b6c8567ca81a9c336d6966a3c699aea4ec140e8b95b0f97718ad564b7ca5fef",
+      "uploadedAt": "2026-12-01T13:56:58.655Z"
+    },
+    "product:sony-xperia-1-vi-cinema:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133417/nexus/demo/products/prod-sony-xperia-1-vi-cinema-1.webp",
+      "publicId": "nexus/demo/products/prod-sony-xperia-1-vi-cinema-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26690,
+      "contentHash": "ff31d8e6020d5d2a7c201aae13e6881a3c1f860939fb9397a480d47e8300b0fe",
+      "uploadedAt": "2026-12-01T13:56:58.616Z"
+    },
+    "product:sony-xperia-1-vi-cinema:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133419/nexus/demo/products/prod-sony-xperia-1-vi-cinema-2.webp",
+      "publicId": "nexus/demo/products/prod-sony-xperia-1-vi-cinema-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22424,
+      "contentHash": "531c7a6d723eb731bfd27119db879c22bdc3fae07969e4cca6f60c5b3ab44c50",
+      "uploadedAt": "2026-12-01T13:57:01.196Z"
+    },
+    "product:surface-laptop-studio-2:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133415/nexus/demo/products/prod-surface-laptop-studio-2-0.webp",
+      "publicId": "nexus/demo/products/prod-surface-laptop-studio-2-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 14842,
+      "contentHash": "e641e01a6578052195e58db0f95af8db53171126044c055a2f44692dbf1d97fc",
+      "uploadedAt": "2026-12-01T13:56:56.275Z"
+    },
+    "product:surface-laptop-studio-2:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133414/nexus/demo/products/prod-surface-laptop-studio-2-1.webp",
+      "publicId": "nexus/demo/products/prod-surface-laptop-studio-2-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26066,
+      "contentHash": "bb9989d5aed1066eade92d9cf6611890d2759277b255fb6904361228c878ad2b",
+      "uploadedAt": "2026-12-01T13:56:55.942Z"
+    },
+    "product:surface-laptop-studio-2:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133414/nexus/demo/products/prod-surface-laptop-studio-2-2.webp",
+      "publicId": "nexus/demo/products/prod-surface-laptop-studio-2-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21600,
+      "contentHash": "a78bef804a2d5d1ebf00c5d8d437c22324e13c45d16f39f3133656f990df989d",
+      "uploadedAt": "2026-12-01T13:56:55.928Z"
+    },
+    "product:thinkpad-x1-carbon-gen-12:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133412/nexus/demo/products/prod-thinkpad-x1-carbon-gen-12-0.webp",
+      "publicId": "nexus/demo/products/prod-thinkpad-x1-carbon-gen-12-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 12164,
+      "contentHash": "9b78808941ebee3fe4df445874d3dfbbcdcf44ce167dbc4a4d26211940e64616",
+      "uploadedAt": "2026-12-01T13:56:53.874Z"
+    },
+    "product:thinkpad-x1-carbon-gen-12:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133411/nexus/demo/products/prod-thinkpad-x1-carbon-gen-12-1.webp",
+      "publicId": "nexus/demo/products/prod-thinkpad-x1-carbon-gen-12-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23746,
+      "contentHash": "2d0bdc1aa8b4209fc0da8b41e390223078e94bb6ed8a6e26113b2c14b2b6c2f6",
+      "uploadedAt": "2026-12-01T13:56:53.220Z"
+    },
+    "product:thinkpad-x1-carbon-gen-12:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133412/nexus/demo/products/prod-thinkpad-x1-carbon-gen-12-2.webp",
+      "publicId": "nexus/demo/products/prod-thinkpad-x1-carbon-gen-12-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18180,
+      "contentHash": "4a5fbdad7ca3e2ac7907b390b4b442b7769ac778233964415484e38325683d68",
+      "uploadedAt": "2026-12-01T13:56:53.519Z"
+    },
+    "product:tissot-prx-powermatic-80:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133421/nexus/demo/products/prod-tissot-prx-powermatic-80-0.webp",
+      "publicId": "nexus/demo/products/prod-tissot-prx-powermatic-80-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26246,
+      "contentHash": "7c4216564f2cf9a6859ca0623a47bdb70e901de95d2e751b6b731c4996b5ae8d",
+      "uploadedAt": "2026-12-01T13:57:02.421Z"
+    },
+    "product:tissot-prx-powermatic-80:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133421/nexus/demo/products/prod-tissot-prx-powermatic-80-1.webp",
+      "publicId": "nexus/demo/products/prod-tissot-prx-powermatic-80-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 35808,
+      "contentHash": "210df83c52a7a76be744aad0897d42a4ecce339035f7cac931dc0c222da00c89",
+      "uploadedAt": "2026-12-01T13:57:02.651Z"
+    },
+    "product:tissot-prx-powermatic-80:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133421/nexus/demo/products/prod-tissot-prx-powermatic-80-2.webp",
+      "publicId": "nexus/demo/products/prod-tissot-prx-powermatic-80-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 27178,
+      "contentHash": "7724ebd83c7352eeb11b8b4f3d367f8055a480cd718449759e0ec329b836e29f",
+      "uploadedAt": "2026-12-01T13:57:03.473Z"
+    },
+    "product:tranh-lua-ben-song-huong:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133445/nexus/demo/products/prod-tranh-lua-ben-song-huong-0.webp",
+      "publicId": "nexus/demo/products/prod-tranh-lua-ben-song-huong-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16094,
+      "contentHash": "2bae253b208f6064db37e1acce8176031c988ae94a09d88638613690bee9dd82",
+      "uploadedAt": "2026-12-01T13:57:26.578Z"
+    },
+    "product:tranh-lua-ben-song-huong:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133445/nexus/demo/products/prod-tranh-lua-ben-song-huong-1.webp",
+      "publicId": "nexus/demo/products/prod-tranh-lua-ben-song-huong-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 29072,
+      "contentHash": "018abff8c5736590d7198e767fbbb043fd9106835201645be3c698ea8aa66f65",
+      "uploadedAt": "2026-12-01T13:57:26.538Z"
+    },
+    "product:tranh-lua-ben-song-huong:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133445/nexus/demo/products/prod-tranh-lua-ben-song-huong-2.webp",
+      "publicId": "nexus/demo/products/prod-tranh-lua-ben-song-huong-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22324,
+      "contentHash": "4137918e09edf24e61d935ab35ffc3f14345ce2f62d1cba6d2421bb3bab82e63",
+      "uploadedAt": "2026-12-01T13:57:27.662Z"
+    },
+    "product:tranh-son-dau-cao-nguyen-da:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133445/nexus/demo/products/prod-tranh-son-dau-cao-nguyen-da-0.webp",
+      "publicId": "nexus/demo/products/prod-tranh-son-dau-cao-nguyen-da-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17014,
+      "contentHash": "1ab4c00821d3a1afa3d3c82596814c98569a6d06bf6d11ff087330849d11ec1f",
+      "uploadedAt": "2026-12-01T13:57:27.066Z"
+    },
+    "product:tranh-son-dau-cao-nguyen-da:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133446/nexus/demo/products/prod-tranh-son-dau-cao-nguyen-da-1.webp",
+      "publicId": "nexus/demo/products/prod-tranh-son-dau-cao-nguyen-da-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 27050,
+      "contentHash": "05c3ba48e4e2e06d5b8b63768088b90fe9300f3929c2c036d3686aee459b5ed1",
+      "uploadedAt": "2026-12-01T13:57:27.392Z"
+    },
+    "product:tranh-son-dau-cao-nguyen-da:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133446/nexus/demo/products/prod-tranh-son-dau-cao-nguyen-da-2.webp",
+      "publicId": "nexus/demo/products/prod-tranh-son-dau-cao-nguyen-da-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23364,
+      "contentHash": "6fd8a27e498f56e0a34906ed808c971f8936982bf2101fbfdf6c80ecdf2c66a7",
+      "uploadedAt": "2026-12-01T13:57:27.329Z"
+    },
+    "product:tranh-son-mai-pho-co-ha-noi:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133444/nexus/demo/products/prod-tranh-son-mai-pho-co-ha-noi-0.webp",
+      "publicId": "nexus/demo/products/prod-tranh-son-mai-pho-co-ha-noi-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16242,
+      "contentHash": "62d4fe20b75fe24ee270eb1c4a87763434df8c0e619f5b27d8b5f5f2db6e19fc",
+      "uploadedAt": "2026-12-01T13:57:25.669Z"
+    },
+    "product:tranh-son-mai-pho-co-ha-noi:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133444/nexus/demo/products/prod-tranh-son-mai-pho-co-ha-noi-1.webp",
+      "publicId": "nexus/demo/products/prod-tranh-son-mai-pho-co-ha-noi-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 29238,
+      "contentHash": "64ed8fc93429cc401a9fae8091d87333e7420f8f64f0d837c091993cff760df6",
+      "uploadedAt": "2026-12-01T13:57:25.475Z"
+    },
+    "product:tranh-son-mai-pho-co-ha-noi:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133445/nexus/demo/products/prod-tranh-son-mai-pho-co-ha-noi-2.webp",
+      "publicId": "nexus/demo/products/prod-tranh-son-mai-pho-co-ha-noi-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22450,
+      "contentHash": "0e43bc3ea16b4ebcd2295569ee136cae2b19a222d53f170a6ab66a9c1f0090c5",
+      "uploadedAt": "2026-12-01T13:57:26.862Z"
+    },
+    "product:tranh-son-mai-thieu-nu-hoa-sen:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133444/nexus/demo/products/prod-tranh-son-mai-thieu-nu-hoa-sen-0.webp",
+      "publicId": "nexus/demo/products/prod-tranh-son-mai-thieu-nu-hoa-sen-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 14876,
+      "contentHash": "8b201db0316ac370485e042f1cb65cf9f33b6797037af07dd8aebb606cb5033f",
+      "uploadedAt": "2026-12-01T13:57:27.221Z"
+    },
+    "product:tranh-son-mai-thieu-nu-hoa-sen:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133444/nexus/demo/products/prod-tranh-son-mai-thieu-nu-hoa-sen-1.webp",
+      "publicId": "nexus/demo/products/prod-tranh-son-mai-thieu-nu-hoa-sen-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 27056,
+      "contentHash": "dd2286849442172aa0b0de77262b10a876f27f717101648b4293a6cd4edf7e7b",
+      "uploadedAt": "2026-12-01T13:57:26.124Z"
+    },
+    "product:tranh-son-mai-thieu-nu-hoa-sen:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133444/nexus/demo/products/prod-tranh-son-mai-thieu-nu-hoa-sen-2.webp",
+      "publicId": "nexus/demo/products/prod-tranh-son-mai-thieu-nu-hoa-sen-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 21312,
+      "contentHash": "8eaa3abee3a5006cfec39c97a5bdcb4428546ca04d7c9203c0bdc273f771a4e8",
+      "uploadedAt": "2026-12-01T13:57:26.203Z"
+    },
+    "product:tu-che-go-gu-cham-tu-quy:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133450/nexus/demo/products/prod-tu-che-go-gu-cham-tu-quy-0.webp",
+      "publicId": "nexus/demo/products/prod-tu-che-go-gu-cham-tu-quy-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23454,
+      "contentHash": "8c3c3fb97d0a8108caab4f4d0da92df22a5310acf39028daf220f5680f98cd51",
+      "uploadedAt": "2026-12-01T13:57:32.210Z"
+    },
+    "product:tu-che-go-gu-cham-tu-quy:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133450/nexus/demo/products/prod-tu-che-go-gu-cham-tu-quy-1.webp",
+      "publicId": "nexus/demo/products/prod-tu-che-go-gu-cham-tu-quy-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 30918,
+      "contentHash": "01049273e3766394635d547dd5e9ce448d6da8c0b80ef8fb71526defd42b8e6f",
+      "uploadedAt": "2026-12-01T13:57:31.753Z"
+    },
+    "product:tu-che-go-gu-cham-tu-quy:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133450/nexus/demo/products/prod-tu-che-go-gu-cham-tu-quy-2.webp",
+      "publicId": "nexus/demo/products/prod-tu-che-go-gu-cham-tu-quy-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 23434,
+      "contentHash": "ffe704f7b271deea0db8a39b43f20b667102a6b5557dfe8f818ce261d6b66eb6",
+      "uploadedAt": "2026-12-01T13:57:31.796Z"
+    },
+    "product:tui-da-bally-tote-thu-cong:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133437/nexus/demo/products/prod-tui-da-bally-tote-thu-cong-0.webp",
+      "publicId": "nexus/demo/products/prod-tui-da-bally-tote-thu-cong-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17278,
+      "contentHash": "fb7fded61a8ea3717d49844da2a90ad6cd650dceb773e04401ab03e8370e9e2e",
+      "uploadedAt": "2026-12-01T13:57:18.321Z"
+    },
+    "product:tui-da-bally-tote-thu-cong:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133439/nexus/demo/products/prod-tui-da-bally-tote-thu-cong-1.webp",
+      "publicId": "nexus/demo/products/prod-tui-da-bally-tote-thu-cong-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22862,
+      "contentHash": "4610be8c0f3810215fb5e16ec0dbef318a823428235d1572b71ebd647ca33a27",
+      "uploadedAt": "2026-12-01T13:57:20.642Z"
+    },
+    "product:tui-da-bally-tote-thu-cong:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133438/nexus/demo/products/prod-tui-da-bally-tote-thu-cong-2.webp",
+      "publicId": "nexus/demo/products/prod-tui-da-bally-tote-thu-cong-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19560,
+      "contentHash": "ea0a618aac85f1b02e0ad26beb9a1d939e717a18ee41009b34ee01fdb965c97f",
+      "uploadedAt": "2026-12-01T13:57:19.512Z"
+    },
+    "product:tuong-dong-thieu-nu-ao-dai:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133446/nexus/demo/products/prod-tuong-dong-thieu-nu-ao-dai-0.webp",
+      "publicId": "nexus/demo/products/prod-tuong-dong-thieu-nu-ao-dai-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 14686,
+      "contentHash": "9baa22110faf517536dceb691ecbf70e28482f062fdc132fe4015f5c15f03b0f",
+      "uploadedAt": "2026-12-01T13:57:28.526Z"
+    },
+    "product:tuong-dong-thieu-nu-ao-dai:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133446/nexus/demo/products/prod-tuong-dong-thieu-nu-ao-dai-1.webp",
+      "publicId": "nexus/demo/products/prod-tuong-dong-thieu-nu-ao-dai-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19714,
+      "contentHash": "de321f6e59e048f51e10392686cd906902d7f29a92efa25d3c12b64877d8c136",
+      "uploadedAt": "2026-12-01T13:57:27.967Z"
+    },
+    "product:tuong-dong-thieu-nu-ao-dai:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133446/nexus/demo/products/prod-tuong-dong-thieu-nu-ao-dai-2.webp",
+      "publicId": "nexus/demo/products/prod-tuong-dong-thieu-nu-ao-dai-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16270,
+      "contentHash": "3a3d34db4a7a22d73feb67f7c762891cb1e7647c0fcd6d3ea16803fe118020cd",
+      "uploadedAt": "2026-12-01T13:57:27.965Z"
+    },
+    "product:tuong-go-huong-dat-ma:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133446/nexus/demo/products/prod-tuong-go-huong-dat-ma-0.webp",
+      "publicId": "nexus/demo/products/prod-tuong-go-huong-dat-ma-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 15778,
+      "contentHash": "3dd464c9edb7cd2ebe8d38b71c45306846dfbcfd4947a780af16b36f547a2388",
+      "uploadedAt": "2026-12-01T13:57:28.355Z"
+    },
+    "product:tuong-go-huong-dat-ma:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133446/nexus/demo/products/prod-tuong-go-huong-dat-ma-1.webp",
+      "publicId": "nexus/demo/products/prod-tuong-go-huong-dat-ma-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22254,
+      "contentHash": "eccdbdb08a285b16bb8bc9f44baf40df2534a38a06b563960f1a4b34b3091779",
+      "uploadedAt": "2026-12-01T13:57:28.190Z"
+    },
+    "product:tuong-go-huong-dat-ma:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133447/nexus/demo/products/prod-tuong-go-huong-dat-ma-2.webp",
+      "publicId": "nexus/demo/products/prod-tuong-go-huong-dat-ma-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17420,
+      "contentHash": "43a6397405eff58d0d3c39ffaf4ffdde95f8f60f48f57aab551a273014aa66f2",
+      "uploadedAt": "2026-12-01T13:57:28.875Z"
+    },
+    "product:tuong-su-meissen-thien-nga:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133447/nexus/demo/products/prod-tuong-su-meissen-thien-nga-0.webp",
+      "publicId": "nexus/demo/products/prod-tuong-su-meissen-thien-nga-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 17096,
+      "contentHash": "f32d4e72396af72263bd6b7b7454028a908fb2183437046234dd07bfaff98c67",
+      "uploadedAt": "2026-12-01T13:57:28.811Z"
+    },
+    "product:tuong-su-meissen-thien-nga:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133447/nexus/demo/products/prod-tuong-su-meissen-thien-nga-1.webp",
+      "publicId": "nexus/demo/products/prod-tuong-su-meissen-thien-nga-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22008,
+      "contentHash": "9cb3dfcb4d1ef4adce457685147eb1b53af89cf26824d96b414b561af0b05e17",
+      "uploadedAt": "2026-12-01T13:57:29.115Z"
+    },
+    "product:tuong-su-meissen-thien-nga:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133447/nexus/demo/products/prod-tuong-su-meissen-thien-nga-2.webp",
+      "publicId": "nexus/demo/products/prod-tuong-su-meissen-thien-nga-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 18732,
+      "contentHash": "a14a3d493bb4d2783d7f68de0f9d9ea67d0ebba61d67cc86dd4f64bc9639ea09",
+      "uploadedAt": "2026-12-01T13:57:28.944Z"
+    },
+    "product:vi-cam-tay-da-ca-sau-mat-ngoc:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133439/nexus/demo/products/prod-vi-cam-tay-da-ca-sau-mat-ngoc-0.webp",
+      "publicId": "nexus/demo/products/prod-vi-cam-tay-da-ca-sau-mat-ngoc-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 14668,
+      "contentHash": "e8c98c07b3c8a758650afe958ab471327d3f59969536bc82c0d9664bcc9bbd6a",
+      "uploadedAt": "2026-12-01T13:57:20.323Z"
+    },
+    "product:vi-cam-tay-da-ca-sau-mat-ngoc:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133439/nexus/demo/products/prod-vi-cam-tay-da-ca-sau-mat-ngoc-1.webp",
+      "publicId": "nexus/demo/products/prod-vi-cam-tay-da-ca-sau-mat-ngoc-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 22866,
+      "contentHash": "46d99c1d0c523e382eb4c263b4cd6061eb2dc0608fa882536b32af59c9b22ace",
+      "uploadedAt": "2026-12-01T13:57:20.580Z"
+    },
+    "product:vi-cam-tay-da-ca-sau-mat-ngoc:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133439/nexus/demo/products/prod-vi-cam-tay-da-ca-sau-mat-ngoc-2.webp",
+      "publicId": "nexus/demo/products/prod-vi-cam-tay-da-ca-sau-mat-ngoc-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 16900,
+      "contentHash": "6edfda1851ac8e540af88573e587af1aa6e0ddb752eb1086ffb672f0dc4f25a4",
+      "uploadedAt": "2026-12-01T13:57:20.530Z"
+    },
+    "product:vien-kim-cuong-roi-gia-15ct:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133423/nexus/demo/products/prod-vien-kim-cuong-roi-gia-15ct-0.webp",
+      "publicId": "nexus/demo/products/prod-vien-kim-cuong-roi-gia-15ct-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 19210,
+      "contentHash": "821ac31b10a47ba3e1dbeba32bc076a7d98d9aca5d0d22b8816f52a0d5913444",
+      "uploadedAt": "2026-12-01T13:57:04.907Z"
+    },
+    "product:vien-kim-cuong-roi-gia-15ct:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133424/nexus/demo/products/prod-vien-kim-cuong-roi-gia-15ct-1.webp",
+      "publicId": "nexus/demo/products/prod-vien-kim-cuong-roi-gia-15ct-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 26322,
+      "contentHash": "881af29fe142cb1c5acdd9360b68086cd30d3504fcd689ef7289498d289a4728",
+      "uploadedAt": "2026-12-01T13:57:05.837Z"
+    },
+    "product:vien-kim-cuong-roi-gia-15ct:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133424/nexus/demo/products/prod-vien-kim-cuong-roi-gia-15ct-2.webp",
+      "publicId": "nexus/demo/products/prod-vien-kim-cuong-roi-gia-15ct-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20602,
+      "contentHash": "52ffe2dbc504ef3b3c2e0abd21e8cc187ecec58245d253fff12f527d760c915b",
+      "uploadedAt": "2026-12-01T13:57:05.812Z"
+    },
+    "product:xiaomi-15-ultra-leica:0": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133417/nexus/demo/products/prod-xiaomi-15-ultra-leica-0.webp",
+      "publicId": "nexus/demo/products/prod-xiaomi-15-ultra-leica-0",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 15242,
+      "contentHash": "b056911a7b9ddcb7b69daf83fa33961c1541e168172c8416d2efa91df4a27669",
+      "uploadedAt": "2026-12-01T13:56:58.990Z"
+    },
+    "product:xiaomi-15-ultra-leica:1": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133418/nexus/demo/products/prod-xiaomi-15-ultra-leica-1.webp",
+      "publicId": "nexus/demo/products/prod-xiaomi-15-ultra-leica-1",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 28386,
+      "contentHash": "a24ff6f42b09adfde141c8cf0344b140870321bb513996bb47c0d85b0bbfece7",
+      "uploadedAt": "2026-12-01T13:56:59.569Z"
+    },
+    "product:xiaomi-15-ultra-leica:2": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133418/nexus/demo/products/prod-xiaomi-15-ultra-leica-2.webp",
+      "publicId": "nexus/demo/products/prod-xiaomi-15-ultra-leica-2",
+      "format": "webp",
+      "width": 1000,
+      "height": 750,
+      "bytes": 20046,
+      "contentHash": "0998440677bf82b224b2ec50a4627c95a30f0485a4a9553f7e40710bb964082d",
+      "uploadedAt": "2026-12-01T13:56:59.435Z"
+    },
+    "review:review-unbox-audio": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133467/nexus/demo/reviews/review-unbox-audio.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-audio",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 16022,
+      "contentHash": "b01c5e3ccd0ad34b308d77271f6f717fe1dccdb515fc619680e1f1037f0d0297",
+      "uploadedAt": "2026-12-01T13:57:48.994Z"
+    },
+    "review:review-unbox-bag": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133468/nexus/demo/reviews/review-unbox-bag.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-bag",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 13484,
+      "contentHash": "6df2b595553f4383646b4d7016aac5f7f9524b4b5e6b343d67d89ac0131ccf61",
+      "uploadedAt": "2026-12-01T13:57:49.415Z"
+    },
+    "review:review-unbox-camera": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133467/nexus/demo/reviews/review-unbox-camera.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-camera",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 12628,
+      "contentHash": "522895365806b42821a3a7526aee4d95cea80932ee1f56f79416514bcc2c2337",
+      "uploadedAt": "2026-12-01T13:57:49.263Z"
+    },
+    "review:review-unbox-ceramic": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133468/nexus/demo/reviews/review-unbox-ceramic.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-ceramic",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 14562,
+      "contentHash": "fc74dfb78473ee8cf8298c5c5f060028caa80ee4dd215c3802ef9759548024f7",
+      "uploadedAt": "2026-12-01T13:57:49.543Z"
+    },
+    "review:review-unbox-jewelry": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133468/nexus/demo/reviews/review-unbox-jewelry.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-jewelry",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 17602,
+      "contentHash": "09c6ded57989cdae8f44fe4b95e6392005139af080a064632aa8766c3b214ef2",
+      "uploadedAt": "2026-12-01T13:57:49.938Z"
+    },
+    "review:review-unbox-keyboard": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133467/nexus/demo/reviews/review-unbox-keyboard.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-keyboard",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 17298,
+      "contentHash": "b4d1faa2f53d88bc83646ae7582b483a7f7968ea1bd280b4e361a97f09e7914f",
+      "uploadedAt": "2026-12-01T13:57:49.206Z"
+    },
+    "review:review-unbox-laptop": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133467/nexus/demo/reviews/review-unbox-laptop.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-laptop",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 10080,
+      "contentHash": "d4e730a988b96fe3108a995b2cd6d4191ce8c722d2573031611e98fac3246b12",
+      "uploadedAt": "2026-12-01T13:57:48.695Z"
+    },
+    "review:review-unbox-painting": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133468/nexus/demo/reviews/review-unbox-painting.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-painting",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 12434,
+      "contentHash": "7d61e97251277aac0131d048167a33dc3328cb47cc2938748513814640995c7c",
+      "uploadedAt": "2026-12-01T13:57:49.756Z"
+    },
+    "review:review-unbox-phone": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133467/nexus/demo/reviews/review-unbox-phone.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-phone",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 12998,
+      "contentHash": "c7627946a100d0d6226693ad9449f47db94f3e0bca52631e7b151fc0e53a2c39",
+      "uploadedAt": "2026-12-01T13:57:48.796Z"
+    },
+    "review:review-unbox-sneaker": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133468/nexus/demo/reviews/review-unbox-sneaker.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-sneaker",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 14920,
+      "contentHash": "abb87b8a00d8c390269b1742eaa10997566a6d18964436e5da9d05c74f4b5075",
+      "uploadedAt": "2026-12-01T13:57:49.507Z"
+    },
+    "review:review-unbox-vehicle": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133468/nexus/demo/reviews/review-unbox-vehicle.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-vehicle",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 16646,
+      "contentHash": "4cbe4636f8b1ec149addbff813e6e03dacd5b3abb2dc0c2036ddce0a495b33d6",
+      "uploadedAt": "2026-12-01T13:57:50.013Z"
+    },
+    "review:review-unbox-watch": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133467/nexus/demo/reviews/review-unbox-watch.webp",
+      "publicId": "nexus/demo/reviews/review-unbox-watch",
+      "format": "webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 19074,
+      "contentHash": "7c97b9e1fd25f0194d5025e26a8a65ad83d440438dec513b8809fd14816ebeb4",
+      "uploadedAt": "2026-12-01T13:57:48.664Z"
+    },
+    "shop-avatar:shop-atelier-mode-motor": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133410/nexus/demo/shops/shop-atelier-mode-motor.webp",
+      "publicId": "nexus/demo/shops/shop-atelier-mode-motor",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 9562,
+      "contentHash": "5dea8df484e86a34e1d8b7a824d6ea0cfb5d5d309a5867034e17856bde056943",
+      "uploadedAt": "2026-12-01T13:56:51.752Z"
+    },
+    "shop-avatar:shop-chronos-saigon": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133409/nexus/demo/shops/shop-chronos-saigon.webp",
+      "publicId": "nexus/demo/shops/shop-chronos-saigon",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 10846,
+      "contentHash": "e89b0d60de67d7892423dc072059eb361455501e5ec48787da3d76da2e044114",
+      "uploadedAt": "2026-12-01T13:56:50.444Z"
+    },
+    "shop-avatar:shop-di-san-ha-thanh": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133409/nexus/demo/shops/shop-di-san-ha-thanh.webp",
+      "publicId": "nexus/demo/shops/shop-di-san-ha-thanh",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8904,
+      "contentHash": "bb26d5cb8d9690a09281fa8bc38d4c33fec139cbb8453f7b7c5790f19f009fe1",
+      "uploadedAt": "2026-12-01T13:56:50.457Z"
+    },
+    "shop-avatar:shop-ky-nguyen-tech": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133409/nexus/demo/shops/shop-ky-nguyen-tech.webp",
+      "publicId": "nexus/demo/shops/shop-ky-nguyen-tech",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 9658,
+      "contentHash": "ad1548c5d496e8ae5ff8d3d447ba709f2f07d2793e15da940f8c173f8848845f",
+      "uploadedAt": "2026-12-01T13:56:51.164Z"
+    },
+    "shop-avatar:shop-lumina-audio-gear": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133410/nexus/demo/shops/shop-lumina-audio-gear.webp",
+      "publicId": "nexus/demo/shops/shop-lumina-audio-gear",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 9822,
+      "contentHash": "c2b72e2afaa6de1a55160aea78380eb1b1d8a21385e120d239270f7b61579b53",
+      "uploadedAt": "2026-12-01T13:56:51.427Z"
+    },
+    "shop-avatar:shop-nam-phong-gallery": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133409/nexus/demo/shops/shop-nam-phong-gallery.webp",
+      "publicId": "nexus/demo/shops/shop-nam-phong-gallery",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 10736,
+      "contentHash": "a02e5c23e889ef29a6fc0818a047e852d58b187a947f6bd3e039b968f0e427e0",
+      "uploadedAt": "2026-12-01T13:56:51.077Z"
+    },
+    "user-avatar:admin-nexus": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133408/nexus/demo/avatars/user-admin-nexus.webp",
+      "publicId": "nexus/demo/avatars/user-admin-nexus",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 9238,
+      "contentHash": "8c64ebc6680cde420be130797aba2cde8aa7f4794cb0c8cb34aa10614ea1f5ee",
+      "uploadedAt": "2026-12-01T13:56:49.886Z"
+    },
+    "user-avatar:buyer-cuong": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133410/nexus/demo/avatars/user-buyer-cuong.webp",
+      "publicId": "nexus/demo/avatars/user-buyer-cuong",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8554,
+      "contentHash": "5eca89ad1809ba7166bb0fb96ded9838a13d86e0ba7e8872413c952dc1baf428",
+      "uploadedAt": "2026-12-01T13:56:51.900Z"
+    },
+    "user-avatar:buyer-duyen": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133411/nexus/demo/avatars/user-buyer-duyen.webp",
+      "publicId": "nexus/demo/avatars/user-buyer-duyen",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8958,
+      "contentHash": "a6885a9882e8024fcd65a367ecace07e3e33673491c9a971a18afa9bd7069b9d",
+      "uploadedAt": "2026-12-01T13:56:54.561Z"
+    },
+    "user-avatar:buyer-ha": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133411/nexus/demo/avatars/user-buyer-ha.webp",
+      "publicId": "nexus/demo/avatars/user-buyer-ha",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8476,
+      "contentHash": "c4cc5caa03df7b822b10743d74718176f37a7b64f17fe61d07c564f32e6b8f60",
+      "uploadedAt": "2026-12-01T13:56:52.427Z"
+    },
+    "user-avatar:buyer-khanh": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133411/nexus/demo/avatars/user-buyer-khanh.webp",
+      "publicId": "nexus/demo/avatars/user-buyer-khanh",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8794,
+      "contentHash": "1985f52e03c73295bf17b6b6d297a3eb361553f039767aae7483106d98e05574",
+      "uploadedAt": "2026-12-01T13:56:52.343Z"
+    },
+    "user-avatar:buyer-lien": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133410/nexus/demo/avatars/user-buyer-lien.webp",
+      "publicId": "nexus/demo/avatars/user-buyer-lien",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8072,
+      "contentHash": "8bc9b2204b0cb2574e2fef2819fc6daaa7d4242ddfcfa4578ee9686d7c447690",
+      "uploadedAt": "2026-12-01T13:56:52.010Z"
+    },
+    "user-avatar:buyer-phat": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133410/nexus/demo/avatars/user-buyer-phat.webp",
+      "publicId": "nexus/demo/avatars/user-buyer-phat",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8376,
+      "contentHash": "c2dca52dadf56914dff9d19d7f49378c57f48658f45ed9c84f207e798134514e",
+      "uploadedAt": "2026-12-01T13:56:51.927Z"
+    },
+    "user-avatar:seller-atelier": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133410/nexus/demo/avatars/user-seller-atelier.webp",
+      "publicId": "nexus/demo/avatars/user-seller-atelier",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 9170,
+      "contentHash": "d66dfcb24048702c2764cac1dfdc8c259867b3976f6f4656abcce00fb3f7aa1e",
+      "uploadedAt": "2026-12-01T13:56:51.475Z"
+    },
+    "user-avatar:seller-huy": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133409/nexus/demo/avatars/user-seller-huy.webp",
+      "publicId": "nexus/demo/avatars/user-seller-huy",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8960,
+      "contentHash": "29a85c0be1a02e5fd7c63f753606e4a80d7f631343e05b163f50c3fa74c13d72",
+      "uploadedAt": "2026-12-01T13:56:50.420Z"
+    },
+    "user-avatar:seller-jos": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133408/nexus/demo/avatars/user-seller-jos.webp",
+      "publicId": "nexus/demo/avatars/user-seller-jos",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8814,
+      "contentHash": "f85dc74b5f8d362f24a5bf51efb6e80c8898a1dfd07ef9479d2dc675aa425485",
+      "uploadedAt": "2026-12-01T13:56:50.096Z"
+    },
+    "user-avatar:seller-lumina": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133409/nexus/demo/avatars/user-seller-lumina.webp",
+      "publicId": "nexus/demo/avatars/user-seller-lumina",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8234,
+      "contentHash": "1f29cc86ca2b50e3bdcc4a5be233439894363af89c69d6a129457378981f3fb0",
+      "uploadedAt": "2026-12-01T13:56:51.161Z"
+    },
+    "user-avatar:seller-namphong": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133409/nexus/demo/avatars/user-seller-namphong.webp",
+      "publicId": "nexus/demo/avatars/user-seller-namphong",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8814,
+      "contentHash": "252145d6d1006b7db1dd3bc601053e4b7137d4d429d71a832b04d08e7861c3ae",
+      "uploadedAt": "2026-12-01T13:56:50.781Z"
+    },
+    "user-avatar:seller-techstudio": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133409/nexus/demo/avatars/user-seller-techstudio.webp",
+      "publicId": "nexus/demo/avatars/user-seller-techstudio",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 9076,
+      "contentHash": "fc5c6acd34bf16d7ba5a7e8f6454a84fac654cc234aa1730bf0b34df9a21b258",
+      "uploadedAt": "2026-12-01T13:56:50.812Z"
+    },
+    "user-avatar:staff-kimcuong": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133408/nexus/demo/avatars/user-staff-kimcuong.webp",
+      "publicId": "nexus/demo/avatars/user-staff-kimcuong",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 8672,
+      "contentHash": "aad79da64487af6a3fb020df8f8055308e66b9803db794865b1cff7a4c576f71",
+      "uploadedAt": "2026-12-01T13:56:49.676Z"
+    },
+    "user-avatar:staff-quyetfen": {
+      "url": "https://res.cloudinary.com/bo805zcp/image/upload/v1796133408/nexus/demo/avatars/user-staff-quyetfen.webp",
+      "publicId": "nexus/demo/avatars/user-staff-quyetfen",
+      "format": "webp",
+      "width": 400,
+      "height": 400,
+      "bytes": 9348,
+      "contentHash": "ca776372e1d14d9b73b1ffbf615a80c98f5ce4b14e6c9d5f7905bdf41feb6d7f",
+      "uploadedAt": "2026-12-01T13:56:50.088Z"
+    }
+  }
+}

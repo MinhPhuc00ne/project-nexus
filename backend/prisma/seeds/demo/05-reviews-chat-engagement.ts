@@ -1,10 +1,5 @@
 /**
- * Demo reviews, conversations, notifications, wishlists and banners.
- *
- * These are the surfaces that used to be filled with invented numbers in the
- * frontend: star ratings defaulted to 5.0, the wishlist lived in
- * `localStorage`, and the home page carried hardcoded "sold" counts. With real
- * rows behind them, every one of those screens can read from the API.
+ * Demo reviews, review media, conversations, notifications, wishlists, and multi-category banners.
  */
 import {
   BannerCreatorRole,
@@ -18,155 +13,185 @@ import {
   ReviewMediaType,
   Role,
 } from '@prisma/client';
+import { REVIEW_MEDIA_SCENES, SEED_BANNERS } from './catalog-data';
+import { getManifestAssetUrl } from './cloudinary-manifest';
 import { DemoClock, SeededRandom } from './random';
 import type { DemoPeople } from './01-users-shops';
 import type { DemoCatalog } from './02-catalog-inventory';
 import type { DemoOrder } from './04-orders-escrow-disputes';
 
 const SHOP_COMMENTS = [
-  'Shop đóng gói rất kỹ, hiện vật đúng như mô tả.',
-  'Phản hồi nhanh, tư vấn kỹ về nguồn gốc hiện vật.',
-  'Giao hàng chậm hơn hẹn một ngày nhưng sản phẩm tốt.',
-  'Chủ shop am hiểu, có giấy thẩm định đầy đủ.',
+  'Cửa hàng đóng gói rất kỹ, sản phẩm đúng như mô tả.',
+  'Phản hồi nhanh, tư vấn rõ ràng về nguồn gốc và bảo hành.',
+  'Giao hàng đúng hẹn, hộp bảo quản chắc chắn.',
+  'Chủ cửa hàng am hiểu sản phẩm, có hồ sơ kiểm định đầy đủ.',
 ];
 
 const PRODUCT_COMMENTS = [
-  'Men gốm còn nguyên, không nứt. Rất hài lòng.',
-  'Hiện vật đẹp hơn ảnh, chi tiết chạm rất sắc.',
-  'Có vết thời gian nhẹ, đúng như shop đã nói trước.',
-  'Đóng gói chống sốc tốt, về tới nơi nguyên vẹn.',
-  'Giá hợp lý so với hiện vật cùng niên đại.',
+  'Hoàn thiện sắc nét, phụ kiện đi kèm nguyên vẹn. Rất hài lòng.',
+  'Sản phẩm thực tế đẹp hơn ảnh, chi tiết tinh xảo.',
+  'Đúng mô tả và tình trạng như cửa hàng đã tư vấn trước.',
+  'Đóng gói chống sốc cẩn thận, nhận hàng nguyên vẹn.',
+  'Mức giá hợp lý so với chất lượng và dịch vụ bảo hành.',
 ];
 
 const BUYER_MESSAGES = [
-  'Chào shop, hiện vật này có giấy thẩm định không ạ?',
-  'Shop cho mình xem thêm ảnh phần đáy với ạ.',
-  'Nếu mình mua 2 món thì phí vận chuyển tính thế nào shop?',
-  'Hiện vật này có còn hàng không shop?',
+  'Chào cửa hàng, sản phẩm này có kèm giấy kiểm định không ạ?',
+  'Nhờ cửa hàng gửi thêm ảnh góc chi tiết mặt sau giúp mình nhé.',
+  'Nếu đặt hai sản phẩm cùng lúc thì thời gian giao hàng thế nào ạ?',
+  'Sản phẩm này hiện vẫn còn sẵn hàng tại kho chứ ạ?',
 ];
 
 const SELLER_REPLIES = [
-  'Dạ có ạ, giấy thẩm định do Trung tâm Thẩm định Cổ vật Hà Nội cấp.',
-  'Mình gửi thêm ảnh chi tiết ngay bây giờ ạ.',
-  'Mua từ 2 món shop hỗ trợ phí vận chuyển ạ.',
-  'Dạ còn ạ, hiện vật vẫn đang trong kho.',
+  'Dạ có đầy đủ giấy kiểm định và phiếu bảo hành kèm theo ạ.',
+  'Mình gửi thêm ảnh chi tiết thực tế để quý khách tham khảo ngay ạ.',
+  'Đặt từ hai sản phẩm cửa hàng sẽ hỗ trợ đóng gói gộp và giao nhanh ạ.',
+  'Dạ sản phẩm hiện vẫn còn sẵn hàng tại kho để giao ngay ạ.',
 ];
 
-/**
- * Creates the engagement data the read-heavy screens render.
- *
- * @param prisma - A connected client.
- * @param clock - The run's clock.
- * @param random - The run's generator.
- * @param people - Who reviews, chats and gets notified.
- * @param catalog - The products reviewed and wishlisted.
- * @param orders - The orders a review has to be attached to.
- * @returns Counts, for the run summary.
- */
-export async function seedReviewsChatAndEngagement(
+async function maybeCreateShopReview(
+  prisma: PrismaClient,
+  order: DemoOrder,
+  reviewedAt: Date,
+  reviewScenes: string[],
+  random: SeededRandom,
+): Promise<number> {
+  if (!random.chance(0.75)) return 0;
+
+  const rating = random.chance(0.7) ? 5 : random.int(3, 4);
+  const sceneKey = random.pick(reviewScenes);
+  await prisma.review.create({
+    data: {
+      orderId: order.id,
+      reviewerId: order.buyerId,
+      targetUserId: order.sellerId,
+      rating,
+      comment: random.pick(SHOP_COMMENTS),
+      isShopReview: true,
+      createdAt: reviewedAt,
+      media: random.chance(0.35)
+        ? {
+            create: {
+              mediaType: ReviewMediaType.IMAGE,
+              url: getManifestAssetUrl(`review:${sceneKey}`),
+              mimeType: 'image/webp',
+              sortOrder: 0,
+            },
+          }
+        : undefined,
+      replies: random.chance(0.45)
+        ? {
+            create: {
+              authorId: order.sellerId,
+              authorRole: Role.SELLER,
+              content: 'Cảm ơn quý khách đã tin tưởng cửa hàng, hẹn gặp lại quý khách!',
+              createdAt: new Date(reviewedAt.getTime() + 3_600_000),
+            },
+          }
+        : undefined,
+    },
+  });
+  return 1;
+}
+
+async function createProductReviewsForOrder(
+  prisma: PrismaClient,
+  order: DemoOrder,
+  reviewedAt: Date,
+  reviewScenes: string[],
+  random: SeededRandom,
+): Promise<number> {
+  let count = 0;
+  for (const productId of order.productIds) {
+    if (!random.chance(0.65)) continue;
+    const rating = random.chance(0.65) ? 5 : random.int(3, 4);
+    const prodSceneKey = random.pick(reviewScenes);
+    const mediaUrl = random.chance(0.35) ? getManifestAssetUrl(`review:${prodSceneKey}`) : null;
+
+    await prisma.productReview.create({
+      data: {
+        orderId: order.id,
+        productId,
+        reviewerId: order.buyerId,
+        rating,
+        comment: random.pick(PRODUCT_COMMENTS),
+        mediaUrls: mediaUrl ? [mediaUrl] : [],
+        helpfulCount: random.int(0, 12),
+        createdAt: reviewedAt,
+        media: mediaUrl
+          ? {
+              create: {
+                mediaType: ReviewMediaType.IMAGE,
+                url: mediaUrl,
+                mimeType: 'image/webp',
+                sortOrder: 0,
+              },
+            }
+          : undefined,
+      },
+    });
+    count += 1;
+
+    await prisma.product.update({
+      where: { id: productId },
+      data: {
+        reviewCount: { increment: 1 },
+        ratingSum: { increment: rating },
+      },
+    });
+  }
+  return count;
+}
+
+async function seedReviewsForOrders(
   prisma: PrismaClient,
   clock: DemoClock,
   random: SeededRandom,
-  people: DemoPeople,
-  catalog: DemoCatalog,
   orders: DemoOrder[],
-): Promise<{
-  shopReviews: number;
-  productReviews: number;
-  conversations: number;
-  notifications: number;
-  wishlistItems: number;
-  banners: number;
-}> {
-  // Only a finished order earns a review, which is what the API enforces.
+): Promise<{ shopReviews: number; productReviews: number }> {
   const reviewable = orders.filter(
     (order) => order.status === OrderStatus.CONFIRMED || order.status === OrderStatus.DELIVERED,
   );
 
   let shopReviews = 0;
   let productReviews = 0;
+  const reviewScenes = REVIEW_MEDIA_SCENES.map((scene) => scene.reviewKey);
 
   for (const order of reviewable) {
     const reviewedAt = new Date(order.createdAt.getTime() + random.int(2, 9) * 86_400_000);
     if (reviewedAt > clock.now) continue;
 
-    if (random.chance(0.75)) {
-      const rating = random.chance(0.7) ? 5 : random.int(3, 4);
-      await prisma.review.create({
-        data: {
-          orderId: order.id,
-          reviewerId: order.buyerId,
-          targetUserId: order.sellerId,
-          rating,
-          comment: random.pick(SHOP_COMMENTS),
-          isShopReview: true,
-          createdAt: reviewedAt,
-          media: random.chance(0.3)
-            ? {
-                create: {
-                  mediaType: ReviewMediaType.IMAGE,
-                  url: `https://picsum.photos/seed/${encodeURIComponent(`review-${order.id}`)}/800/600`,
-                  sortOrder: 0,
-                },
-              }
-            : undefined,
-          replies: random.chance(0.4)
-            ? {
-                create: {
-                  authorId: order.sellerId,
-                  authorRole: Role.SELLER,
-                  content: 'Cảm ơn anh/chị đã tin tưởng shop, hẹn gặp lại ạ!',
-                  createdAt: new Date(reviewedAt.getTime() + 3_600_000),
-                },
-              }
-            : undefined,
-        },
-      });
-      shopReviews += 1;
-    }
-
-    for (const productId of order.productIds) {
-      if (!random.chance(0.65)) continue;
-      const rating = random.chance(0.6) ? 5 : random.int(3, 4);
-      await prisma.productReview.create({
-        data: {
-          orderId: order.id,
-          productId,
-          reviewerId: order.buyerId,
-          rating,
-          comment: random.pick(PRODUCT_COMMENTS),
-          helpfulCount: random.int(0, 12),
-          createdAt: reviewedAt,
-        },
-      });
-      productReviews += 1;
-
-      // The denormalised counters on Product have to agree with the reviews, or
-      // products_review_stats_check rejects the update.
-      await prisma.product.update({
-        where: { id: productId },
-        data: {
-          reviewCount: { increment: 1 },
-          ratingSum: { increment: rating },
-        },
-      });
-      productReviews += 0;
-    }
+    shopReviews += await maybeCreateShopReview(prisma, order, reviewedAt, reviewScenes, random);
+    productReviews += await createProductReviewsForOrder(
+      prisma,
+      order,
+      reviewedAt,
+      reviewScenes,
+      random,
+    );
   }
 
-  // Recompute the average from the stored sums so the column is consistent.
   const reviewed = await prisma.product.findMany({
     where: { reviewCount: { gt: 0 } },
     select: { id: true, reviewCount: true, ratingSum: true },
   });
   for (const product of reviewed) {
+    const average = Math.min(5, Number((product.ratingSum / product.reviewCount).toFixed(2)));
     await prisma.product.update({
       where: { id: product.id },
-      data: { averageRating: product.ratingSum / product.reviewCount },
+      data: { averageRating: average },
     });
   }
 
-  // Buyer to seller conversations, plus a support ticket in the staff queue.
+  return { shopReviews, productReviews };
+}
+
+async function seedConversations(
+  prisma: PrismaClient,
+  clock: DemoClock,
+  random: SeededRandom,
+  people: DemoPeople,
+): Promise<number> {
   let conversations = 0;
   for (const buyer of people.buyers) {
     const seller = random.pick(people.sellers);
@@ -201,16 +226,17 @@ export async function seedReviewsChatAndEngagement(
   const ticketBuyer = random.pick(people.buyers);
   const ticketStaff = random.pick(people.staff);
   const ticketOpenedAt = clock.minutesAgo(random.int(5, 90));
+  const staffMsg = 'Nhân viên đang kiểm tra với đơn vị vận chuyển, quý khách vui lòng chờ ít phút.';
   await prisma.chatConversation.create({
     data: {
       type: ChatConversationType.STAFF_BUYER,
       participant1Id: ticketBuyer.id,
       participant2Id: ticketStaff.id,
       assignedStaffId: ticketStaff.id,
-      title: 'Yêu cầu hỗ trợ: đơn hàng chưa cập nhật vận chuyển',
+      title: 'Yêu cầu hỗ trợ đơn hàng chưa cập nhật vận chuyển',
       contextType: ChatContextType.ORDER,
       status: ChatConversationStatus.IN_PROGRESS,
-      lastMessage: 'Nhân viên đang kiểm tra với đơn vị vận chuyển, anh/chị chờ trong ít phút ạ.',
+      lastMessage: staffMsg,
       lastMessageAt: ticketOpenedAt,
       createdAt: ticketOpenedAt,
       updatedAt: ticketOpenedAt,
@@ -218,13 +244,13 @@ export async function seedReviewsChatAndEngagement(
         create: [
           {
             senderId: ticketBuyer.id,
-            body: 'Đơn của mình 3 ngày chưa thấy cập nhật vận chuyển, nhờ hỗ trợ ạ.',
+            body: 'Đơn của mình 3 ngày chưa thấy cập nhật vận chuyển, nhờ hỗ trợ kiểm tra.',
             isRead: true,
             createdAt: ticketOpenedAt,
           },
           {
             senderId: ticketStaff.id,
-            body: 'Nhân viên đang kiểm tra với đơn vị vận chuyển, anh/chị chờ trong ít phút ạ.',
+            body: staffMsg,
             isRead: false,
             createdAt: new Date(ticketOpenedAt.getTime() + 120_000),
           },
@@ -234,33 +260,51 @@ export async function seedReviewsChatAndEngagement(
   });
   conversations += 1;
 
-  // A waiting ticket, so the staff queue has something to claim.
   const queuedBuyer = random.pick(people.buyers);
+  const queuedMsg = 'Mình muốn xác minh giấy thẩm định của một lô hàng đang đấu giá.';
   await prisma.chatConversation.create({
     data: {
       type: ChatConversationType.STAFF_BUYER,
       participant1Id: queuedBuyer.id,
-      title: 'Yêu cầu hỗ trợ: xác minh giấy thẩm định hiện vật',
+      title: 'Yêu cầu hỗ trợ xác minh giấy thẩm định hiện vật',
       contextType: ChatContextType.GENERAL,
       status: ChatConversationStatus.OPEN,
-      lastMessage: 'Mình muốn xác minh giấy thẩm định của một hiện vật đang đấu giá.',
+      lastMessage: queuedMsg,
       lastMessageAt: clock.minutesAgo(random.int(1, 20)),
       createdAt: clock.minutesAgo(random.int(1, 20)),
       messages: {
         create: {
           senderId: queuedBuyer.id,
-          body: 'Mình muốn xác minh giấy thẩm định của một hiện vật đang đấu giá.',
+          body: queuedMsg,
           createdAt: clock.minutesAgo(random.int(1, 20)),
         },
       },
     },
   });
-  conversations += 1;
+  return conversations + 1;
+}
 
-  // Wishlists, so the buyer wishlist page reads from the server.
+export async function seedReviewsChatAndEngagement(
+  prisma: PrismaClient,
+  clock: DemoClock,
+  random: SeededRandom,
+  people: DemoPeople,
+  catalog: DemoCatalog,
+  orders: DemoOrder[],
+): Promise<{
+  shopReviews: number;
+  productReviews: number;
+  conversations: number;
+  notifications: number;
+  wishlistItems: number;
+  banners: number;
+}> {
+  const { shopReviews, productReviews } = await seedReviewsForOrders(prisma, clock, random, orders);
+  const conversations = await seedConversations(prisma, clock, random, people);
+
   let wishlistItems = 0;
   for (const buyer of people.buyers) {
-    for (const product of random.sample(catalog.products, random.int(2, 6))) {
+    for (const product of random.sample(catalog.products, random.int(3, 8))) {
       await prisma.wishlistItem.create({
         data: {
           userId: buyer.id,
@@ -272,7 +316,6 @@ export async function seedReviewsChatAndEngagement(
     }
   }
 
-  // Notifications, including unread ones so the bell badge is real.
   let notifications = 0;
   const notificationTemplates: Array<{
     title: string;
@@ -281,20 +324,20 @@ export async function seedReviewsChatAndEngagement(
     targetUrl: string;
   }> = [
     {
-      title: 'Đơn hàng của bạn đã được giao 🚚',
+      title: 'Đơn hàng của bạn đã được giao',
       content: 'Đơn hàng đã tới nơi. Vui lòng xác nhận để hoàn tất giao dịch.',
       type: NotificationType.ORDER,
       targetUrl: '/buyer/orders',
     },
     {
-      title: 'Bạn đang là người giữ giá cao nhất 🔥',
+      title: 'Bạn đang là người giữ giá cao nhất',
       content: 'Một lô trong phiên đấu giá trực tiếp vừa được bạn giữ giá cao nhất.',
       type: NotificationType.AUCTION,
-      targetUrl: '/auctions',
+      targetUrl: '/auction',
     },
     {
-      title: 'Nạp tiền vào ví thành công ✅',
-      content: 'Số dư ví NEXUS Pay của bạn vừa được cập nhật.',
+      title: 'Nạp tiền vào ví thành công',
+      content: 'Số dư ví thanh toán Nexus của bạn vừa được cập nhật.',
       type: NotificationType.PAYMENT,
       targetUrl: '/buyer/wallet',
     },
@@ -319,34 +362,22 @@ export async function seedReviewsChatAndEngagement(
     }
   }
 
-  // Home page banners, created by the administrator and a staff member so the
-  // creator-ordering rules have both cases present.
-  const banners = [
-    {
-      title: 'Tuần lễ gốm sứ Chu Đậu — giảm tới 30%',
-      creatorId: people.admin.id,
-      creatorRole: BannerCreatorRole.ADMIN,
-      priority: 10,
-    },
-    {
-      title: 'Phiên đấu giá trực tiếp: Đồng hồ cơ Liên Xô',
-      creatorId: people.staff[0]?.id ?? people.admin.id,
-      creatorRole: people.staff[0] ? BannerCreatorRole.STAFF : BannerCreatorRole.ADMIN,
-      priority: 5,
-    },
-  ];
-  for (const banner of banners) {
+  for (const banner of SEED_BANNERS) {
+    const isStaffBanner = banner.creatorRole === BannerCreatorRole.STAFF && people.staff.length > 0;
+    const creatorId = isStaffBanner ? people.staff[0].id : people.admin.id;
+    const creatorRole = isStaffBanner ? BannerCreatorRole.STAFF : BannerCreatorRole.ADMIN;
+
     await prisma.eventBanner.create({
       data: {
         title: banner.title,
-        imageUrl: `https://picsum.photos/seed/${encodeURIComponent(banner.title)}/1600/600`,
-        targetUrl: '/auctions',
+        imageUrl: getManifestAssetUrl(`banner:${banner.bannerKey}`),
+        targetUrl: banner.targetUrl,
         startsAt: clock.daysAgo(2),
-        endsAt: clock.daysFromNow(12),
+        endsAt: clock.daysFromNow(14),
         isActive: true,
         priority: banner.priority,
-        creatorId: banner.creatorId,
-        creatorRole: banner.creatorRole,
+        creatorId,
+        creatorRole,
       },
     });
   }
@@ -357,6 +388,6 @@ export async function seedReviewsChatAndEngagement(
     conversations,
     notifications,
     wishlistItems,
-    banners: banners.length,
+    banners: SEED_BANNERS.length,
   };
 }
