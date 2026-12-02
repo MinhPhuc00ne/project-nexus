@@ -26,7 +26,7 @@ function ChatImage({ url }: { url: string }) {
       className="support-attachment mt-2 block overflow-hidden rounded-xl"
     >
       {failed ? (
-        <span className="block rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 underline">
+        <span className="block rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-secondary)] underline">
           {t('chat.imageLoadError')}
         </span>
       ) : (

@@ -1,4 +1,12 @@
-import api, { apiRequest } from '@/services/api';
+import api, { apiRequest, toApiRequestError } from '@/services/api';
+
+async function runWalletApi<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    throw toApiRequestError(error);
+  }
+}
 import type { FinancePage, SellerWithdrawal } from '@/features/wallet/types/seller-finance.types';
 
 export interface WalletTransactionItem {
@@ -93,11 +101,13 @@ export interface BuyerFinanceTransaction {
  * Fetch wallet details and transaction history from `/commerce/wallet`
  */
 export async function getBuyerWalletApi(): Promise<BuyerWalletResponse> {
-  const response = await api.get<{
-    statusCode: number;
-    message: string;
-    data: BuyerWalletResponse;
-  }>('/commerce/wallet');
+  const response = await runWalletApi(() =>
+    api.get<{
+      statusCode: number;
+      message: string;
+      data: BuyerWalletResponse;
+    }>('/commerce/wallet'),
+  );
 
   const payload = response?.data;
   const data = (
@@ -118,11 +128,13 @@ export async function getBuyerWalletApi(): Promise<BuyerWalletResponse> {
  * Deposit funds into personal wallet via `/commerce/wallet/deposit`
  */
 export async function depositBuyerWalletApi(dto: DepositWalletInput): Promise<DepositWalletResult> {
-  const response = await api.post<{
-    statusCode: number;
-    message: string;
-    data: DepositWalletResult;
-  }>('/commerce/wallet/deposit', dto);
+  const response = await runWalletApi(() =>
+    api.post<{
+      statusCode: number;
+      message: string;
+      data: DepositWalletResult;
+    }>('/commerce/wallet/deposit', dto),
+  );
 
   const payload = response?.data;
   return (

@@ -1,6 +1,7 @@
-import { ApiRequestError, apiRequest } from '../../services/api';
+import { apiRequest } from '../../services/api';
 import { getIntlLocale } from '../../i18n/config';
 import i18n from '../../i18n/index';
+import { toUserErrorMessage, UserFacingError } from '../../lib/apiErrors';
 
 /**
  * Auction fields used to decide whether a seller can still submit a consignment.
@@ -120,10 +121,7 @@ export const formatConsignmentDate = (value: string): string =>
  * @returns User-facing error message with status codes if available.
  */
 export function getConsignmentErrorMessage(error: unknown): string {
-  if (error instanceof ApiRequestError) return `${error.message} (HTTP ${error.status})`;
-  return error instanceof Error
-    ? error.message
-    : i18n.t('auctions.consignment.unknownErr', { ns: 'seller' });
+  return toUserErrorMessage(error, i18n.t('auctions.consignment.unknownErr', { ns: 'seller' }));
 }
 
 /**
@@ -145,7 +143,9 @@ export async function uploadConsignmentFiles(files: File[], label: string): Prom
       requireAuth: true,
     });
     if (!result?.url || !/^https?:\/\//i.test(result.url)) {
-      throw new Error(i18n.t('auctions.consignment.invalidUploadUrl', { ns: 'seller', label }));
+      throw new UserFacingError(
+        i18n.t('auctions.consignment.invalidUploadUrl', { ns: 'seller', label }),
+      );
     }
     urls.push(result.url);
   }

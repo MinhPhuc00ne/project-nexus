@@ -1,5 +1,6 @@
 import i18n from '@/i18n';
-import api, { apiRequest } from '@/services/api';
+import { UserFacingError } from '@/lib/apiErrors';
+import api, { apiRequest, toApiRequestError } from '@/services/api';
 import { getStoredToken } from '@/features/auth/services/auth';
 import {
   normalizeAuctionListResponse,
@@ -59,7 +60,7 @@ export async function getAdminAuctionLotsApi(id: string): Promise<AdminAuctionLo
     getAuctionIntroShowcaseApi(id),
   ]);
   if (!Array.isArray(room.lots) || !Array.isArray(consignments.items))
-    throw new Error(i18n.t('errors:services.invalidAuctionLotData'));
+    throw new UserFacingError(i18n.t('errors:services.invalidAuctionLotData'));
   return {
     ...room,
     serverTime: intro.serverTime,
@@ -219,11 +220,21 @@ export function adminLockConsignmentApi(
   });
 }
 
+async function runAuctionApi<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    throw toApiRequestError(error);
+  }
+}
+
 /**
  * Retrieves public auction listings with optional status filters and pagination.
  */
 export async function getAuctionsApi(query?: AuctionQueryInput): Promise<AuctionListResponse> {
-  const response = await api.get<{ data: AuctionListResponse }>('/auctions', { params: query });
+  const response = await runAuctionApi(() =>
+    api.get<{ data: AuctionListResponse }>('/auctions', { params: query }),
+  );
   const payload = response?.data;
   const raw = (
     payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload
@@ -237,8 +248,8 @@ export async function getAuctionsApi(query?: AuctionQueryInput): Promise<Auction
 export async function getAuctionIntroShowcaseApi(
   id: string,
 ): Promise<AuctionIntroShowcaseResponse> {
-  const response = await api.get<{ data: AuctionIntroShowcaseResponse }>(
-    `/auctions/${id}/intro-showcase`,
+  const response = await runAuctionApi(() =>
+    api.get<{ data: AuctionIntroShowcaseResponse }>(`/auctions/${id}/intro-showcase`),
   );
   const payload = response?.data;
   return (
@@ -269,7 +280,7 @@ export function requestAuctionSupportChatApi(
  * Retrieves full details and live bidding transcripts for a specific auction room.
  */
 export async function getAuctionDetailApi(id: string): Promise<AuctionEntity> {
-  const response = await api.get<{ data: AuctionEntity }>(`/auctions/${id}`);
+  const response = await runAuctionApi(() => api.get<{ data: AuctionEntity }>(`/auctions/${id}`));
   const payload = response?.data;
   return (
     payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload
@@ -280,7 +291,9 @@ export async function getAuctionDetailApi(id: string): Promise<AuctionEntity> {
  * Retrieves bidding history for the current authenticated buyer.
  */
 export async function getMyBidsApi(): Promise<MyBidItem[]> {
-  const response = await api.get<MyBidItem[] | { data: MyBidItem[] }>('/auctions/my-bids');
+  const response = await runAuctionApi(() =>
+    api.get<MyBidItem[] | { data: MyBidItem[] }>('/auctions/my-bids'),
+  );
   const payload = response?.data;
   if (Array.isArray(payload)) return payload;
   if (
@@ -301,8 +314,8 @@ export async function getMyBidsApi(): Promise<MyBidItem[]> {
 export async function getMyAuctionAwardsApi(): Promise<AuctionAwardItem[]> {
   const token = getStoredToken();
   if (!token) return [];
-  const res = await api.get<AuctionAwardItem[] | { data: AuctionAwardItem[] }>(
-    '/commerce/auction-awards',
+  const res = await runAuctionApi(() =>
+    api.get<AuctionAwardItem[] | { data: AuctionAwardItem[] }>('/commerce/auction-awards'),
   );
   const awards = unwrapAuctionResponse(res.data);
   return Array.isArray(awards) ? awards : [];
@@ -319,7 +332,9 @@ export async function quoteAuctionAwardApi(
   awardId: string,
   data: CheckoutAuctionAwardInput,
 ): Promise<AuctionAwardQuote> {
-  const res = await api.post<AuctionAwardQuote>(`/commerce/auction-awards/${awardId}/quote`, data);
+  const res = await runAuctionApi(() =>
+    api.post<AuctionAwardQuote>(`/commerce/auction-awards/${awardId}/quote`, data),
+  );
   return unwrapAuctionResponse(res.data);
 }
 
@@ -334,9 +349,11 @@ export async function checkoutAuctionAwardApi(
   awardId: string,
   data: CheckoutAuctionAwardInput,
 ): Promise<{ id?: string; order?: { id: string } }> {
-  const res = await api.post<{ id?: string; order?: { id: string } }>(
-    `/commerce/auction-awards/${awardId}/checkout`,
-    data,
+  const res = await runAuctionApi(() =>
+    api.post<{ id?: string; order?: { id: string } }>(
+      `/commerce/auction-awards/${awardId}/checkout`,
+      data,
+    ),
   );
   return unwrapAuctionResponse(res.data);
 }
@@ -352,9 +369,11 @@ export async function respondSecondChanceAwardApi(
   awardId: string,
   accept: boolean,
 ): Promise<AuctionAwardItem> {
-  const res = await api.post<AuctionAwardItem>(`/commerce/auction-awards/${awardId}/respond`, {
-    accept,
-  });
+  const res = await runAuctionApi(() =>
+    api.post<AuctionAwardItem>(`/commerce/auction-awards/${awardId}/respond`, {
+      accept,
+    }),
+  );
   return unwrapAuctionResponse(res.data);
 }
 
@@ -365,7 +384,9 @@ export async function respondSecondChanceAwardApi(
  * @returns Resolves with the updated auction award record.
  */
 export async function declineAuctionAwardApi(awardId: string): Promise<AuctionAwardItem> {
-  const res = await api.post<AuctionAwardItem>(`/commerce/auction-awards/${awardId}/decline`);
+  const res = await runAuctionApi(() =>
+    api.post<AuctionAwardItem>(`/commerce/auction-awards/${awardId}/decline`),
+  );
   return res.data;
 }
 
@@ -380,9 +401,8 @@ export async function createAuctionComplaintApi(
   auctionId: string,
   data: CreateAuctionComplaintInput,
 ): Promise<{ id: string; status: string }> {
-  const res = await api.post<{ id: string; status: string }>(
-    `/auctions/${auctionId}/complaints`,
-    data,
+  const res = await runAuctionApi(() =>
+    api.post<{ id: string; status: string }>(`/auctions/${auctionId}/complaints`, data),
   );
   return res.data;
 }
@@ -393,8 +413,8 @@ export async function createAuctionComplaintApi(
 export async function checkBuyerEligibilityApi(
   auctionId: string,
 ): Promise<BuyerEligibilityResponse> {
-  const response = await api.get<{ data: BuyerEligibilityResponse }>(
-    `/auctions/${auctionId}/eligibility`,
+  const response = await runAuctionApi(() =>
+    api.get<{ data: BuyerEligibilityResponse }>(`/auctions/${auctionId}/eligibility`),
   );
   const payload = response?.data;
   return (
@@ -406,7 +426,7 @@ export async function checkBuyerEligibilityApi(
  * Submits a new auction listing for an owned seller catalog item.
  */
 export async function createAuctionApi(data: CreateAuctionInput): Promise<AuctionEntity> {
-  const response = await api.post<{ data: AuctionEntity }>('/auctions', data);
+  const response = await runAuctionApi(() => api.post<{ data: AuctionEntity }>('/auctions', data));
   const payload = response?.data;
   return (
     payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload
@@ -419,7 +439,9 @@ export async function createAuctionApi(data: CreateAuctionInput): Promise<Auctio
  * @returns Resolves with list of consigned auction items for current seller.
  */
 export async function getSellerAuctionConsignmentsApi(): Promise<SellerAuctionConsignment[]> {
-  const response = await api.get<{ data: SellerAuctionConsignment[] }>('/auctions/seller/my-items');
+  const response = await runAuctionApi(() =>
+    api.get<{ data: SellerAuctionConsignment[] }>('/auctions/seller/my-items'),
+  );
   const payload = response?.data;
   return (
     payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload
@@ -433,7 +455,9 @@ export async function placeBidApi(
   auctionId: string,
   data: PlaceBidInput,
 ): Promise<PlaceBidResponse> {
-  const response = await api.post<{ data: PlaceBidResponse }>(`/auctions/${auctionId}/bids`, data);
+  const response = await runAuctionApi(() =>
+    api.post<{ data: PlaceBidResponse }>(`/auctions/${auctionId}/bids`, data),
+  );
   const payload = response?.data;
   return (
     payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload
@@ -444,7 +468,9 @@ export async function placeBidApi(
  * Finalizes an auction when scheduled bidding duration concludes.
  */
 export async function endAuctionApi(auctionId: string): Promise<AuctionEntity> {
-  const response = await api.post<{ data: AuctionEntity }>(`/auctions/${auctionId}/end`);
+  const response = await runAuctionApi(() =>
+    api.post<{ data: AuctionEntity }>(`/auctions/${auctionId}/end`),
+  );
   const payload = response?.data;
   return (
     payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload

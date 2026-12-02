@@ -10,8 +10,10 @@ export default function NonAdminLayout() {
 
   if (isLoading) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-6">
-        <p role="status">{t('states.checkingAccess')}</p>
+      <main className="flex min-h-dvh items-center justify-center bg-[var(--bg-canvas)] p-6">
+        <p role="status" className="text-sm font-medium text-[var(--text-secondary)]">
+          {t('states.checkingAccess')}
+        </p>
       </main>
     );
   }

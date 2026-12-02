@@ -26,12 +26,12 @@ export default function NexusRedStamp({
 
   return (
     <div
-      className={`pointer-events-none select-none -rotate-12 opacity-90 ${className}`.trim()}
+      className={`pointer-events-none select-none -rotate-12 text-[#b91c1c] opacity-90 dark:text-red-400 ${className}`.trim()}
       aria-hidden="true"
     >
       <svg
         viewBox="0 0 180 180"
-        className="h-32 w-32 sm:h-36 sm:w-36 drop-shadow-[0_1px_1px_rgba(185,28,28,0.18)]"
+        className="h-32 w-32 drop-shadow-[0_1px_1px_rgba(185,28,28,0.18)] sm:h-36 sm:w-36"
       >
         <defs>
           <path id={topArcId} d="M 28,90 A 62,62 0 1,1 152,90" />
@@ -43,8 +43,9 @@ export default function NexusRedStamp({
           cx="90"
           cy="90"
           r="84"
-          fill="rgba(220, 38, 38, 0.035)"
-          stroke="#b91c1c"
+          fill="currentColor"
+          fillOpacity="0.05"
+          stroke="currentColor"
           strokeWidth="3.2"
         />
         <circle
@@ -52,15 +53,15 @@ export default function NexusRedStamp({
           cy="90"
           r="78"
           fill="none"
-          stroke="#b91c1c"
+          stroke="currentColor"
           strokeWidth="1"
           strokeDasharray="3 2.5"
         />
-        <circle cx="90" cy="90" r="50" fill="none" stroke="#b91c1c" strokeWidth="1.5" />
+        <circle cx="90" cy="90" r="50" fill="none" stroke="currentColor" strokeWidth="1.5" />
 
         {/* Circular governance labels */}
         <text
-          fill="#b91c1c"
+          fill="currentColor"
           fontSize="8.6"
           fontWeight="800"
           letterSpacing="1.35"
@@ -71,7 +72,7 @@ export default function NexusRedStamp({
           </textPath>
         </text>
         <text
-          fill="#b91c1c"
+          fill="currentColor"
           fontSize="7.4"
           fontWeight="700"
           letterSpacing="1.05"
@@ -83,13 +84,13 @@ export default function NexusRedStamp({
         </text>
 
         {/* Left & right decorative stars on ring */}
-        <circle cx="24" cy="90" r="2.4" fill="#b91c1c" />
-        <circle cx="156" cy="90" r="2.4" fill="#b91c1c" />
+        <circle cx="24" cy="90" r="2.4" fill="currentColor" />
+        <circle cx="156" cy="90" r="2.4" fill="currentColor" />
 
         {/* Center star emblem */}
         <polygon
           points="90,54 92.8,61.6 100.8,61.8 94.5,66.6 96.7,74.2 90,69.8 83.3,74.2 85.5,66.6 79.2,61.8 87.2,61.6"
-          fill="#b91c1c"
+          fill="currentColor"
         />
 
         {/* Center status banner */}
@@ -100,13 +101,13 @@ export default function NexusRedStamp({
           height="22"
           rx="3"
           fill="none"
-          stroke="#b91c1c"
+          stroke="currentColor"
           strokeWidth="1.4"
         />
         <text
           x="90"
           y="92.5"
-          fill="#b91c1c"
+          fill="currentColor"
           fontSize="10.2"
           fontWeight="900"
           letterSpacing="0.8"
@@ -119,7 +120,7 @@ export default function NexusRedStamp({
         <text
           x="90"
           y="112"
-          fill="#b91c1c"
+          fill="currentColor"
           fontSize="7.2"
           fontWeight="700"
           letterSpacing="0.4"
@@ -130,7 +131,7 @@ export default function NexusRedStamp({
         <text
           x="90"
           y="124"
-          fill="#b91c1c"
+          fill="currentColor"
           fontSize="8.5"
           fontWeight="800"
           letterSpacing="1.6"

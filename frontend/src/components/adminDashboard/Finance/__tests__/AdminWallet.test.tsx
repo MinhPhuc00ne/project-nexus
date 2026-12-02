@@ -79,7 +79,7 @@ it('shows the backend QR and confirms the deposit only after a successful backen
     message: 'Created',
   });
   render(<AdminWallet />);
-  const input = screen.getByLabelText('Amount (VND)');
+  const input = screen.getByLabelText('Amount in VND');
   fireEvent.change(input, { target: { value: '100000' } });
   expect(input).toHaveValue('100.000');
   fireEvent.click(screen.getByRole('button', { name: 'Deposit to wallet' }));

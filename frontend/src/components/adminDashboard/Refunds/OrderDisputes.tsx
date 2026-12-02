@@ -3,8 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Flag } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { getIntlLocale } from '../../../i18n/config';
-import { formatCurrency } from '../../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../../i18n/formatters';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import Popup from '../../Popup';
+import { Select } from '../../ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
 import { Badge, Button, EmptyState, Panel, SearchInput } from '../shared/AdminUI';
 import { DetailFields } from '../shared/CommerceUI';
 import { listAdminDisputes } from '@/features/admin/services/admin';
@@ -94,7 +97,7 @@ export default function OrderDisputes() {
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
           setResult(null);
-          setError(cause instanceof Error ? cause.message : t('refunds.loadErr'));
+          setError(toUserErrorMessage(cause, t('refunds.loadErr')));
         }
       })
       .finally(() => {
@@ -113,9 +116,14 @@ export default function OrderDisputes() {
             [t('refunds.summary.resolved')]:
               result.counters.resolvedBuyerFavor + result.counters.resolvedSellerFavor,
           }).map(([label, count]) => (
-            <div key={label} className="rounded-xl border border-slate-200 bg-white p-4">
-              <p className="text-xs text-slate-500">{label}</p>
-              <p className="mt-2 text-2xl font-bold text-primary">{count}</p>
+            <div
+              key={label}
+              className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4"
+            >
+              <p className="text-xs text-[var(--text-muted)]">{label}</p>
+              <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--color-primary)]">
+                {count}
+              </p>
             </div>
           ))}
         </div>
@@ -142,14 +150,15 @@ export default function OrderDisputes() {
               placeholder={t('refunds.searchPlaceholder')}
             />
           </div>
-          <select
+          <Select
             aria-label={t('refunds.statusAria')}
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as AdminDisputeStatus | '');
               setPage(1);
             }}
-            className="max-w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+            containerClassName="w-auto min-w-44 max-w-full"
+            className="text-xs"
           >
             <option value="">{t('refunds.allStatuses')}</option>
             {DISPUTE_STATUSES.map((value) => (
@@ -157,14 +166,17 @@ export default function OrderDisputes() {
                 {t(`refunds.statuses.${value}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         {loading ? (
-          <p role="status" className="py-12 text-center text-sm text-slate-500">
+          <p role="status" className="py-12 text-center text-sm text-[var(--text-muted)]">
             {t('refunds.loading')}
           </p>
         ) : error ? (
-          <div role="alert" className="space-y-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+          <div
+            role="alert"
+            className="space-y-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+          >
             <p>{error}</p>
             <Button variant="secondary" onClick={() => setRefresh((value) => value + 1)}>
               {t('refunds.retry')}
@@ -174,63 +186,68 @@ export default function OrderDisputes() {
           <EmptyState text={t('refunds.empty')} />
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 text-xs text-slate-500">
-                  <tr>
-                    {[
-                      t('refunds.cols.dispute'),
-                      t('refunds.cols.parties'),
-                      t('refunds.cols.reason'),
-                      t('refunds.cols.status'),
-                      t('refunds.cols.actions'),
-                    ].map((title) => (
-                      <th key={title} className="px-3 py-3">
-                        {title}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.items.map((item) => (
-                    <tr key={item.id} className="border-b border-slate-100 align-top">
-                      <td className="max-w-56 break-words px-3 py-4">
-                        <p className="font-semibold">{item.id}</p>
-                        <p className="mt-1 text-xs text-slate-500">
-                          {t('refunds.orderPrefix', { id: item.orderId })}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-400">{date(item.createdAt)}</p>
-                      </td>
-                      <td className="px-3 py-4">
-                        <p>{item.openedBy.fullName}</p>
-                        <p className="text-xs text-slate-500">{item.openedBy.email}</p>
-                        <p className="mt-2 text-xs text-slate-500">
-                          {t('refunds.sellerPrefix', { name: item.order.seller.fullName })}
-                        </p>
-                      </td>
-                      <td className="max-w-xs whitespace-pre-line break-words px-3 py-4">
-                        {item.reason}
-                      </td>
-                      <td className="px-3 py-4">
-                        <DisputeBadge status={item.status} />
-                      </td>
-                      <td className="px-3 py-4">
-                        <Button
-                          variant="secondary"
-                          onClick={() => {
-                            setDetail(item);
-                            setDecision(null);
-                          }}
-                        >
-                          {t('refunds.viewDetails')}
-                        </Button>
-                      </td>
-                    </tr>
+            <Table className="min-w-[760px] text-left text-sm">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  {[
+                    t('refunds.cols.dispute'),
+                    t('refunds.cols.parties'),
+                    t('refunds.cols.reason'),
+                    t('refunds.cols.status'),
+                    t('refunds.cols.actions'),
+                  ].map((title) => (
+                    <TableHead
+                      key={title}
+                      className="h-auto px-3 py-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]"
+                    >
+                      {title}
+                    </TableHead>
                   ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {result.items.map((item) => (
+                  <TableRow key={item.id} className="align-top">
+                    <TableCell className="max-w-56 break-words px-3 py-4 tabular-nums">
+                      <p className="font-semibold text-[var(--text-primary)]">
+                        {formatShortCode(item.id, 'DSP')}
+                      </p>
+                      <p className="mt-1 text-xs text-[var(--text-muted)]">
+                        {t('refunds.orderPrefix', { id: formatShortCode(item.orderId, 'ORD') })}
+                      </p>
+                      <p className="mt-1 text-xs text-[var(--text-muted)]">
+                        {date(item.createdAt)}
+                      </p>
+                    </TableCell>
+                    <TableCell className="px-3 py-4">
+                      <p className="text-[var(--text-primary)]">{item.openedBy.fullName}</p>
+                      <p className="text-xs text-[var(--text-muted)]">{item.openedBy.email}</p>
+                      <p className="mt-2 text-xs text-[var(--text-muted)]">
+                        {t('refunds.sellerPrefix', { name: item.order.seller.fullName })}
+                      </p>
+                    </TableCell>
+                    <TableCell className="max-w-xs whitespace-pre-line break-words px-3 py-4">
+                      {item.reason}
+                    </TableCell>
+                    <TableCell className="px-3 py-4">
+                      <DisputeBadge status={item.status} />
+                    </TableCell>
+                    <TableCell className="px-3 py-4">
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          setDetail(item);
+                          setDecision(null);
+                        }}
+                      >
+                        {t('refunds.viewDetails')}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
               <p>
                 {t('refunds.pagination', {
                   total: result.total,
@@ -283,8 +300,8 @@ export default function OrderDisputes() {
               <>
                 <DetailFields
                   fields={[
-                    [t('refunds.fields.id'), detail.id],
-                    [t('refunds.fields.orderId'), detail.orderId],
+                    [t('refunds.fields.id'), formatShortCode(detail.id, 'DSP')],
+                    [t('refunds.fields.orderId'), formatShortCode(detail.orderId, 'ORD')],
                     [
                       t('refunds.fields.openedBy'),
                       `${detail.openedBy.fullName} (${detail.openedBy.email})`,
@@ -316,15 +333,22 @@ export default function OrderDisputes() {
                   ]}
                 />
                 <section>
-                  <h3 className="mb-2 text-sm font-semibold">{t('refunds.itemsTitle')}</h3>
+                  <h3 className="mb-2 text-sm font-semibold text-[var(--text-primary)]">
+                    {t('refunds.itemsTitle')}
+                  </h3>
                   {detail.order.items.map((item) => (
-                    <p key={item.id} className="py-1 text-sm text-slate-600">
+                    <p
+                      key={item.id}
+                      className="py-1 text-sm tabular-nums text-[var(--text-secondary)]"
+                    >
                       {item.title} × {item.quantity} — {formatCurrency(item.totalPrice)}
                     </p>
                   ))}
                 </section>
                 <section>
-                  <h3 className="mb-2 text-sm font-semibold">{t('refunds.evidenceTitle')}</h3>
+                  <h3 className="mb-2 text-sm font-semibold text-[var(--text-primary)]">
+                    {t('refunds.evidenceTitle')}
+                  </h3>
                   {evidenceUrls.length ? (
                     evidenceUrls.map((url, index) =>
                       /^https?:\/\//i.test(url) ? (
@@ -333,18 +357,21 @@ export default function OrderDisputes() {
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mb-2 block break-all text-sm text-primary underline"
+                          className="mb-1 inline-flex min-h-11 items-center break-all text-sm text-[var(--color-primary)] underline sm:min-h-8"
                         >
                           {t('refunds.evidenceIndex', { index: index + 1 })}
                         </a>
                       ) : (
-                        <p key={`${index}-${url}`} className="break-all text-sm text-slate-500">
+                        <p
+                          key={`${index}-${url}`}
+                          className="break-all text-sm text-[var(--text-muted)]"
+                        >
                           {url}
                         </p>
                       ),
                     )
                   ) : (
-                    <p className="text-sm text-slate-500">{t('refunds.noEvidence')}</p>
+                    <p className="text-sm text-[var(--text-muted)]">{t('refunds.noEvidence')}</p>
                   )}
                 </section>
               </>

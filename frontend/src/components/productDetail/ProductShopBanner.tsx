@@ -5,7 +5,9 @@ import { MessageSquare, Store, Award, Star, Flag } from 'lucide-react';
 import type { ProductDetail } from '@/features/catalog/types/product.types';
 import type { ShopProfile } from '@/features/catalog/types/shop.types';
 import { getShopDetail } from '@/features/catalog/services/shops';
+import { Button } from '@/components/ui/button';
 import { getStoredToken } from '@/features/auth/services/auth';
+import { SafeImage } from '../common/SafeImage';
 import ReportModal from '../report/ReportModal';
 
 interface ProductShopBannerProps {
@@ -79,123 +81,136 @@ export const ProductShopBanner: React.FC<ProductShopBannerProps> = ({ product, o
   };
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs">
+      <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
         {/* Left: Shop Logo + Name + Action buttons */}
-        <div className="flex items-center gap-4 lg:pr-8 lg:border-r border-slate-200 min-w-[300px]">
+        <div className="flex min-w-0 items-center gap-4 border-[var(--border-default)] lg:min-w-[300px] lg:border-r lg:pr-8">
           <div className="relative shrink-0">
-            <div className="w-16 h-16 rounded-lg border border-blue-200 bg-blue-50 overflow-hidden flex items-center justify-center">
+            <div className="flex size-16 items-center justify-center overflow-hidden rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/10">
               {shopAvatarUrl ? (
-                <img src={shopAvatarUrl} alt={shopName} className="w-full h-full object-cover" />
+                <SafeImage
+                  src={shopAvatarUrl}
+                  alt={shopName}
+                  aspectRatio="square"
+                  loading="lazy"
+                  containerClassName="h-full w-full"
+                />
               ) : (
-                <span className="text-xl font-bold text-[#1c3973]">
+                <span className="text-xl font-bold text-[var(--color-primary)]">
                   {shopName.charAt(0).toUpperCase()}
                 </span>
               )}
             </div>
             <span
-              className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 border-2 border-white rounded-full ${
-                isOnline ? 'bg-emerald-500' : 'bg-slate-400'
+              className={`absolute -bottom-1 -right-1 size-3.5 rounded-full border-2 border-[var(--bg-surface)] ${
+                isOnline ? 'bg-[var(--color-success)]' : 'bg-[var(--text-muted)]'
               }`}
               title={isOnline ? t('product.online') : t('product.offline')}
             />
           </div>
 
-          <div className="space-y-1.5 min-w-0 flex-1">
-            <h3 className="font-bold text-slate-900 text-base truncate">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <h3 className="truncate text-base font-bold text-[var(--text-primary)]">
               {sellerId ? (
-                <Link to={`/shop/${sellerId}`} className="hover:text-blue-600 transition">
+                <Link
+                  to={`/shop/${sellerId}`}
+                  className="transition hover:text-[var(--color-primary)]"
+                >
                   {shopName}
                 </Link>
               ) : (
                 shopName
               )}
             </h3>
-            <p className="text-[11px] font-medium text-slate-500 flex items-center gap-1.5">
+            <p className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
               <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  isOnline ? 'bg-emerald-500' : 'bg-slate-400'
+                className={`size-1.5 rounded-full ${
+                  isOnline ? 'bg-[var(--color-success)]' : 'bg-[var(--text-muted)]'
                 }`}
               />
               {isOnline ? t('product.shopActive') : t('product.shopOffline')}
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={handleOpenChat}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md transition cursor-pointer"
-              >
-                <MessageSquare size={13} />
+              <Button type="button" size="sm" onClick={handleOpenChat}>
+                <MessageSquare size={13} aria-hidden="true" />
                 <span>{t('product.chatNow')}</span>
-              </button>
+              </Button>
 
               {sellerId ? (
                 <Link
                   to={`/shop/${sellerId}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 rounded-md transition"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition hover:bg-[var(--color-primary)]/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-8"
                 >
-                  <Store size={13} />
+                  <Store size={13} aria-hidden="true" />
                   <span>{t('product.viewShop')}</span>
                 </Link>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-400 bg-slate-50 border border-slate-200 rounded-md">
-                  <Store size={13} />
+                <span className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--text-muted)] sm:min-h-8">
+                  <Store size={13} aria-hidden="true" />
                   <span>{t('product.viewShop')}</span>
                 </span>
               )}
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setShowReportShopModal(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:border-red-200 hover:text-red-600 hover:bg-red-50/50 rounded-md transition cursor-pointer"
+                className="text-[var(--text-secondary)] hover:border-[var(--color-danger)]/40 hover:text-[var(--color-danger)]"
                 title={t('product.reportShopTitle')}
               >
-                <Flag size={12} />
+                <Flag size={12} aria-hidden="true" />
                 <span>{t('product.reportShop')}</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
 
-        {/* Right: Shop stats grid (Blue & White signature style) */}
-        <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-y-3 gap-x-6 text-xs">
+        {/* Right: Shop stats grid */}
+        <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-3 text-xs sm:grid-cols-3">
           <div className="space-y-0.5">
-            <span className="text-slate-500">{t('product.shopReviewsLabel')}</span>
-            <p className="font-bold text-blue-700 flex items-center gap-1">
-              <Star size={12} className="fill-blue-600 text-blue-600" />
+            <span className="text-[var(--text-secondary)]">{t('product.shopReviewsLabel')}</span>
+            <p className="flex items-center gap-1 font-bold tabular-nums text-[var(--color-primary)]">
+              <Star
+                size={12}
+                className="fill-[var(--color-primary)] text-[var(--color-primary)]"
+                aria-hidden="true"
+              />
               <span>{t('product.shopReviewsCount', { count: totalReviews })}</span>
             </p>
           </div>
 
           <div className="space-y-0.5">
-            <span className="text-slate-500">{t('product.responseRateLabel')}</span>
-            <p className="font-bold text-blue-700">
+            <span className="text-[var(--text-secondary)]">{t('product.responseRateLabel')}</span>
+            <p className="font-bold tabular-nums text-[var(--color-primary)]">
               {isOnline ? '99%' : t('product.waitingResponse')}
             </p>
           </div>
 
           <div className="space-y-0.5">
-            <span className="text-slate-500">{t('product.joinedLabel')}</span>
-            <p className="font-bold text-slate-800">{formatJoinDate(shopProfile?.createdAt)}</p>
+            <span className="text-[var(--text-secondary)]">{t('product.joinedLabel')}</span>
+            <p className="font-bold text-[var(--text-primary)]">
+              {formatJoinDate(shopProfile?.createdAt)}
+            </p>
           </div>
 
           <div className="space-y-0.5">
-            <span className="text-slate-500">{t('product.productsLabel')}</span>
-            <p className="font-bold text-blue-700">{totalProducts}</p>
+            <span className="text-[var(--text-secondary)]">{t('product.productsLabel')}</span>
+            <p className="font-bold tabular-nums text-[var(--color-primary)]">{totalProducts}</p>
           </div>
 
           <div className="space-y-0.5">
-            <span className="text-slate-500">{t('product.responseTimeLabel')}</span>
-            <p className="font-bold text-slate-800">
+            <span className="text-[var(--text-secondary)]">{t('product.responseTimeLabel')}</span>
+            <p className="font-bold text-[var(--text-primary)]">
               {isOnline ? t('product.withinMinutes') : t('product.withinHours')}
             </p>
           </div>
 
           <div className="space-y-0.5">
-            <span className="text-slate-500">{t('product.reputationLabel')}</span>
-            <p className="font-bold text-blue-700 flex items-center gap-1">
-              <Award size={13} />
+            <span className="text-[var(--text-secondary)]">{t('product.reputationLabel')}</span>
+            <p className="flex items-center gap-1 font-bold tabular-nums text-[var(--color-primary)]">
+              <Award size={13} aria-hidden="true" />
               <span>
                 {trustScore} ({formatTrustLevel(trustLevel)})
               </span>

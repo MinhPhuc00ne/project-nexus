@@ -1,3 +1,4 @@
+import axios from 'axios';
 import i18n from '../i18n';
 import { normalizeLanguage } from '../i18n/config';
 
@@ -9,7 +10,7 @@ function messages(value: unknown): string[] {
 }
 
 /**
- * Extracts deduplicated error messages from a backend API error payload.
+ * Extracts deduplicated localized error messages from a backend API error payload.
  *
  * @param payload - Unknown response body from Axios error
  * @returns Array of normalized error strings
@@ -31,7 +32,7 @@ export function getApiErrorMessages(payload: unknown): string[] {
     }
   }
 
-  return [...new Set(messages(record.message))];
+  return [];
 }
 
 /**
@@ -44,4 +45,47 @@ export function getApiErrorMessages(payload: unknown): string[] {
 export function getApiErrorMessage(payload: unknown, fallback?: string): string {
   const resolvedFallback = fallback ?? i18n.t('errors:default');
   return getApiErrorMessages(payload).join(' · ') || resolvedFallback;
+}
+
+/**
+ * Represents an intentionally localized, user-safe validation or domain error
+ * created inside frontend services or form validators.
+ */
+export class UserFacingError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'UserFacingError';
+  }
+}
+
+/**
+ * Converts any caught error value into a safe, localized user-facing message,
+ * suppressing raw backend, Axios, Prisma, or system Error messages.
+ *
+ * @param error - Unknown caught error value
+ * @param fallback - Optional fallback text
+ * @returns Localized user-facing error string
+ */
+export function toUserErrorMessage(error: unknown, fallback?: string): string {
+  const resolvedFallback = fallback ?? i18n.t('errors:default');
+  if (
+    error instanceof Error &&
+    (error.name === 'ApiRequestError' ||
+      error.name === 'RegistrationError' ||
+      error.name === 'UserFacingError' ||
+      error.name === 'GhnDispatchUnverifiedError')
+  ) {
+    return error.message || resolvedFallback;
+  }
+  if (axios.isAxiosError(error)) {
+    if (!error.response) {
+      return i18n.t('errors:network');
+    }
+    return getApiErrorMessage(error.response.data, resolvedFallback);
+  }
+  if (error && typeof error === 'object' && 'response' in error) {
+    const responseData = (error as { response?: { data?: unknown } }).response?.data;
+    return getApiErrorMessage(responseData, resolvedFallback);
+  }
+  return resolvedFallback;
 }

@@ -1,35 +1,38 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  Ban,
+  Check,
+  CheckCircle,
+  Clock,
+  CreditCard,
+  Flame,
+  Gavel,
+  MessageSquare,
+  RefreshCw,
+  ShoppingBag,
+  Sparkles,
+  TrendingUp,
+  Trophy,
+  Wallet,
+  X,
+  XCircle,
+} from 'lucide-react';
+import { Button, Card, EmptyState, Skeleton } from '@/components/ui';
+import ConfirmDialog from '@/components/common/ConfirmDialog';
+import SafeImage, { DEFAULT_IMAGE_FALLBACK } from '@/components/common/SafeImage';
 import { formatCurrency } from '../../i18n/formatters';
 import { getIntlLocale } from '../../i18n/config';
 import {
-  Gavel,
-  Clock,
-  Trophy,
-  TrendingUp,
-  AlertCircle,
-  CheckCircle,
-  XCircle,
-  ArrowRight,
-  Flame,
-  ShoppingBag,
-  Loader2,
-  Sparkles,
-  CreditCard,
-  Ban,
-  MessageSquare,
-  AlertTriangle,
-  Wallet,
-  Check,
-  RefreshCw,
-} from 'lucide-react';
-import {
-  getMyBidsApi,
-  getMyAuctionAwardsApi,
-  respondSecondChanceAwardApi,
-  requestAuctionSupportChatApi,
   formatAuctionImage,
+  getMyAuctionAwardsApi,
+  getMyBidsApi,
+  requestAuctionSupportChatApi,
+  respondSecondChanceAwardApi,
   type AuctionAwardItem,
 } from '@/features/auction/services/auction.service';
 import { getBuyerWalletApi } from '@/features/wallet/services/wallet.service';
@@ -37,7 +40,7 @@ import AuctionAwardCheckoutModal from '../../components/auction/AuctionAwardChec
 import AuctionComplaintModal from '../../components/auction/AuctionComplaintModal';
 import { openChatConversation } from '../../components/chat/chatEvents';
 import { useToast } from '../../components/ToastNotification/useToast';
-import { getApiErrorMessage } from '../../lib/apiErrors';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 
 export type BuyerBidStatus = 'ALL' | 'WINNING' | 'ACTIVE' | 'OUTBID' | 'WON' | 'LOST' | 'ENDED';
 
@@ -58,38 +61,38 @@ export interface BuyerBidItem {
 const statusConfig = {
   WINNING: {
     labelKey: 'bidsPage.status.winningLabel',
-    icon: <Trophy size={11} />,
-    cls: 'bg-amber-50 text-amber-700 border-amber-200',
+    icon: <Trophy size={11} aria-hidden="true" />,
+    cls: 'border-amber-500/30 bg-amber-500/12 text-amber-800 dark:text-amber-300',
     descKey: 'bidsPage.status.winningDesc',
   },
   ACTIVE: {
     labelKey: 'bidsPage.status.activeLabel',
-    icon: <TrendingUp size={11} />,
-    cls: 'bg-blue-50 text-blue-700 border-blue-200',
+    icon: <TrendingUp size={11} aria-hidden="true" />,
+    cls: 'border-[var(--color-primary)]/30 bg-[var(--color-primary)]/12 text-[var(--color-primary)]',
     descKey: 'bidsPage.status.activeDesc',
   },
   OUTBID: {
     labelKey: 'bidsPage.status.outbidLabel',
-    icon: <AlertCircle size={11} />,
-    cls: 'bg-red-50 text-red-700 border-red-200',
+    icon: <AlertCircle size={11} aria-hidden="true" />,
+    cls: 'border-red-500/30 bg-red-500/12 text-red-700 dark:text-red-300',
     descKey: 'bidsPage.status.outbidDesc',
   },
   WON: {
     labelKey: 'bidsPage.status.wonLabel',
-    icon: <CheckCircle size={11} />,
-    cls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    icon: <CheckCircle size={11} aria-hidden="true" />,
+    cls: 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
     descKey: 'bidsPage.status.wonDesc',
   },
   LOST: {
     labelKey: 'bidsPage.status.lostLabel',
-    icon: <XCircle size={11} />,
-    cls: 'bg-slate-50 text-slate-500 border-slate-200',
+    icon: <XCircle size={11} aria-hidden="true" />,
+    cls: 'border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
     descKey: 'bidsPage.status.lostDesc',
   },
   ENDED: {
     labelKey: 'bidsPage.status.endedLabel',
-    icon: <Clock size={11} />,
-    cls: 'bg-slate-50 text-slate-500 border-slate-200',
+    icon: <Clock size={11} aria-hidden="true" />,
+    cls: 'border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
     descKey: 'bidsPage.status.endedDesc',
   },
 } as const;
@@ -115,7 +118,6 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
   const [activeTab, setActiveTab] = useState<BuyerBidStatus>('ALL');
   const [actionError, setActionError] = useState<string | null>(null);
 
-  // Modals state
   const [activeCheckoutAward, setActiveCheckoutAward] = useState<AuctionAwardItem | null>(null);
   const [activeComplaintData, setActiveComplaintData] = useState<{
     auctionId: string;
@@ -123,8 +125,13 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
     lotTitle?: string;
   } | null>(null);
 
-  // Second chance response loading
   const [respondingAwardId, setRespondingAwardId] = useState<string | null>(null);
+  const respondingRef = useRef(false);
+  const [pendingTopupPrompt, setPendingTopupPrompt] = useState<{
+    requiredDeposit: number;
+    missing: number;
+  } | null>(null);
+  const [pendingDeclineAward, setPendingDeclineAward] = useState<AuctionAwardItem | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -167,12 +174,10 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
           b.auction.product?.images?.[0]?.imageUrl ||
           (b.auction as unknown as { items?: Array<{ images?: string[] }> })?.items?.[0]
             ?.images?.[0];
-        const firstImg = rawImg
-          ? formatAuctionImage(rawImg)
-          : 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=400&q=80';
+        const firstImg = rawImg ? formatAuctionImage(rawImg) : DEFAULT_IMAGE_FALLBACK;
 
         const productName = lotItem?.title
-          ? `${lotItem.title} • ${b.auction.title}`
+          ? `${lotItem.title} · ${b.auction.title}`
           : b.auction.product?.title || b.auction.title;
 
         return {
@@ -196,12 +201,7 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
       });
       setBids(mapped);
     } catch (err) {
-      setActionError(
-        getApiErrorMessage(
-          (err as { response?: { data?: unknown } })?.response?.data,
-          t('bidsPage.loadError'),
-        ),
-      );
+      setActionError(toUserErrorMessage(err, t('bidsPage.loadError')));
     } finally {
       setLoading(false);
     }
@@ -216,29 +216,9 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
     return () => window.removeEventListener('focus', refresh);
   }, [loadData]);
 
-  // Handle Respond to Second-Chance
-  const handleRespondSecondChance = async (award: AuctionAwardItem, accept: boolean) => {
-    const requiredDeposit = Number(award.depositAmount);
-    if (accept && walletBalance < requiredDeposit) {
-      const missing = requiredDeposit - walletBalance;
-      const confirmTopup = window.confirm(
-        t('bidsPage.insufficientDepositConfirm', {
-          balance: formatCurrency(walletBalance, i18n.language),
-          deposit: formatCurrency(requiredDeposit, i18n.language),
-          missing: formatCurrency(missing, i18n.language),
-        }),
-      );
-      if (confirmTopup) {
-        navigate('/buyer/wallet');
-        return;
-      }
-    }
-
-    if (!accept) {
-      const confirmDecline = window.confirm(t('bidsPage.declineConfirm'));
-      if (!confirmDecline) return;
-    }
-
+  const executeSecondChanceResponse = async (award: AuctionAwardItem, accept: boolean) => {
+    if (respondingRef.current || respondingAwardId) return;
+    respondingRef.current = true;
     setRespondingAwardId(award.id);
     setActionError(null);
     try {
@@ -257,29 +237,36 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
       } else {
         toast.success(t('bidsPage.declineSuccessToast'));
       }
+      setPendingDeclineAward(null);
       void loadData();
     } catch (err: unknown) {
-      const msg = getApiErrorMessage(
-        (err as { response?: { data?: unknown } })?.response?.data,
-        t('bidsPage.respondError'),
-      );
-      setActionError(msg);
+      setActionError(toUserErrorMessage(err, t('bidsPage.respondError')));
       setTimeout(() => setActionError(null), 5000);
     } finally {
+      respondingRef.current = false;
       setRespondingAwardId(null);
     }
   };
 
-  /**
-   * Asks support about a lot and opens the conversation that creates.
-   *
-   * This used to navigate to `/buyer/chat`, both on success and in the catch —
-   * a route that does not exist. A buyer's chat is the widget rendered on every
-   * page, not a page of its own, so pressing "chat with support" left them on a
-   * dead route with their message sent and nowhere to read the reply. The
-   * widget opens on the conversation instead, which is what the auction detail
-   * page already did.
-   */
+  const handleRequestSecondChance = (award: AuctionAwardItem, accept: boolean) => {
+    if (respondingRef.current || respondingAwardId) return;
+    const requiredDeposit = Number(award.depositAmount);
+    if (accept && walletBalance < requiredDeposit) {
+      setPendingTopupPrompt({
+        requiredDeposit,
+        missing: requiredDeposit - walletBalance,
+      });
+      return;
+    }
+
+    if (!accept) {
+      setPendingDeclineAward(award);
+      return;
+    }
+
+    void executeSecondChanceResponse(award, true);
+  };
+
   const handleOpenSupportChat = async (auctionId: string, shopTitle?: string) => {
     try {
       const conversation = await requestAuctionSupportChatApi(
@@ -291,13 +278,10 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
       toast.success(t('bidsPage.supportChatToast'));
       openChatConversation(conversation.id);
     } catch (error) {
-      // Without a conversation there is nothing to open, so say so rather than
-      // sending them somewhere.
-      toast.error(error instanceof Error ? error.message : t('bidsPage.supportChatFailed'));
+      toast.error(toUserErrorMessage(error, t('bidsPage.supportChatFailed')));
     }
   };
 
-  // Segregate awards by status and tier
   const pendingCheckoutAwards = awards.filter((a) => a.status === 'AWAITING_CHECKOUT');
   const secondChanceOffers = awards.filter(
     (a) =>
@@ -316,87 +300,98 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-            <Gavel size={18} className="text-violet-600" />
-            {purchasesOnly ? t('bidsPage.purchasesOnlyTitle') : t('bidsPage.myAuctionsTitle')}
+          <h1 className="flex items-center gap-2 text-lg font-extrabold text-[var(--text-primary)]">
+            <Gavel size={18} className="text-violet-600 dark:text-violet-400" aria-hidden="true" />
+            <span>
+              {purchasesOnly ? t('bidsPage.purchasesOnlyTitle') : t('bidsPage.myAuctionsTitle')}
+            </span>
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
             {purchasesOnly ? t('bidsPage.purchasesOnlySubtitle') : t('bidsPage.myAuctionsSubtitle')}
           </p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => void loadData()}
           disabled={loading}
-          className="p-2 text-slate-500 hover:text-slate-800 rounded-xl hover:bg-slate-100 transition cursor-pointer"
+          aria-label={t('bidsPage.refreshTitle')}
           title={t('bidsPage.refreshTitle')}
         >
-          <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-        </button>
+          <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
+        </Button>
       </div>
 
       {!purchasesOnly && (
-        <>
-          {/* Overview Metric Cards */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
-              <div className="flex items-center gap-1.5 text-amber-700 text-xs font-semibold mb-1">
-                <Trophy size={13} />
-                {t('bidsPage.status.winningLabel')}
-              </div>
-              <p className="text-xl font-extrabold text-amber-800">{winningCount}</p>
+        <div className="grid grid-cols-3 gap-3">
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/12 p-3.5">
+            <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
+              <Trophy size={13} aria-hidden="true" />
+              <span>{t('bidsPage.status.winningLabel')}</span>
             </div>
-            <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-3.5">
-              <div className="flex items-center gap-1.5 text-blue-700 text-xs font-semibold mb-1">
-                <Flame size={13} />
-                {t('bidsPage.status.activeLabel')}
-              </div>
-              <p className="text-xl font-extrabold text-blue-800">{activeCount}</p>
-            </div>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
-              <div className="flex items-center gap-1.5 text-emerald-700 text-xs font-semibold mb-1">
-                <CheckCircle size={13} />
-                {t('bidsPage.wonOrRightsCard')}
-              </div>
-              <p className="text-xl font-extrabold text-emerald-800">
-                {wonCount + pendingCheckoutAwards.length}
-              </p>
-            </div>
+            <p className="text-xl font-extrabold text-amber-900 tabular-nums dark:text-amber-200">
+              {winningCount}
+            </p>
           </div>
-        </>
+          <div className="rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/12 p-3.5">
+            <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)]">
+              <Flame size={13} aria-hidden="true" />
+              <span>{t('bidsPage.status.activeLabel')}</span>
+            </div>
+            <p className="text-xl font-extrabold text-[var(--text-primary)] tabular-nums">
+              {activeCount}
+            </p>
+          </div>
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/12 p-3.5">
+            <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <CheckCircle size={13} aria-hidden="true" />
+              <span>{t('bidsPage.wonOrRightsCard')}</span>
+            </div>
+            <p className="text-xl font-extrabold text-emerald-800 tabular-nums dark:text-emerald-200">
+              {wonCount + pendingCheckoutAwards.length}
+            </p>
+          </div>
+        </div>
       )}
 
       {actionError && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs p-3 rounded-xl flex items-center justify-between">
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-danger)]/35 bg-red-500/12 p-3 text-xs text-red-700 dark:text-red-300"
+        >
           <span>{actionError}</span>
           <button
             type="button"
             onClick={() => setActionError(null)}
-            className="text-rose-500 hover:text-rose-700 text-xs font-bold"
+            aria-label={t('bidsPage.dismissError')}
+            className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-red-600 transition hover:bg-red-500/15 dark:text-red-300"
           >
-            ✕
+            <X size={14} aria-hidden="true" />
           </button>
         </div>
       )}
 
-      {/* SECTION 1: SECOND CHANCE OFFERS (TOP 2 BIDDER) */}
+      {/* SECTION 1: SECOND CHANCE OFFERS */}
       {secondChanceOffers.length > 0 && (
-        <div className="bg-blue-50/60 border border-blue-200 rounded-lg p-4 shadow-xs space-y-3">
+        <div className="space-y-3 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 p-4 shadow-sm">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white font-bold">
-              <Sparkles size={16} />
+            <span className="flex size-7 items-center justify-center rounded-lg bg-[var(--color-primary)] font-bold text-white">
+              <Sparkles size={16} aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 m-0">
+              <h2 className="m-0 text-sm font-bold text-[var(--text-primary)] tabular-nums">
                 {t('bidsPage.secondChanceTitle', { count: secondChanceOffers.length })}
               </h2>
-              <p className="text-[11px] text-slate-600 m-0">{t('bidsPage.secondChanceDesc')}</p>
+              <p className="m-0 text-[11px] text-[var(--text-secondary)]">
+                {t('bidsPage.secondChanceDesc')}
+              </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {secondChanceOffers.map((award) => {
               const deposit = Number(award.depositAmount);
               const isAwaitingDeposit = award.status === 'AWAITING_DEPOSIT';
@@ -406,28 +401,30 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
                 award.auctionItem?.title || award.auction?.title || t('bidsPage.lotFallback');
 
               return (
-                <div
+                <Card
                   key={award.id}
-                  className="bg-white border border-blue-200/90 rounded-lg p-3.5 flex flex-col justify-between shadow-xs space-y-3"
+                  className="flex flex-col justify-between space-y-3 border-[var(--color-primary)]/30 p-3.5"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-md border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/12 px-2 py-0.5 text-[10px] font-bold text-[var(--color-primary)]">
                         {t('bidsPage.top2Badge')}
                       </span>
-                      <span className="text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
+                      <span className="rounded-md border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/12 px-2 py-0.5 text-[11px] font-bold text-[var(--color-primary)] tabular-nums">
                         {t('bidsPage.deposit30', {
                           amount: formatCurrency(deposit, i18n.language),
                         })}
                       </span>
                     </div>
 
-                    <h4 className="text-xs font-bold text-slate-900 line-clamp-1 mb-1">
+                    <h4 className="mb-1 line-clamp-1 text-xs font-bold text-[var(--text-primary)]">
                       {lotTitle}
                     </h4>
 
-                    <p className="mb-2 text-[11px] text-slate-500">{award.auction?.title}</p>
-                    <p className="mb-2 text-[11px] font-semibold text-amber-700">
+                    <p className="mb-2 text-[11px] text-[var(--text-secondary)]">
+                      {award.auction?.title}
+                    </p>
+                    <p className="mb-2 text-[11px] font-semibold text-amber-700 tabular-nums dark:text-amber-300">
                       {t('bidsPage.responseDeadline', {
                         date: new Date(award.expiresAt).toLocaleString(
                           getIntlLocale(i18n.language),
@@ -435,9 +432,9 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
                       })}
                     </p>
 
-                    <p className="text-[11px] text-slate-600">
+                    <p className="text-[11px] text-[var(--text-secondary)]">
                       {t('bidsPage.proposedTotal')}{' '}
-                      <strong className="text-slate-900">
+                      <strong className="text-[var(--text-primary)] tabular-nums">
                         {formatCurrency(
                           Number(award.offerAmount || award.bid?.bidAmount || 0),
                           i18n.language,
@@ -446,11 +443,12 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
                     </p>
 
                     {isAwaitingDeposit ? (
-                      <div className="mt-2 p-2.5 rounded-lg bg-amber-50/80 border border-amber-200 text-[11px] text-amber-800 space-y-1">
-                        <div className="flex items-center gap-1 font-bold text-amber-900">
-                          <AlertTriangle size={12} /> {t('bidsPage.insufficientWalletTitle')}
+                      <div className="mt-2 space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/12 p-2.5 text-[11px] text-amber-800 dark:text-amber-300">
+                        <div className="flex items-center gap-1 font-bold">
+                          <AlertTriangle size={12} aria-hidden="true" />
+                          <span>{t('bidsPage.insufficientWalletTitle')}</span>
                         </div>
-                        <p>
+                        <p className="tabular-nums">
                           <Trans
                             ns="buyer"
                             i18nKey="bidsPage.insufficientWalletDesc"
@@ -460,80 +458,88 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
                         </p>
                       </div>
                     ) : (
-                      <p className="text-[10px] text-slate-500 mt-1">
+                      <p className="mt-1 text-[10px] text-[var(--text-muted)]">
                         {t('bidsPage.secondChanceNote')}
                       </p>
                     )}
                   </div>
 
-                  <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                    <button
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-default)] pt-2.5">
+                    <Button
                       type="button"
-                      onClick={() => handleOpenSupportChat(award.auctionId, lotTitle)}
-                      className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:text-violet-700 rounded-lg hover:bg-slate-50 transition flex items-center gap-1 cursor-pointer"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => void handleOpenSupportChat(award.auctionId, lotTitle)}
+                      className="text-[11px]"
                     >
-                      <MessageSquare size={12} /> {t('bidsPage.chatWithShop')}
-                    </button>
+                      <MessageSquare size={12} aria-hidden="true" />
+                      <span>{t('bidsPage.chatWithShop')}</span>
+                    </Button>
 
-                    <div className="flex items-center gap-1.5">
-                      <button
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         disabled={isResponding}
-                        onClick={() => handleRespondSecondChance(award, false)}
-                        className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition flex items-center gap-1 cursor-pointer"
+                        onClick={() => handleRequestSecondChance(award, false)}
+                        className="text-[11px] text-[var(--text-secondary)] hover:bg-red-500/12 hover:text-[var(--color-danger)]"
                         title={t('bidsPage.declineTitle')}
                       >
-                        <Ban size={12} /> {t('bidsPage.decline')}
-                      </button>
+                        <Ban size={12} aria-hidden="true" />
+                        <span>{t('bidsPage.decline')}</span>
+                      </Button>
 
                       {isAwaitingDeposit ? (
-                        <button
+                        <Button
                           type="button"
+                          size="sm"
                           onClick={() => navigate('/buyer/wallet')}
-                          className="px-3 py-1.5 text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+                          className="bg-amber-600 text-[11px] text-white hover:bg-amber-700"
                         >
-                          <Wallet size={12} /> {t('bidsPage.topUpNow')}
-                        </button>
+                          <Wallet size={12} aria-hidden="true" />
+                          <span>{t('bidsPage.topUpNow')}</span>
+                        </Button>
                       ) : (
-                        <button
+                        <Button
                           type="button"
+                          size="sm"
                           disabled={isResponding}
-                          onClick={() => handleRespondSecondChance(award, true)}
-                          className="px-3 py-1.5 text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+                          loading={isResponding}
+                          onClick={() => handleRequestSecondChance(award, true)}
+                          className="text-[11px]"
                         >
-                          {isResponding ? (
-                            <Loader2 size={12} className="animate-spin" />
-                          ) : (
-                            <Check size={12} />
-                          )}
-                          {t('bidsPage.confirmBuyDeposit')}
-                        </button>
+                          {!isResponding && <Check size={12} aria-hidden="true" />}
+                          <span>{t('bidsPage.confirmBuyDeposit')}</span>
+                        </Button>
                       )}
                     </div>
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>
         </div>
       )}
 
-      {/* SECTION 2: ACTIVE 24H CHECKOUT AWARDS (PRIMARY_WINNER & ACCEPTED SECOND_CHANCE) */}
+      {/* SECTION 2: ACTIVE 24H CHECKOUT AWARDS */}
       {pendingCheckoutAwards.length > 0 && (
-        <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/50 border border-amber-200 rounded-2xl p-4 shadow-xs space-y-3">
+        <div className="space-y-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 shadow-sm">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-amber-500 text-white font-bold">
-              <Sparkles size={16} />
+            <span className="flex size-7 items-center justify-center rounded-xl bg-amber-500 font-bold text-white">
+              <Sparkles size={16} aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 m-0">
+              <h2 className="m-0 text-sm font-bold text-[var(--text-primary)] tabular-nums">
                 {t('bidsPage.pendingCheckoutTitle', { count: pendingCheckoutAwards.length })}
               </h2>
-              <p className="text-[11px] text-slate-600 m-0">{t('bidsPage.pendingCheckoutDesc')}</p>
+              <p className="m-0 text-[11px] text-[var(--text-secondary)]">
+                {t('bidsPage.pendingCheckoutDesc')}
+              </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {pendingCheckoutAwards.map((award) => {
               const deposit = Number(award.depositAmount);
               const totalAmount = Number(award.offerAmount || award.order?.totalAmount || 0);
@@ -543,95 +549,104 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
               const intlLocale = getIntlLocale(i18n.language);
 
               return (
-                <div
+                <Card
                   key={award.id}
-                  className="bg-white border border-amber-200/90 rounded-xl p-3.5 flex flex-col justify-between shadow-xs space-y-3"
+                  className="flex flex-col justify-between space-y-3 border-amber-500/30 p-3.5"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-[11px] font-bold text-amber-800 bg-amber-100/70 px-2 py-0.5 rounded-md flex items-center gap-1">
-                        <Clock size={11} />
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <span className="flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-800 tabular-nums dark:text-amber-300">
+                        <Clock size={11} aria-hidden="true" />
                         {t('bidsPage.deadline', {
                           time: expiresDate.toLocaleTimeString(intlLocale),
                           date: expiresDate.toLocaleDateString(intlLocale),
                         })}
                       </span>
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                      <span className="rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-bold text-emerald-700 tabular-nums dark:text-emerald-300">
                         {t('bidsPage.depositHeldBadge', {
                           amount: formatCurrency(deposit, i18n.language),
                         })}
                       </span>
                     </div>
 
-                    <h4 className="text-xs font-bold text-slate-900 line-clamp-1 mb-1">
+                    <h4 className="mb-1 line-clamp-1 text-xs font-bold text-[var(--text-primary)]">
                       {lotTitle}
                     </h4>
 
-                    <div className="text-[11px] text-slate-600 space-y-0.5">
+                    <div className="space-y-0.5 text-[11px] text-[var(--text-secondary)]">
                       <p>
                         {t('bidsPage.winningPrice')}{' '}
-                        <strong className="text-slate-900">
+                        <strong className="text-[var(--text-primary)] tabular-nums">
                           {formatCurrency(totalAmount, i18n.language)}
                         </strong>
                       </p>
-                      <p className="text-[10px] text-slate-500">{t('bidsPage.remainingNote')}</p>
+                      <p className="text-[10px] text-[var(--text-muted)]">
+                        {t('bidsPage.remainingNote')}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <button
+                  <div className="flex items-center justify-between gap-2 border-t border-[var(--border-default)] pt-2.5">
+                    <Button
                       type="button"
-                      onClick={() => handleOpenSupportChat(award.auctionId, lotTitle)}
-                      className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:text-violet-700 rounded-lg hover:bg-slate-50 transition flex items-center gap-1 cursor-pointer"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => void handleOpenSupportChat(award.auctionId, lotTitle)}
+                      className="text-[11px]"
                     >
-                      <MessageSquare size={12} /> {t('bidsPage.chatWithShop')}
-                    </button>
+                      <MessageSquare size={12} aria-hidden="true" />
+                      <span>{t('bidsPage.chatWithShop')}</span>
+                    </Button>
 
-                    <button
+                    <Button
                       type="button"
+                      size="sm"
                       onClick={() => setActiveCheckoutAward(award)}
-                      className="px-3.5 py-1.5 text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+                      className="bg-amber-600 text-[11px] text-white hover:bg-amber-700"
                     >
-                      <CreditCard size={12} /> {t('bidsPage.payAndReceive')}
-                    </button>
+                      <CreditCard size={12} aria-hidden="true" />
+                      <span>{t('bidsPage.payAndReceive')}</span>
+                    </Button>
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>
         </div>
       )}
 
-      {/* SECTION 3: DEFAULTED AWARDS (PAYMENT_DEFAULT: PAST 24H DEADLINE) */}
+      {/* SECTION 3: DEFAULTED AWARDS */}
       {!purchasesOnly && defaultedAwards.length > 0 && (
-        <div className="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 shadow-xs space-y-3">
+        <div className="space-y-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 shadow-sm">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-rose-500 text-white font-bold">
-              <AlertTriangle size={16} />
+            <span className="flex size-7 items-center justify-center rounded-xl bg-rose-600 font-bold text-white">
+              <AlertTriangle size={16} aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 m-0">
+              <h2 className="m-0 text-sm font-bold text-[var(--text-primary)] tabular-nums">
                 {t('bidsPage.defaultedTitle', { count: defaultedAwards.length })}
               </h2>
-              <p className="text-[11px] text-rose-700 m-0">{t('bidsPage.defaultedDesc')}</p>
+              <p className="m-0 text-[11px] text-rose-700 dark:text-rose-300">
+                {t('bidsPage.defaultedDesc')}
+              </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {defaultedAwards.map((award) => {
               const lotTitle =
                 award.auctionItem?.title || award.auction?.title || t('bidsPage.lotFallback');
               return (
-                <div
+                <Card
                   key={award.id}
-                  className="bg-white border border-rose-200 rounded-xl p-3.5 flex flex-col justify-between shadow-xs"
+                  className="flex flex-col justify-between border-rose-500/30 p-3.5"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <span className="rounded-full border border-rose-500/30 bg-rose-500/12 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300">
                         {t('bidsPage.overdueBadge')}
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-[var(--text-muted)] tabular-nums">
                         {award.completedAt
                           ? new Date(award.completedAt).toLocaleDateString(
                               getIntlLocale(i18n.language),
@@ -640,23 +655,25 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
                       </span>
                     </div>
 
-                    <h4 className="text-xs font-bold text-slate-900 line-clamp-1 mb-1">
+                    <h4 className="mb-1 line-clamp-1 text-xs font-bold text-[var(--text-primary)]">
                       {lotTitle}
                     </h4>
 
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-[var(--text-secondary)] tabular-nums">
                       {t('bidsPage.forfeitedDeposit', {
                         amount: formatCurrency(Number(award.depositAmount), i18n.language),
                       })}
                     </p>
                   </div>
 
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span className="text-[10px] text-slate-400 italic">
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border-default)] pt-2.5">
+                    <span className="text-[10px] italic text-[var(--text-muted)]">
                       {t('bidsPage.complaintHint')}
                     </span>
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() =>
                         setActiveComplaintData({
                           auctionId: award.auctionId,
@@ -664,12 +681,12 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
                           lotTitle,
                         })
                       }
-                      className="px-2.5 py-1 text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition border border-rose-200 cursor-pointer"
+                      className="border-rose-500/30 bg-rose-500/12 text-[11px] font-bold text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
                     >
                       {t('bidsPage.complainToAdmin')}
-                    </button>
+                    </Button>
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>
@@ -679,27 +696,29 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
       {!purchasesOnly && (
         <>
           {/* TABS FILTER FOR BID HISTORY */}
-          <div className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-3">
+          <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-default)] pb-3">
             {tabs.map((tab) => {
               const count =
                 tab.key === 'ALL' ? bids.length : bids.filter((b) => b.status === tab.key).length;
+              const isActive = activeTab === tab.key;
               return (
                 <button
                   key={tab.key}
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                    activeTab === tab.key
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition sm:min-h-9 ${
+                    isActive
                       ? 'bg-violet-600 text-white shadow-sm'
-                      : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                      : 'border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
                   }`}
                 >
-                  {t(tab.labelKey)}
+                  <span>{t(tab.labelKey)}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                      activeTab === tab.key
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                      isActive
                         ? 'bg-white/20 text-white'
-                        : 'bg-slate-100 text-slate-500'
+                        : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
                     }`}
                   >
                     {count}
@@ -710,31 +729,55 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
           </div>
 
           {loading && (
-            <div className="py-14 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-              <Loader2 size={16} className="animate-spin text-violet-600" />{' '}
-              {t('bidsPage.loadingBids')}
+            <div
+              role="status"
+              aria-busy="true"
+              aria-label={t('bidsPage.loadingBids')}
+              className="space-y-3"
+            >
+              <span className="sr-only">{t('bidsPage.loadingBids')}</span>
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <Card key={idx} className="space-y-3 p-4">
+                  <div className="flex items-center justify-between">
+                    <Skeleton variant="text" className="h-3.5 w-32" />
+                    <Skeleton variant="text" className="h-5 w-20 rounded-full" />
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <Skeleton variant="rectangular" className="size-14 shrink-0 rounded-xl" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton variant="text" className="h-4 w-2/3" />
+                      <div className="grid grid-cols-2 gap-2">
+                        <Skeleton variant="rectangular" className="h-12 rounded-lg" />
+                        <Skeleton variant="rectangular" className="h-12 rounded-lg" />
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              ))}
             </div>
           )}
 
           {!loading && filtered.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-16 text-center bg-white rounded-2xl border border-slate-200 p-8">
-              <div className="h-16 w-16 rounded-2xl bg-violet-50 flex items-center justify-center text-violet-400 mb-4">
-                <Gavel size={28} />
-              </div>
-              <h3 className="text-sm font-bold text-slate-800 mb-1">
-                {t('bidsPage.emptyBidsTitle')}
-              </h3>
-              <p className="text-xs text-slate-500 max-w-sm mb-5 leading-relaxed">
-                {t('bidsPage.emptyBidsDesc')}
-              </p>
-              <Link
-                to="/auction"
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs transition shadow-sm"
-              >
-                <ShoppingBag size={14} />
-                {t('bidsPage.joinAuctionNow')}
-              </Link>
-            </div>
+            <EmptyState
+              icon={
+                <Gavel
+                  size={28}
+                  className="text-violet-600 dark:text-violet-400"
+                  aria-hidden="true"
+                />
+              }
+              title={t('bidsPage.emptyBidsTitle')}
+              description={t('bidsPage.emptyBidsDesc')}
+              action={
+                <Link
+                  to="/auction"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-violet-700 sm:min-h-10"
+                >
+                  <ShoppingBag size={14} aria-hidden="true" />
+                  <span>{t('bidsPage.joinAuctionNow')}</span>
+                </Link>
+              }
+            />
           )}
 
           {!loading && filtered.length > 0 && (
@@ -742,59 +785,64 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
               {filtered.map((bid) => {
                 const s = statusConfig[bid.status] ?? statusConfig.ACTIVE;
                 return (
-                  <div
+                  <Card
                     key={bid.id}
-                    className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-md transition"
+                    className="overflow-hidden transition hover:border-[var(--border-strong)] hover:shadow-md"
                   >
-                    <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 bg-slate-50/60">
-                      <span className="text-xs font-semibold text-slate-500">{bid.shopName}</span>
+                    <div className="flex items-center justify-between border-b border-[var(--border-default)] bg-[var(--bg-elevated)]/60 px-4 py-2.5">
+                      <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                        {bid.shopName}
+                      </span>
                       <span
-                        className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${s.cls}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${s.cls}`}
                       >
-                        {s.icon} {t(s.labelKey)}
+                        {s.icon} <span>{t(s.labelKey)}</span>
                       </span>
                     </div>
                     <div className="flex items-start gap-4 px-4 py-4">
-                      <div className="h-14 w-14 shrink-0 rounded-xl border border-slate-100 bg-slate-50 overflow-hidden flex items-center justify-center">
-                        <img
-                          src={bid.img}
-                          alt={bid.productName}
-                          className="h-full w-full object-contain"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-slate-900 line-clamp-2">
+                      <SafeImage
+                        src={bid.img}
+                        fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+                        alt={bid.productName}
+                        aspectRatio="square"
+                        loading="lazy"
+                        containerClassName="size-14 shrink-0 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]"
+                        className="object-contain"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="line-clamp-2 text-xs font-bold text-[var(--text-primary)]">
                           {bid.productName}
                         </p>
                         <div className="mt-2.5 grid grid-cols-2 gap-2">
-                          <div className="rounded-lg bg-slate-50 p-2">
-                            <p className="text-[10px] text-slate-400 mb-0.5">
+                          <div className="rounded-lg bg-[var(--bg-elevated)] p-2">
+                            <p className="mb-0.5 text-[10px] text-[var(--text-muted)]">
                               {t('bidsPage.myBidLabel')}
                             </p>
-                            <p className="text-xs font-extrabold text-violet-700">
+                            <p className="text-xs font-extrabold text-violet-700 tabular-nums dark:text-violet-300">
                               {formatCurrency(bid.myBid, i18n.language)}
                             </p>
                           </div>
-                          <div className="rounded-lg bg-slate-50 p-2">
-                            <p className="text-[10px] text-slate-400 mb-0.5">
+                          <div className="rounded-lg bg-[var(--bg-elevated)] p-2">
+                            <p className="mb-0.5 text-[10px] text-[var(--text-muted)]">
                               {t('bidsPage.currentBidLabel')}
                             </p>
-                            <p className="text-xs font-extrabold text-slate-800">
+                            <p className="text-xs font-extrabold text-[var(--text-primary)] tabular-nums">
                               {formatCurrency(bid.currentBid, i18n.language)}
                             </p>
                           </div>
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center justify-end gap-2 px-4 py-2.5 border-t border-slate-100 bg-slate-50/40">
+                    <div className="flex items-center justify-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-elevated)]/40 px-4 py-2.5">
                       <Link
                         to={`/auction/${bid.auctionId}`}
-                        className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-slate-50 transition flex items-center gap-1"
+                        className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)] sm:min-h-8"
                       >
-                        {t('bidsPage.viewAuction')} <ArrowRight size={11} />
+                        <span>{t('bidsPage.viewAuction')}</span>
+                        <ArrowRight size={11} aria-hidden="true" />
                       </Link>
                     </div>
-                  </div>
+                  </Card>
                 );
               })}
             </div>
@@ -803,20 +851,68 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
       )}
 
       {purchasesOnly && loading && (
-        <p role="status" className="py-8 text-center text-sm text-slate-500">
-          {t('bidsPage.loadingRights')}
-        </p>
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label={t('bidsPage.loadingRights')}
+          className="space-y-3 py-4"
+        >
+          <span className="sr-only">{t('bidsPage.loadingRights')}</span>
+          <Skeleton variant="card" className="h-36 w-full" />
+        </div>
       )}
+
       {purchasesOnly &&
         !loading &&
         !actionError &&
         secondChanceOffers.length === 0 &&
         pendingCheckoutAwards.length === 0 && (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-            <p className="font-semibold text-slate-800">{t('bidsPage.noOffersTitle')}</p>
-            <p className="mt-2 text-sm text-slate-500">{t('bidsPage.noOffersDesc')}</p>
-          </div>
+          <EmptyState
+            icon={<Gavel size={24} aria-hidden="true" />}
+            title={t('bidsPage.noOffersTitle')}
+            description={t('bidsPage.noOffersDesc')}
+          />
         )}
+
+      {/* CONFIRM DIALOGS (TOP-UP & DECLINE) */}
+      <ConfirmDialog
+        open={Boolean(pendingTopupPrompt)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setPendingTopupPrompt(null);
+        }}
+        title={t('bidsPage.insufficientDepositTitle')}
+        description={
+          pendingTopupPrompt
+            ? t('bidsPage.insufficientDepositConfirm', {
+                balance: formatCurrency(walletBalance, i18n.language),
+                deposit: formatCurrency(pendingTopupPrompt.requiredDeposit, i18n.language),
+                missing: formatCurrency(pendingTopupPrompt.missing, i18n.language),
+              })
+            : ''
+        }
+        confirmLabel={t('bidsPage.topUpNow')}
+        onConfirm={() => {
+          setPendingTopupPrompt(null);
+          navigate('/buyer/wallet');
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDeclineAward)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !respondingAwardId) setPendingDeclineAward(null);
+        }}
+        title={t('bidsPage.declineConfirmTitle')}
+        description={t('bidsPage.declineConfirm')}
+        confirmLabel={t('bidsPage.declineConfirmAction')}
+        variant="destructive"
+        loading={Boolean(respondingAwardId)}
+        onConfirm={async () => {
+          if (pendingDeclineAward) {
+            await executeSecondChanceResponse(pendingDeclineAward, false);
+          }
+        }}
+      />
 
       {/* CHECKOUT MODAL (24H WINDOW: 70% + SHIPPING) */}
       {activeCheckoutAward && (

@@ -8,8 +8,11 @@ import {
   type AdminReturnRequest,
   type ReturnStatus,
 } from '@/features/admin/types/admin-return.types';
+import { Select } from '../../ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
 import { Badge, Button, EmptyState, Panel } from '../shared/AdminUI';
 import { date, message } from './orderPresentation';
+import { formatShortCode } from '../../../lib/formatters';
 import ReturnDetail from './ReturnDetail';
 
 export default function ReturnManagement() {
@@ -56,7 +59,10 @@ export default function ReturnManagement() {
   return (
     <div className="space-y-4">
       {notice && (
-        <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
+        <p
+          role="status"
+          className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+        >
           {notice}
         </p>
       )}
@@ -74,10 +80,11 @@ export default function ReturnManagement() {
           </Button>
         }
       >
-        <select
+        <Select
           aria-label={t('orders.returns.statusAria')}
           value={status}
-          className="mb-4 rounded-lg border border-slate-200 p-3 text-sm"
+          containerClassName="mb-4 w-auto min-w-44 max-w-full"
+          className="text-xs"
           onChange={(event) => {
             setStatus(event.target.value as ReturnStatus | '');
             setPage(1);
@@ -91,13 +98,13 @@ export default function ReturnManagement() {
               })}
             </option>
           ))}
-        </select>
+        </Select>
         {loading ? (
-          <p role="status" className="py-12 text-center text-sm text-slate-500">
+          <p role="status" className="py-12 text-center text-sm text-[var(--text-muted)]">
             {t('orders.returns.loading')}
           </p>
         ) : error ? (
-          <div role="alert" className="space-y-3 text-sm text-red-600">
+          <div role="alert" className="space-y-3 text-sm text-rose-700 dark:text-rose-300">
             <p>{error}</p>
             <Button variant="secondary" onClick={() => setRevision((value) => value + 1)}>
               {t('orders.returns.retry')}
@@ -107,70 +114,73 @@ export default function ReturnManagement() {
           <EmptyState text={t('orders.returns.empty')} />
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[740px] text-left text-xs">
-                <thead className="bg-blue-50 text-slate-500">
-                  <tr>
-                    {[
-                      t('orders.returns.cols.order'),
-                      t('orders.returns.cols.reason'),
-                      t('orders.returns.cols.waybill'),
-                      t('orders.returns.cols.status'),
-                      t('orders.returns.cols.actions'),
-                    ].map((label) => (
-                      <th key={label} scope="col" className="p-3 font-semibold">
-                        {label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {rows.slice((currentPage - 1) * 10, currentPage * 10).map((row) => (
-                    <tr key={row.id} className="align-top hover:bg-slate-50">
-                      <td className="p-3">
-                        <p className="max-w-52 break-all font-semibold">{row.orderId}</p>
-                        <p className="mt-2 text-slate-400">{date(row.createdAt)}</p>
-                      </td>
-                      <td className="max-w-72 p-3">
-                        <p className="line-clamp-3 whitespace-pre-wrap break-words">{row.reason}</p>
-                      </td>
-                      <td className="p-3">
-                        <p className="break-all">
-                          {row.returnWaybillCode || t('orders.returns.noReturnWaybill')}
-                        </p>
-                        {row.receivedAt && (
-                          <p className="mt-2 text-slate-500">
-                            {t('orders.returns.receivedAt', { date: date(row.receivedAt) })}
-                          </p>
-                        )}
-                      </td>
-                      <td className="p-3">
-                        <Badge
-                          tone={
-                            row.status === 'REJECTED'
-                              ? 'red'
-                              : row.status === 'COMPLETED'
-                                ? 'green'
-                                : 'amber'
-                          }
-                        >
-                          {t(`orders.returns.statuses.${row.status as ReturnStatus}`, {
-                            defaultValue:
-                              returnStatusLabels[row.status as ReturnStatus] ?? row.status,
-                          })}
-                        </Badge>
-                      </td>
-                      <td className="p-3">
-                        <Button variant="secondary" onClick={() => selectOrder(row.orderId)}>
-                          {t('orders.returns.viewAndProcess')}
-                        </Button>
-                      </td>
-                    </tr>
+            <Table className="min-w-[740px] text-left text-xs">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  {[
+                    t('orders.returns.cols.order'),
+                    t('orders.returns.cols.reason'),
+                    t('orders.returns.cols.waybill'),
+                    t('orders.returns.cols.status'),
+                    t('orders.returns.cols.actions'),
+                  ].map((label) => (
+                    <TableHead
+                      key={label}
+                      className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]"
+                    >
+                      {label}
+                    </TableHead>
                   ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.slice((currentPage - 1) * 10, currentPage * 10).map((row) => (
+                  <TableRow key={row.id} className="align-top">
+                    <TableCell className="p-3 tabular-nums">
+                      <p className="max-w-52 break-all font-semibold text-[var(--text-primary)]">
+                        {formatShortCode(row.orderId, 'ORD')}
+                      </p>
+                      <p className="mt-2 text-[var(--text-muted)]">{date(row.createdAt)}</p>
+                    </TableCell>
+                    <TableCell className="max-w-72 p-3">
+                      <p className="line-clamp-3 whitespace-pre-wrap break-words">{row.reason}</p>
+                    </TableCell>
+                    <TableCell className="p-3 tabular-nums">
+                      <p className="break-all">
+                        {row.returnWaybillCode || t('orders.returns.noReturnWaybill')}
+                      </p>
+                      {row.receivedAt && (
+                        <p className="mt-2 text-[var(--text-muted)]">
+                          {t('orders.returns.receivedAt', { date: date(row.receivedAt) })}
+                        </p>
+                      )}
+                    </TableCell>
+                    <TableCell className="p-3">
+                      <Badge
+                        tone={
+                          row.status === 'REJECTED'
+                            ? 'red'
+                            : row.status === 'COMPLETED'
+                              ? 'green'
+                              : 'amber'
+                        }
+                      >
+                        {t(`orders.returns.statuses.${row.status as ReturnStatus}`, {
+                          defaultValue:
+                            returnStatusLabels[row.status as ReturnStatus] ?? row.status,
+                        })}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="p-3">
+                      <Button variant="secondary" onClick={() => selectOrder(row.orderId)}>
+                        {t('orders.returns.viewAndProcess')}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
               <span>
                 {t('orders.returns.pagination', {
                   total: rows.length,

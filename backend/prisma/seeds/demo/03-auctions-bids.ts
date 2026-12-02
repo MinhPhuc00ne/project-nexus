@@ -1,11 +1,6 @@
 /**
- * Demo auctions across every stage of the lifecycle, placed around the moment
- * the seed runs.
- *
- * Two sessions are live with bidding history that ends seconds ago, so somebody
- * can open the room and outbid immediately. Two have just ended and are inside
- * the winner's payment window, which is what makes winner checkout and
- * second-chance offers demonstrable. Two are scheduled, and two are settled.
+ * Demo multi-category auctions across all lifecycle stages, with 3D preset keys,
+ * Cloudinary gallery photos, appraisal certificates, bid history, and awards.
  */
 import {
   AuctionAwardStatus,
@@ -16,6 +11,14 @@ import {
   PrismaClient,
   Role,
 } from '@prisma/client';
+import {
+  COMPLAINT_EVIDENCE_SCENES,
+  SEED_AUCTION_LOTS,
+  SEED_AUCTION_SESSIONS,
+  type SeedAuctionLotSpec,
+  type SeedAuctionSessionSpec,
+} from './catalog-data';
+import { getManifestAssetUrl } from './cloudinary-manifest-loader';
 import { DemoClock, SeededRandom } from './random';
 import type { DemoPeople } from './01-users-shops';
 
@@ -33,120 +36,242 @@ export interface DemoAuctions {
   settled: DemoAuction[];
 }
 
-interface SessionSpec {
-  title: string;
-  status: AuctionStatus;
-  startMinutes: number;
-  endMinutes: number;
-  lots: number;
-  /** Whether bidding history and an award are generated. */
-  bids: boolean;
-  award: 'none' | 'awaiting' | 'paid';
+interface LotBidSummary {
+  amount: number;
+  bidderId: string;
+  bidCount: number;
 }
 
-/** Minutes are relative to the moment the run starts; negative is in the past. */
-const SESSIONS: SessionSpec[] = [
-  {
-    title: 'Phiên đấu giá trực tiếp: Gốm sứ Chu Đậu & Bát Tràng',
-    status: AuctionStatus.ACTIVE,
-    startMinutes: -20,
-    endMinutes: 45,
-    lots: 3,
-    bids: true,
-    award: 'none',
-  },
-  {
-    title: 'Phiên đấu giá trực tiếp: Đồng hồ cơ & Máy ảnh phim',
-    status: AuctionStatus.ACTIVE,
-    startMinutes: -8,
-    endMinutes: 72,
-    lots: 2,
-    bids: true,
-    award: 'none',
-  },
-  {
-    title: 'Phiên sắp diễn ra: Tủ chè, sập gụ Bắc Bộ',
-    status: AuctionStatus.SCHEDULED,
-    startMinutes: 180,
-    endMinutes: 420,
-    lots: 2,
-    bids: false,
-    award: 'none',
-  },
-  {
-    title: 'Phiên sắp diễn ra: Tiền cổ Đông Dương & Tem thư',
-    status: AuctionStatus.SCHEDULED,
-    startMinutes: 1440,
-    endMinutes: 1680,
-    lots: 2,
-    bids: false,
-    award: 'none',
-  },
-  {
-    title: 'Phiên vừa kết thúc: Tranh sơn mài Đông Dương',
-    status: AuctionStatus.ENDED,
-    startMinutes: -300,
-    endMinutes: -25,
-    lots: 2,
-    bids: true,
-    award: 'awaiting',
-  },
-  {
-    title: 'Phiên vừa kết thúc: Thư pháp Hán Nôm lưu niên',
-    status: AuctionStatus.ENDED,
-    startMinutes: -420,
-    endMinutes: -70,
-    lots: 1,
-    bids: true,
-    award: 'awaiting',
-  },
-  {
-    title: 'Phiên đã hoàn tất: Hoành phi câu đối sơn thếp',
-    status: AuctionStatus.SETTLED,
-    startMinutes: -60 * 24 * 9,
-    endMinutes: -60 * 24 * 9 + 240,
-    lots: 2,
-    bids: true,
-    award: 'paid',
-  },
-  {
-    title: 'Phiên đã hoàn tất: Trường kỷ gỗ trắc khảm trai',
-    status: AuctionStatus.SETTLED,
-    startMinutes: -60 * 24 * 20,
-    endMinutes: -60 * 24 * 20 + 300,
-    lots: 1,
-    bids: true,
-    award: 'paid',
-  },
-];
+function resolveBidTimestamp(
+  status: AuctionStatus,
+  bidIndex: number,
+  bidCount: number,
+  previousPlacedAt: Date | null,
+  startTime: Date,
+  endTime: Date,
+  clock: DemoClock,
+  random: SeededRandom,
+): Date {
+  const minMs = startTime.getTime();
+  const maxMs = Math.max(minMs, Math.min(clock.now.getTime(), endTime.getTime()));
+  const lookbackMs = (status === AuctionStatus.ACTIVE ? 18 : 90) * 60_000;
+  const windowStartMs = Math.max(minMs, maxMs - lookbackMs);
+  const spanMs = Math.max(0, maxMs - windowStartMs);
+  const reserveTailMs = Math.min(120_000, Math.floor(spanMs / 3));
+  const previousMs = previousPlacedAt ? previousPlacedAt.getTime() : windowStartMs;
+  const lowerMs = Math.min(maxMs, Math.max(minMs, previousMs));
+  const isLast = bidIndex === bidCount - 1;
 
-const LOT_TITLES = [
-  'Lô 1: Bình gốm hoa lam vẽ sen, cao 42cm',
-  'Lô 2: Ấm gốm men ngọc phục chế nguyên khối',
-  'Lô 3: Đĩa gốm vẽ cá chép, đường kính 28cm',
-  'Lô 4: Đồng hồ Poljot 17 Jewels còn hộp gốc',
-  'Lô 5: Canon AE-1 Program kèm ống 50mm f1.8',
-  'Lô 6: Tủ chè gỗ gụ chạm tứ quý',
-  'Lô 7: Sập gụ chân quỳ nguyên bản',
-  'Lô 8: Tờ 1 đồng Đông Dương 1921',
-  'Lô 9: Bộ tem Việt Nam 1968 còn keo',
-  'Lô 10: Tranh sơn mài "Thiếu nữ bên hoa sen"',
-  'Lô 11: Tranh sơn mài phong cảnh Hồ Tây',
-  'Lô 12: Thư pháp "Tâm An" trên giấy dó',
-  'Lô 13: Hoành phi "Đức Lưu Quang" sơn thếp',
-  'Lô 14: Đôi câu đối gỗ mít chạm triện',
-  'Lô 15: Trường kỷ gỗ trắc khảm trai',
-];
+  if (isLast) {
+    const targetMs =
+      status === AuctionStatus.ACTIVE
+        ? clock.minutesAgo(random.int(0, 2)).getTime()
+        : endTime.getTime() - 45_000;
+    return new Date(Math.min(maxMs, Math.max(lowerMs, targetMs)));
+  }
 
-/**
- * Creates the demo auctions, their lots, bid history and awards.
- *
- * @param prisma - A connected client.
- * @param clock - The run's clock.
- * @param random - The run's generator.
- * @param people - The sellers consigning lots and the buyers bidding.
- * @returns The auctions grouped by what a demo would use them for.
- */
+  const earlierCeilingMs = Math.max(windowStartMs, maxMs - reserveTailMs);
+  const segmentEndMs =
+    windowStartMs + Math.floor(((bidIndex + 1) / bidCount) * (earlierCeilingMs - windowStartMs));
+  const upperMs = Math.min(maxMs, Math.max(lowerMs, segmentEndMs));
+  const chosenMs = lowerMs >= upperMs ? lowerMs : random.int(lowerMs, upperMs);
+  return new Date(chosenMs);
+}
+
+async function seedLotBidsAndAward(
+  prisma: PrismaClient,
+  auctionId: string,
+  lotId: string,
+  spec: SeedAuctionSessionSpec,
+  lotSpec: SeedAuctionLotSpec,
+  startTime: Date,
+  endTime: Date,
+  clock: DemoClock,
+  random: SeededRandom,
+  people: DemoPeople,
+): Promise<LotBidSummary | null> {
+  if (!spec.bids) return null;
+
+  const eligibleBidders = people.buyers.filter((buyer) => buyer.userKey !== 'buyer-phat');
+  const pool = eligibleBidders.length >= 2 ? eligibleBidders : people.buyers;
+  const bidders = random.sample(pool, Math.min(3, pool.length));
+  const bidCount = random.int(3, 7);
+  let amount = lotSpec.startingPrice;
+  let lastBid: { id: string; bidderId: string; amount: number } | null = null;
+  let previousPlacedAt: Date | null = null;
+
+  for (let bidIndex = 0; bidIndex < bidCount; bidIndex += 1) {
+    amount += lotSpec.bidIncrement * random.int(1, 3);
+    const bidder = bidders[bidIndex % bidders.length];
+    const isLast = bidIndex === bidCount - 1;
+    const placedAt = resolveBidTimestamp(
+      spec.status,
+      bidIndex,
+      bidCount,
+      previousPlacedAt,
+      startTime,
+      endTime,
+      clock,
+      random,
+    );
+    previousPlacedAt = placedAt;
+
+    const bid = await prisma.bid.create({
+      data: {
+        auctionId,
+        auctionItemId: lotId,
+        bidderId: bidder.id,
+        bidAmount: amount,
+        status: isLast ? BidStatus.WINNING : BidStatus.SUPERSEDED,
+        placedAt,
+      },
+      select: { id: true },
+    });
+    lastBid = { id: bid.id, bidderId: bidder.id, amount };
+  }
+
+  if (!lastBid) return null;
+
+  await prisma.auctionItem.update({
+    where: { id: lotId },
+    data: {
+      currentHighestBid: lastBid.amount,
+      currentHighestBidderId: lastBid.bidderId,
+      totalBidsCount: bidCount,
+    },
+  });
+
+  if (spec.award === 'none') {
+    return { amount: lastBid.amount, bidderId: lastBid.bidderId, bidCount };
+  }
+
+  const deposit = Math.round((lastBid.amount * 0.1) / 1000) * 1000;
+  const isAwaiting = spec.award === 'awaiting';
+  await prisma.auctionAward.create({
+    data: {
+      auctionId,
+      auctionItemId: lotId,
+      bidId: lastBid.id,
+      buyerId: lastBid.bidderId,
+      tier: AuctionAwardTier.PRIMARY_WINNER,
+      offerAmount: lastBid.amount,
+      depositAmount: deposit,
+      status: isAwaiting ? AuctionAwardStatus.AWAITING_CHECKOUT : AuctionAwardStatus.PAID,
+      expiresAt: isAwaiting
+        ? clock.hoursFromNow(random.int(6, 40))
+        : new Date(endTime.getTime() + 48 * 3_600_000),
+      confirmedAt: isAwaiting ? null : new Date(endTime.getTime() + 3_600_000),
+      completedAt: isAwaiting ? null : new Date(endTime.getTime() + 7_200_000),
+    },
+  });
+
+  return { amount: lastBid.amount, bidderId: lastBid.bidderId, bidCount };
+}
+
+function appendAuctionGroup(grouped: DemoAuctions, entry: DemoAuction): void {
+  if (entry.status === AuctionStatus.ACTIVE) {
+    grouped.live.push(entry);
+    return;
+  }
+  if (entry.status === AuctionStatus.SCHEDULED) {
+    grouped.upcoming.push(entry);
+    return;
+  }
+  if (entry.status === AuctionStatus.ENDED) {
+    grouped.awaitingPayment.push(entry);
+    return;
+  }
+  grouped.settled.push(entry);
+}
+
+async function seedSessionLots(
+  prisma: PrismaClient,
+  auctionId: string,
+  spec: SeedAuctionSessionSpec,
+  sessionLots: SeedAuctionLotSpec[],
+  sessionSellerId: string,
+  sellerByShopKey: Map<string, string>,
+  startTime: Date,
+  endTime: Date,
+  clock: DemoClock,
+  random: SeededRandom,
+  people: DemoPeople,
+): Promise<string[]> {
+  const lotIds: string[] = [];
+  let sessionHighestBid: { amount: number; bidderId: string } | null = null;
+  let sessionTotalBidsCount = 0;
+
+  for (const [lotIndex, lotSpec] of sessionLots.entries()) {
+    const lotSellerId = sellerByShopKey.get(lotSpec.sellerKey) ?? sessionSellerId;
+    const lotImages = [0, 1, 2].map((imageIndex) =>
+      getManifestAssetUrl(`lot:${lotSpec.lotKey}:${imageIndex}`),
+    );
+    const lot = await prisma.auctionItem.create({
+      data: {
+        auctionId,
+        sellerId: lotSellerId,
+        title: lotSpec.title,
+        description: `${lotSpec.subtitle} Kèm ảnh chi tiết và giấy thẩm định.`,
+        images: lotImages,
+        threeModelKey: lotSpec.threeModelKey,
+        proposedStartingPrice: lotSpec.startingPrice,
+        proposedBidIncrement: lotSpec.bidIncrement,
+        proposedReservePrice: Math.round((lotSpec.startingPrice * 1.35) / 100_000) * 100_000,
+        startingPrice: lotSpec.startingPrice,
+        bidIncrement: lotSpec.bidIncrement,
+        reservePrice: Math.round((lotSpec.startingPrice * 1.35) / 100_000) * 100_000,
+        lotNumber: lotIndex + 1,
+        status: AuctionItemStatus.APPROVED,
+        lotStatus: spec.status,
+        startTime,
+        endTime,
+        originalEndTime: endTime,
+        reviewedByAdminId: people.admin.id,
+        reviewedAt: clock.minutesFromNow(spec.startMinutes - random.int(60, 2880)),
+        appraisalCertificateNumber: lotSpec.certificateCode,
+        appraisalAgency: lotSpec.appraisalAgency,
+        certificateImages: [getManifestAssetUrl(`cert:${lotSpec.lotKey}`)],
+        certificateIssueDate: clock.daysAgo(random.int(30, 360)),
+        weightGrams: lotSpec.weightGrams,
+      },
+      select: { id: true },
+    });
+    lotIds.push(lot.id);
+
+    const lotResult = await seedLotBidsAndAward(
+      prisma,
+      auctionId,
+      lot.id,
+      spec,
+      lotSpec,
+      startTime,
+      endTime,
+      clock,
+      random,
+      people,
+    );
+    if (lotResult) {
+      sessionTotalBidsCount += lotResult.bidCount;
+      if (!sessionHighestBid || lotResult.amount > sessionHighestBid.amount) {
+        sessionHighestBid = { amount: lotResult.amount, bidderId: lotResult.bidderId };
+      }
+    }
+  }
+
+  if (sessionHighestBid && sessionTotalBidsCount > 0) {
+    await prisma.auction.update({
+      where: { id: auctionId },
+      data: {
+        currentHighestBid: sessionHighestBid.amount,
+        currentHighestBidderId: sessionHighestBid.bidderId,
+        totalBidsCount: sessionTotalBidsCount,
+      },
+    });
+  }
+
+  return lotIds;
+}
+
 export async function seedAuctionsAndBids(
   prisma: PrismaClient,
   clock: DemoClock,
@@ -154,186 +279,76 @@ export async function seedAuctionsAndBids(
   people: DemoPeople,
 ): Promise<DemoAuctions> {
   const grouped: DemoAuctions = { live: [], upcoming: [], awaitingPayment: [], settled: [] };
-  let lotCursor = 0;
+  const sellerByShopKey = new Map<string, string>();
+  for (const seller of people.sellers) {
+    if (seller.shopKey) {
+      sellerByShopKey.set(seller.shopKey, seller.id);
+    }
+  }
 
-  for (const spec of SESSIONS) {
+  let complaintIndex = 0;
+
+  for (const spec of SEED_AUCTION_SESSIONS) {
     const startTime = clock.minutesFromNow(spec.startMinutes);
     const endTime = clock.minutesFromNow(spec.endMinutes);
-    const seller = random.pick(people.sellers);
-    const startingPrice = random.money(1_000_000, 9_000_000, 100_000);
-    const bidIncrement = random.money(100_000, 500_000, 50_000);
+    const sessionSellerId = sellerByShopKey.get(spec.sellerKey) ?? people.sellers[0].id;
+    const sessionLots = SEED_AUCTION_LOTS.filter((lot) => lot.sessionKey === spec.sessionKey);
+    const firstLot = sessionLots[0];
+    const startingPrice = firstLot ? firstLot.startingPrice : 10_000_000;
+    const bidIncrement = firstLot ? firstLot.bidIncrement : 500_000;
 
     const auction = await prisma.auction.create({
       data: {
         title: spec.title,
-        description: `${spec.title}. Hiện vật đã qua thẩm định, có giấy chứng nhận kèm theo.`,
-        imageUrl: `https://picsum.photos/seed/${encodeURIComponent(spec.title)}/1200/675`,
-        sellerId: seller.id,
+        description: `${spec.description} Hiện vật đã qua thẩm định, có giấy chứng nhận kèm theo.`,
+        imageUrl: getManifestAssetUrl(`auction:${spec.sessionKey}`),
+        sellerId: sessionSellerId,
         createdByAdminId: people.admin.id,
         startingPrice,
         bidIncrement,
-        reservePrice: Math.round((startingPrice * 1.4) / 100_000) * 100_000,
+        reservePrice: Math.round((startingPrice * 1.35) / 100_000) * 100_000,
         status: spec.status,
         startTime,
         endTime,
         originalEndTime: endTime,
-        minBuyerReputation: 40,
-        minSellerReputation: 50,
+        minBuyerReputation: 50,
+        minSellerReputation: 80,
         createdAt: clock.minutesFromNow(spec.startMinutes - random.int(2880, 10080)),
       },
       select: { id: true },
     });
 
-    const lotIds: string[] = [];
+    const lotIds = await seedSessionLots(
+      prisma,
+      auction.id,
+      spec,
+      sessionLots,
+      sessionSellerId,
+      sellerByShopKey,
+      startTime,
+      endTime,
+      clock,
+      random,
+      people,
+    );
 
-    for (let lotIndex = 0; lotIndex < spec.lots; lotIndex += 1) {
-      const lotTitle = LOT_TITLES[lotCursor % LOT_TITLES.length];
-      lotCursor += 1;
-      const lotStarting = random.money(800_000, 15_000_000, 100_000);
-      const lotIncrement = random.money(100_000, 600_000, 50_000);
-
-      const lot = await prisma.auctionItem.create({
-        data: {
-          auctionId: auction.id,
-          sellerId: seller.id,
-          title: lotTitle,
-          description: `${lotTitle}. Kèm ảnh chi tiết và giấy thẩm định.`,
-          images: Array.from(
-            { length: 3 },
-            (_, imageIndex) =>
-              `https://picsum.photos/seed/${encodeURIComponent(`${lotTitle}-${imageIndex}`)}/900/675`,
-          ),
-          proposedStartingPrice: lotStarting,
-          proposedBidIncrement: lotIncrement,
-          proposedReservePrice: Math.round((lotStarting * 1.35) / 100_000) * 100_000,
-          startingPrice: lotStarting,
-          bidIncrement: lotIncrement,
-          reservePrice: Math.round((lotStarting * 1.35) / 100_000) * 100_000,
-          lotNumber: lotIndex + 1,
-          status: AuctionItemStatus.APPROVED,
-          lotStatus: spec.status,
-          startTime,
-          endTime,
-          originalEndTime: endTime,
-          reviewedByAdminId: people.admin.id,
-          reviewedAt: clock.minutesFromNow(spec.startMinutes - random.int(60, 2880)),
-          appraisalCertificateNumber: `NEX-${random.int(10_000, 99_999)}`,
-          appraisalAgency: random.pick([
-            'Trung tâm Thẩm định Cổ vật Hà Nội',
-            'Hội Cổ vật Thăng Long',
-            'Viện Giám định Mỹ thuật',
-          ]),
-          certificateImages: [
-            `https://picsum.photos/seed/${encodeURIComponent(`cert-${lotTitle}`)}/900/1200`,
-          ],
-          certificateIssueDate: clock.daysAgo(random.int(30, 400)),
-          weightGrams: random.int(500, 15_000),
-        },
-        select: { id: true },
-      });
-      lotIds.push(lot.id);
-
-      if (!spec.bids) continue;
-
-      // Bidding history walks upward and, for a live session, lands seconds
-      // before now so the room looks alive the moment it is opened.
-      const bidders = random.sample(people.buyers, Math.min(3, people.buyers.length));
-      const bidCount = random.int(3, 7);
-      let amount = lotStarting;
-      let lastBid: { id: string; bidderId: string; amount: number } | null = null;
-
-      for (let bidIndex = 0; bidIndex < bidCount; bidIndex += 1) {
-        amount += lotIncrement * random.int(1, 3);
-        const bidder = bidders[bidIndex % bidders.length];
-        const isLast = bidIndex === bidCount - 1;
-        const placedAt =
-          spec.status === AuctionStatus.ACTIVE
-            ? clock.minutesAgo(isLast ? random.int(0, 2) : random.int(3, 18))
-            : new Date(endTime.getTime() - (isLast ? 45_000 : random.int(2, 90) * 60_000));
-
-        const bid = await prisma.bid.create({
-          data: {
-            auctionId: auction.id,
-            auctionItemId: lot.id,
-            bidderId: bidder.id,
-            bidAmount: amount,
-            status: isLast ? BidStatus.WINNING : BidStatus.SUPERSEDED,
-            placedAt,
-          },
-          select: { id: true },
-        });
-        lastBid = { id: bid.id, bidderId: bidder.id, amount };
-      }
-
-      if (lastBid) {
-        await prisma.auctionItem.update({
-          where: { id: lot.id },
-          data: {
-            currentHighestBid: lastBid.amount,
-            currentHighestBidderId: lastBid.bidderId,
-            totalBidsCount: bidCount,
-          },
-        });
-        await prisma.auction.update({
-          where: { id: auction.id },
-          data: {
-            currentHighestBid: lastBid.amount,
-            currentHighestBidderId: lastBid.bidderId,
-            totalBidsCount: { increment: bidCount },
-          },
-        });
-
-        if (spec.award !== 'none') {
-          const deposit = Math.round((lastBid.amount * 0.1) / 1000) * 1000;
-          await prisma.auctionAward.create({
-            data: {
-              auctionId: auction.id,
-              auctionItemId: lot.id,
-              bidId: lastBid.id,
-              buyerId: lastBid.bidderId,
-              tier: AuctionAwardTier.PRIMARY_WINNER,
-              offerAmount: lastBid.amount,
-              depositAmount: deposit,
-              status:
-                spec.award === 'awaiting'
-                  ? AuctionAwardStatus.AWAITING_CHECKOUT
-                  : AuctionAwardStatus.PAID,
-              // An awaiting award keeps a window that is still open, which is
-              // what makes winner checkout testable right now.
-              expiresAt:
-                spec.award === 'awaiting'
-                  ? clock.hoursFromNow(random.int(6, 40))
-                  : new Date(endTime.getTime() + 48 * 3_600_000),
-              confirmedAt: spec.award === 'paid' ? new Date(endTime.getTime() + 3_600_000) : null,
-              completedAt: spec.award === 'paid' ? new Date(endTime.getTime() + 7_200_000) : null,
-            },
-          });
-        }
-      }
-    }
-
-    // A complaint on one settled session gives the admin queue something real.
-    if (spec.status === AuctionStatus.SETTLED && random.chance(0.5) && lotIds.length > 0) {
+    if (spec.status === AuctionStatus.SETTLED && lotIds.length > 0 && complaintIndex < 2) {
+      const scene = COMPLAINT_EVIDENCE_SCENES[complaintIndex % COMPLAINT_EVIDENCE_SCENES.length];
+      complaintIndex += 1;
       await prisma.auctionComplaint.create({
         data: {
           auctionId: auction.id,
           auctionItemId: lotIds[0],
           reporterId: random.pick(people.buyers).id,
           reporterRole: Role.BUYER,
-          reason: 'Hiện vật nhận được có vết nứt không thể hiện trong ảnh mô tả.',
-          evidenceUrls: [
-            `https://picsum.photos/seed/${encodeURIComponent(`complaint-${auction.id}`)}/900/675`,
-          ],
+          reason: 'Hiện vật nhận được có vết xước nhẹ ở viền chưa thể hiện rõ trong ảnh.',
+          evidenceUrls: [getManifestAssetUrl(`complaint:${scene.complaintKey}`)],
           createdAt: new Date(endTime.getTime() + 2 * 86_400_000),
         },
       });
     }
 
-    const entry: DemoAuction = { id: auction.id, title: spec.title, status: spec.status, lotIds };
-    if (spec.status === AuctionStatus.ACTIVE) grouped.live.push(entry);
-    else if (spec.status === AuctionStatus.SCHEDULED) grouped.upcoming.push(entry);
-    else if (spec.status === AuctionStatus.ENDED) grouped.awaitingPayment.push(entry);
-    else grouped.settled.push(entry);
+    appendAuctionGroup(grouped, { id: auction.id, title: spec.title, status: spec.status, lotIds });
   }
 
   return grouped;

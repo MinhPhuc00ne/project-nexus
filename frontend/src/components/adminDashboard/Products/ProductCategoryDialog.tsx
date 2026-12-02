@@ -11,7 +11,11 @@ import { useAuth } from '../../../contexts/AuthContext';
 import type { AdminProduct } from '@/features/admin/types/admin-product.types';
 import type { CategoryTreeItem } from '@/features/catalog/types/category.types';
 import { flattenCategories } from '../../../utils/category-tree';
+import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
 import Popup from '../../Popup';
+import { Input } from '../../ui/input';
+import { Select } from '../../ui/select';
+import { Textarea } from '../../ui/textarea';
 import { Button } from '../shared/AdminUI';
 
 function insertCategory(tree: CategoryTreeItem[], category: CategoryTreeItem): CategoryTreeItem[] {
@@ -69,9 +73,7 @@ export default function ProductCategoryDialog({
       })
       .catch((cause) => {
         if (!controller.signal.aborted)
-          setLoadError(
-            cause instanceof Error ? cause.message : t('management.loadCategoriesError'),
-          );
+          setLoadError(toUserErrorMessage(cause, t('management.loadCategoriesError')));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -106,7 +108,7 @@ export default function ProductCategoryDialog({
       }
     } catch (cause) {
       if (currentSession())
-        setError(cause instanceof Error ? cause.message : t('management.createCategoryError'));
+        setError(toUserErrorMessage(cause, t('management.createCategoryError')));
     } finally {
       lock.current = false;
       if (currentSession()) setPending(null);
@@ -128,18 +130,17 @@ export default function ProductCategoryDialog({
         categoryId,
         reason: reason.trim() || undefined,
       });
-      if (!result.success) throw new Error(result.message || t('management.updateCategoryError'));
+      if (!result.success) throw new UserFacingError(t('management.updateCategoryError'));
       if (currentSession()) onSaved(result.message);
     } catch (cause) {
       if (currentSession())
-        setError(cause instanceof Error ? cause.message : t('management.updateCategoryError'));
+        setError(toUserErrorMessage(cause, t('management.updateCategoryError')));
     } finally {
       lock.current = false;
       if (currentSession()) setPending(null);
     }
   }
 
-  const inputClass = 'mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm';
   return (
     <Popup
       isOpen
@@ -156,20 +157,20 @@ export default function ProductCategoryDialog({
       showCloseButton={!pending}
     >
       <form onSubmit={(event) => void save(event)} className="space-y-4">
-        <div className="rounded-lg bg-blue-50 p-3 text-sm">
-          <p className="break-words font-semibold text-slate-800">{product.title}</p>
-          <p className="mt-1 text-slate-600">
+        <div className="rounded-lg border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/8 p-3 text-sm">
+          <p className="break-words font-semibold text-[var(--text-primary)]">{product.title}</p>
+          <p className="mt-1 text-[var(--text-secondary)]">
             {t('management.currentCategory')}{' '}
             {product.category?.name || t('management.uncategorized')}
           </p>
         </div>
         {loading && (
-          <p role="status" className="text-sm text-slate-500">
+          <p role="status" className="text-sm text-[var(--text-muted)]">
             {t('management.loadingCategories')}
           </p>
         )}
         {loadError && (
-          <div role="alert" className="space-y-2 text-sm text-red-700">
+          <div role="alert" className="space-y-2 text-sm text-rose-700 dark:text-rose-300">
             <p>{loadError}</p>
             <Button
               type="button"
@@ -184,16 +185,16 @@ export default function ProductCategoryDialog({
           disabled={!!pending || loading || !!loadError}
           className="space-y-4 disabled:opacity-60"
         >
-          <label className="block text-sm font-medium">
+          <label className="block text-sm font-medium text-[var(--text-primary)]">
             {t('management.productCategory')}
-            <select
+            <Select
               required
               value={categoryId}
               onChange={(event) => {
                 setCategoryId(event.target.value);
                 setError('');
               }}
-              className={inputClass}
+              containerClassName="mt-2"
             >
               <option value="">{t('management.selectCategory')}</option>
               {options.map(({ category, path }) => (
@@ -201,7 +202,7 @@ export default function ProductCategoryDialog({
                   {path}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           {!creating ? (
             <Button
@@ -218,24 +219,24 @@ export default function ProductCategoryDialog({
           ) : (
             <section
               aria-label={t('management.addCategory')}
-              className="space-y-3 rounded-lg border border-slate-200 p-3"
+              className="space-y-3 rounded-lg border border-[var(--border-default)] p-3"
             >
-              <label className="block text-sm font-medium">
+              <label className="block text-sm font-medium text-[var(--text-primary)]">
                 {t('management.newCategoryName')}
-                <input
+                <Input
                   autoFocus
                   value={name}
                   maxLength={100}
                   onChange={(event) => setName(event.target.value)}
-                  className={inputClass}
+                  className="mt-2"
                 />
               </label>
-              <label className="block text-sm font-medium">
+              <label className="block text-sm font-medium text-[var(--text-primary)]">
                 {t('management.parentCategory')}
-                <select
+                <Select
                   value={parentId}
                   onChange={(event) => setParentId(event.target.value)}
-                  className={inputClass}
+                  containerClassName="mt-2"
                 >
                   <option value="">{t('management.rootCategory')}</option>
                   {options
@@ -245,7 +246,7 @@ export default function ProductCategoryDialog({
                         {path}
                       </option>
                     ))}
-                </select>
+                </Select>
               </label>
               <div className="flex gap-2">
                 <Button type="button" onClick={() => void addCategory()}>
@@ -266,29 +267,32 @@ export default function ProductCategoryDialog({
               </div>
             </section>
           )}
-          <label className="block text-sm font-medium">
+          <label className="block text-sm font-medium text-[var(--text-primary)]">
             {t('management.sellerNote')}
-            <textarea
+            <Textarea
               value={reason}
               maxLength={500}
               rows={3}
               onChange={(event) => setReason(event.target.value)}
-              className={inputClass}
+              className="mt-2"
             />
           </label>
         </fieldset>
         {notice && (
-          <p role="status" className="text-sm text-emerald-700">
+          <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">
             {notice}
           </p>
         )}
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+          >
             {error}
           </p>
         )}
-        <p className="text-xs text-slate-500">{t('management.sellerCategoryNotice')}</p>
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+        <p className="text-xs text-[var(--text-muted)]">{t('management.sellerCategoryNotice')}</p>
+        <div className="flex justify-end gap-2 border-t border-[var(--border-default)] pt-4">
           <Button type="button" variant="secondary" disabled={!!pending} onClick={onClose}>
             {t('management.close')}
           </Button>

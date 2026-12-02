@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Role } from '@nexus/contracts';
 import ProtectedRoute from './ProtectedRoute';
@@ -39,6 +40,7 @@ const RegisterPage = lazy(() => import('../pages/auth/RegisterPage'));
 const HomePage = lazy(() => import('../pages/guest/HomePage'));
 const SearchPage = lazy(() => import('../pages/guest/SearchPage'));
 const AuctionPage = lazy(() => import('../pages/guest/AuctionPage'));
+const AuctionListPage = lazy(() => import('../pages/guest/AuctionListPage'));
 const ProductDetailPage = lazy(() => import('../pages/guest/ProductDetailPage'));
 const ShopDetailPage = lazy(() => import('../pages/guest/ShopDetailPage'));
 const CategoryPage = lazy(() => import('../pages/guest/CategoryPage'));
@@ -88,7 +90,7 @@ const AdminBannersPage = lazy(() => import('../pages/admin/AdminBannersPage'));
 function AppRouter() {
   const { t } = useTranslation('common');
   return (
-    <BrowserRouter>
+    <>
       <ScrollToTop />
       <AuctionLifecycleNotifier />
       <RouteErrorBoundary>
@@ -96,9 +98,13 @@ function AppRouter() {
           fallback={
             <main
               role="status"
-              className="flex min-h-dvh items-center justify-center bg-slate-50 p-6 text-sm text-slate-600"
+              className="flex min-h-dvh items-center justify-center gap-2.5 bg-[var(--bg-canvas)] p-6 text-sm font-medium text-[var(--text-secondary)]"
             >
-              {t('states.loadingPage')}
+              <Loader2
+                className="size-5 animate-spin text-[var(--color-primary)] motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+              <span>{t('states.loadingPage')}</span>
             </main>
           }
         >
@@ -110,7 +116,7 @@ function AppRouter() {
                 <Route index element={<HomePage />} />
                 <Route path={ROUTES.SEARCH} element={<SearchPage />} />
                 <Route path={ROUTES.CATEGORY} element={<CategoryPage />} />
-                <Route path={ROUTES.AUCTION} element={<AuctionPage />} />
+                <Route path={ROUTES.AUCTION} element={<AuctionListPage />} />
                 <Route path={ROUTES.AUCTION_DETAIL} element={<AuctionPage />} />
                 <Route path={ROUTES.PRODUCT} element={<ProductDetailPage />} />
                 <Route path={ROUTES.SHOP_DETAIL} element={<ShopDetailPage />} />
@@ -266,7 +272,7 @@ function AppRouter() {
         </Suspense>
       </RouteErrorBoundary>
       <ChatWidget />
-    </BrowserRouter>
+    </>
   );
 }
 

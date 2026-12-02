@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { listBanners, type Banner } from '@/features/catalog/services/banners.service';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 
 export default function useAuctionBanners(token: string | null, revision: number) {
   const { t } = useTranslation('admin');
@@ -17,8 +18,7 @@ export default function useAuctionBanners(token: string | null, revision: number
         if (active) setData(banners);
       })
       .catch((cause) => {
-        if (active)
-          setError(cause instanceof Error ? cause.message : t('management.checkBannerError'));
+        if (active) setError(toUserErrorMessage(cause, t('management.checkBannerError')));
       })
       .finally(() => {
         if (active) setLoading(false);

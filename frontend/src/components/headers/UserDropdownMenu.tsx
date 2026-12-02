@@ -18,8 +18,12 @@ import {
 import type { UserProfile } from '@/features/account/types/user.types';
 import { clearAuthSession } from '@/features/auth/services/auth';
 import { useAuth } from '../../contexts/AuthContext';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { useToast } from '../ToastNotification';
 import LogoutConfirmDialog from '../auth/LogoutConfirmDialog';
+import SafeImage from '../common/SafeImage';
+import { Badge, Button } from '../ui';
+import { ROUTES } from '../../routes/paths';
 
 interface UserDropdownMenuProps {
   isOpen: boolean;
@@ -62,61 +66,70 @@ export const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({
 
   const handleSwitchMode = async () => {
     onClose();
-    if (isSellerModeActive) {
-      await switchActiveMode('BUYER');
-      navigate('/buyer');
-    } else {
-      await switchActiveMode('SELLER');
-      navigate('/seller');
+    const targetMode = isSellerModeActive ? 'BUYER' : 'SELLER';
+    const targetRoute = isSellerModeActive ? ROUTES.BUYER : ROUTES.SELLER;
+    try {
+      await switchActiveMode(targetMode);
+      navigate(targetRoute);
+    } catch (err: unknown) {
+      toast.error(toUserErrorMessage(err, t('header.modeSwitchFailed')));
     }
   };
+
+  const navLinkClass =
+    'flex min-h-11 w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-9';
 
   return (
     <>
       {isOpen && !showLogoutConfirm && (
-        <div className="animate-home-popover-enter motion-reduce:animate-none absolute right-0 top-[calc(100%+6px)] z-[1100] w-[256px] overflow-hidden rounded-lg border border-slate-200 bg-white p-2 shadow-[0_16px_40px_rgb(20_34_62_/_14%)]">
-          <div className="mb-1.5 flex items-center gap-3 rounded-md bg-blue-50/60 border border-blue-100 p-2.5">
+        <div className="animate-home-popover-enter motion-reduce:animate-none absolute right-0 top-[calc(100%+6px)] z-[1100] w-[264px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-2 text-[var(--text-primary)] shadow-xl">
+          <div className="mb-1.5 flex items-center gap-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] p-2.5">
             {displayUserAvatar ? (
-              <img
+              <SafeImage
                 src={displayUserAvatar}
                 alt={displayUserName}
+                aspectRatio="square"
                 referrerPolicy="no-referrer"
-                className="h-[38px] w-[38px] shrink-0 rounded-full object-cover border border-blue-200"
+                containerClassName="size-[38px] shrink-0 rounded-full border border-[var(--border-default)]"
               />
             ) : (
-              <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[#1c3973] text-white">
-                <User size={20} />
+              <div className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-white">
+                <User size={20} aria-hidden="true" />
               </div>
             )}
 
             <div className="min-w-0 flex-1">
-              <p className="m-0 truncate text-sm font-bold text-slate-900">{displayUserName}</p>
+              <p className="m-0 truncate text-sm font-bold text-[var(--text-primary)]">
+                {displayUserName}
+              </p>
               {displayUserEmail && (
-                <p className="m-0 truncate text-xs text-slate-500">{displayUserEmail}</p>
+                <p className="m-0 truncate text-xs text-[var(--text-muted)]">{displayUserEmail}</p>
               )}
-              <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-600 text-white">
+              <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                <Badge variant="primary" size="sm">
                   {roleBadgeLabel}
-                </span>
+                </Badge>
               </div>
             </div>
           </div>
 
           {profile && (
-            <div className="mb-2 p-2.5 rounded-md bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
-              <div className="flex justify-between items-center">
-                <span className="flex items-center gap-1 font-medium text-slate-600">
-                  <Wallet size={12} className="text-blue-600" /> {t('header.walletBalance')}
+            <div className="mb-2 space-y-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] p-2.5 text-xs text-[var(--text-secondary)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1 font-medium text-[var(--text-secondary)]">
+                  <Wallet size={12} className="text-[var(--color-primary)]" aria-hidden="true" />{' '}
+                  {t('header.walletBalance')}
                 </span>
-                <strong className="text-blue-700 font-bold">
+                <strong className="font-bold text-[var(--color-primary)] tabular-nums">
                   {formatCurrency(Number(profile.wallet?.balance ?? 0))}
                 </strong>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="flex items-center gap-1 font-medium text-slate-600">
-                  <Award size={12} className="text-blue-600" /> {t('header.reputationScore')}
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1 font-medium text-[var(--text-secondary)]">
+                  <Award size={12} className="text-[var(--color-primary)]" aria-hidden="true" />{' '}
+                  {t('header.reputationScore')}
                 </span>
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-[var(--text-primary)] tabular-nums">
                   {profile.reputationScore} ({profile.trustLevel})
                 </span>
               </div>
@@ -124,112 +137,93 @@ export const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({
           )}
 
           {isSellerAccount && (
-            <button
+            <Button
               type="button"
+              size="sm"
               onClick={() => void handleSwitchMode()}
-              className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-[12px] text-white bg-blue-600 font-semibold hover:bg-blue-700 transition mb-1.5 cursor-pointer"
+              className="mb-1.5 min-h-11 w-full justify-between px-3 text-xs sm:min-h-9"
             >
               <span className="flex items-center gap-2">
-                <Store size={14} />
+                <Store size={14} aria-hidden="true" />
                 <span>
                   {isSellerModeActive
                     ? t('header.switchToBuyerShort')
                     : t('header.switchToSellerShort')}
                 </span>
               </span>
-              <ArrowLeftRight size={13} />
-            </button>
+              <ArrowLeftRight size={13} aria-hidden="true" />
+            </Button>
           )}
 
           {profile?.role === Role.ADMIN && (
             <Link
-              to="/admin"
-              className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] text-blue-700 bg-blue-50 font-medium hover:bg-blue-100 mb-1"
+              to={ROUTES.ADMIN}
+              className="mb-1 flex min-h-11 w-full items-center gap-2.5 rounded-md bg-[var(--color-primary)]/10 px-3 py-2 text-[13px] font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-9"
               onClick={onClose}
             >
-              <ShieldCheck size={15} />
+              <ShieldCheck size={15} aria-hidden="true" />
               <span>{t('header.adminConsole')}</span>
             </Link>
           )}
 
           {(profile?.role === Role.ADMIN || profile?.role === Role.SUPPORT_STAFF) && (
             <Link
-              to="/staff"
-              className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] text-blue-700 bg-blue-50 font-medium hover:bg-blue-100 mb-1"
+              to={ROUTES.STAFF}
+              className="mb-1 flex min-h-11 w-full items-center gap-2.5 rounded-md bg-[var(--color-primary)]/10 px-3 py-2 text-[13px] font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-9"
               onClick={onClose}
             >
-              <Store size={15} />
+              <Store size={15} aria-hidden="true" />
               <span>{t('header.staffPortalLink')}</span>
             </Link>
           )}
 
-          <div className="my-1.5 h-px bg-slate-200" />
+          <div className="my-1.5 h-px bg-[var(--border-default)]" />
 
-          <Link
-            to="/buyer/profile"
-            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] text-slate-800 transition-colors hover:bg-blue-50 hover:text-blue-700"
-            onClick={onClose}
-          >
-            <User size={15} />
+          <Link to={ROUTES.BUYER_PROFILE} className={navLinkClass} onClick={onClose}>
+            <User size={15} aria-hidden="true" />
             <span>{t('nav.profile')}</span>
           </Link>
 
-          <Link
-            to="/buyer/orders"
-            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] text-slate-800 transition-colors hover:bg-blue-50 hover:text-blue-700"
-            onClick={onClose}
-          >
-            <Package size={15} />
+          <Link to={ROUTES.BUYER_ORDERS} className={navLinkClass} onClick={onClose}>
+            <Package size={15} aria-hidden="true" />
             <span>{t('header.myOrders')}</span>
           </Link>
 
-          <Link
-            to="/buyer/wallet"
-            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] text-slate-800 transition-colors hover:bg-blue-50 hover:text-blue-700"
-            onClick={onClose}
-          >
-            <Wallet size={15} />
+          <Link to={ROUTES.BUYER_WALLET} className={navLinkClass} onClick={onClose}>
+            <Wallet size={15} aria-hidden="true" />
             <span>{t('footer.nexusPayWallet')}</span>
           </Link>
 
-          <Link
-            to="/buyer/bids"
-            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] text-slate-800 transition-colors hover:bg-blue-50 hover:text-blue-700"
-            onClick={onClose}
-          >
-            <Gavel size={15} />
+          <Link to={ROUTES.BUYER_BIDS} className={navLinkClass} onClick={onClose}>
+            <Gavel size={15} aria-hidden="true" />
             <span>{t('header.myBids')}</span>
           </Link>
 
           <Link
-            to="/buyer/profile?tab=auction-offers"
-            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] text-slate-800 transition-colors hover:bg-blue-50 hover:text-blue-700"
+            to={`${ROUTES.BUYER_PROFILE}?tab=auction-offers`}
+            className={navLinkClass}
             onClick={onClose}
           >
-            <ShieldCheck size={15} />
+            <ShieldCheck size={15} aria-hidden="true" />
             <span>{t('header.confirmAuctionPurchase')}</span>
           </Link>
 
-          <Link
-            to="/buyer/wishlist"
-            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] text-slate-800 transition-colors hover:bg-blue-50 hover:text-blue-700"
-            onClick={onClose}
-          >
-            <Heart size={15} />
+          <Link to={ROUTES.BUYER_WISHLIST} className={navLinkClass} onClick={onClose}>
+            <Heart size={15} aria-hidden="true" />
             <span>{t('header.wishlist')}</span>
           </Link>
 
-          <div className="my-1.5 h-px bg-slate-200" />
+          <div className="my-1.5 h-px bg-[var(--border-default)]" />
 
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] text-red-600 transition-colors hover:bg-red-50 cursor-pointer"
+            className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] font-medium text-[var(--color-danger)] transition-colors hover:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-danger)] sm:min-h-9"
             onClick={() => {
               setShowLogoutConfirm(true);
               onClose();
             }}
           >
-            <LogOut size={15} />
+            <LogOut size={15} aria-hidden="true" />
             <span>{t('nav.logout')}</span>
           </button>
         </div>
@@ -248,7 +242,7 @@ export const UserDropdownMenu: React.FC<UserDropdownMenuProps> = ({
           if (onLogoutClick) {
             onLogoutClick();
           } else {
-            navigate('/login', { replace: true });
+            navigate(ROUTES.LOGIN, { replace: true });
           }
         }}
       />

@@ -1,6 +1,7 @@
 ﻿import { Image as PictureOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ProductDetail } from '@/features/catalog/types/product.types';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../common/SafeImage';
 
 interface Props {
   product: ProductDetail;
@@ -12,13 +13,21 @@ export default function ProductImageGallery({ product, selectedImgIdx, onSelectI
   const image = product.images[selectedImgIdx] || product.images[0];
   return (
     <div className="flex flex-col gap-4 lg:col-span-5">
-      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-elevated)]">
         {image ? (
-          <img src={image} alt={product.name} className="h-full w-full object-contain p-6" />
+          <SafeImage
+            src={image}
+            alt={product.name}
+            aspectRatio="square"
+            fetchPriority="high"
+            fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+            containerClassName="h-full w-full bg-transparent"
+            className="object-contain p-4 sm:p-6"
+          />
         ) : (
-          <div className="space-y-3 text-center text-slate-400">
-            <PictureOutlined className="text-4xl" />
-            <p>{t('product.noProductImages')}</p>
+          <div className="space-y-3 text-center text-[var(--text-muted)]">
+            <PictureOutlined className="mx-auto" size={36} strokeWidth={1.5} aria-hidden="true" />
+            <p className="text-sm">{t('product.noProductImages')}</p>
           </div>
         )}
       </div>
@@ -30,12 +39,20 @@ export default function ProductImageGallery({ product, selectedImgIdx, onSelectI
             onClick={() => onSelectImage(index)}
             aria-label={t('product.viewImageAria', { index: index + 1 })}
             aria-pressed={selectedImgIdx === index}
-            className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-white ${selectedImgIdx === index ? 'border-blue-600' : 'border-slate-200'}`}
+            className={`size-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 bg-[var(--bg-surface)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] ${
+              selectedImgIdx === index
+                ? 'border-[var(--color-primary)]'
+                : 'border-[var(--border-default)] hover:border-[var(--border-strong)]'
+            }`}
           >
-            <img
+            <SafeImage
               src={url}
               alt={t('product.imageAlt', { name: product.name, index: index + 1 })}
-              className="h-full w-full object-contain p-1"
+              loading="lazy"
+              aspectRatio="square"
+              fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+              containerClassName="h-full w-full bg-transparent"
+              className="object-contain p-1"
             />
           </button>
         ))}

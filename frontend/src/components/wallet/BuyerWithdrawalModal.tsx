@@ -1,6 +1,17 @@
-import { useState, type FormEvent } from 'react';
-import { Landmark, ShieldCheck, X, WalletCards } from 'lucide-react';
+import { useId, useState, type FormEvent } from 'react';
+import { Landmark, ShieldCheck, WalletCards } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import {
+  Button,
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  FormField,
+  Input,
+  Textarea,
+} from '@/components/ui';
 import { formatCurrency } from '../../i18n/formatters';
 import type { UserProfile } from '@/features/account/types/user.types';
 import type { BuyerWithdrawalInput } from '@/features/wallet/services/wallet.service';
@@ -13,9 +24,6 @@ interface BuyerWithdrawalModalProps {
   onSubmit: (input: BuyerWithdrawalInput) => void;
 }
 
-const inputClass =
-  'mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50';
-
 export default function BuyerWithdrawalModal({
   balance,
   profile,
@@ -24,6 +32,7 @@ export default function BuyerWithdrawalModal({
   onSubmit,
 }: BuyerWithdrawalModalProps) {
   const { t, i18n } = useTranslation('buyer');
+  const baseId = useId();
   const hasSavedBankInfo = Boolean(
     profile?.bankName && profile.accountNumber && profile.accountHolderName,
   );
@@ -41,6 +50,8 @@ export default function BuyerWithdrawalModal({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
+
     const withdrawAmount = Number(amount);
     if (!Number.isSafeInteger(withdrawAmount) || withdrawAmount <= 0) {
       setFormError(t('walletPage.invalidWithdrawalAmount'));
@@ -65,63 +76,56 @@ export default function BuyerWithdrawalModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !submitting) onClose();
+    <Dialog
+      open
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && !submitting) onClose();
       }}
+      size="md"
+      closeOnEsc={!submitting}
+      closeOnOverlay={!submitting}
+      showCloseButton={!submitting}
     >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="buyer-withdrawal-title"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
-      >
-        <div className="-m-5 mb-0 flex items-start justify-between border-b border-slate-100 bg-slate-50/80 p-5 sm:-m-6 sm:mb-0 sm:p-6">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <WalletCards size={19} />
-            </span>
-            <div>
-              <h2 id="buyer-withdrawal-title" className="text-sm font-bold text-slate-900">
-                {t('walletPage.withdrawalTitle')}
-              </h2>
-              <p className="mt-1 text-[11px] leading-5 text-slate-500">
-                {t('walletPage.withdrawalSubtitle')}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            aria-label={t('walletPage.cancel')}
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-50"
-          >
-            <X size={17} />
-          </button>
-        </div>
-
-        <div className="mt-5 flex items-center justify-between rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50 p-3.5">
-          <div>
-            <span className="text-[11px] font-medium text-blue-700">
-              {t('walletPage.availableBalance')}
-            </span>
-            <strong className="mt-1 block text-lg leading-tight text-blue-950">
-              {formatCurrency(balance, i18n.language)}
-            </strong>
-          </div>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-blue-600">
-            <Landmark size={17} />
+      <DialogHeader className="bg-[var(--bg-elevated)]/60">
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)]/12 text-[var(--color-primary)]">
+            <WalletCards size={19} aria-hidden="true" />
           </span>
+          <div>
+            <DialogTitle className="text-sm font-bold">
+              {t('walletPage.withdrawalTitle')}
+            </DialogTitle>
+            <DialogDescription className="mt-0.5 text-[11px] leading-5">
+              {t('walletPage.withdrawalSubtitle')}
+            </DialogDescription>
+          </div>
         </div>
+      </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <label className="block text-xs font-semibold text-slate-700">
-            {t('walletPage.withdrawalAmount')}
-            <input
-              className={`${inputClass} text-base font-semibold`}
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col overflow-hidden"
+        aria-busy={submitting}
+      >
+        <div className="space-y-3.5 overflow-y-auto px-6 py-4">
+          <div className="flex items-center justify-between rounded-xl border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/10 p-3.5">
+            <div>
+              <span className="text-[11px] font-medium text-[var(--color-primary)]">
+                {t('walletPage.availableBalance')}
+              </span>
+              <strong className="mt-1 block text-lg leading-tight text-[var(--text-primary)] tabular-nums">
+                {formatCurrency(balance, i18n.language)}
+              </strong>
+            </div>
+            <span className="flex size-9 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--color-primary)]">
+              <Landmark size={17} aria-hidden="true" />
+            </span>
+          </div>
+
+          <FormField label={t('walletPage.withdrawalAmount')} htmlFor={`${baseId}-amount`} required>
+            <Input
+              id={`${baseId}-amount`}
+              className="text-base font-semibold tabular-nums"
               type="number"
               min="1"
               max={balance}
@@ -132,7 +136,8 @@ export default function BuyerWithdrawalModal({
               onChange={(event) => setAmount(event.target.value)}
               disabled={submitting}
             />
-          </label>
+          </FormField>
+
           <div className="flex flex-wrap gap-2">
             {quickAmounts.map((quickAmount) => (
               <button
@@ -140,10 +145,10 @@ export default function BuyerWithdrawalModal({
                 type="button"
                 disabled={submitting || quickAmount > balance}
                 onClick={() => setAmount(String(quickAmount))}
-                className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${
+                className={`inline-flex min-h-11 items-center rounded-full border px-3 py-1.5 text-[11px] font-semibold tabular-nums transition sm:min-h-8 ${
                   amount === String(quickAmount)
-                    ? 'border-blue-300 bg-blue-50 text-blue-700'
-                    : 'border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50/50'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/12 text-[var(--color-primary)]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--color-primary)]/50 hover:bg-[var(--bg-elevated)]'
                 } disabled:cursor-not-allowed disabled:opacity-40`}
               >
                 {formatCurrency(quickAmount, i18n.language)}
@@ -154,10 +159,10 @@ export default function BuyerWithdrawalModal({
                 type="button"
                 disabled={submitting}
                 onClick={() => setAmount(String(balance))}
-                className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${
+                className={`inline-flex min-h-11 items-center rounded-full border px-3 py-1.5 text-[11px] font-semibold transition sm:min-h-8 ${
                   amount === String(balance)
-                    ? 'border-blue-300 bg-blue-50 text-blue-700'
-                    : 'border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50/50'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/12 text-[var(--color-primary)]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--color-primary)]/50 hover:bg-[var(--bg-elevated)]'
                 }`}
               >
                 {t('walletPage.withdrawAll')}
@@ -166,45 +171,52 @@ export default function BuyerWithdrawalModal({
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs font-semibold text-slate-700">
-              {t('walletPage.bankName')}
-              <input
-                className={inputClass}
+            <FormField label={t('walletPage.bankName')} htmlFor={`${baseId}-bank-name`} required>
+              <Input
+                id={`${baseId}-bank-name`}
                 maxLength={120}
                 required
                 value={bankName}
                 onChange={(event) => setBankName(event.target.value)}
                 disabled={submitting || lockSavedBankFields}
               />
-            </label>
-            <label className="block text-xs font-semibold text-slate-700">
-              {t('walletPage.accountNumber')}
-              <input
-                className={inputClass}
+            </FormField>
+            <FormField
+              label={t('walletPage.accountNumber')}
+              htmlFor={`${baseId}-account-number`}
+              required
+            >
+              <Input
+                id={`${baseId}-account-number`}
                 maxLength={50}
                 inputMode="numeric"
                 required
                 value={accountNumber}
                 onChange={(event) => setAccountNumber(event.target.value)}
                 disabled={submitting || lockSavedBankFields}
+                className="font-mono tabular-nums"
               />
-            </label>
+            </FormField>
           </div>
 
-          <label className="block text-xs font-semibold text-slate-700">
-            {t('walletPage.accountHolderName')}
-            <input
-              className={`${inputClass} uppercase`}
+          <FormField
+            label={t('walletPage.accountHolderName')}
+            htmlFor={`${baseId}-account-holder`}
+            required
+          >
+            <Input
+              id={`${baseId}-account-holder`}
+              className="uppercase"
               maxLength={150}
               required
               value={accountHolderName}
               onChange={(event) => setAccountHolderName(event.target.value)}
               disabled={submitting || lockSavedBankFields}
             />
-          </label>
+          </FormField>
 
           {hasSavedBankInfo ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
               <span>{t('walletPage.savedBankInfoNotice')}</span>
               <button
                 type="button"
@@ -221,7 +233,7 @@ export default function BuyerWithdrawalModal({
                     setUseCustomBankInfo(true);
                   }
                 }}
-                className="font-semibold text-blue-600 hover:text-blue-700 hover:underline disabled:opacity-50"
+                className="inline-flex min-h-11 items-center font-semibold text-[var(--color-primary)] hover:underline disabled:opacity-50 sm:min-h-0"
               >
                 {useCustomBankInfo
                   ? t('walletPage.useSavedBankAccount')
@@ -229,51 +241,50 @@ export default function BuyerWithdrawalModal({
               </button>
             </div>
           ) : (
-            <p className="text-[11px] text-slate-500">{t('walletPage.bankInfoSaveNotice')}</p>
+            <p className="text-[11px] text-[var(--text-secondary)]">
+              {t('walletPage.bankInfoSaveNotice')}
+            </p>
           )}
 
-          <label className="block text-xs font-semibold text-slate-700">
-            {t('walletPage.withdrawalNote')}
-            <textarea
-              className={`${inputClass} resize-y`}
+          <FormField label={t('walletPage.withdrawalNote')} htmlFor={`${baseId}-note`}>
+            <Textarea
+              id={`${baseId}-note`}
               rows={2}
               maxLength={500}
               value={note}
               onChange={(event) => setNote(event.target.value)}
               disabled={submitting}
             />
-          </label>
+          </FormField>
 
-          <p className="flex gap-2 rounded-lg bg-slate-50 p-3 text-[11px] leading-5 text-slate-600">
-            <ShieldCheck size={15} className="mt-0.5 shrink-0 text-blue-600" />
-            {t('walletPage.withdrawalHoldNotice')}
+          <p className="flex gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3 text-[11px] leading-5 text-[var(--text-secondary)]">
+            <ShieldCheck
+              size={15}
+              className="mt-0.5 shrink-0 text-[var(--color-primary)]"
+              aria-hidden="true"
+            />
+            <span>{t('walletPage.withdrawalHoldNotice')}</span>
           </p>
 
           {formError && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">
+            <p
+              role="alert"
+              className="rounded-lg border border-[var(--color-danger)]/35 bg-red-500/12 p-3 text-xs text-red-700 dark:text-red-300"
+            >
               {formError}
             </p>
           )}
+        </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
-            >
-              {t('walletPage.cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || balance <= 0}
-              className="rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 disabled:opacity-50"
-            >
-              {submitting ? t('walletPage.submittingWithdrawal') : t('walletPage.submitWithdrawal')}
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
+            {t('walletPage.cancel')}
+          </Button>
+          <Button type="submit" loading={submitting} disabled={submitting || balance <= 0}>
+            {submitting ? t('walletPage.submittingWithdrawal') : t('walletPage.submitWithdrawal')}
+          </Button>
+        </DialogFooter>
+      </form>
+    </Dialog>
   );
 }

@@ -1,4 +1,5 @@
 import i18n from '../../i18n/index';
+import { UserFacingError } from '../../lib/apiErrors';
 import type { SellerShopProfile, UpdateSellerShop } from '@/features/catalog/types/shop.types';
 
 export interface ShopForm {
@@ -45,16 +46,24 @@ export function shopFormPayload(
   }
   if (section === 'store') {
     if (!form.storeName.trim())
-      throw new Error(i18n.t('settings.formValidation.storeNameRequired', { ns: 'seller' }));
+      throw new UserFacingError(
+        i18n.t('settings.formValidation.storeNameRequired', { ns: 'seller' }),
+      );
     if (!form.phone.trim())
-      throw new Error(i18n.t('settings.formValidation.phoneRequired', { ns: 'seller' }));
+      throw new UserFacingError(i18n.t('settings.formValidation.phoneRequired', { ns: 'seller' }));
     if (body.businessEmail === '')
-      throw new Error(i18n.t('settings.formValidation.businessEmailEmpty', { ns: 'seller' }));
+      throw new UserFacingError(
+        i18n.t('settings.formValidation.businessEmailEmpty', { ns: 'seller' }),
+      );
     if (form.businessEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.businessEmail.trim()))
-      throw new Error(i18n.t('settings.formValidation.businessEmailInvalid', { ns: 'seller' }));
+      throw new UserFacingError(
+        i18n.t('settings.formValidation.businessEmailInvalid', { ns: 'seller' }),
+      );
   } else {
     if (!form.street.trim() || !form.city.trim())
-      throw new Error(i18n.t('settings.formValidation.addressRequired', { ns: 'seller' }));
+      throw new UserFacingError(
+        i18n.t('settings.formValidation.addressRequired', { ns: 'seller' }),
+      );
     // Send both fields so BE can synchronize the default pickup address.
     if (Object.keys(body).length) {
       body.street = form.street.trim();
@@ -66,12 +75,16 @@ export function shopFormPayload(
       body.placeId = '';
     }
     if (Boolean(form.latitude.trim()) !== Boolean(form.longitude.trim()))
-      throw new Error(i18n.t('settings.formValidation.coordsPairRequired', { ns: 'seller' }));
+      throw new UserFacingError(
+        i18n.t('settings.formValidation.coordsPairRequired', { ns: 'seller' }),
+      );
     if (
       (!form.latitude.trim() && initial.latitude) ||
       (!form.longitude.trim() && initial.longitude)
     )
-      throw new Error(i18n.t('settings.formValidation.coordsDeleteBlocked', { ns: 'seller' }));
+      throw new UserFacingError(
+        i18n.t('settings.formValidation.coordsDeleteBlocked', { ns: 'seller' }),
+      );
     if (form.latitude.trim() && form.longitude.trim()) {
       const latitude = Number(form.latitude);
       const longitude = Number(form.longitude);
@@ -83,7 +96,9 @@ export function shopFormPayload(
         longitude < -180 ||
         longitude > 180
       )
-        throw new Error(i18n.t('settings.formValidation.coordsInvalid', { ns: 'seller' }));
+        throw new UserFacingError(
+          i18n.t('settings.formValidation.coordsInvalid', { ns: 'seller' }),
+        );
       if (
         Object.keys(body).length ||
         form.latitude !== initial.latitude ||
@@ -98,6 +113,6 @@ export function shopFormPayload(
     }
   }
   if (!Object.keys(body).length)
-    throw new Error(i18n.t('settings.formValidation.noChanges', { ns: 'seller' }));
+    throw new UserFacingError(i18n.t('settings.formValidation.noChanges', { ns: 'seller' }));
   return body;
 }

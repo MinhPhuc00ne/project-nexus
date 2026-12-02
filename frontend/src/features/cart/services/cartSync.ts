@@ -1,5 +1,6 @@
 import i18n from '@/i18n';
 import { formatCurrency } from '@/i18n/formatters';
+import { UserFacingError } from '@/lib/apiErrors';
 import { apiRequest } from '@/services/api';
 import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
 import type { CartItem } from '@/features/cart/types/cart.types';
@@ -268,7 +269,7 @@ export async function synchronizeCart(scope: CartScope): Promise<void> {
       requireAuth: true,
     });
     if (!response || !Array.isArray(response.items))
-      throw new Error(i18n.t('errors:services.cartMergeUnconfirmed'));
+      throw new UserFacingError(i18n.t('errors:services.cartMergeUnconfirmed'));
     if (!isCurrent(mergingScope)) return;
     applyRemoteCart(response, mergingScope);
     localStorage.removeItem(GUEST_CART_STORAGE_KEY);

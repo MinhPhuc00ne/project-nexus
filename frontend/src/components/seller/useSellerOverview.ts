@@ -3,6 +3,7 @@ import { AuctionStatus } from '@nexus/contracts';
 import { getSellerAuctionConsignmentsApi } from '@/features/auction/services/auction.service';
 import { getSellerOrders } from '@/features/orders/services/sellerOrders';
 import { getSellerRevenue } from '@/features/wallet/services/sellerFinance';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import type { SellerAuctionConsignment } from '@/features/auction/types/auction-consignment.types';
 import type { SellerOrder } from '@/features/orders/types/order.types';
 import type { SellerRevenue } from '@/features/wallet/types/seller-finance.types';
@@ -15,6 +16,8 @@ export interface SellerOverviewState {
   overview: SellerRevenue | null;
   /** How many of the shop's approved lots are taking bids right now. */
   liveAuctions: number | null;
+  /** Total real bids placed across the shop's live consigned lots. */
+  liveAuctionBids: number | null;
   isLoading: boolean;
   /** Set when the figures could not be read; the panels then show a dash. */
   error: string | null;
@@ -36,6 +39,7 @@ export interface SellerOverviewState {
 export function useSellerOverview(): SellerOverviewState {
   const [overview, setOverview] = useState<SellerRevenue | null>(null);
   const [liveAuctions, setLiveAuctions] = useState<number | null>(null);
+  const [liveAuctionBids, setLiveAuctionBids] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -53,7 +57,7 @@ export function useSellerOverview(): SellerOverviewState {
       .catch((caught: unknown) => {
         if (cancelled) return;
         console.error('Unable to load the seller revenue overview:', caught);
-        setError(caught instanceof Error ? caught.message : 'unknown');
+        setError(toUserErrorMessage(caught));
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -65,7 +69,11 @@ export function useSellerOverview(): SellerOverviewState {
     getSellerAuctionConsignmentsApi()
       .then((consignments) => {
         if (cancelled) return;
-        setLiveAuctions(consignments.filter(isLiveAuction).length);
+        const liveItems = consignments.filter(isLiveAuction);
+        setLiveAuctions(liveItems.length);
+        setLiveAuctionBids(
+          liveItems.reduce((sum, item) => sum + Number(item.totalBidsCount ?? 0), 0),
+        );
       })
       .catch((caught: unknown) => {
         console.error('Unable to count the live auctions:', caught);
@@ -76,7 +84,7 @@ export function useSellerOverview(): SellerOverviewState {
     };
   }, [attempt]);
 
-  return { overview, liveAuctions, isLoading, error, reload };
+  return { overview, liveAuctions, liveAuctionBids, isLoading, error, reload };
 }
 
 /**

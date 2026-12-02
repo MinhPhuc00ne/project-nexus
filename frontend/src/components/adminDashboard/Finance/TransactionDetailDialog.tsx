@@ -4,6 +4,7 @@ import Popup from '../../Popup';
 import { DetailFields } from '../shared/CommerceUI';
 import { formatMoney } from '../shared/adminData';
 import type { AdminWalletTransaction } from '@/features/admin/types/admin-wallet.types';
+import { formatShortCode, isUuid } from '../../../lib/formatters';
 import { date } from './transactionPresentation';
 
 export default function TransactionDetailDialog({
@@ -25,9 +26,14 @@ export default function TransactionDetailDialog({
         <div className="space-y-5">
           <DetailFields
             fields={[
-              [t('finance.transactions.detail.txId'), detail.id],
-              [t('finance.transactions.detail.walletId'), detail.walletId],
-              [t('finance.transactions.detail.refId'), detail.referenceId],
+              [t('finance.transactions.detail.txId'), formatShortCode(detail.id, 'TX')],
+              [t('finance.transactions.detail.walletId'), formatShortCode(detail.walletId, 'WAL')],
+              [
+                t('finance.transactions.detail.refId'),
+                detail.referenceId && isUuid(detail.referenceId)
+                  ? formatShortCode(detail.referenceId, 'REF')
+                  : detail.referenceId,
+              ],
               [
                 t('finance.transactions.detail.type'),
                 t(`finance.types.${detail.type}`, { defaultValue: detail.type }),
@@ -45,7 +51,10 @@ export default function TransactionDetailDialog({
             <>
               <DetailFields
                 fields={[
-                  [t('finance.transactions.detail.orderId'), detail.orderDetails.orderId],
+                  [
+                    t('finance.transactions.detail.orderId'),
+                    formatShortCode(detail.orderDetails.orderId, 'ORD'),
+                  ],
                   [
                     t('finance.transactions.detail.buyer'),
                     [detail.orderDetails.buyerName, detail.orderDetails.buyerEmail]
@@ -83,7 +92,7 @@ export default function TransactionDetailDialog({
                 ]}
               />
               <Link
-                className="text-sm font-semibold text-primary underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-primary)] underline"
                 to={`/admin/orders?order=${encodeURIComponent(detail.orderDetails.orderId)}`}
               >
                 {t('finance.transactions.detail.viewRelatedOrder')}

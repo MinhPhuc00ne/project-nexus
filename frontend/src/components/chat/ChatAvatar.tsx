@@ -21,7 +21,7 @@ export default function ChatAvatar({ src, name, size = 40, className = '' }: Pro
       .toUpperCase() || '?';
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 font-semibold text-blue-700 ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--color-primary)]/12 font-semibold text-[var(--color-primary)] ${className}`}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.32) }}
     >
       {src && src !== failedSrc ? (

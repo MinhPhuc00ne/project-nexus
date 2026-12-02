@@ -1,5 +1,6 @@
 import { io, type Socket } from 'socket.io-client';
 import i18n from '@/i18n';
+import { UserFacingError } from '@/lib/apiErrors';
 import { API_BASE_URL } from '@/services/api';
 import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
 import { leaseSocket } from '@/services/socketPool';
@@ -51,7 +52,7 @@ export interface ChatConnectionClient {
  * Subscribe to events before calling connect(). Send messages through Axios.
  */
 export function createChatConnection(): ChatConnectionClient {
-  if (!getStoredToken()) throw new Error(i18n.t('errors:services.chatAuthRequired'));
+  if (!getStoredToken()) throw new UserFacingError(i18n.t('errors:services.chatAuthRequired'));
   const userId = getStoredUser()?.id;
   const rooms = new Set<string>();
 

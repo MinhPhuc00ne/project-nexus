@@ -69,7 +69,7 @@ describe('SellerLinkedBankCard', () => {
     const linkButtons = screen.getAllByRole('button', { name: /Link account/i });
     await user.click(linkButtons[0]);
 
-    await user.type(screen.getByLabelText(/Bank \/ Payment channel/i), 'Vietcombank');
+    await user.type(screen.getByLabelText(/Bank or Payment channel/i), 'Vietcombank');
     await user.type(screen.getByLabelText(/Account number/i), VALID_ACCOUNT_NUMBER);
     await user.type(screen.getByLabelText(/Account holder name/i), 'nguyen van a');
 
@@ -116,7 +116,7 @@ describe('SellerLinkedBankCard', () => {
     render(<SellerLinkedBankCard />);
 
     await user.click(screen.getAllByRole('button', { name: /Link account/i })[0]);
-    await user.type(screen.getByLabelText(/Bank \/ Payment channel/i), 'ACB');
+    await user.type(screen.getByLabelText(/Bank or Payment channel/i), 'ACB');
     await user.type(screen.getByLabelText(/Account number/i), '1029 3847-56');
     await user.type(screen.getByLabelText(/Account holder name/i), 'le van c');
     await user.click(screen.getByRole('button', { name: /Save account/i }));
@@ -142,7 +142,7 @@ describe('SellerLinkedBankCard', () => {
     render(<SellerLinkedBankCard />);
 
     await user.click(screen.getAllByRole('button', { name: /Link account/i })[0]);
-    await user.type(screen.getByLabelText(/Bank \/ Payment channel/i), '   ');
+    await user.type(screen.getByLabelText(/Bank or Payment channel/i), '   ');
     await user.type(screen.getByLabelText(/Account number/i), VALID_ACCOUNT_NUMBER);
     await user.type(screen.getByLabelText(/Account holder name/i), VALID_HOLDER_NAME);
     await user.click(screen.getByRole('button', { name: /Save account/i }));
@@ -168,14 +168,14 @@ describe('SellerLinkedBankCard', () => {
     render(<SellerLinkedBankCard />);
 
     await user.click(screen.getAllByRole('button', { name: /Link account/i })[0]);
-    await user.type(screen.getByLabelText(/Bank \/ Payment channel/i), 'Vietcombank');
+    await user.type(screen.getByLabelText(/Bank or Payment channel/i), 'Vietcombank');
     await user.type(screen.getByLabelText(/Account number/i), '12');
     await user.type(screen.getByLabelText(/Account holder name/i), VALID_HOLDER_NAME);
     await user.click(screen.getByRole('button', { name: /Save account/i }));
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(
-        'Invalid account number (4–50 alphanumeric characters).',
+        'Invalid account number; 4 to 50 alphanumeric characters are required.',
       );
     });
     expect(mockUpdateSellerBankAccount).not.toHaveBeenCalled();
@@ -195,15 +195,18 @@ describe('SellerLinkedBankCard', () => {
     render(<SellerLinkedBankCard />);
 
     await user.click(screen.getAllByRole('button', { name: /Link account/i })[0]);
-    await user.type(screen.getByLabelText(/Bank \/ Payment channel/i), 'Vietcombank');
+    await user.type(screen.getByLabelText(/Bank or Payment channel/i), 'Vietcombank');
     await user.type(screen.getByLabelText(/Account number/i), VALID_ACCOUNT_NUMBER);
     await user.type(screen.getByLabelText(/Account holder name/i), VALID_HOLDER_NAME);
     await user.click(screen.getByRole('button', { name: /Save account/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('Server unavailable');
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        i18n.t('session.saveFailed', { ns: 'seller' }),
+      );
     });
-    expect(mockToastError).toHaveBeenCalledWith('Server unavailable');
+    expect(screen.queryByText('Server unavailable')).not.toBeInTheDocument();
+    expect(mockToastError).toHaveBeenCalledWith(i18n.t('session.saveFailed', { ns: 'seller' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(mockRefreshProfile).not.toHaveBeenCalled();
   });

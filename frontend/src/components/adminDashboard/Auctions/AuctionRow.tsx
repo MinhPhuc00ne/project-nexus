@@ -17,6 +17,8 @@ import {
   resolveAuctionImageUrl,
   type AdminAuctionEntity,
 } from '@/features/auction/services/auction.service';
+import SafeImage from '../../common/SafeImage';
+import { TableCell, TableRow } from '../../ui/table';
 import { Badge, Button } from '../shared/AdminUI';
 import type { useAdminAuctions } from './useAdminAuctions';
 import { isKnownAuctionStatus } from './auctionStatuses';
@@ -81,10 +83,9 @@ export default function AuctionRow({
   const lockReason = lockReasonKey ? t(`auctions.lockReasons.${lockReasonKey}`) : '';
   const deadlinePassed =
     !!item.consignmentDeadline && new Date(item.consignmentDeadline).getTime() <= now;
-  const ended = new Date(item.endTime).getTime() <= now;
 
   function getStartTitle(): string {
-    if (ended) return t('auctions.row.pastEndTime');
+    if (item.status === 'DRAFT') return t('auctions.start.scheduledOnly');
     if (!item.isConsignmentLocked && !deadlinePassed) return t('management.lockBeforeStart');
     if (startingId === item.id) return t('management.starting');
     return t('management.startAuction');
@@ -96,7 +97,10 @@ export default function AuctionRow({
         <>
           <Button
             disabled={
-              !!startingId || locking || ended || (!item.isConsignmentLocked && !deadlinePassed)
+              !!startingId ||
+              locking ||
+              item.status === 'DRAFT' ||
+              (!item.isConsignmentLocked && !deadlinePassed)
             }
             title={getStartTitle()}
             aria-label={t('management.startAuctionAria', { value1: item.title })}
@@ -115,18 +119,18 @@ export default function AuctionRow({
     return null;
   }
   return (
-    <tr>
-      <td className="max-w-72 p-4">
+    <TableRow className="align-top">
+      <TableCell className="max-w-72 p-4">
         <div className="flex items-start gap-3">
           <button
             type="button"
             aria-label={t('auctions.row.view3dAria', { title: item.title })}
             title={t('auctions.row.view3dTitle')}
             onClick={() => void openShowcaseForAuction(item)}
-            className="group relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-blue-50 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="group relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--color-primary)]/10 text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
           >
             {item.imageUrl ? (
-              <img
+              <SafeImage
                 src={resolveAuctionImageUrl(item.imageUrl)}
                 alt=""
                 className="h-full w-full object-cover"
@@ -134,13 +138,13 @@ export default function AuctionRow({
             ) : (
               <Gavel size={20} aria-hidden="true" />
             )}
-            <span className="absolute inset-0 flex items-center justify-center bg-slate-900/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="absolute inset-0 flex items-center justify-center bg-slate-950/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
               <Film size={22} aria-hidden="true" />
             </span>
           </button>
           <div className="min-w-0">
-            <p className="break-words font-semibold text-slate-900">{item.title}</p>
-            <p className="mt-1 text-slate-500">
+            <p className="break-words font-semibold text-[var(--text-primary)]">{item.title}</p>
+            <p className="mt-1 text-[var(--text-muted)]">
               {t('auctions.row.createdBy', {
                 name: item.createdByAdmin?.fullName || item.seller?.fullName || '—',
               })}
@@ -148,38 +152,42 @@ export default function AuctionRow({
           </div>
         </div>
         {item.product && (
-          <div className="mt-3 space-y-1 rounded-lg bg-blue-50 p-3">
-            <p className="font-medium text-slate-800">
+          <div className="mt-3 space-y-1 rounded-lg border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/8 p-3">
+            <p className="font-medium text-[var(--text-primary)]">
               {t('auctions.row.productLabel', { title: item.product.title })}
             </p>
-            <p className="text-slate-500">
+            <p className="text-[var(--text-muted)]">
               {t('auctions.common.seller')}: {item.seller?.fullName || '—'}
             </p>
-            <p className="text-primary">
+            <p className="tabular-nums text-[var(--color-primary)]">
               {t('auctions.row.startingPriceLabel', {
                 price: formatCurrency(Number(item.startingPrice), i18n.language),
               })}
             </p>
           </div>
         )}
-      </td>
-      <td className="whitespace-nowrap p-4">{new Date(item.startTime).toLocaleString(locale)}</td>
-      <td className="whitespace-nowrap p-4">{new Date(item.endTime).toLocaleString(locale)}</td>
-      <td className="p-4">
+      </TableCell>
+      <TableCell className="whitespace-nowrap p-4 tabular-nums">
+        {new Date(item.startTime).toLocaleString(locale)}
+      </TableCell>
+      <TableCell className="whitespace-nowrap p-4 tabular-nums">
+        {new Date(item.endTime).toLocaleString(locale)}
+      </TableCell>
+      <TableCell className="p-4 tabular-nums">
         <p>
           {t('management.buyer')}: {item.minBuyerReputation}
         </p>
         <p className="mt-1">
           {t('auctions.common.seller')}: {item.minSellerReputation}
         </p>
-      </td>
-      <td className="p-4">{item.totalBidsCount}</td>
-      <td className="w-px whitespace-nowrap p-4 align-middle [&>span]:w-max [&>span]:leading-none">
+      </TableCell>
+      <TableCell className="p-4 tabular-nums">{item.totalBidsCount}</TableCell>
+      <TableCell className="w-px whitespace-nowrap p-4 align-middle [&>span]:w-max [&>span]:leading-none">
         <Badge tone={item.status === 'ACTIVE' || item.status === 'EXTENDED' ? 'green' : 'blue'}>
           {isKnownAuctionStatus(item.status) ? t(`auctions.statuses.${item.status}`) : item.status}
         </Badge>
-      </td>
-      <td className="p-4">
+      </TableCell>
+      <TableCell className="p-4">
         <div className="flex flex-col items-start gap-2">
           <Button
             variant="secondary"
@@ -196,18 +204,18 @@ export default function AuctionRow({
             to={`/admin/auctions/${item.id}/lots`}
             aria-label={t('management.manageLotsAria', { value1: item.title })}
             title={t('management.manageLots')}
-            className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-blue-600"
+            className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-primary)] px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] sm:min-h-10"
           >
             <Gavel size={16} aria-hidden="true" /> {t('management.manageLots')}
           </Link>
         </div>
-      </td>
-      <td className="p-4 align-middle">
-        <div className="flex w-max flex-nowrap items-center gap-2 [&>button]:size-10 [&>button]:shrink-0 [&>button]:p-0">
+      </TableCell>
+      <TableCell className="p-4 align-middle">
+        <div className="flex w-max flex-nowrap items-center gap-2 [&>button]:size-11 [&>button]:shrink-0 [&>button]:p-0 sm:[&>button]:size-10">
           {hasBanner ? (
             <Link
               to="/admin/banners"
-              className="inline-flex size-10 items-center justify-center rounded-lg bg-blue-50 text-primary hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-blue-600"
+              className="inline-flex size-11 items-center justify-center rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/18 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] sm:size-10"
               aria-label={t('management.manageBannerAria', { value1: item.title })}
               title={t('management.bannerExistsLink')}
             >
@@ -255,7 +263,7 @@ export default function AuctionRow({
               item.isConsignmentLocked ? 'management.lockedAria' : 'management.lockAria',
               { title: item.title },
             )}
-            className="disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-100"
+            className="disabled:bg-[var(--bg-muted)] disabled:text-[var(--text-muted)] disabled:opacity-100"
             onClick={() => {
               if (consignmentLockReason(item, Date.now())) return;
               setLockError('');
@@ -266,7 +274,7 @@ export default function AuctionRow({
           </Button>
           {renderStartButton()}
         </div>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }

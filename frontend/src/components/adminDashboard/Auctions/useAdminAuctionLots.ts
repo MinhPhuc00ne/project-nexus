@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { WS_AUCTION_EVENTS, type WsTimerSyncPayload } from '@nexus/contracts';
 import { useAuth } from '../../../contexts/AuthContext';
+import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
 import { canEndAuctionLot } from '@/features/admin/types/admin-auction-operations.types';
 import { adminNotificationIsConnected, subscribeAdminAuctionUpdates } from './adminAuctionRealtime';
 import {
@@ -50,14 +51,14 @@ export function useAdminAuctionLots(auctionId: string) {
     void getAdminAuctionLotsApi(auctionId)
       .then((result) => {
         if (!active) return;
-        if (!Array.isArray(result.lots)) throw new Error(t('auctions.lotsPage.invalidDataError'));
+        if (!Array.isArray(result.lots))
+          throw new UserFacingError(t('auctions.lotsPage.invalidDataError'));
         setData(result);
         const serverTime = new Date(result.serverTime ?? '').getTime();
         setClockOffset(Number.isFinite(serverTime) ? serverTime - Date.now() : 0);
       })
       .catch((cause: unknown) => {
-        if (active)
-          setError(cause instanceof Error ? cause.message : t('auctions.lotsPage.loadError'));
+        if (active) setError(toUserErrorMessage(cause, t('auctions.lotsPage.loadError')));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -199,7 +200,7 @@ export function useAdminAuctionLots(auctionId: string) {
     } catch (cause) {
       if (current.active) {
         setActionError(
-          `${cause instanceof Error ? cause.message : t('auctions.lotsPage.endLotError')} ${t('auctions.lotsPage.retryRefreshSuffix')}`,
+          `${toUserErrorMessage(cause, t('auctions.lotsPage.endLotError'))} ${t('auctions.lotsPage.retryRefreshSuffix')}`,
         );
         setRevision((value) => value + 1);
         setOperationsRevision((value) => value + 1);

@@ -1,25 +1,41 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getIntlLocale } from '../../i18n/config';
 import {
-  Award,
-  ShieldCheck,
   AlertTriangle,
-  History,
+  ArrowRight,
+  Award,
+  Ban,
   CheckCircle2,
-  Gavel,
-  Store,
-  Loader2,
   ChevronLeft,
   ChevronRight,
+  Gavel,
+  Gem,
+  History,
   Info,
+  Medal,
+  ShieldCheck,
+  Store,
 } from 'lucide-react';
 import {
-  getReputationSummaryApi,
+  Button,
+  Card,
+  EmptyState,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui';
+import { getIntlLocale } from '../../i18n/config';
+import { formatShortCode } from '@/lib/formatters';
+import {
   getReputationLogsApi,
-  type ReputationSummary,
+  getReputationSummaryApi,
   type ReputationLogItem,
+  type ReputationSummary,
   type ReputationTrustLevel,
 } from '@/features/account/services/reputation.service';
 import { ROUTES } from '../../routes/paths';
@@ -27,37 +43,33 @@ import { ROUTES } from '../../routes/paths';
 const TRUST_LEVEL_CONFIG = {
   EXCELLENT: {
     labelKey: 'reputationPage.trustLevels.excellentLabel',
-    badgeCls: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-    colorCls: 'text-indigo-600',
-    icon: '💎',
+    badgeCls: 'border-indigo-500/30 bg-indigo-500/12 text-indigo-700 dark:text-indigo-300',
+    icon: Gem,
     descKey: 'reputationPage.trustLevels.excellentDesc',
   },
   GOOD: {
     labelKey: 'reputationPage.trustLevels.goodLabel',
-    badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    colorCls: 'text-emerald-600',
-    icon: '🛡️',
+    badgeCls: 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+    icon: ShieldCheck,
     descKey: 'reputationPage.trustLevels.goodDesc',
   },
   STANDARD: {
     labelKey: 'reputationPage.trustLevels.standardLabel',
-    badgeCls: 'bg-blue-50 text-blue-700 border-blue-200',
-    colorCls: 'text-blue-600',
-    icon: '🥈',
+    badgeCls:
+      'border-[var(--color-primary)]/30 bg-[var(--color-primary)]/12 text-[var(--color-primary)]',
+    icon: Medal,
     descKey: 'reputationPage.trustLevels.standardDesc',
   },
   PROBATION: {
     labelKey: 'reputationPage.trustLevels.probationLabel',
-    badgeCls: 'bg-amber-50 text-amber-700 border-amber-200',
-    colorCls: 'text-amber-600',
-    icon: '⚠️',
+    badgeCls: 'border-amber-500/30 bg-amber-500/12 text-amber-800 dark:text-amber-300',
+    icon: AlertTriangle,
     descKey: 'reputationPage.trustLevels.probationDesc',
   },
   SUSPENDED: {
     labelKey: 'reputationPage.trustLevels.suspendedLabel',
-    badgeCls: 'bg-rose-50 text-rose-700 border-rose-200',
-    colorCls: 'text-rose-600',
-    icon: '🚫',
+    badgeCls: 'border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+    icon: Ban,
     descKey: 'reputationPage.trustLevels.suspendedDesc',
   },
 } as const;
@@ -100,80 +112,110 @@ export default function BuyerReputationPage() {
   const score = summary?.score ?? 100;
   const trustLevelKey = (summary?.trustLevel || 'GOOD') as ReputationTrustLevel;
   const config = TRUST_LEVEL_CONFIG[trustLevelKey] || TRUST_LEVEL_CONFIG.GOOD;
+  const TrustIcon = config.icon;
   const totalPages = Math.ceil(totalLogs / limit) || 1;
+
+  let progressBarColor = 'bg-rose-500';
+  if (score >= 80) {
+    progressBarColor = 'bg-gradient-to-r from-emerald-500 to-indigo-600';
+  } else if (score >= 50) {
+    progressBarColor = 'bg-[var(--color-primary)]';
+  } else if (score >= 20) {
+    progressBarColor = 'bg-amber-500';
+  }
 
   return (
     <div className="space-y-6">
       {/* Header bar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-200">
-              <Award size={20} />
-            </div>
-            <div>
-              <h1 className="text-lg font-extrabold text-slate-900">{t('reputationPage.title')}</h1>
-              <p className="text-xs text-slate-500">{t('reputationPage.subtitle')}</p>
-            </div>
+      <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex size-9 items-center justify-center rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/12 text-[var(--color-primary)]">
+            <Award size={20} aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-lg font-extrabold text-[var(--text-primary)]">
+              {t('reputationPage.title')}
+            </h1>
+            <p className="text-xs text-[var(--text-secondary)]">{t('reputationPage.subtitle')}</p>
           </div>
         </div>
 
         <Link
           to={ROUTES.BUYER}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 transition"
+          className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] transition hover:underline sm:min-h-0"
         >
-          <ChevronLeft size={14} /> {t('reputationPage.backToOverview')}
+          <ChevronLeft size={14} aria-hidden="true" />
+          <span>{t('reputationPage.backToOverview')}</span>
         </Link>
-      </div>
+      </Card>
 
       {loading && !summary ? (
-        <div className="py-20 flex flex-col items-center justify-center text-slate-400 text-xs">
-          <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-2" />
-          <span>{t('reputationPage.loading')}</span>
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label={t('reputationPage.loading')}
+          className="space-y-6"
+        >
+          <span className="sr-only">{t('reputationPage.loading')}</span>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+            <Card className="space-y-4 p-6 md:col-span-7">
+              <div className="flex items-center justify-between">
+                <Skeleton variant="text" className="h-3.5 w-32" />
+                <Skeleton variant="text" className="h-6 w-32 rounded-full" />
+              </div>
+              <Skeleton variant="text" className="h-12 w-36" />
+              <Skeleton variant="rectangular" className="h-3 w-full rounded-full" />
+              <Skeleton variant="rectangular" className="h-16 w-full rounded-xl" />
+            </Card>
+            <Card className="space-y-3 p-6 md:col-span-5">
+              <Skeleton variant="text" className="h-3.5 w-36" />
+              <Skeleton variant="rectangular" className="h-14 w-full rounded-xl" />
+              <Skeleton variant="rectangular" className="h-14 w-full rounded-xl" />
+              <Skeleton variant="rectangular" className="h-14 w-full rounded-xl" />
+            </Card>
+          </div>
+          <Card className="space-y-3 p-5">
+            <Skeleton variant="text" className="h-4 w-48" />
+            <Skeleton variant="rectangular" className="h-40 w-full rounded-xl" />
+          </Card>
         </div>
       ) : (
         <>
           {/* Top Grid: Score Gauge & Privileges */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
             {/* Left: Overall Score (7 cols) */}
-            <div className="md:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between">
+            <Card className="flex flex-col justify-between p-6 md:col-span-7">
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     {t('reputationPage.currentIndex')}
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border ${config.badgeCls}`}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${config.badgeCls}`}
                   >
-                    <span>{config.icon}</span>
+                    <TrustIcon className="size-3.5" aria-hidden="true" />
                     <span>{t(config.labelKey)}</span>
                   </span>
                 </div>
 
                 <div className="mt-5 flex items-baseline gap-3">
-                  <span className="text-5xl font-black tracking-tight text-slate-900">{score}</span>
-                  <span className="text-sm font-bold text-slate-400">
+                  <span className="text-5xl font-black tracking-tight text-[var(--text-primary)] tabular-nums">
+                    {score}
+                  </span>
+                  <span className="text-sm font-bold text-[var(--text-muted)] tabular-nums">
                     {t('reputationPage.maxScore')}
                   </span>
                 </div>
 
                 {/* Progress bar */}
                 <div className="mt-4">
-                  <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden p-0.5 border border-slate-200">
+                  <div className="h-3 w-full overflow-hidden rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] p-0.5">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        score >= 80
-                          ? 'bg-gradient-to-r from-emerald-500 to-indigo-600'
-                          : score >= 50
-                            ? 'bg-blue-500'
-                            : score >= 20
-                              ? 'bg-amber-500'
-                              : 'bg-rose-500'
-                      }`}
+                      className={`h-full rounded-full transition-all duration-500 ${progressBarColor}`}
                       style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
                     />
                   </div>
-                  <div className="mt-2 flex justify-between text-[11px] text-slate-400 font-medium">
+                  <div className="mt-2 flex justify-between text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
                     <span>{t('reputationPage.scale0')}</span>
                     <span>{t('reputationPage.scale20')}</span>
                     <span>{t('reputationPage.scale80')}</span>
@@ -182,207 +224,218 @@ export default function BuyerReputationPage() {
                 </div>
               </div>
 
-              <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 flex items-start gap-2.5 text-xs text-slate-600">
-                <Info size={16} className="text-blue-600 shrink-0 mt-0.5" />
+              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/70 p-3.5 text-xs text-[var(--text-secondary)]">
+                <Info
+                  size={16}
+                  className="mt-0.5 shrink-0 text-[var(--color-primary)]"
+                  aria-hidden="true"
+                />
                 <p className="leading-relaxed">{t(config.descKey)}</p>
               </div>
-            </div>
+            </Card>
 
             {/* Right: Privileges & Safety (5 cols) */}
-            <div className="md:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between">
+            <Card className="flex flex-col justify-between p-6 md:col-span-5">
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">
+                <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                   {t('reputationPage.privilegesTitle')}
                 </h3>
 
                 <div className="space-y-3">
                   {/* Privilege 1: VIP Auction */}
-                  <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/60 p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/60 p-3 text-xs">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                        <Gavel size={16} />
+                      <div className="flex size-8 items-center justify-center rounded-lg bg-indigo-500/12 text-indigo-600 dark:text-indigo-400">
+                        <Gavel size={16} aria-hidden="true" />
                       </div>
                       <div>
-                        <p className="font-bold text-slate-800">
+                        <p className="font-bold text-[var(--text-primary)]">
                           {t('reputationPage.vipAuctionTitle')}
                         </p>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[var(--text-muted)] tabular-nums">
                           {t('reputationPage.vipAuctionReq')}
                         </p>
                       </div>
                     </div>
                     {score >= 80 ? (
-                      <span className="flex items-center gap-1 font-bold text-emerald-600 text-xs">
-                        <CheckCircle2 size={14} /> {t('reputationPage.eligible')}
+                      <span className="flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                        <span>{t('reputationPage.eligible')}</span>
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1 font-bold text-slate-400 text-xs">
+                      <span className="flex items-center gap-1 text-xs font-bold text-[var(--text-muted)]">
                         {t('reputationPage.notEligible')}
                       </span>
                     )}
                   </div>
 
                   {/* Privilege 2: Become Seller */}
-                  <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/60 p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/60 p-3 text-xs">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
-                        <Store size={16} />
+                      <div className="flex size-8 items-center justify-center rounded-lg bg-sky-500/12 text-sky-600 dark:text-sky-400">
+                        <Store size={16} aria-hidden="true" />
                       </div>
                       <div>
-                        <p className="font-bold text-slate-800">
+                        <p className="font-bold text-[var(--text-primary)]">
                           {t('reputationPage.openShopTitle')}
                         </p>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[var(--text-muted)] tabular-nums">
                           {t('reputationPage.openShopReq')}
                         </p>
                       </div>
                     </div>
                     {score >= 20 && !summary?.isSuspended ? (
-                      <span className="flex items-center gap-1 font-bold text-emerald-600 text-xs">
-                        <CheckCircle2 size={14} /> {t('reputationPage.eligible')}
+                      <span className="flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                        <span>{t('reputationPage.eligible')}</span>
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1 font-bold text-rose-500 text-xs">
-                        <AlertTriangle size={14} /> {t('reputationPage.restricted')}
+                      <span className="flex items-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-300">
+                        <AlertTriangle size={14} aria-hidden="true" />
+                        <span>{t('reputationPage.restricted')}</span>
                       </span>
                     )}
                   </div>
 
                   {/* Privilege 3: Verified Status */}
-                  <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/60 p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/60 p-3 text-xs">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                        <ShieldCheck size={16} />
+                      <div className="flex size-8 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                        <ShieldCheck size={16} aria-hidden="true" />
                       </div>
                       <div>
-                        <p className="font-bold text-slate-800">
+                        <p className="font-bold text-[var(--text-primary)]">
                           {t('reputationPage.safeStatusTitle')}
                         </p>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[var(--text-muted)]">
                           {t('reputationPage.safeStatusDesc')}
                         </p>
                       </div>
                     </div>
-                    <span className="flex items-center gap-1 font-bold text-emerald-600 text-xs">
-                      <CheckCircle2 size={14} /> {t('reputationPage.goodStanding')}
+                    <span className="flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                      <CheckCircle2 size={14} aria-hidden="true" />
+                      <span>{t('reputationPage.goodStanding')}</span>
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-100">
+              <div className="mt-4 border-t border-[var(--border-default)] pt-3">
                 <Link
                   to="/buyer/orders"
-                  className="w-full flex items-center justify-center gap-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--bg-elevated)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] transition hover:bg-[var(--bg-muted)] sm:min-h-9"
                 >
                   <span>{t('reputationPage.viewOrdersForPoints')}</span>
-                  <span>→</span>
+                  <ArrowRight size={13} aria-hidden="true" />
                 </Link>
               </div>
-            </div>
+            </Card>
           </div>
 
           {/* Bottom Card: Reputation Audit History */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <Card className="space-y-4 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] pb-4">
               <div className="flex items-center gap-2">
-                <History size={18} className="text-blue-600" />
-                <h3 className="text-sm font-bold text-slate-900">
+                <History size={18} className="text-[var(--color-primary)]" aria-hidden="true" />
+                <h2 className="text-sm font-bold text-[var(--text-primary)]">
                   {t('reputationPage.historyTitle')}
-                </h3>
-                <span className="text-xs text-slate-400 font-normal">
+                </h2>
+                <span className="text-xs font-normal text-[var(--text-muted)] tabular-nums">
                   {t('reputationPage.recordsCount', { count: totalLogs })}
                 </span>
               </div>
             </div>
 
             {logs.length === 0 ? (
-              <div className="py-12 text-center text-xs text-slate-500">
-                <Award size={36} className="mx-auto text-slate-300 mb-2" />
-                <p className="font-semibold text-slate-700">{t('reputationPage.emptyTitle')}</p>
-                <p className="text-slate-400 mt-1 max-w-sm mx-auto">
-                  {t('reputationPage.emptyDesc')}
-                </p>
-              </div>
+              <EmptyState
+                icon={<Award size={28} aria-hidden="true" />}
+                title={t('reputationPage.emptyTitle')}
+                description={t('reputationPage.emptyDesc')}
+                className="border-0 py-8"
+              />
             ) : (
-              <div className="divide-y divide-slate-100 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="text-slate-400 font-bold uppercase tracking-wider text-[11px]">
-                      <th className="pb-3 pl-2">{t('reputationPage.colTime')}</th>
-                      <th className="pb-3">{t('reputationPage.colReason')}</th>
-                      <th className="pb-3 text-center">{t('reputationPage.colDelta')}</th>
-                      <th className="pb-3 text-right pr-2">
-                        {t('reputationPage.colBalanceAfter')}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
-                    {logs.map((log) => {
-                      const isPositive = log.deltaPoints > 0;
-                      return (
-                        <tr key={log.id} className="hover:bg-slate-50/70 transition">
-                          <td className="py-3.5 pl-2 text-slate-500 whitespace-nowrap">
-                            {new Date(log.createdAt).toLocaleString(getIntlLocale(i18n.language))}
-                          </td>
-                          <td className="py-3.5 font-medium text-slate-900">
-                            <p>{log.reason}</p>
-                            {log.referenceId && (
-                              <p className="text-[10px] text-slate-400 font-mono mt-0.5">
-                                Ref: #{log.referenceId}
-                              </p>
-                            )}
-                          </td>
-                          <td className="py-3.5 text-center font-extrabold whitespace-nowrap">
-                            <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs ${
-                                isPositive
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                  : 'bg-rose-50 text-rose-700 border border-rose-200'
-                              }`}
-                            >
-                              {isPositive ? `+${log.deltaPoints}` : log.deltaPoints}{' '}
-                              {t('reputationPage.pointsUnit')}
-                            </span>
-                          </td>
-                          <td className="py-3.5 text-right pr-2 font-bold text-slate-900">
-                            {log.balanceAfter} {t('reputationPage.pointsUnit')}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <Table regionLabel={t('reputationPage.historyTableAria')} className="text-xs">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>{t('reputationPage.colTime')}</TableHead>
+                    <TableHead>{t('reputationPage.colReason')}</TableHead>
+                    <TableHead className="text-center">{t('reputationPage.colDelta')}</TableHead>
+                    <TableHead className="text-right">
+                      {t('reputationPage.colBalanceAfter')}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {logs.map((log) => {
+                    const isPositive = log.deltaPoints > 0;
+                    return (
+                      <TableRow key={log.id}>
+                        <TableCell className="whitespace-nowrap text-[var(--text-secondary)] tabular-nums">
+                          {new Date(log.createdAt).toLocaleString(getIntlLocale(i18n.language))}
+                        </TableCell>
+                        <TableCell className="font-medium text-[var(--text-primary)]">
+                          <p>{log.reason}</p>
+                          {log.referenceId && (
+                            <p className="mt-0.5 font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
+                              {t('reputationPage.referenceCode', {
+                                code: formatShortCode(log.referenceId, 'REF'),
+                              })}
+                            </p>
+                          )}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-center font-extrabold tabular-nums">
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs ${
+                              isPositive
+                                ? 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                : 'border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                            }`}
+                          >
+                            {isPositive ? `+${log.deltaPoints}` : log.deltaPoints}{' '}
+                            {t('reputationPage.pointsUnit')}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right font-bold text-[var(--text-primary)] tabular-nums">
+                          {log.balanceAfter} {t('reputationPage.pointsUnit')}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
             )}
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-                <span className="text-slate-500">
+              <div className="flex items-center justify-between border-t border-[var(--border-default)] pt-3 text-xs">
+                <span className="text-[var(--text-secondary)] tabular-nums">
                   {t('reputationPage.pageLabel', { page, totalPages })}
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="icon"
                     disabled={page <= 1}
+                    aria-label={t('reputationPage.prevPage')}
                     onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                    className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
                   >
-                    <ChevronLeft size={14} />
-                  </button>
-                  <button
+                    <ChevronLeft size={14} aria-hidden="true" />
+                  </Button>
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="icon"
                     disabled={page >= totalPages}
+                    aria-label={t('reputationPage.nextPage')}
                     onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-                    className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
                   >
-                    <ChevronRight size={14} />
-                  </button>
+                    <ChevronRight size={14} aria-hidden="true" />
+                  </Button>
                 </div>
               </div>
             )}
-          </div>
+          </Card>
         </>
       )}
     </div>

@@ -283,7 +283,7 @@ export class AuctionConsignmentHelper {
    * Lists consigned items owned by the authenticated seller across all auction sessions.
    */
   async getSellerConsignments(sellerId: string) {
-    return this.prisma.auctionItem.findMany({
+    const items = await this.prisma.auctionItem.findMany({
       where: { sellerId },
       orderBy: { createdAt: 'desc' },
       include: {
@@ -309,7 +309,20 @@ export class AuctionConsignmentHelper {
             expiresAt: true,
           },
         },
+        _count: {
+          select: {
+            bids: true,
+          },
+        },
       },
+    });
+
+    return items.map((item) => {
+      const { _count, ...rest } = item as typeof item & { _count?: { bids?: number } };
+      return {
+        ...rest,
+        totalBidsCount: Math.max(Number(item.totalBidsCount ?? 0), Number(_count?.bids ?? 0)),
+      };
     });
   }
 

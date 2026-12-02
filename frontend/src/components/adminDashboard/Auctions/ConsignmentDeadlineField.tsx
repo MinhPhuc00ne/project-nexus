@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { minEndDateTime } from '../../../utils/date-time';
+import { Input } from '../../ui/input';
 
 type Props = {
   value: string;
@@ -41,17 +42,17 @@ export default function ConsignmentDeadlineField({
 
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className="block text-xs font-medium">
+      <label htmlFor={id} className="block text-xs font-medium text-[var(--text-primary)]">
         {t('auctions.create.deadline.label')}{' '}
         {required ? (
-          <span className="text-red-600">*</span>
+          <span className="text-rose-600 dark:text-rose-400">*</span>
         ) : (
-          <span className="font-normal text-slate-500">
+          <span className="font-normal text-[var(--text-muted)]">
             {t('auctions.create.deadline.optional')}
           </span>
         )}
       </label>
-      <input
+      <Input
         ref={input}
         id={id}
         name="consignmentDeadline"
@@ -62,21 +63,22 @@ export default function ConsignmentDeadlineField({
         min={min}
         max={max}
         disabled={!hasAvailableTime}
+        error={!!error}
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={!!error}
         aria-describedby={`${id}-hint${error ? ` ${id}-error` : ''}`}
-        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 disabled:bg-slate-50 disabled:text-slate-400"
+        className="tabular-nums"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange('')}
-          className="text-xs text-blue-600 hover:underline"
+          className="inline-flex min-h-11 items-center text-xs font-medium text-[var(--color-primary)] hover:underline sm:min-h-8"
         >
           {t('auctions.create.deadline.clear')}
         </button>
       )}
-      <p id={`${id}-hint`} className="text-xs text-slate-500">
+      <p id={`${id}-hint`} className="text-xs text-[var(--text-muted)]">
         {!hasSchedule
           ? t('auctions.create.deadline.hintNoSchedule')
           : !hasAvailableTime
@@ -84,7 +86,7 @@ export default function ConsignmentDeadlineField({
             : t('auctions.create.deadline.hintValid')}
       </p>
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-xs text-red-700">
+        <p id={`${id}-error`} role="alert" className="text-xs text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}

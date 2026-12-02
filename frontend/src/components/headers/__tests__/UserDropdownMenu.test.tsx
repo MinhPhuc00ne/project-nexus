@@ -1,28 +1,51 @@
 import { useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Role } from '@nexus/contracts';
+import type { UserProfile } from '@/features/account/types/user.types';
 import i18n from '../../../i18n';
 import { clearAuthSession } from '@/features/auth/services/auth';
 import UserDropdownMenu from '../UserDropdownMenu';
 
+const mockSwitchActiveMode = vi.fn();
+const mockToastSuccess = vi.fn();
+const mockToastError = vi.fn();
+
 vi.mock('@/features/auth/services/auth', () => ({ clearAuthSession: vi.fn() }));
 vi.mock('../../../contexts/AuthContext', () => ({
-  useAuth: () => ({ switchActiveMode: vi.fn() }),
+  useAuth: () => ({ switchActiveMode: mockSwitchActiveMode }),
 }));
-vi.mock('../../ToastNotification', () => ({ useToast: () => ({ success: vi.fn() }) }));
+vi.mock('../../ToastNotification', () => ({
+  useToast: () => ({ success: mockToastSuccess, error: mockToastError }),
+}));
 
-function AccountMenu({ onLogout }: { onLogout: () => void }) {
+function AccountMenu({
+  onLogout,
+  profile = null,
+}: {
+  onLogout: () => void;
+  profile?: UserProfile | null;
+}) {
   const [open, setOpen] = useState(true);
   return (
     <MemoryRouter>
-      <UserDropdownMenu
-        isOpen={open}
-        onClose={() => setOpen(false)}
-        profile={null}
-        displayUserName="Test Account"
-        onLogoutClick={onLogout}
-      />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <UserDropdownMenu
+              isOpen={open}
+              onClose={() => setOpen(false)}
+              profile={profile}
+              displayUserName="Test Account"
+              displayUserAvatar={profile?.avatarUrl}
+              onLogoutClick={onLogout}
+            />
+          }
+        />
+        <Route path="/seller" element={<div>Seller Route</div>} />
+      </Routes>
     </MemoryRouter>
   );
 }
@@ -30,6 +53,7 @@ function AccountMenu({ onLogout }: { onLogout: () => void }) {
 describe('account menu logout confirmation', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    mockSwitchActiveMode.mockResolvedValue(undefined);
     await i18n.changeLanguage('en');
   });
 
@@ -53,5 +77,71 @@ describe('account menu logout confirmation', () => {
     expect(clearAuthSession).toHaveBeenCalledTimes(1);
     expect(onLogout).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('renders role badge, SafeImage avatar, and tabular-nums metrics when profile is provided', () => {
+    const profile: UserProfile = {
+      id: 'user-1',
+      email: 'user@nexus.test',
+      fullName: 'Test Account',
+      phoneNumber: null,
+      avatarUrl: 'https://cdn.nexus.test/user.webp',
+      role: Role.BUYER,
+      isSellerActive: false,
+      isShopSuspended: false,
+      suspensionReason: null,
+      currentMode: 'BUYER',
+      canToggleSeller: false,
+      reputationScore: 95,
+      trustLevel: 'GOLD',
+      isVerified: true,
+      wallet: { balance: 150000, lockedBalance: 0, currency: 'VND' },
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+
+    render(<AccountMenu onLogout={vi.fn()} profile={profile} />);
+
+    expect(screen.getByRole('img', { name: 'Test Account' })).toHaveAttribute(
+      'src',
+      'https://cdn.nexus.test/user.webp',
+    );
+    expect(screen.getByText(i18n.t('common:header.roleBadges.buyer'))).toBeInTheDocument();
+    expect(screen.getByText(/95 \(GOLD\)/)).toHaveClass('tabular-nums');
+  });
+
+  it('shows localized error toast without navigating when switchActiveMode rejects', async () => {
+    mockSwitchActiveMode.mockRejectedValueOnce(new Error('Network fail'));
+    const profile: UserProfile = {
+      id: 'seller-1',
+      email: 'seller@nexus.test',
+      fullName: 'Seller Account',
+      phoneNumber: null,
+      avatarUrl: null,
+      role: Role.SELLER,
+      isSellerActive: true,
+      isShopSuspended: false,
+      suspensionReason: null,
+      currentMode: 'BUYER',
+      canToggleSeller: true,
+      reputationScore: 95,
+      trustLevel: 'GOLD',
+      isVerified: true,
+      wallet: { balance: 150000, lockedBalance: 0, currency: 'VND' },
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+
+    render(<AccountMenu onLogout={vi.fn()} profile={profile} />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('common:header.switchToSellerShort') }),
+    );
+
+    await waitFor(() => {
+      expect(mockSwitchActiveMode).toHaveBeenCalledWith('SELLER');
+      expect(mockToastError).toHaveBeenCalledWith(i18n.t('common:header.modeSwitchFailed'));
+    });
+    expect(screen.queryByText('Seller Route')).not.toBeInTheDocument();
   });
 });

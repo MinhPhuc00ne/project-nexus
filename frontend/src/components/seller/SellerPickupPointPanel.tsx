@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
 import { MapPin, RefreshCw, Save } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   getSellerPickupPoint,
   saveSellerPickupPoint,
@@ -36,7 +37,7 @@ export default function SellerPickupPointPanel(): ReactElement {
     try {
       setPoint((await getSellerPickupPoint()) ?? emptyPoint);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('shipping.pickup.loadErr'));
+      setError(toUserErrorMessage(cause, t('shipping.pickup.loadErr')));
     } finally {
       setLoading(false);
     }
@@ -55,7 +56,7 @@ export default function SellerPickupPointPanel(): ReactElement {
       setPoint(saved);
       toast.success(t('shipping.pickup.saveSuccess'));
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : t('shipping.pickup.saveErr');
+      const message = toUserErrorMessage(cause, t('shipping.pickup.saveErr'));
       setError(message);
       toast.error(message);
     } finally {
@@ -65,10 +66,10 @@ export default function SellerPickupPointPanel(): ReactElement {
   return (
     <Panel title={t('shipping.pickup.title')} subtitle={t('shipping.pickup.subtitle')}>
       {loading ? (
-        <p className="text-sm text-slate-500">{t('shipping.pickup.loading')}</p>
+        <p className="text-sm text-[var(--text-muted)]">{t('shipping.pickup.loading')}</p>
       ) : (
         <form onSubmit={(event) => void submit(event)} className="space-y-4">
-          <div className="rounded-lg border border-blue-100 bg-blue-50 p-3 text-xs text-blue-900">
+          <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-3 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/35 dark:text-blue-200">
             <MapPin className="mr-1 inline size-4" />
             {point.status
               ? t('shipping.pickup.syncStatus', { status: point.status })
@@ -85,19 +86,22 @@ export default function SellerPickupPointPanel(): ReactElement {
                 ['ward', t('shipping.pickup.ward')],
               ] as const
             ).map(([key, label]) => (
-              <label key={key} className="text-sm font-medium text-slate-700">
+              <label key={key} className="text-sm font-medium text-[var(--text-secondary)]">
                 {label}
                 <input
                   required
                   value={point[key] ?? ''}
                   onChange={(event) => update(key, event.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                  className="mt-1.5 min-h-11 w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--color-primary)] sm:min-h-10"
                 />
               </label>
             ))}
           </div>
           {error && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+            >
               {error}
             </p>
           )}

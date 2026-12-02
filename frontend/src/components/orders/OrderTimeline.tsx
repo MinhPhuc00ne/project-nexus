@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Clock, CheckCircle, Package } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui';
 import { getIntlLocale } from '../../i18n/config';
 
 interface TimelineStep {
@@ -84,11 +85,11 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
 
   if (status === 'CANCELLED') {
     return (
-      <div className="bg-white rounded-2xl border border-rose-200 p-5 shadow-sm flex items-center gap-3 text-rose-800">
-        <Clock className="w-5 h-5 text-rose-600 shrink-0" />
+      <div className="flex items-center gap-3 rounded-xl border border-[var(--color-danger)]/40 bg-red-500/12 p-5 text-red-800 shadow-sm dark:text-red-300">
+        <Clock className="size-5 shrink-0 text-[var(--color-danger)]" aria-hidden="true" />
         <div>
-          <h4 className="font-bold text-sm">{t('orders.timeline.cancelledTitle')}</h4>
-          <p className="text-xs text-rose-600 mt-0.5">
+          <h4 className="text-sm font-bold">{t('orders.timeline.cancelledTitle')}</h4>
+          <p className="mt-0.5 text-xs opacity-90 tabular-nums">
             {t('orders.timeline.cancelledDesc', {
               date: new Date(updatedAt || createdAt).toLocaleString(locale),
             })}
@@ -99,45 +100,58 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-      <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-2">
-        <Package size={16} className="text-blue-600" />
-        <span>{t('orders.timeline.statusTitle')}</span>
-      </h3>
-      <div className="relative">
-        <div className="hidden sm:block absolute top-4 left-6 right-6 h-0.5 bg-slate-100" />
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-          {steps.map((st, i) => (
-            <div
-              key={i}
-              className="flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2 relative z-10"
-            >
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition shrink-0 ${
-                  st.done
-                    ? 'bg-blue-600 text-white shadow-sm ring-4 ring-blue-50'
-                    : st.active
-                      ? 'bg-amber-500 text-white shadow-sm ring-4 ring-amber-50'
-                      : 'bg-slate-100 text-slate-400 border border-slate-200'
-                }`}
+    <Card>
+      <CardContent className="p-6">
+        <h3 className="mb-6 flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+          <Package size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
+          <span>{t('orders.timeline.statusTitle')}</span>
+        </h3>
+        <div className="relative">
+          <div
+            className="absolute left-6 right-6 top-4 hidden h-0.5 bg-[var(--border-default)] sm:block"
+            aria-hidden="true"
+          />
+          <ol className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+            {steps.map((st, i) => (
+              <li
+                key={i}
+                className="relative z-10 flex items-center gap-3 sm:flex-col sm:gap-2 sm:text-center"
               >
-                {st.done ? <CheckCircle size={14} /> : i + 1}
-              </div>
-              <div>
-                <p
-                  className={`text-xs font-bold ${
-                    st.active ? 'text-amber-700' : st.done ? 'text-slate-900' : 'text-slate-400'
+                <div
+                  className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums transition ${
+                    st.done
+                      ? 'bg-[var(--color-primary)] text-white shadow-sm ring-4 ring-[var(--color-primary)]/15'
+                      : st.active
+                        ? 'bg-[var(--color-warning)] text-white shadow-sm ring-4 ring-[var(--color-warning)]/15'
+                        : 'border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-muted)]'
                   }`}
                 >
-                  {st.label}
-                </p>
-                {st.time && <p className="text-[10px] text-slate-400 mt-0.5">{st.time}</p>}
-              </div>
-            </div>
-          ))}
+                  {st.done ? <CheckCircle size={14} aria-hidden="true" /> : i + 1}
+                </div>
+                <div>
+                  <p
+                    className={`text-xs font-bold ${
+                      st.active
+                        ? 'text-[var(--color-warning)]'
+                        : st.done
+                          ? 'text-[var(--text-primary)]'
+                          : 'text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {st.label}
+                  </p>
+                  {st.time && (
+                    <p className="mt-0.5 text-[10px] text-[var(--text-muted)] tabular-nums">
+                      {st.time}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 };
 

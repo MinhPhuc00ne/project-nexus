@@ -1,4 +1,12 @@
-import api from '@/services/api';
+import api, { toApiRequestError } from '@/services/api';
+
+async function runOrdersApi<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    throw toApiRequestError(error);
+  }
+}
 
 export interface ShippingAddressInput {
   recipientName: string;
@@ -118,11 +126,13 @@ export async function getCheckoutQuoteApi(data: {
   shippingAddress: ShippingAddressInput;
   itemIds?: string[];
 }): Promise<CheckoutQuoteResponse> {
-  const response = await api.post<{
-    statusCode: number;
-    message: string;
-    data: CheckoutQuoteResponse;
-  }>('/commerce/checkout/quote', data);
+  const response = await runOrdersApi(() =>
+    api.post<{
+      statusCode: number;
+      message: string;
+      data: CheckoutQuoteResponse;
+    }>('/commerce/checkout/quote', data),
+  );
 
   const payload = response?.data;
   return (
@@ -136,11 +146,13 @@ export async function getCheckoutQuoteApi(data: {
 export async function checkoutApi(data: CheckoutInput): Promise<CheckoutResponse> {
   const isCod = data.paymentMethod === 'COD';
 
-  const response = await api.post<{
-    statusCode: number;
-    message: string;
-    data: CheckoutResponse;
-  }>('/commerce/checkout', data);
+  const response = await runOrdersApi(() =>
+    api.post<{
+      statusCode: number;
+      message: string;
+      data: CheckoutResponse;
+    }>('/commerce/checkout', data),
+  );
 
   const payload = response?.data;
   const result = (
@@ -162,15 +174,17 @@ export async function payOrderApi(
   orderId: string,
   provider: 'PAYOS' | 'WALLET' | 'COD' = 'PAYOS',
 ): Promise<PayosPaymentInfo> {
-  const response = await api.post<{
-    statusCode: number;
-    message: string;
-    data: PayosPaymentInfo;
-  }>(`/commerce/orders/${encodeURIComponent(orderId)}/pay`, {
-    provider,
-    returnUrl: `${window.location.origin}/buyer/orders?paid=true`,
-    cancelUrl: `${window.location.origin}/buyer/orders?cancel=true`,
-  });
+  const response = await runOrdersApi(() =>
+    api.post<{
+      statusCode: number;
+      message: string;
+      data: PayosPaymentInfo;
+    }>(`/commerce/orders/${encodeURIComponent(orderId)}/pay`, {
+      provider,
+      returnUrl: `${window.location.origin}/buyer/orders?paid=true`,
+      cancelUrl: `${window.location.origin}/buyer/orders?cancel=true`,
+    }),
+  );
 
   const payload = response?.data;
   return (
@@ -182,11 +196,13 @@ export async function payOrderApi(
  * 3. Fetch the buyer's placed orders list
  */
 export async function getBuyerOrdersApi(): Promise<BuyerOrder[]> {
-  const response = await api.get<{
-    statusCode: number;
-    message: string;
-    data: BuyerOrder[];
-  }>('/commerce/orders');
+  const response = await runOrdersApi(() =>
+    api.get<{
+      statusCode: number;
+      message: string;
+      data: BuyerOrder[];
+    }>('/commerce/orders'),
+  );
 
   const payload = response?.data;
   const items =
@@ -198,11 +214,13 @@ export async function getBuyerOrdersApi(): Promise<BuyerOrder[]> {
  * 4. Fetch details for a specific order
  */
 export async function getBuyerOrderDetailApi(orderId: string): Promise<BuyerOrder> {
-  const response = await api.get<{
-    statusCode: number;
-    message: string;
-    data: BuyerOrder;
-  }>(`/commerce/orders/${encodeURIComponent(orderId)}`);
+  const response = await runOrdersApi(() =>
+    api.get<{
+      statusCode: number;
+      message: string;
+      data: BuyerOrder;
+    }>(`/commerce/orders/${encodeURIComponent(orderId)}`),
+  );
 
   const payload = response?.data;
   return (
@@ -214,18 +232,20 @@ export async function getBuyerOrderDetailApi(orderId: string): Promise<BuyerOrde
  * 5. Submit an order dispute
  */
 export async function disputeOrderApi(orderId: string, reason: string): Promise<unknown> {
-  const response = await api.post(`/commerce/orders/${encodeURIComponent(orderId)}/dispute`, {
-    reason,
-  });
+  const response = await runOrdersApi(() =>
+    api.post(`/commerce/orders/${encodeURIComponent(orderId)}/dispute`, {
+      reason,
+    }),
+  );
   return response.data;
 }
 
 /**
- * 6. Buyer confirms delivery and releases escrow
+ * 6. Buyer confirms delivery and releases held payment
  */
 export async function confirmDeliveryOrderApi(orderId: string): Promise<unknown> {
-  const response = await api.post(
-    `/commerce/orders/${encodeURIComponent(orderId)}/confirm-delivery`,
+  const response = await runOrdersApi(() =>
+    api.post(`/commerce/orders/${encodeURIComponent(orderId)}/confirm-delivery`),
   );
   return response.data;
 }
@@ -241,14 +261,16 @@ export interface PaymentStatusResponse {
  * 7. Check order payment status (with automatic PayOS sync)
  */
 export async function checkPaymentStatusApi(orderId: string): Promise<PaymentStatusResponse> {
-  const response = await api.get<
-    | {
-        statusCode?: number;
-        message?: string;
-        data?: PaymentStatusResponse;
-      }
-    | PaymentStatusResponse
-  >(`/commerce/orders/${encodeURIComponent(orderId)}/payment-status`);
+  const response = await runOrdersApi(() =>
+    api.get<
+      | {
+          statusCode?: number;
+          message?: string;
+          data?: PaymentStatusResponse;
+        }
+      | PaymentStatusResponse
+    >(`/commerce/orders/${encodeURIComponent(orderId)}/payment-status`),
+  );
 
   const payload = response?.data;
   if (payload && typeof payload === 'object') {

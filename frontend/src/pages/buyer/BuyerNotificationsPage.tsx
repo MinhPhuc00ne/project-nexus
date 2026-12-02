@@ -1,38 +1,39 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getIntlLocale } from '../../i18n/config';
 import {
+  ArrowRight,
   Bell,
-  CheckCheck,
-  Filter,
-  Mail,
   BellRing,
-  Save,
-  Loader2,
-  Clock,
-  Sparkles,
-  ShoppingBag,
-  Gavel,
-  ShieldAlert,
+  CheckCheck,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Filter,
+  Gavel,
+  Mail,
+  Save,
   Settings,
-  ArrowRight,
+  ShieldAlert,
+  ShoppingBag,
+  Sparkles,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Badge, Button, Card, EmptyState, Skeleton, Switch } from '@/components/ui';
+import { getIntlLocale } from '../../i18n/config';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import {
-  getNotifications,
   getNotificationPreferences,
-  saveNotificationPreferences,
-  markNotificationRead,
+  getNotifications,
   markAllNotificationsRead,
+  markNotificationRead,
+  saveNotificationPreferences,
 } from '@/features/notifications/services/notifications';
 import { getBuyerOrdersApi } from '@/features/orders/services/orders';
 import type {
-  UserNotification,
-  NotificationPreference,
   NotificationChannel,
+  NotificationPreference,
+  UserNotification,
 } from '@/features/notifications/types/notification.types';
 import {
   getNotificationOrderReference,
@@ -43,6 +44,7 @@ export const BuyerNotificationsPage: React.FC = () => {
   const { t, i18n } = useTranslation('buyer');
   const navigate = useNavigate();
   const toast = useToast();
+  const baseId = useId();
   const [activeTab, setActiveTab] = useState<'list' | 'preferences'>('list');
   const [filterRead, setFilterRead] = useState<'ALL' | 'UNREAD'>('ALL');
   const [notifications, setNotifications] = useState<UserNotification[]>([]);
@@ -50,6 +52,8 @@ export const BuyerNotificationsPage: React.FC = () => {
   const [page, setPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(true);
+  const [markingAll, setMarkingAll] = useState<boolean>(false);
+  const markingAllRef = useRef(false);
 
   // Preferences state
   const [preferences, setPreferences] = useState<NotificationPreference[]>([
@@ -58,6 +62,7 @@ export const BuyerNotificationsPage: React.FC = () => {
     { channel: 'PUSH', isEnabled: false },
   ]);
   const [savingPrefs, setSavingPrefs] = useState<boolean>(false);
+  const savingPrefsRef = useRef(false);
   const [loadingPrefs, setLoadingPrefs] = useState<boolean>(false);
 
   const fetchNotificationsList = useCallback(async () => {
@@ -75,7 +80,7 @@ export const BuyerNotificationsPage: React.FC = () => {
       }
     } catch (err) {
       console.warn('Failed to fetch notifications:', err);
-      toast.error(err instanceof Error ? err.message : t('notificationsPage.loadFailed'));
+      toast.error(toUserErrorMessage(err, t('notificationsPage.loadFailed')));
     } finally {
       setLoading(false);
     }
@@ -90,7 +95,7 @@ export const BuyerNotificationsPage: React.FC = () => {
       }
     } catch (err) {
       console.warn('Failed to load preferences:', err);
-      toast.error(err instanceof Error ? err.message : t('notificationsPage.prefsLoadFailed'));
+      toast.error(toUserErrorMessage(err, t('notificationsPage.prefsLoadFailed')));
     } finally {
       setLoadingPrefs(false);
     }
@@ -115,7 +120,7 @@ export const BuyerNotificationsPage: React.FC = () => {
       setUnreadCount((prev) => Math.max(0, prev - 1));
     } catch (err) {
       console.warn('Failed to mark as read:', err);
-      toast.error(err instanceof Error ? err.message : t('notificationsPage.markOneFailed'));
+      toast.error(toUserErrorMessage(err, t('notificationsPage.markOneFailed')));
     }
   };
 
@@ -136,11 +141,23 @@ export const BuyerNotificationsPage: React.FC = () => {
     if (destination.startsWith('/') && !destination.startsWith('//')) {
       navigate(destination);
     } else {
-      window.location.assign(destination);
+      try {
+        const parsed = new URL(destination, window.location.href);
+        if (parsed.origin === window.location.origin) {
+          navigate(parsed.pathname + parsed.search + parsed.hash);
+        } else {
+          window.location.assign(destination);
+        }
+      } catch {
+        window.location.assign(destination);
+      }
     }
   };
 
   const handleMarkAll = async () => {
+    if (markingAll || markingAllRef.current) return;
+    markingAllRef.current = true;
+    setMarkingAll(true);
     try {
       await markAllNotificationsRead();
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
@@ -148,61 +165,65 @@ export const BuyerNotificationsPage: React.FC = () => {
       toast.success(t('notificationsPage.markedAllToast'));
     } catch (err) {
       console.warn('Failed to mark all as read:', err);
-      toast.error(err instanceof Error ? err.message : t('notificationsPage.markAllFailed'));
+      toast.error(toUserErrorMessage(err, t('notificationsPage.markAllFailed')));
+    } finally {
+      markingAllRef.current = false;
+      setMarkingAll(false);
     }
   };
 
-  const handleTogglePref = (channel: NotificationChannel) => {
-    setPreferences((prev) =>
-      prev.map((p) => (p.channel === channel ? { ...p, isEnabled: !p.isEnabled } : p)),
-    );
+  const handleSetPref = (channel: NotificationChannel, isEnabled: boolean) => {
+    setPreferences((prev) => prev.map((p) => (p.channel === channel ? { ...p, isEnabled } : p)));
   };
 
   const handleSavePreferences = async () => {
+    if (savingPrefs || savingPrefsRef.current) return;
+    savingPrefsRef.current = true;
     setSavingPrefs(true);
     try {
       const res = await saveNotificationPreferences(preferences);
       toast.success(res.message || t('notificationsPage.prefsSavedToast'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('notificationsPage.prefsSaveError'));
+      toast.error(toUserErrorMessage(err, t('notificationsPage.prefsSaveError')));
     } finally {
+      savingPrefsRef.current = false;
       setSavingPrefs(false);
     }
   };
 
   const getIconForType = (type: string) => {
-    const t = (type || '').toUpperCase();
-    if (t.includes('AUCTION') || t.includes('BID')) {
+    const upper = (type || '').toUpperCase();
+    if (upper.includes('AUCTION') || upper.includes('BID')) {
       return (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
-          <Gavel size={18} />
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/12 text-violet-600 dark:text-violet-400">
+          <Gavel size={18} aria-hidden="true" />
         </div>
       );
     }
-    if (t.includes('ORDER')) {
+    if (upper.includes('ORDER')) {
       return (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
-          <ShoppingBag size={18} />
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)]/12 text-[var(--color-primary)]">
+          <ShoppingBag size={18} aria-hidden="true" />
         </div>
       );
     }
-    if (t.includes('REPUTATION') || t.includes('TRUST')) {
+    if (upper.includes('REPUTATION') || upper.includes('TRUST')) {
       return (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
-          <Sparkles size={18} />
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400">
+          <Sparkles size={18} aria-hidden="true" />
         </div>
       );
     }
-    if (t.includes('DISPUTE') || t.includes('REPORT')) {
+    if (upper.includes('DISPUTE') || upper.includes('REPORT')) {
       return (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
-          <ShieldAlert size={18} />
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/12 text-rose-600 dark:text-rose-400">
+          <ShieldAlert size={18} aria-hidden="true" />
         </div>
       );
     }
     return (
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-        <Bell size={18} />
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
+        <Bell size={18} aria-hidden="true" />
       </div>
     );
   };
@@ -222,45 +243,81 @@ export const BuyerNotificationsPage: React.FC = () => {
     }
   };
 
+  const channelItems = [
+    {
+      channel: 'IN_APP',
+      titleKey: 'notificationsPage.inAppTitle',
+      descKey: 'notificationsPage.inAppDesc',
+      icon: <Bell size={20} aria-hidden="true" />,
+      iconBgClass: 'bg-[var(--color-primary)]/12 text-[var(--color-primary)]',
+      defaultEnabled: true,
+    },
+    {
+      channel: 'EMAIL',
+      titleKey: 'notificationsPage.emailTitle',
+      descKey: 'notificationsPage.emailDesc',
+      icon: <Mail size={20} aria-hidden="true" />,
+      iconBgClass: 'bg-amber-500/12 text-amber-600 dark:text-amber-400',
+      defaultEnabled: true,
+    },
+    {
+      channel: 'PUSH',
+      titleKey: 'notificationsPage.pushTitle',
+      descKey: 'notificationsPage.pushDesc',
+      icon: <BellRing size={20} aria-hidden="true" />,
+      iconBgClass: 'bg-violet-500/12 text-violet-600 dark:text-violet-400',
+      defaultEnabled: false,
+    },
+  ] as const;
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-lg font-black text-slate-900 flex items-center gap-2">
-            <Bell size={20} className="text-blue-600" />
-            {t('notificationsPage.title')}
+          <h1 className="flex items-center gap-2 text-lg font-black text-[var(--text-primary)]">
+            <Bell size={20} className="text-[var(--color-primary)]" aria-hidden="true" />
+            <span>{t('notificationsPage.title')}</span>
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">{t('notificationsPage.subtitle')}</p>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            {t('notificationsPage.subtitle')}
+          </p>
         </div>
 
         {activeTab === 'list' && unreadCount > 0 && (
-          <button
+          <Button
             type="button"
-            onClick={handleMarkAll}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition cursor-pointer"
+            variant="outline"
+            size="sm"
+            loading={markingAll}
+            disabled={markingAll}
+            onClick={() => void handleMarkAll()}
+            className="border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15"
           >
-            <CheckCheck size={14} />
-            <span>{t('notificationsPage.markAllRead', { count: unreadCount })}</span>
-          </button>
+            {!markingAll && <CheckCheck size={14} aria-hidden="true" />}
+            <span className="tabular-nums">
+              {t('notificationsPage.markAllRead', { count: unreadCount })}
+            </span>
+          </Button>
         )}
       </div>
 
       {/* Tab switch */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-default)] pb-3">
         <button
           type="button"
+          aria-pressed={activeTab === 'list'}
           onClick={() => setActiveTab('list')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+          className={`flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition sm:min-h-9 ${
             activeTab === 'list'
-              ? 'bg-blue-600 text-white shadow-xs'
-              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+              ? 'bg-[var(--color-primary)] text-white shadow-sm'
+              : 'border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
           }`}
         >
-          <Bell size={14} />
+          <Bell size={14} aria-hidden="true" />
           <span>{t('notificationsPage.tabList')}</span>
           {unreadCount > 0 && (
-            <span className="bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+            <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums">
               {unreadCount}
             </span>
           )}
@@ -268,14 +325,15 @@ export const BuyerNotificationsPage: React.FC = () => {
 
         <button
           type="button"
+          aria-pressed={activeTab === 'preferences'}
           onClick={() => setActiveTab('preferences')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+          className={`flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition sm:min-h-9 ${
             activeTab === 'preferences'
-              ? 'bg-blue-600 text-white shadow-xs'
-              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+              ? 'bg-[var(--color-primary)] text-white shadow-sm'
+              : 'border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
           }`}
         >
-          <Settings size={14} />
+          <Settings size={14} aria-hidden="true" />
           <span>{t('notificationsPage.tabPreferences')}</span>
         </button>
       </div>
@@ -284,35 +342,38 @@ export const BuyerNotificationsPage: React.FC = () => {
       {activeTab === 'list' && (
         <div className="space-y-4">
           {/* Subfilter */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs">
-              <span className="text-slate-400 font-semibold flex items-center gap-1">
-                <Filter size={12} /> {t('notificationsPage.filterLabel')}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="flex items-center gap-1 font-semibold text-[var(--text-muted)]">
+                <Filter size={12} aria-hidden="true" />
+                <span>{t('notificationsPage.filterLabel')}</span>
               </span>
               <button
                 type="button"
+                aria-pressed={filterRead === 'ALL'}
                 onClick={() => {
                   setFilterRead('ALL');
                   setPage(1);
                 }}
-                className={`px-3 py-1 rounded-lg font-bold transition cursor-pointer ${
+                className={`min-h-11 rounded-lg px-3 py-1 font-bold transition sm:min-h-8 ${
                   filterRead === 'ALL'
-                    ? 'bg-slate-800 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]'
                 }`}
               >
                 {t('notificationsPage.filterAll')}
               </button>
               <button
                 type="button"
+                aria-pressed={filterRead === 'UNREAD'}
                 onClick={() => {
                   setFilterRead('UNREAD');
                   setPage(1);
                 }}
-                className={`px-3 py-1 rounded-lg font-bold transition cursor-pointer ${
+                className={`min-h-11 rounded-lg px-3 py-1 font-bold tabular-nums transition sm:min-h-8 ${
                   filterRead === 'UNREAD'
-                    ? 'bg-slate-800 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]'
                 }`}
               >
                 {t('notificationsPage.filterUnread', { count: unreadCount })}
@@ -321,99 +382,123 @@ export const BuyerNotificationsPage: React.FC = () => {
           </div>
 
           {loading && (
-            <div className="py-16 text-center text-xs text-slate-400 flex flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-slate-200">
-              <Loader2 size={24} className="animate-spin text-blue-600" />
-              <span>{t('notificationsPage.loading')}</span>
-            </div>
+            <Card
+              role="status"
+              aria-busy="true"
+              aria-label={t('notificationsPage.loading')}
+              className="divide-y divide-[var(--border-default)] overflow-hidden"
+            >
+              <span className="sr-only">{t('notificationsPage.loading')}</span>
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div key={idx} className="flex items-start gap-4 p-4">
+                  <Skeleton variant="rectangular" className="size-10 shrink-0 rounded-xl" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton variant="text" className="h-4 w-2/3" />
+                    <Skeleton variant="text" className="h-3 w-full" />
+                    <Skeleton variant="text" className="h-3 w-1/3" />
+                  </div>
+                </div>
+              ))}
+            </Card>
           )}
+
           {!loading && notifications.length === 0 && (
-            <div className="py-16 text-center bg-white rounded-2xl border border-slate-200 p-8">
-              <Bell size={36} className="mx-auto mb-3 text-slate-300" />
-              <h3 className="text-sm font-bold text-slate-800 mb-1">
-                {filterRead === 'UNREAD'
+            <EmptyState
+              icon={<Bell size={28} aria-hidden="true" />}
+              title={
+                filterRead === 'UNREAD'
                   ? t('notificationsPage.emptyUnreadTitle')
-                  : t('notificationsPage.emptyAllTitle')}
-              </h3>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                {t('notificationsPage.emptyDesc')}
-              </p>
-            </div>
+                  : t('notificationsPage.emptyAllTitle')
+              }
+              description={t('notificationsPage.emptyDesc')}
+            />
           )}
+
           {!loading && notifications.length > 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-xs">
+            <Card className="divide-y divide-[var(--border-default)] overflow-hidden">
               {notifications.map((item) => (
-                <div
+                <button
                   key={item.id}
+                  type="button"
                   onClick={() => void handleNotificationClick(item)}
-                  className={`group flex items-start gap-4 p-4.5 transition hover:bg-slate-50/80 cursor-pointer ${
-                    !item.isRead ? 'bg-orange-50/30' : ''
+                  className={`group flex w-full items-start gap-4 p-4 text-left transition hover:bg-[var(--bg-elevated)]/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-primary)] ${
+                    !item.isRead ? 'bg-orange-500/8' : ''
                   }`}
                 >
                   {getIconForType(item.type)}
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-3 mb-1">
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex items-center justify-between gap-3">
                       <h4
                         className={`text-xs ${
-                          !item.isRead ? 'font-bold text-slate-900' : 'font-medium text-slate-700'
+                          !item.isRead
+                            ? 'font-bold text-[var(--text-primary)]'
+                            : 'font-medium text-[var(--text-secondary)]'
                         }`}
                       >
                         {item.title}
                       </h4>
                       <div className="flex items-center gap-2">
                         {!item.isRead && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">
+                          <Badge variant="danger" size="sm">
                             {t('notificationsPage.unreadBadge')}
-                          </span>
+                          </Badge>
                         )}
-                        <span className="text-[11px] font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                        <span className="flex items-center gap-1 text-[11px] font-semibold text-[var(--color-primary)] opacity-0 transition-opacity group-hover:opacity-100">
                           <span>{t('notificationsPage.openPage')}</span>
-                          <ArrowRight size={12} />
+                          <ArrowRight size={12} aria-hidden="true" />
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-600 leading-relaxed mb-2">{item.content}</p>
+                    <p className="mb-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {item.content}
+                    </p>
 
-                    <div className="flex items-center gap-3 text-[11px] text-slate-400">
-                      <span className="flex items-center gap-1">
-                        <Clock size={11} /> {formatTime(item.createdAt)}
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--text-muted)]">
+                      <span className="flex items-center gap-1 tabular-nums">
+                        <Clock size={11} aria-hidden="true" />
+                        <span>{formatTime(item.createdAt)}</span>
                       </span>
                       {item.channel && (
-                        <span className="bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-mono text-[10px]">
+                        <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
                           {t('notificationsPage.channelLabel', { channel: item.channel })}
                         </span>
                       )}
                     </div>
                   </div>
-                </div>
+                </button>
               ))}
-            </div>
+            </Card>
           )}
 
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between px-2 pt-2">
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[var(--text-secondary)] tabular-nums">
                 {t('notificationsPage.pageLabel', { page, totalPages })}
               </span>
               <div className="flex items-center gap-1.5">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="icon"
                   disabled={page <= 1}
+                  aria-label={t('notificationsPage.prevPage')}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
                 >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
+                  <ChevronLeft size={16} aria-hidden="true" />
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="icon"
                   disabled={page >= totalPages}
+                  aria-label={t('notificationsPage.nextPage')}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
                 >
-                  <ChevronRight size={16} />
-                </button>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </Button>
               </div>
             </div>
           )}
@@ -422,133 +507,97 @@ export const BuyerNotificationsPage: React.FC = () => {
 
       {/* TAB 2: PREFERENCES */}
       {activeTab === 'preferences' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs max-w-2xl">
-          <h3 className="text-sm font-bold text-slate-900 mb-1">
+        <Card className="max-w-2xl p-6">
+          <h2 className="mb-1 text-sm font-bold text-[var(--text-primary)]">
             {t('notificationsPage.prefsTitle')}
-          </h3>
-          <p className="text-xs text-slate-500 mb-6 leading-relaxed">
+          </h2>
+          <p className="mb-6 text-xs leading-relaxed text-[var(--text-secondary)]">
             {t('notificationsPage.prefsDesc')}
           </p>
 
           {loadingPrefs ? (
-            <div className="py-12 flex flex-col items-center justify-center text-slate-400 text-xs gap-2">
-              <Loader2 size={20} className="animate-spin text-blue-600" />
-              <span>{t('notificationsPage.loadingPrefs')}</span>
+            <div
+              role="status"
+              aria-busy="true"
+              aria-label={t('notificationsPage.loadingPrefs')}
+              className="space-y-4"
+            >
+              <span className="sr-only">{t('notificationsPage.loadingPrefs')}</span>
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center justify-between gap-4 rounded-xl border border-[var(--border-default)] p-4"
+                >
+                  <div className="flex flex-1 items-start gap-3.5">
+                    <Skeleton variant="rectangular" className="size-10 shrink-0 rounded-xl" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton variant="text" className="h-3.5 w-1/3" />
+                      <Skeleton variant="text" className="h-3 w-3/4" />
+                    </div>
+                  </div>
+                  <Skeleton variant="rectangular" className="h-6 w-11 shrink-0 rounded-full" />
+                </div>
+              ))}
             </div>
           ) : (
             <div className="space-y-4">
-              {/* In App */}
-              <div
-                onClick={() => handleTogglePref('IN_APP')}
-                className="flex items-start justify-between gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/20 transition cursor-pointer select-none"
-              >
-                <div className="flex items-start gap-3.5">
-                  <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl shrink-0 mt-0.5">
-                    <Bell size={20} />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 m-0">
-                      {t('notificationsPage.inAppTitle')}
-                    </h4>
-                    <p className="text-[11px] text-slate-500 m-0 mt-0.5 leading-relaxed">
-                      {t('notificationsPage.inAppDesc')}
-                    </p>
-                  </div>
-                </div>
+              {channelItems.map((item) => {
+                const isChecked =
+                  preferences.find((p) => p.channel === item.channel)?.isEnabled ??
+                  item.defaultEnabled;
+                const switchId = `${baseId}-${item.channel}`;
 
-                <div className="relative inline-flex items-center shrink-0 mt-1">
-                  <input
-                    type="checkbox"
-                    checked={preferences.find((p) => p.channel === 'IN_APP')?.isEnabled ?? true}
-                    onChange={() => {}}
-                    className="sr-only peer"
-                  />
-                  <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </div>
-              </div>
+                return (
+                  <div
+                    key={item.channel}
+                    className="flex items-start justify-between gap-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 transition hover:border-[var(--color-primary)]/40 hover:bg-[var(--bg-elevated)]/40"
+                  >
+                    <label
+                      htmlFor={switchId}
+                      className="flex flex-1 cursor-pointer items-start gap-3.5"
+                    >
+                      <span className={`mt-0.5 shrink-0 rounded-xl p-2.5 ${item.iconBgClass}`}>
+                        {item.icon}
+                      </span>
+                      <div>
+                        <span className="block text-xs font-bold text-[var(--text-primary)]">
+                          {t(item.titleKey)}
+                        </span>
+                        <span className="mt-0.5 block text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                          {t(item.descKey)}
+                        </span>
+                      </div>
+                    </label>
 
-              {/* Email */}
-              <div
-                onClick={() => handleTogglePref('EMAIL')}
-                className="flex items-start justify-between gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/20 transition cursor-pointer select-none"
-              >
-                <div className="flex items-start gap-3.5">
-                  <div className="p-2.5 bg-amber-50 text-amber-600 rounded-xl shrink-0 mt-0.5">
-                    <Mail size={20} />
+                    <Switch
+                      id={switchId}
+                      checked={isChecked}
+                      disabled={savingPrefs}
+                      onCheckedChange={(checked) => handleSetPref(item.channel, checked)}
+                      aria-label={t(item.titleKey)}
+                    />
                   </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 m-0">
-                      {t('notificationsPage.emailTitle')}
-                    </h4>
-                    <p className="text-[11px] text-slate-500 m-0 mt-0.5 leading-relaxed">
-                      {t('notificationsPage.emailDesc')}
-                    </p>
-                  </div>
-                </div>
+                );
+              })}
 
-                <div className="relative inline-flex items-center shrink-0 mt-1">
-                  <input
-                    type="checkbox"
-                    checked={preferences.find((p) => p.channel === 'EMAIL')?.isEnabled ?? true}
-                    onChange={() => {}}
-                    className="sr-only peer"
-                  />
-                  <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </div>
-              </div>
-
-              {/* Push */}
-              <div
-                onClick={() => handleTogglePref('PUSH')}
-                className="flex items-start justify-between gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/20 transition cursor-pointer select-none"
-              >
-                <div className="flex items-start gap-3.5">
-                  <div className="p-2.5 bg-purple-50 text-purple-600 rounded-xl shrink-0 mt-0.5">
-                    <BellRing size={20} />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 m-0">
-                      {t('notificationsPage.pushTitle')}
-                    </h4>
-                    <p className="text-[11px] text-slate-500 m-0 mt-0.5 leading-relaxed">
-                      {t('notificationsPage.pushDesc')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="relative inline-flex items-center shrink-0 mt-1">
-                  <input
-                    type="checkbox"
-                    checked={preferences.find((p) => p.channel === 'PUSH')?.isEnabled ?? false}
-                    onChange={() => {}}
-                    className="sr-only peer"
-                  />
-                  <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </div>
-              </div>
-
-              <div className="pt-4 flex justify-end">
-                <button
+              <div className="flex justify-end pt-4">
+                <Button
                   type="button"
+                  loading={savingPrefs}
                   disabled={savingPrefs}
-                  onClick={handleSavePreferences}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition disabled:opacity-50 cursor-pointer"
+                  onClick={() => void handleSavePreferences()}
                 >
-                  {savingPrefs ? (
-                    <Loader2 size={16} className="animate-spin" />
-                  ) : (
-                    <Save size={16} />
-                  )}
+                  {!savingPrefs && <Save size={16} aria-hidden="true" />}
                   <span>
                     {savingPrefs
                       ? t('notificationsPage.savingPrefs')
                       : t('notificationsPage.savePrefs')}
                   </span>
-                </button>
+                </Button>
               </div>
             </div>
           )}
-        </div>
+        </Card>
       )}
     </div>
   );

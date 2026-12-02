@@ -11,8 +11,8 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-5">
       {/* Account management overview banner. */}
-      <div className="flex items-center gap-2 text-sm text-slate-500">
-        <Users size={18} />
+      <div className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+        <Users size={18} aria-hidden="true" />
         {t('users.pageSubtitle')}
       </div>
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_1.5fr]">

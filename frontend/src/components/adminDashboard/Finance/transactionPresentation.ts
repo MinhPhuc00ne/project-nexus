@@ -15,9 +15,9 @@ export const TRANSACTION_TYPES: AdminWalletTransactionType[] = [
 export const typeLabels: Record<AdminWalletTransactionType, string> = {
   DEPOSIT: 'Deposit',
   WITHDRAW: 'Withdrawal',
-  ESCROW_LOCK: 'Escrow Lock',
-  ESCROW_PAYOUT: 'Escrow Payout',
-  ESCROW_REFUND: 'Escrow Refund',
+  ESCROW_LOCK: 'Payment Hold',
+  ESCROW_PAYOUT: 'Seller Payout',
+  ESCROW_REFUND: 'Payment Refund',
   ORDER_PAYMENT: 'Order Payment',
   PLATFORM_FEE: 'Platform Fee',
 };

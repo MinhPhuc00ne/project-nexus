@@ -4,6 +4,7 @@ import type { SellerOrderStatus } from '@/features/orders/types/order.types';
 import i18n from '../../../i18n';
 import { getIntlLocale } from '../../../i18n/config';
 import { formatCurrency } from '../../../i18n/formatters';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 
 export const ORDER_STATUS_KEYS: SellerOrderStatus[] = [
   'PENDING_PAYMENT',
@@ -43,7 +44,7 @@ export const shipmentLabels: Record<string, string> = {
 export const money = (value: string | number) => formatCurrency(Number(value));
 export const date = (value: string) => new Date(value).toLocaleString(getIntlLocale(i18n.language));
 export const message = (cause: unknown) =>
-  cause instanceof Error ? cause.message : i18n.t('admin:orders.requestFailed');
+  toUserErrorMessage(cause, i18n.t('admin:orders.requestFailed'));
 
 export function OrderBadge({ status }: { status: SellerOrderStatus }) {
   const { t } = useTranslation('admin');

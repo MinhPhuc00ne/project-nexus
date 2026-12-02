@@ -11,10 +11,12 @@ import type { SellerShopProfile } from '@/features/catalog/types/shop.types';
 import { VIETNAM_PROVINCES } from '../../constants/vietnamProvinces';
 import { updateSellerShopProfile, uploadShopAvatarFile } from '@/features/catalog/services/shops';
 import { useToast } from '../ToastNotification';
+import { UserFacingError } from '../../lib/apiErrors';
 import { SellerButton } from './SellerUI';
 import useSellerAction from './useSellerAction';
 import { sellerInputClass, sellerLabelClass } from './SellerResourceState';
 import { shopFormFromProfile, shopFormPayload } from './sellerShopForm';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../common/SafeImage';
 
 export default function SellerShopEditor({
   profile,
@@ -54,7 +56,7 @@ export default function SellerShopEditor({
     event.preventDefault();
     void action.run(
       async () => {
-        if (profile.isShopSuspended) throw new Error(t('settings.editor.suspendedErr'));
+        if (profile.isShopSuspended) throw new UserFacingError(t('settings.editor.suspendedErr'));
 
         let finalShopAvatar: string | null = shopAvatarUrl || null;
 
@@ -84,7 +86,7 @@ export default function SellerShopEditor({
       {profile.isShopSuspended && (
         <p
           role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
         >
           {t('settings.editor.suspendedBanner')}
           {profile.suspensionReason
@@ -99,22 +101,23 @@ export default function SellerShopEditor({
         {section === 'store' ? (
           <>
             {/* Shop Avatar is kept separate from personal Seller Avatar */}
-            <div className="rounded-lg border border-blue-200 bg-blue-50/40 p-4 space-y-3">
-              <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="space-y-3 rounded-lg border border-blue-200 bg-blue-50/40 p-4 dark:border-blue-900/60 dark:bg-blue-950/30">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-bold text-[#1c3973]">
+                  <p className="text-xs font-bold text-[var(--text-primary)]">
                     {t('settings.editor.logoTitle')}
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                     {t('settings.editor.logoDesc')}
                   </p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-blue-200 bg-white text-2xl text-blue-600 shadow-xs">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-2xl text-[var(--color-primary)] shadow-xs">
                   {displayedShopAvatar ? (
-                    <img
+                    <SafeImage
                       src={displayedShopAvatar}
+                      fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                       alt={form.storeName || t('settings.editor.logoAlt')}
                       className="h-full w-full object-cover"
                     />
@@ -124,7 +127,7 @@ export default function SellerShopEditor({
                 </div>
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition">
+                    <label className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md bg-[var(--color-primary)] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[var(--color-primary-hover)] sm:min-h-9">
                       <UploadOutlined /> {t('settings.editor.uploadLogo')}
                       <input
                         type="file"
@@ -144,13 +147,15 @@ export default function SellerShopEditor({
                           setShopAvatarFile(null);
                           setShopAvatarUrl('');
                         }}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
+                        className="inline-flex min-h-11 items-center gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] sm:min-h-9"
                       >
                         <DeleteOutlined /> {t('settings.editor.removeLogo')}
                       </button>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-500">{t('settings.editor.logoFormat')}</p>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {t('settings.editor.logoFormat')}
+                  </p>
                 </div>
               </div>
             </div>
@@ -199,7 +204,7 @@ export default function SellerShopEditor({
                 />
               </label>
             </div>
-            <p className="rounded-lg border border-blue-100 bg-blue-50 p-3.5 text-xs leading-6 text-blue-800">
+            <p className="rounded-lg border border-blue-200 bg-blue-50 p-3.5 text-xs leading-6 text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
               {t('settings.editor.brandHint')}
             </p>
           </>
@@ -257,8 +262,8 @@ export default function SellerShopEditor({
                 ))}
               </select>
             </label>
-            <div className="rounded-lg border border-blue-100 bg-blue-50/60 p-4">
-              <p className="mb-4 flex items-center gap-2 text-xs font-medium text-blue-800">
+            <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-4 dark:border-blue-900/60 dark:bg-blue-950/35">
+              <p className="mb-4 flex items-center gap-2 text-xs font-medium text-[var(--color-primary)]">
                 <EnvironmentOutlined /> {t('settings.editor.coordsTitle')}
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -289,7 +294,7 @@ export default function SellerShopEditor({
                   />
                 </label>
               </div>
-              <p className="mt-3 text-xs leading-6 text-slate-500">
+              <p className="mt-3 text-xs leading-6 text-[var(--text-muted)]">
                 {t('settings.editor.coordsHint')}
               </p>
             </div>
@@ -297,11 +302,14 @@ export default function SellerShopEditor({
         )}
       </fieldset>
       {action.error && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+        >
           {action.error}
         </p>
       )}
-      <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+      <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--border-default)] pt-4">
         <SellerButton
           secondary
           disabled={action.pending}

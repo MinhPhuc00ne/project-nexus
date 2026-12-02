@@ -1,113 +1,215 @@
-import React, { type FormEvent } from 'react';
+import React, { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Check } from 'lucide-react';
+import { Button, FormField, Input } from '@/components/ui';
 import type { ShippingAddressInput } from '@/features/orders/services/orders';
 import AdministrativeAddressSelect from '../address/AdministrativeAddressSelect';
+
+interface CheckoutAddressFieldErrors {
+  recipientName?: string;
+  phone?: string;
+  city?: string;
+  street?: string;
+}
 
 interface CheckoutAddressFormProps {
   formState: ShippingAddressInput;
   setFormState: React.Dispatch<React.SetStateAction<ShippingAddressInput>>;
   addressesCount: number;
+  saving?: boolean;
   onSubmit: (e: FormEvent) => void;
   onCancel: () => void;
 }
+
+const PHONE_REGEX = /^\+?\d{9,15}$/;
 
 export const CheckoutAddressForm: React.FC<CheckoutAddressFormProps> = ({
   formState,
   setFormState,
   addressesCount,
+  saving = false,
   onSubmit,
   onCancel,
 }) => {
   const { t } = useTranslation('commerce');
+  const formId = useId();
+  const recipientId = `${formId}-recipient`;
+  const phoneId = `${formId}-phone`;
+  const cityId = `${formId}-city`;
+  const districtId = `${formId}-district`;
+  const wardId = `${formId}-ward`;
+  const streetId = `${formId}-street`;
+
+  const [fieldErrors, setFieldErrors] = useState<CheckoutAddressFieldErrors>({});
+
+  const focusFirstError = (errors: CheckoutAddressFieldErrors) => {
+    let firstId: string | null = null;
+    if (errors.recipientName) firstId = recipientId;
+    else if (errors.phone) firstId = phoneId;
+    else if (errors.city) firstId = cityId;
+    else if (errors.street) firstId = streetId;
+    if (!firstId) return;
+    const node = document.getElementById(firstId);
+    if (node) {
+      node.focus();
+      node.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  const handleFormSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (saving) return;
+
+    const nextErrors: CheckoutAddressFieldErrors = {};
+    if (!formState.recipientName.trim()) {
+      nextErrors.recipientName = t('checkout.missingRecipientError');
+    }
+    if (!formState.phone.trim() || !PHONE_REGEX.test(formState.phone.trim())) {
+      nextErrors.phone = t('checkout.invalidPhoneError');
+    }
+    if (!formState.city.trim()) {
+      nextErrors.city = t('checkout.missingCityError');
+    }
+    if (!formState.street.trim()) {
+      nextErrors.street = t('checkout.missingStreetError');
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      focusFirstError(nextErrors);
+      return;
+    }
+
+    setFieldErrors({});
+    onSubmit(e);
+  };
+
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
+    <form noValidate onSubmit={handleFormSubmit} className="space-y-4">
       {addressesCount === 0 ? (
-        <p className="text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+        <p className="rounded-xl border border-amber-500/35 bg-amber-500/12 p-3 text-xs text-amber-800 dark:text-amber-300">
           {t('checkout.emptyAddressBook')}
         </p>
       ) : (
-        <div className="flex items-center gap-2 text-xs text-slate-600 font-semibold mb-1">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="text-blue-600 hover:underline flex items-center gap-1 cursor-pointer"
-          >
-            <ArrowLeft size={13} /> {t('checkout.backToAddressBook')}
-          </button>
+        <div className="mb-1 flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+          <Button type="button" variant="link" size="sm" onClick={onCancel} className="h-auto px-0">
+            <ArrowLeft size={13} aria-hidden="true" />
+            <span>{t('checkout.backToAddressBook')}</span>
+          </Button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label className="block text-[11px] font-bold text-slate-700 mb-1">
-            {t('checkout.recipientNameLabel')}
-          </label>
-          <input
-            type="text"
+      <fieldset className="m-0 space-y-4 border-0 p-0">
+        <legend className="sr-only">{t('checkout.addressFieldsetLegend')}</legend>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormField
+            label={t('checkout.recipientNameLabel')}
+            htmlFor={recipientId}
             required
-            value={formState.recipientName}
-            onChange={(e) => setFormState((prev) => ({ ...prev, recipientName: e.target.value }))}
-            placeholder={t('checkout.recipientNamePlaceholder')}
-            className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600 bg-white"
-          />
-        </div>
-        <div>
-          <label className="block text-[11px] font-bold text-slate-700 mb-1">
-            {t('checkout.phoneLabel')}
-          </label>
-          <input
-            type="tel"
-            required
-            value={formState.phone}
-            onChange={(e) => setFormState((prev) => ({ ...prev, phone: e.target.value }))}
-            placeholder={t('checkout.phonePlaceholder')}
-            className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600 bg-white"
-          />
-        </div>
-      </div>
-
-      <AdministrativeAddressSelect
-        city={formState.city}
-        district={formState.district}
-        ward={formState.ward}
-        size="sm"
-        onChange={({ city, district, ward }) =>
-          setFormState((prev) => ({ ...prev, city, district, ward }))
-        }
-      />
-
-      <div>
-        <label className="block text-[11px] font-bold text-slate-700 mb-1">
-          {t('checkout.streetLabel')}
-        </label>
-        <input
-          type="text"
-          required
-          value={formState.street}
-          onChange={(e) => setFormState((prev) => ({ ...prev, street: e.target.value }))}
-          placeholder={t('checkout.streetPlaceholder')}
-          className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600 bg-white"
-        />
-      </div>
-
-      <div className="flex items-center justify-end gap-2 pt-2">
-        {addressesCount > 0 && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+            helperText={t('checkout.recipientNameHelper')}
+            error={fieldErrors.recipientName}
           >
-            {t('checkout.cancelAction')}
-          </button>
-        )}
-        <button
-          type="submit"
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow flex items-center gap-1.5 cursor-pointer"
+            <Input
+              id={recipientId}
+              name="recipientName"
+              type="text"
+              autoComplete="name"
+              required
+              value={formState.recipientName}
+              onChange={(e) => {
+                const recipientName = e.target.value;
+                setFormState((prev) => ({ ...prev, recipientName }));
+                if (fieldErrors.recipientName && recipientName.trim()) {
+                  setFieldErrors((prev) => ({ ...prev, recipientName: undefined }));
+                }
+              }}
+              placeholder={t('checkout.recipientNamePlaceholder')}
+              error={Boolean(fieldErrors.recipientName)}
+            />
+          </FormField>
+
+          <FormField
+            label={t('checkout.phoneLabel')}
+            htmlFor={phoneId}
+            required
+            helperText={t('checkout.phoneHelper')}
+            error={fieldErrors.phone}
+          >
+            <Input
+              id={phoneId}
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              required
+              value={formState.phone}
+              onChange={(e) => {
+                const phone = e.target.value;
+                setFormState((prev) => ({ ...prev, phone }));
+                if (fieldErrors.phone && PHONE_REGEX.test(phone.trim())) {
+                  setFieldErrors((prev) => ({ ...prev, phone: undefined }));
+                }
+              }}
+              placeholder={t('checkout.phonePlaceholder')}
+              error={Boolean(fieldErrors.phone)}
+              className="tabular-nums"
+            />
+          </FormField>
+        </div>
+
+        <AdministrativeAddressSelect
+          city={formState.city}
+          district={formState.district}
+          ward={formState.ward}
+          size="sm"
+          ids={{ city: cityId, district: districtId, ward: wardId }}
+          errors={{ city: fieldErrors.city }}
+          onChange={({ city, district, ward }) => {
+            setFormState((prev) => ({ ...prev, city, district, ward }));
+            if (fieldErrors.city && city.trim()) {
+              setFieldErrors((prev) => ({ ...prev, city: undefined }));
+            }
+          }}
+        />
+
+        <FormField
+          label={t('checkout.streetLabel')}
+          htmlFor={streetId}
+          required
+          helperText={t('checkout.streetHelper')}
+          error={fieldErrors.street}
         >
-          <Check size={14} />
+          <Input
+            id={streetId}
+            name="street"
+            type="text"
+            autoComplete="street-address"
+            required
+            value={formState.street}
+            onChange={(e) => {
+              const street = e.target.value;
+              setFormState((prev) => ({ ...prev, street }));
+              if (fieldErrors.street && street.trim()) {
+                setFieldErrors((prev) => ({ ...prev, street: undefined }));
+              }
+            }}
+            placeholder={t('checkout.streetPlaceholder')}
+            error={Boolean(fieldErrors.street)}
+          />
+        </FormField>
+      </fieldset>
+
+      <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+        {addressesCount > 0 && (
+          <Button type="button" variant="outline" size="sm" disabled={saving} onClick={onCancel}>
+            {t('checkout.cancelAction')}
+          </Button>
+        )}
+        <Button type="submit" size="sm" loading={saving} disabled={saving}>
+          {!saving && <Check size={14} aria-hidden="true" />}
           <span>{t('checkout.saveAndUseAddress')}</span>
-        </button>
+        </Button>
       </div>
     </form>
   );

@@ -17,7 +17,7 @@ export function RevenueChart({ analytics }: { analytics: AdminOverviewAnalytics 
   if (!current)
     return (
       <Panel title={t('finance.chart.emptyTitle')}>
-        <p className="text-sm text-slate-500">{t('finance.chart.emptyText')}</p>
+        <p className="text-sm text-[var(--text-muted)]">{t('finance.chart.emptyText')}</p>
       </Panel>
     );
   const xAt = (index: number) =>
@@ -35,10 +35,10 @@ export function RevenueChart({ analytics }: { analytics: AdminOverviewAnalytics 
     <Panel
       title={t('finance.chart.title')}
       subtitle={t('finance.chart.subtitle')}
-      icon={<ChartNoAxesCombined size={19} />}
+      icon={<ChartNoAxesCombined size={19} aria-hidden="true" />}
     >
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1 rounded-lg bg-slate-50 p-1">
+        <div className="flex flex-wrap gap-1 rounded-lg bg-[var(--bg-elevated)] p-1">
           {periods.map((item, index) => (
             <button
               type="button"
@@ -47,7 +47,11 @@ export function RevenueChart({ analytics }: { analytics: AdminOverviewAnalytics 
                 setPeriodIndex(index);
                 setHovered(null);
               }}
-              className={`rounded-md px-3 py-2 text-[11px] ${periodIndex === index ? 'bg-white font-bold text-primary shadow-sm' : 'text-slate-500 hover:text-primary'}`}
+              className={`min-h-11 rounded-md px-3 py-2 text-[11px] transition-colors sm:min-h-9 ${
+                periodIndex === index
+                  ? 'bg-[var(--bg-surface)] font-bold text-[var(--color-primary)] shadow-sm'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--color-primary)]'
+              }`}
             >
               {item.label}
             </button>
@@ -55,32 +59,38 @@ export function RevenueChart({ analytics }: { analytics: AdminOverviewAnalytics 
         </div>
         <Badge>VND</Badge>
       </div>
-      <div className="mb-7 grid gap-4 rounded-xl bg-blue-50/70 p-4 sm:grid-cols-2">
+      <div className="mb-7 grid gap-4 rounded-xl bg-[var(--color-primary)]/8 p-4 sm:grid-cols-2">
         <div>
-          <p className="text-[9px] uppercase text-slate-500">
+          <p className="text-[9px] uppercase text-[var(--text-muted)]">
             {t('management.auctionPlatformFee')}
           </p>
-          <p className="mt-1 text-base font-bold text-primary">{formatMoney(current.auction)}</p>
-          <p className="mt-1 text-[10px] text-slate-500">
+          <p className="mt-1 text-base font-bold tabular-nums text-[var(--color-primary)]">
+            {formatMoney(current.auction)}
+          </p>
+          <p className="mt-1 text-[10px] tabular-nums text-[var(--text-muted)]">
             {t('finance.chart.share', {
               percent: current.total ? ((current.auction / current.total) * 100).toFixed(1) : '0.0',
             })}
           </p>
         </div>
         <div>
-          <p className="text-[9px] uppercase text-slate-500">{t('management.normalPlatformFee')}</p>
-          <p className="mt-1 text-base font-bold text-blue-500">{formatMoney(current.normal)}</p>
-          <p className="mt-1 text-[10px] text-slate-500">
+          <p className="text-[9px] uppercase text-[var(--text-muted)]">
+            {t('management.normalPlatformFee')}
+          </p>
+          <p className="mt-1 text-base font-bold tabular-nums text-blue-500 dark:text-blue-400">
+            {formatMoney(current.normal)}
+          </p>
+          <p className="mt-1 text-[10px] tabular-nums text-[var(--text-muted)]">
             {t('finance.chart.share', {
               percent: current.total ? ((current.normal / current.total) * 100).toFixed(1) : '0.0',
             })}
           </p>
         </div>
       </div>
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[var(--text-muted)]">
         <div className="flex gap-4">
           <span className="flex items-center gap-1.5">
-            <span className="size-2 rounded-sm bg-primary" />
+            <span className="size-2 rounded-sm bg-[var(--color-primary)]" />
             {t('finance.chart.auctionFee')}
           </span>
           <span className="flex items-center gap-1.5">
@@ -90,7 +100,7 @@ export function RevenueChart({ analytics }: { analytics: AdminOverviewAnalytics 
         </div>
         <span>{t('finance.chart.relativeChart')}</span>
       </div>
-      <div className="relative overflow-hidden rounded-xl bg-slate-50/80 p-2">
+      <div className="relative overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/70 p-2">
         <svg
           viewBox="0 0 550 275"
           role="img"
@@ -100,11 +110,11 @@ export function RevenueChart({ analytics }: { analytics: AdminOverviewAnalytics 
         >
           <defs>
             <linearGradient id="admin-chart-auction" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity=".2" />
+              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity=".24" />
               <stop offset="100%" stopColor="var(--color-primary)" stopOpacity=".01" />
             </linearGradient>
             <linearGradient id="admin-chart-normal" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#60a5fa" stopOpacity=".2" />
+              <stop offset="0%" stopColor="#60a5fa" stopOpacity=".22" />
               <stop offset="100%" stopColor="#60a5fa" stopOpacity=".01" />
             </linearGradient>
           </defs>
@@ -115,10 +125,10 @@ export function RevenueChart({ analytics }: { analytics: AdminOverviewAnalytics 
                 x2="504"
                 y1={236 - value}
                 y2={236 - value}
-                stroke="#e2e8f0"
+                stroke="var(--border-strong)"
                 strokeDasharray="3 4"
               />
-              <text x="37" y={240 - value} textAnchor="end" fill="#94a3b8" fontSize="10">
+              <text x="37" y={240 - value} textAnchor="end" fill="var(--text-muted)" fontSize="10">
                 {value === 0 ? '0' : `${value}`}
               </text>
             </g>
@@ -148,7 +158,7 @@ export function RevenueChart({ analytics }: { analytics: AdminOverviewAnalytics 
                 cx={xAt(index)}
                 cy={236 - (auctionPoints[index] ?? 0)}
                 r="3.5"
-                fill="white"
+                fill="var(--bg-surface)"
                 stroke="var(--color-primary)"
                 strokeWidth="2"
               />
@@ -156,7 +166,7 @@ export function RevenueChart({ analytics }: { analytics: AdminOverviewAnalytics 
                 cx={xAt(index)}
                 cy={236 - (normalPoints[index] ?? 0)}
                 r="3.5"
-                fill="white"
+                fill="var(--bg-surface)"
                 stroke="#60a5fa"
                 strokeWidth="2"
               />
@@ -164,7 +174,7 @@ export function RevenueChart({ analytics }: { analytics: AdminOverviewAnalytics 
                 x={xAt(index)}
                 y="260"
                 textAnchor="middle"
-                fill="#64748b"
+                fill="var(--text-muted)"
                 fontSize={current.labels.length > 8 ? 8 : 10}
               >
                 {label}
@@ -174,8 +184,8 @@ export function RevenueChart({ analytics }: { analytics: AdminOverviewAnalytics 
           ))}
         </svg>
         {hovered !== null && (
-          <div className="pointer-events-none absolute right-4 top-3 rounded-xl bg-primary p-3 text-[10px] leading-5 text-white shadow-lg">
-            <p className="font-bold">{current.labels[hovered]}</p>
+          <div className="pointer-events-none absolute right-4 top-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3 text-[10px] leading-5 tabular-nums text-[var(--text-primary)] shadow-lg">
+            <p className="font-bold text-[var(--color-primary)]">{current.labels[hovered]}</p>
             <p>{t('finance.chart.hoverAuction', { amount: formatMoney(current.auction) })}</p>
             <p>{t('finance.chart.hoverNormal', { amount: formatMoney(current.normal) })}</p>
           </div>
@@ -197,7 +207,7 @@ export function RevenueComposition({ analytics }: { analytics: AdminOverviewAnal
     <Panel
       title={t('finance.chart.compositionTitle')}
       subtitle={t('finance.chart.compositionSubtitle')}
-      icon={<CircleDollarSign size={19} />}
+      icon={<CircleDollarSign size={19} aria-hidden="true" />}
     >
       <div
         className="relative mx-auto my-6 flex size-40 items-center justify-center rounded-full"
@@ -205,23 +215,32 @@ export function RevenueComposition({ analytics }: { analytics: AdminOverviewAnal
           background: `conic-gradient(var(--color-primary) 0% ${firstPercentage}%, #60a5fa ${firstPercentage}% 100%)`,
         }}
       >
-        <div className="flex size-29 flex-col items-center justify-center rounded-full bg-white">
-          <span className="text-[9px] text-slate-500">{t('finance.chart.totalFeeUpper')}</span>
-          <strong className="my-1 text-xl text-slate-900">{composition.totalLabel}</strong>
-          <span className="text-[9px] text-primary">VND</span>
+        <div className="flex size-29 flex-col items-center justify-center rounded-full bg-[var(--bg-surface)]">
+          <span className="text-[9px] text-[var(--text-muted)]">
+            {t('finance.chart.totalFeeUpper')}
+          </span>
+          <strong className="my-1 text-xl tabular-nums text-[var(--text-primary)]">
+            {composition.totalLabel}
+          </strong>
+          <span className="text-[9px] text-[var(--color-primary)]">VND</span>
         </div>
       </div>
       <div className="space-y-2">
         {items.map((item) => (
-          <div key={item.name} className="flex items-start gap-2 rounded-lg bg-slate-50 p-3">
-            <span className={`mt-1 size-2 shrink-0 rounded-full ${item.color || 'bg-primary'}`} />
+          <div
+            key={item.name}
+            className="flex items-start gap-2 rounded-lg bg-[var(--bg-elevated)] p-3"
+          >
+            <span
+              className={`mt-1 size-2 shrink-0 rounded-full ${item.color || 'bg-[var(--color-primary)]'}`}
+            />
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold">{item.name}</p>
-              <p className="mt-0.5 text-[10px] text-slate-400">{item.description}</p>
+              <p className="text-[11px] font-semibold text-[var(--text-primary)]">{item.name}</p>
+              <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">{item.description}</p>
             </div>
-            <div className="text-right text-[11px]">
-              <p className="font-bold">{item.amount}</p>
-              <p className="text-primary">{item.percentage}</p>
+            <div className="text-right text-[11px] tabular-nums">
+              <p className="font-bold text-[var(--text-primary)]">{item.amount}</p>
+              <p className="text-[var(--color-primary)]">{item.percentage}</p>
             </div>
           </div>
         ))}

@@ -14,6 +14,9 @@ import {
   X,
   Flame,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import type { CategoryNode } from '@/features/catalog/services/products.service';
 
 export interface SearchFilterState {
@@ -148,6 +151,17 @@ export default function SearchFilterSidebar({
     setToPrice(filters.maxPrice !== undefined ? String(filters.maxPrice) : '');
   }, [filters.minPrice, filters.maxPrice]);
 
+  useEffect(() => {
+    if (!isOpenMobile || !onCloseMobile) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onCloseMobile();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpenMobile, onCloseMobile]);
+
   const handleApplyPrice = (e: React.FormEvent) => {
     e.preventDefault();
     const min = fromPrice.trim() ? Number(fromPrice.trim()) : undefined;
@@ -238,40 +252,45 @@ export default function SearchFilterSidebar({
   }, [showAllCities, citySearch, filters.city]);
 
   const content = (
-    <div className="space-y-5 text-slate-700">
+    <div className="space-y-5 text-[var(--text-primary)]">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h2 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-slate-800">
-          <Filter className="h-4 w-4 text-blue-600" />
+      <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
+        <h2 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-[var(--text-primary)]">
+          <Filter className="size-4 text-[var(--color-primary)]" aria-hidden="true" />
           {t('filters.title')}
         </h2>
         {hasActiveFilters && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onReset}
-            className="flex items-center gap-1 text-xs font-semibold text-rose-500 hover:text-rose-600 transition cursor-pointer"
+            className="text-xs font-semibold text-[var(--color-danger)]"
             title={t('filters.clearAllTitle')}
           >
-            <RotateCcw className="h-3 w-3" />
+            <RotateCcw className="size-3" aria-hidden="true" />
             {t('filters.clearAll')}
-          </button>
+          </Button>
         )}
       </div>
 
       {/* Accordion 1: By Category */}
-      <div className="border-b border-slate-100 pb-4">
+      <div className="border-b border-[var(--border-default)] pb-4">
         <button
           type="button"
           onClick={() => toggleSection('categories')}
-          className="flex w-full items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-slate-700 hover:text-blue-600 transition cursor-pointer"
+          aria-expanded={openSections.categories}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] transition hover:text-[var(--color-primary)] sm:min-h-8"
         >
           <span className="flex items-center gap-1.5">
-            <Boxes className="h-3.5 w-3.5 text-blue-500" /> {t('filters.byCategory')}
+            <Boxes className="size-3.5 text-[var(--color-primary)]" aria-hidden="true" />{' '}
+            {t('filters.byCategory')}
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
+            className={`size-4 text-[var(--text-muted)] transition-transform duration-200 ${
               openSections.categories ? 'rotate-180' : ''
             }`}
+            aria-hidden="true"
           />
         </button>
 
@@ -285,17 +304,17 @@ export default function SearchFilterSidebar({
                     <button
                       type="button"
                       onClick={() => handleSelectCategory(cat.id)}
-                      className={`group flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition cursor-pointer ${
+                      className={`group flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition sm:min-h-8 ${
                         isSelected
-                          ? 'bg-blue-600 font-semibold text-white shadow-xs'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                          ? 'bg-[var(--color-primary)] font-semibold text-white shadow-xs'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       <span className="truncate">{cat.name}</span>
                       {isSelected ? (
-                        <Check className="h-3.5 w-3.5 text-white shrink-0 ml-1" />
+                        <Check className="ml-1 size-3.5 shrink-0 text-white" aria-hidden="true" />
                       ) : (
-                        <span className="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition">
+                        <span className="text-[10px] text-[var(--text-muted)] opacity-0 transition group-hover:opacity-100">
                           {t('filters.select')}
                         </span>
                       )}
@@ -308,13 +327,11 @@ export default function SearchFilterSidebar({
               <button
                 type="button"
                 onClick={() => setShowAllCategories((prev) => !prev)}
-                className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer px-2"
+                className="mt-1.5 inline-flex min-h-11 cursor-pointer items-center gap-1 px-2 text-[11px] font-semibold text-[var(--color-primary)] hover:underline sm:min-h-8"
               >
-                {showAllCategories ? (
-                  <>{t('filters.collapse')}</>
-                ) : (
-                  <>{t('filters.showMoreCategories', { count: categories.length - 6 })}</>
-                )}
+                {showAllCategories
+                  ? t('filters.collapse')
+                  : t('filters.showMoreCategories', { count: categories.length - 6 })}
               </button>
             )}
           </div>
@@ -322,19 +339,22 @@ export default function SearchFilterSidebar({
       </div>
 
       {/* Accordion 2: Location */}
-      <div className="border-b border-slate-100 pb-4">
+      <div className="border-b border-[var(--border-default)] pb-4">
         <button
           type="button"
           onClick={() => toggleSection('cities')}
-          className="flex w-full items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-slate-700 hover:text-blue-600 transition cursor-pointer"
+          aria-expanded={openSections.cities}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] transition hover:text-[var(--color-primary)] sm:min-h-8"
         >
           <span className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-emerald-500" /> {t('filters.location')}
+            <MapPin className="size-3.5 text-[var(--color-success)]" aria-hidden="true" />{' '}
+            {t('filters.location')}
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
+            className={`size-4 text-[var(--text-muted)] transition-transform duration-200 ${
               openSections.cities ? 'rotate-180' : ''
             }`}
+            aria-hidden="true"
           />
         </button>
 
@@ -342,77 +362,85 @@ export default function SearchFilterSidebar({
           <div className="mt-2.5 space-y-2">
             {/* Search input when expanded */}
             {showAllCities && (
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
-                <input
-                  type="text"
-                  value={citySearch}
-                  onChange={(e) => setCitySearch(e.target.value)}
-                  placeholder={t('filters.searchProvincePlaceholder')}
-                  className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500 focus:outline-none transition placeholder:text-slate-400"
-                />
-                {citySearch && (
-                  <button
-                    type="button"
-                    onClick={() => setCitySearch('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                )}
-              </div>
+              <Input
+                type="search"
+                value={citySearch}
+                onChange={(e) => setCitySearch(e.target.value)}
+                aria-label={t('filters.searchProvincePlaceholder')}
+                placeholder={t('filters.searchProvincePlaceholder')}
+                className="h-9 text-xs"
+                leftIcon={<Search size={14} strokeWidth={1.75} />}
+                rightAddon={
+                  citySearch ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t('search.clearKeyword')}
+                      onClick={() => setCitySearch('')}
+                      className="size-8 min-h-11 min-w-11 sm:size-7 sm:min-h-7 sm:min-w-7"
+                    >
+                      <X className="size-3" aria-hidden="true" />
+                    </Button>
+                  ) : undefined
+                }
+              />
             )}
 
             {/* List of cities */}
             <div className={`space-y-1 ${showAllCities ? 'max-h-52 overflow-y-auto pr-1' : ''}`}>
               {displayedCities.length === 0 ? (
-                <div className="py-2 text-center text-xs text-slate-400 italic">
+                <div className="py-2 text-center text-xs italic text-[var(--text-muted)]">
                   {t('filters.noProvinceFound')}
                 </div>
               ) : (
                 displayedCities.map((cityName) => {
                   const isChecked = filters.city === cityName;
                   return (
-                    <label
+                    <div
                       key={cityName}
-                      className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition cursor-pointer ${
+                      className={`flex items-center justify-between rounded-lg px-2 py-0.5 transition ${
                         isChecked
-                          ? 'bg-blue-50 text-blue-700 font-medium border border-blue-200/60'
-                          : 'text-slate-600 hover:bg-slate-50'
+                          ? 'border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
+                          : 'hover:bg-[var(--bg-elevated)]'
                       }`}
                     >
-                      <div className="flex items-center gap-2 truncate">
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => handleSelectCity(cityName)}
-                          className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      <Checkbox
+                        checked={isChecked}
+                        onChange={() => handleSelectCity(cityName)}
+                        label={<span className="truncate text-xs">{cityName}</span>}
+                        containerClassName="min-w-0 flex-1"
+                      />
+                      {isChecked && (
+                        <Check
+                          className="ml-1 size-3.5 shrink-0 text-[var(--color-primary)]"
+                          aria-hidden="true"
                         />
-                        <span className="truncate">{cityName}</span>
-                      </div>
-                      {isChecked && <Check className="h-3 w-3 text-blue-600 shrink-0 ml-1" />}
-                    </label>
+                      )}
+                    </div>
                   );
                 })
               )}
             </div>
 
-            {/* Shopee-style toggle button */}
+            {/* Toggle button */}
             <button
               type="button"
               onClick={() => {
                 setShowAllCities((prev) => !prev);
                 if (showAllCities) setCitySearch('');
               }}
-              className="flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer px-1 pt-0.5"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1 px-1 pt-0.5 text-[11px] font-semibold text-[var(--color-primary)] hover:underline sm:min-h-8"
             >
               {showAllCities ? (
                 <>
-                  {t('filters.showLess')} <ChevronDown className="h-3 w-3 rotate-180" />
+                  {t('filters.showLess')}{' '}
+                  <ChevronDown className="size-3 rotate-180" aria-hidden="true" />
                 </>
               ) : (
                 <>
-                  {t('filters.showAllProvinces')} <ChevronDown className="h-3 w-3" />
+                  {t('filters.showAllProvinces')}{' '}
+                  <ChevronDown className="size-3" aria-hidden="true" />
                 </>
               )}
             </button>
@@ -421,19 +449,22 @@ export default function SearchFilterSidebar({
       </div>
 
       {/* Accordion 3: Price Range */}
-      <div className="border-b border-slate-100 pb-4">
+      <div className="border-b border-[var(--border-default)] pb-4">
         <button
           type="button"
           onClick={() => toggleSection('price')}
-          className="flex w-full items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-slate-700 hover:text-blue-600 transition cursor-pointer"
+          aria-expanded={openSections.price}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] transition hover:text-[var(--color-primary)] sm:min-h-8"
         >
           <span className="flex items-center gap-1.5">
-            <Tag className="h-3.5 w-3.5 text-amber-500" /> {t('filters.priceRange')}
+            <Tag className="size-3.5 text-[var(--color-warning)]" aria-hidden="true" />{' '}
+            {t('filters.priceRange')}
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
+            className={`size-4 text-[var(--text-muted)] transition-transform duration-200 ${
               openSections.price ? 'rotate-180' : ''
             }`}
+            aria-hidden="true"
           />
         </button>
 
@@ -448,10 +479,10 @@ export default function SearchFilterSidebar({
                     key={idx}
                     type="button"
                     onClick={() => handleSelectPreset(preset.min, preset.max)}
-                    className={`rounded-lg py-1 px-1.5 text-[11px] font-medium text-center transition cursor-pointer ${
+                    className={`min-h-11 cursor-pointer rounded-lg border px-1.5 py-1 text-center text-[11px] font-medium transition sm:min-h-8 ${
                       isActive
-                        ? 'bg-blue-600 text-white font-semibold shadow-2xs'
-                        : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+                        ? 'border-[var(--color-primary)] bg-[var(--color-primary)] font-semibold text-white shadow-2xs'
+                        : 'border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {t(preset.key)}
@@ -463,61 +494,57 @@ export default function SearchFilterSidebar({
             {/* Custom Input */}
             <form onSubmit={handleApplyPrice} className="space-y-2">
               <div className="flex items-center gap-1.5">
-                <div className="relative flex-1">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">
-                    ₫
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1000"
-                    value={fromPrice}
-                    onChange={(e) => setFromPrice(e.target.value)}
-                    placeholder={t('filters.minPlaceholder')}
-                    className="w-full rounded-lg border border-slate-200 bg-white pl-6 pr-2 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none transition"
-                  />
-                </div>
-                <span className="text-slate-400 text-xs">-</span>
-                <div className="relative flex-1">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">
-                    ₫
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1000"
-                    value={toPrice}
-                    onChange={(e) => setToPrice(e.target.value)}
-                    placeholder={t('filters.maxPlaceholder')}
-                    className="w-full rounded-lg border border-slate-200 bg-white pl-6 pr-2 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none transition"
-                  />
-                </div>
+                <Input
+                  type="number"
+                  min={0}
+                  step={1000}
+                  value={fromPrice}
+                  onChange={(e) => setFromPrice(e.target.value)}
+                  aria-label={t('filters.minPlaceholder')}
+                  placeholder={t('filters.minPlaceholder')}
+                  containerClassName="flex-1"
+                  className="pl-7 pr-2 text-xs tabular-nums"
+                  leftIcon={<span className="text-[11px] font-semibold tabular-nums">₫</span>}
+                />
+                <span className="text-xs text-[var(--text-muted)]">-</span>
+                <Input
+                  type="number"
+                  min={0}
+                  step={1000}
+                  value={toPrice}
+                  onChange={(e) => setToPrice(e.target.value)}
+                  aria-label={t('filters.maxPlaceholder')}
+                  placeholder={t('filters.maxPlaceholder')}
+                  containerClassName="flex-1"
+                  className="pl-7 pr-2 text-xs tabular-nums"
+                  leftIcon={<span className="text-[11px] font-semibold tabular-nums">₫</span>}
+                />
               </div>
-              <button
-                type="submit"
-                className="w-full rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.99] py-1.5 text-xs font-bold uppercase tracking-wider text-white transition shadow-xs cursor-pointer"
-              >
+              <Button type="submit" size="sm" className="w-full font-bold uppercase tracking-wider">
                 {t('filters.apply')}
-              </button>
+              </Button>
             </form>
           </div>
         )}
       </div>
 
       {/* Accordion 4: Rating */}
-      <div className="border-b border-slate-100 pb-4">
+      <div className="border-b border-[var(--border-default)] pb-4">
         <button
           type="button"
           onClick={() => toggleSection('rating')}
-          className="flex w-full items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-slate-700 hover:text-blue-600 transition cursor-pointer"
+          aria-expanded={openSections.rating}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] transition hover:text-[var(--color-primary)] sm:min-h-8"
         >
           <span className="flex items-center gap-1.5">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {t('filters.starRating')}
+            <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />{' '}
+            {t('filters.starRating')}
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
+            className={`size-4 text-[var(--text-muted)] transition-transform duration-200 ${
               openSections.rating ? 'rotate-180' : ''
             }`}
+            aria-hidden="true"
           />
         </button>
 
@@ -530,10 +557,10 @@ export default function SearchFilterSidebar({
                   key={stars}
                   type="button"
                   onClick={() => handleSelectRating(stars)}
-                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition cursor-pointer ${
+                  className={`flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition sm:min-h-8 ${
                     isSelected
-                      ? 'bg-amber-50 text-amber-900 font-semibold border border-amber-200/70'
-                      : 'hover:bg-slate-50 text-slate-600'
+                      ? 'border border-amber-500/35 bg-amber-500/15 font-semibold text-amber-800 dark:text-amber-300'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
                   }`}
                 >
                   <div className="flex items-center gap-1">
@@ -541,19 +568,27 @@ export default function SearchFilterSidebar({
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star
                           key={i}
-                          className={`h-3 w-3 ${
-                            i < stars ? 'fill-amber-400 text-amber-400' : 'text-slate-200'
+                          className={`size-3 ${
+                            i < stars
+                              ? 'fill-amber-400 text-amber-400'
+                              : 'text-[var(--border-strong)]'
                           }`}
+                          aria-hidden="true"
                         />
                       ))}
                     </div>
-                    <span className="ml-1 text-[11px]">
+                    <span className="ml-1 text-[11px] tabular-nums">
                       {stars === 5
                         ? t('filters.fiveStarsExact')
                         : t('filters.starsAndUp', { stars })}
                     </span>
                   </div>
-                  {isSelected && <Check className="h-3 w-3 text-amber-600" />}
+                  {isSelected && (
+                    <Check
+                      className="size-3 text-amber-700 dark:text-amber-300"
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -566,54 +601,50 @@ export default function SearchFilterSidebar({
         <button
           type="button"
           onClick={() => toggleSection('stock')}
-          className="flex w-full items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-slate-700 hover:text-blue-600 transition cursor-pointer"
+          aria-expanded={openSections.stock}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] transition hover:text-[var(--color-primary)] sm:min-h-8"
         >
           <span className="flex items-center gap-1.5">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-purple-500" />{' '}
+            <SlidersHorizontal className="size-3.5 text-purple-500" aria-hidden="true" />{' '}
             {t('filters.serviceAndPromo')}
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
+            className={`size-4 text-[var(--text-muted)] transition-transform duration-200 ${
               openSections.stock ? 'rotate-180' : ''
             }`}
+            aria-hidden="true"
           />
         </button>
 
         {openSections.stock && (
           <div className="mt-2.5 space-y-2">
-            <label className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 transition cursor-pointer">
-              <span className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={filters.inStock === 'true'}
-                  onChange={handleToggleInStock}
-                  className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                />
-                <span>{t('filters.inStockOnly')}</span>
-              </span>
-              <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
+            <div className="flex items-center justify-between gap-2 rounded-lg px-2 py-0.5 transition hover:bg-[var(--bg-elevated)]">
+              <Checkbox
+                checked={filters.inStock === 'true'}
+                onChange={handleToggleInStock}
+                label={<span className="text-xs">{t('filters.inStockOnly')}</span>}
+                containerClassName="min-w-0 flex-1"
+              />
+              <span className="shrink-0 rounded bg-emerald-500/12 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-success)]">
                 {t('filters.inStockBadge')}
               </span>
-            </label>
+            </div>
 
-            <label className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 transition cursor-pointer">
-              <span className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={Boolean(filters.trendingOnly)}
-                  onChange={handleToggleTrendingOnly}
-                  className="h-3.5 w-3.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
-                />
-                <span>{t('filters.trendingOnly')}</span>
-              </span>
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded">
-                <Flame className="h-2.5 w-2.5" />
+            <div className="flex items-center justify-between gap-2 rounded-lg px-2 py-0.5 transition hover:bg-[var(--bg-elevated)]">
+              <Checkbox
+                checked={Boolean(filters.trendingOnly)}
+                onChange={handleToggleTrendingOnly}
+                label={<span className="text-xs">{t('filters.trendingOnly')}</span>}
+                containerClassName="min-w-0 flex-1"
+              />
+              <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-orange-500/12 px-1.5 py-0.5 text-[10px] font-semibold text-orange-700 dark:text-orange-300">
+                <Flame className="size-2.5" aria-hidden="true" />
                 {t('filters.trendingBadge')}
               </span>
-            </label>
+            </div>
 
             <div className="pt-2">
-              <p className="px-2.5 text-[11px] font-semibold text-slate-500">
+              <p className="px-2.5 text-[11px] font-semibold text-[var(--text-secondary)]">
                 {t('filters.minPurchaseLabel')}
               </p>
               <div className="mt-1.5 flex flex-wrap gap-1.5 px-2.5">
@@ -624,10 +655,10 @@ export default function SearchFilterSidebar({
                       key={count ?? 'all'}
                       type="button"
                       onClick={() => handleSelectMinPurchase(count)}
-                      className={`rounded-md border px-2 py-1 text-[10px] font-semibold transition cursor-pointer ${
+                      className={`min-h-11 cursor-pointer rounded-md border px-2.5 py-1 text-[10px] font-semibold tabular-nums transition sm:min-h-7 ${
                         isActive
-                          ? 'border-blue-500 bg-blue-50 text-blue-700'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300'
+                          ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/12 text-[var(--color-primary)]'
+                          : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--color-primary)]'
                       }`}
                     >
                       {count === undefined
@@ -647,7 +678,7 @@ export default function SearchFilterSidebar({
   return (
     <>
       {/* Desktop Sticky Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto">
+      <aside className="sticky top-24 hidden max-h-[calc(100vh-7rem)] w-64 shrink-0 self-start overflow-y-auto rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-xs lg:block">
         {content}
       </aside>
 
@@ -656,40 +687,43 @@ export default function SearchFilterSidebar({
         <div className="fixed inset-0 z-50 lg:hidden">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs transition-opacity"
             onClick={onCloseMobile}
+            aria-hidden="true"
           />
           {/* Drawer Box */}
-          <div className="fixed inset-y-0 left-0 w-full max-w-xs bg-white p-5 shadow-2xl flex flex-col justify-between overflow-y-auto animate-in slide-in-from-left duration-200">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('filters.mobileTitle')}
+            className="fixed inset-y-0 left-0 flex w-full max-w-xs flex-col justify-between overflow-y-auto bg-[var(--bg-surface)] p-5 shadow-2xl"
+          >
             <div>
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <span className="text-sm font-bold text-slate-800">{t('filters.mobileTitle')}</span>
-                <button
+              <div className="mb-4 flex items-center justify-between border-b border-[var(--border-default)] pb-3">
+                <span className="text-sm font-bold text-[var(--text-primary)]">
+                  {t('filters.mobileTitle')}
+                </span>
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={onCloseMobile}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                  aria-label={t('filters.closeFiltersAria')}
+                  className="touch-target"
                 >
-                  <X className="h-5 w-5" />
-                </button>
+                  <X className="size-5" aria-hidden="true" />
+                </Button>
               </div>
               {content}
             </div>
 
-            <div className="pt-4 border-t border-slate-100 mt-6 flex gap-2">
-              <button
-                type="button"
-                onClick={onReset}
-                className="flex-1 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
-              >
+            <div className="mt-6 flex gap-2 border-t border-[var(--border-default)] pt-4">
+              <Button type="button" variant="secondary" onClick={onReset} className="flex-1">
                 {t('filters.clearAll')}
-              </button>
-              <button
-                type="button"
-                onClick={onCloseMobile}
-                className="flex-1 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs cursor-pointer"
-              >
+              </Button>
+              <Button type="button" onClick={onCloseMobile} className="flex-1">
                 {t('filters.viewResults')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
