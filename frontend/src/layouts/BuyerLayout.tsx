@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Role } from '@nexus/contracts';
@@ -23,6 +23,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { toUserErrorMessage } from '../lib/apiErrors';
 import { useToast } from '../components/ToastNotification';
 import { UpgradeSellerModal } from '../components/headers/UpgradeSellerModal';
+import PageTransition from '../components/common/PageTransition';
 import SafeImage from '../components/common/SafeImage';
 import { Badge, Button } from '../components/ui';
 import { formatCurrency } from '../i18n/formatters';
@@ -82,6 +83,7 @@ export default function BuyerLayout() {
   const portalDrawerId = useId();
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
   const [prevPathname, setPrevPathname] = useState(location.pathname);
 
   if (prevPathname !== location.pathname) {
@@ -90,6 +92,11 @@ export default function BuyerLayout() {
       setMobileDrawerOpen(false);
     }
   }
+
+  // Only the page pane scrolls on desktop; sidebar navigation keeps its place.
+  useLayoutEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [location.pathname]);
 
   const hasSellerRole = profile?.role === Role.SELLER;
 
@@ -144,24 +151,24 @@ export default function BuyerLayout() {
       : t('common:actions.viewDetails');
 
   const renderSidebarContent = (onNavigate?: () => void) => (
-    <div className="space-y-4">
+    <>
       {/* User Profile Card */}
-      <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs">
-        <div className="mb-4 flex items-center gap-3.5">
+      <div className="shrink-0 border-b border-[var(--border-default)] p-4">
+        <div className="mb-3 flex items-center gap-3">
           {profile?.avatarUrl ? (
             <SafeImage
               src={profile.avatarUrl}
               alt={profile.fullName || t('buyer:layout.defaultName')}
               aspectRatio="square"
-              containerClassName="size-12 shrink-0 rounded-lg border border-[var(--border-default)]"
+              containerClassName="size-11 shrink-0 rounded-xl border border-[var(--border-default)]"
             />
           ) : (
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary)] text-lg font-bold text-white">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)] text-lg font-semibold text-white">
               {profile?.fullName ? profile.fullName.charAt(0).toUpperCase() : 'U'}
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-sm font-bold text-[var(--text-primary)]">
+            <h3 className="truncate text-sm font-semibold text-[var(--text-primary)]">
               {profile?.fullName || t('buyer:layout.defaultName')}
             </h3>
             <p className="truncate text-xs text-[var(--text-muted)]">
@@ -181,8 +188,8 @@ export default function BuyerLayout() {
         </div>
 
         {/* Balance & Reputation Boxes */}
-        <div className="grid grid-cols-2 gap-2 border-t border-[var(--border-default)] pt-3 text-xs">
-          <div className="rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] p-2.5">
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="min-w-0 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-2.5">
             <div className="mb-0.5 flex items-center gap-1 text-[11px] text-[var(--text-secondary)]">
               <Wallet
                 size={12}
@@ -191,11 +198,11 @@ export default function BuyerLayout() {
               />
               <span>{t('buyer:layout.walletBalance')}</span>
             </div>
-            <span className="block truncate text-xs font-bold text-[var(--color-primary)] tabular-nums">
+            <span className="block truncate text-xs font-bold tabular-nums text-[var(--color-primary)]">
               {formatCurrency(Number(profile?.wallet?.balance ?? 0))}
             </span>
           </div>
-          <div className="rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] p-2.5">
+          <div className="min-w-0 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-2.5">
             <div className="mb-0.5 flex items-center gap-1 text-[11px] text-[var(--text-secondary)]">
               <Award
                 size={12}
@@ -204,7 +211,7 @@ export default function BuyerLayout() {
               />
               <span>{t('buyer:layout.reputationScore')}</span>
             </div>
-            <span className="block truncate text-xs font-bold text-[var(--text-primary)] tabular-nums">
+            <span className="block truncate text-xs font-bold tabular-nums text-[var(--text-primary)]">
               {profile?.reputationScore ?? 100} ({profile?.trustLevel ?? 'STANDARD'})
             </span>
           </div>
@@ -212,10 +219,7 @@ export default function BuyerLayout() {
       </div>
 
       {/* Navigation Menu */}
-      <nav
-        aria-label={t('common:nav.buyerNavAria')}
-        className="space-y-1 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-2 shadow-xs"
-      >
+      <nav aria-label={t('common:nav.buyerNavAria')} className="buyer-sidebar-nav p-2">
         {navItems.map((item) => (
           <NavLink
             key={item.to}
@@ -223,10 +227,10 @@ export default function BuyerLayout() {
             end={item.end}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] ${
+              `flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] ${
                 isActive
-                  ? 'bg-[var(--color-primary)] text-white'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--color-primary)]'
+                  ? 'bg-[var(--color-primary)]/12 text-[var(--color-primary)] shadow-[inset_3px_0_0_var(--color-primary)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
               }`
             }
           >
@@ -237,57 +241,43 @@ export default function BuyerLayout() {
       </nav>
 
       {/* Switch to Seller or Upgrade to Seller Card */}
-      {hasSellerRole ? (
-        <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-xs">
-          <div className="mb-1 flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
-            <Store size={15} className="shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
-            <span>{t('buyer:layout.sellerCenterTitle')}</span>
-          </div>
-          <p className="mb-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-            {t('buyer:layout.sellerCenterDesc')}
-          </p>
+      <div className="shrink-0 border-t border-[var(--border-default)] p-3">
+        {hasSellerRole ? (
           <Button
             type="button"
-            size="sm"
+            variant="secondary"
             onClick={() => void handleGoToSellerCenter()}
-            className="w-full"
+            className="min-h-11 w-full bg-[var(--color-primary)]/10 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)]/18"
           >
+            <Store size={16} aria-hidden="true" />
             <span>{t('buyer:layout.switchToSeller')}</span>
-            <ArrowRight size={13} aria-hidden="true" />
+            <ArrowRight size={14} aria-hidden="true" />
           </Button>
-        </div>
-      ) : (
-        <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-xs">
-          <div className="mb-1 flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
-            <Store size={15} className="shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
-            <span>{t('buyer:layout.openShopTitle')}</span>
-          </div>
-          <p className="mb-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-            {t('buyer:layout.openShopDesc')}
-          </p>
+        ) : (
           <Button
             type="button"
-            size="sm"
+            variant="secondary"
             onClick={() => {
               onNavigate?.();
               setShowUpgradeModal(true);
             }}
-            className="w-full"
+            className="min-h-11 w-full bg-[var(--color-primary)]/10 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)]/18"
           >
-            {t('buyer:layout.registerSeller')}
+            <Store size={16} aria-hidden="true" />
+            <span>{t('buyer:layout.registerSeller')}</span>
           </Button>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   );
 
   return (
-    <div className="min-h-[calc(100vh-140px)] bg-[var(--bg-canvas)] py-5 text-[var(--text-primary)] sm:py-7">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className="buyer-workspace nexus-shell bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div className="buyer-workspace-inner storefront-container">
         {/* Breadcrumb Navigation */}
         <nav
           aria-label={t('common:header.breadcrumbAria')}
-          className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)] sm:mb-5 sm:gap-2"
+          className="mb-4 flex shrink-0 flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)] sm:gap-2"
         >
           <NavLink
             to={ROUTES.HOME}
@@ -342,9 +332,9 @@ export default function BuyerLayout() {
               role="dialog"
               aria-modal="true"
               aria-label={t('common:nav.portalNavigation')}
-              className="relative z-10 flex h-full w-[min(320px,85vw)] flex-col overflow-y-auto border-r border-[var(--border-default)] bg-[var(--bg-canvas)] p-4 shadow-2xl"
+              className="relative z-10 flex h-full w-[min(320px,85vw)] flex-col overflow-y-auto border-r border-[var(--border-default)] bg-[var(--bg-surface)] shadow-2xl"
             >
-              <div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--border-default)] pb-3">
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--border-default)] px-4 py-3">
                 <span className="text-sm font-bold text-[var(--text-primary)]">
                   {t('common:nav.portalNavigation')}
                 </span>
@@ -365,15 +355,22 @@ export default function BuyerLayout() {
         )}
 
         {/* 2-Column Responsive Layout */}
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="buyer-workspace-grid grid gap-5 lg:gap-6">
           {/* Desktop Left Column: Buyer Navigation Sidebar */}
-          <aside className="hidden lg:col-span-4 lg:block xl:col-span-3">
+          <aside className="buyer-sidebar nexus-panel hidden lg:flex">
             {renderSidebarContent()}
           </aside>
 
           {/* Right Column: Dynamic Content Outlet */}
-          <section className="min-h-[500px] lg:col-span-8 xl:col-span-9">
-            <Outlet />
+          <section
+            ref={contentRef}
+            className="buyer-content min-w-0"
+            tabIndex={0}
+            aria-label={t('common:nav.buyerPortal')}
+          >
+            <PageTransition>
+              <Outlet />
+            </PageTransition>
           </section>
         </div>
       </div>

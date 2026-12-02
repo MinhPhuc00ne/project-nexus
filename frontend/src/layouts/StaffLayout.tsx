@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Link, Navigate, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Role } from '@nexus/contracts';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/button';
+import RouteContent from '../routes/RouteContent';
 
 /**
  * Dedicated layout container for staff members (Support Staff and Admin).
@@ -29,7 +30,11 @@ export default function StaffLayout() {
   const isStaffOrAdmin = user?.role === Role.SUPPORT_STAFF || user?.role === Role.ADMIN;
 
   if (isStaffOrAdmin) {
-    return <Outlet />;
+    return (
+      <RouteContent>
+        <Outlet />
+      </RouteContent>
+    );
   }
 
   const retry = async (): Promise<void> => {
@@ -59,18 +64,18 @@ export default function StaffLayout() {
               {t('common:actions.retry')}
             </Button>
           )}
-          <a
-            href="/"
+          <Link
+            to="/"
             className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-primary)]/10 px-4 py-2 text-xs font-semibold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/15 sm:min-h-9"
           >
             {t('common:access.backHome')}
-          </a>
-          <a
-            href="/login"
+          </Link>
+          <Link
+            to="/login"
             className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] sm:min-h-9"
           >
             {t('common:access.switchAccount')}
-          </a>
+          </Link>
         </div>
       </section>
     </main>

@@ -163,10 +163,10 @@ const Login: React.FC = () => {
   return (
     <div className="w-full text-[var(--text-primary)]">
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
           <AuthHeroSection />
 
-          <div className="flex min-w-0 items-center lg:col-span-5">
+          <div className="order-1 flex min-w-0 items-center lg:order-2 lg:col-span-5">
             <div className="relative w-full overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-lg sm:p-9">
               <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-[var(--color-primary)] via-cyan-500 to-[var(--color-primary-hover)]" />
 

@@ -55,11 +55,11 @@ const sampleItem = {
 
 function renderCartPage() {
   return render(
-    <ToastProvider>
-      <MemoryRouter>
+    <MemoryRouter>
+      <ToastProvider>
         <CartPage />
-      </MemoryRouter>
-    </ToastProvider>,
+      </ToastProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -85,6 +85,7 @@ describe('CartPage', () => {
 
     const { container } = renderCartPage();
     expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+    expect(screen.queryByText(i18n.t('commerce:cart.empty'))).not.toBeInTheDocument();
 
     await act(async () => {
       resolveCart([]);
@@ -98,6 +99,23 @@ describe('CartPage', () => {
     ).toHaveAttribute('href', '/search');
   });
 
+  it('offers a forced retry when loading fails without showing a false empty state', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockFetchCart
+      .mockRejectedValueOnce(new Error('Connection unavailable'))
+      .mockResolvedValueOnce([]);
+
+    renderCartPage();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('commerce:cart.loadFailed'));
+    expect(screen.queryByText(i18n.t('commerce:cart.empty'))).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('common:actions.retry') }));
+    expect(await screen.findByText(i18n.t('commerce:cart.empty'))).toBeVisible();
+    expect(mockFetchCart).toHaveBeenLastCalledWith({ force: true });
+    errorSpy.mockRestore();
+  });
+
   it('opens ConfirmDialog before removing an item and uses SafeImage fallback', async () => {
     mockGetCartItems.mockReturnValue([sampleItem]);
     mockFetchCart.mockResolvedValue([sampleItem]);
@@ -108,7 +126,7 @@ describe('CartPage', () => {
     expect(img).toHaveAttribute('src', DEFAULT_IMAGE_FALLBACK);
 
     const removeBtn = screen.getByRole('button', {
-      name: `${i18n.t('commerce:cart.removeItemTitle')}: Chronograph Watch`,
+      name: i18n.t('commerce:cart.removeItem', { name: 'Chronograph Watch' }),
     });
     fireEvent.click(removeBtn);
 

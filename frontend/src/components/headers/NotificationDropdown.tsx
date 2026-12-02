@@ -148,7 +148,16 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
     if (destination.startsWith('/') && !destination.startsWith('//')) {
       navigate(destination);
     } else {
-      window.location.assign(destination);
+      try {
+        const parsed = new URL(destination, window.location.href);
+        if (parsed.origin === window.location.origin) {
+          navigate(parsed.pathname + parsed.search + parsed.hash);
+        } else {
+          window.location.assign(destination);
+        }
+      } catch {
+        window.location.assign(destination);
+      }
     }
     onClose?.();
   };

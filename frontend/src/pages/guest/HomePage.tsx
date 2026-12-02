@@ -8,7 +8,6 @@ import {
   HomeFlashSaleCard,
   HomeHeroBanner,
   HomeLiveAuction,
-  HomeCategoriesSection,
   HomeRecommendationsSection,
   HomeTrendingSection,
 } from '../../components/home';
@@ -85,17 +84,23 @@ function HomePage() {
         if (isMounted) setIsLoadingRecs(false);
       });
 
-    // Prioritize loading currently ACTIVE auction sessions.
-    // If no ACTIVE sessions exist, load SCHEDULED sessions so buyers can track upcoming auctions.
+    // Prioritize loading currently ACTIVE/EXTENDED auction sessions.
+    // If no live sessions exist, load SCHEDULED sessions so buyers can track upcoming auctions.
     setIsLoadingAuctions(true);
     void (async () => {
       try {
-        const res = await getAuctionsApi({ limit: 4, status: AuctionStatus.ACTIVE });
-        if (isMounted && res?.items && res.items.length > 0) {
-          setLiveAuctions(res.items);
+        const results = await Promise.allSettled([
+          getAuctionsApi({ limit: 3, status: AuctionStatus.ACTIVE }),
+          getAuctionsApi({ limit: 3, status: AuctionStatus.EXTENDED }),
+        ]);
+        const live = results
+          .flatMap((result) => (result.status === 'fulfilled' ? result.value.items : []))
+          .sort((a, b) => Date.parse(a.endTime) - Date.parse(b.endTime));
+        if (isMounted && live.length > 0) {
+          setLiveAuctions(live.slice(0, 3));
           return;
         }
-        const schedRes = await getAuctionsApi({ limit: 4, status: AuctionStatus.SCHEDULED });
+        const schedRes = await getAuctionsApi({ limit: 3, status: AuctionStatus.SCHEDULED });
         if (isMounted && schedRes?.items && schedRes.items.length > 0) {
           setLiveAuctions(schedRes.items);
         }
@@ -168,17 +173,17 @@ function HomePage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-[1280px] px-4 py-4">
+    <main className="storefront-container py-5 sm:py-7">
       <HomeHeroBanner slides={banners} loading={isLoadingBanners} />
 
       <section className="mt-4 grid gap-4 md:grid-cols-2">
-        <div className="rounded-[20px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-sm">
+        <div className="nexus-panel p-5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {t('home.freeShippingTag')}
               </p>
-              <h2 className="mt-2 text-[18px] font-bold text-[var(--text-primary)]">
+              <h2 className="mt-2 text-[18px] font-semibold text-[var(--text-primary)]">
                 {t('home.freeShippingTitle')}
               </h2>
             </div>
@@ -198,13 +203,13 @@ function HomePage() {
           </Link>
         </div>
 
-        <div className="rounded-[20px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-sm">
+        <div className="nexus-panel p-5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {t('home.escrowTag')}
               </p>
-              <h2 className="mt-2 text-[18px] font-bold text-[var(--text-primary)]">
+              <h2 className="mt-2 text-[18px] font-semibold text-[var(--text-primary)]">
                 {t('home.payosGiftTitle')}
               </h2>
             </div>
@@ -254,14 +259,12 @@ function HomePage() {
         </div>
       </section>
 
-      <HomeCategoriesSection />
-
       {/* No discounts, no section: an empty Flash Sale is better than a made-up one. */}
       {flashProducts.length > 0 && (
-        <section className="mt-5 rounded-[18px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 sm:p-5">
+        <section className="nexus-panel mt-6 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <h2 className="flex items-center gap-1.5 text-[16px] font-extrabold uppercase tracking-[0.08em] text-orange-600 dark:text-orange-400">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="flex items-center gap-1.5 text-[16px] font-semibold uppercase tracking-[0.08em] text-[var(--color-primary)]">
                 <Zap size={18} strokeWidth={1.75} aria-hidden="true" /> {t('home.flashSale.title')}
               </h2>
 
@@ -269,14 +272,14 @@ function HomePage() {
             </div>
 
             <Link
-              to="/search?sortBy=newest"
-              className="inline-flex min-h-11 items-center text-xs font-semibold text-orange-600 hover:underline dark:text-orange-400 sm:min-h-0"
+              to="/search?onSale=true"
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-primary)] hover:underline sm:min-h-0"
             >
               {t('home.viewAllPromos')}
             </Link>
           </div>
 
-          <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="storefront-product-grid mt-5">
             {flashProducts.map((product) => (
               <HomeFlashSaleCard key={product.id} product={product} />
             ))}

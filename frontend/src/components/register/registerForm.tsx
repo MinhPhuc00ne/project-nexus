@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { register, RegistrationError, verifyEmail } from '@/features/auth/services/auth';
@@ -100,6 +100,7 @@ function getRegistrationField(message: string, verifying: boolean): Registration
 }
 
 export default function RegisterForm() {
+  const navigate = useNavigate();
   const { t } = useTranslation('auth');
   const [contact, setContact] = useState('');
   const [fullName, setFullName] = useState('');
@@ -271,7 +272,7 @@ export default function RegisterForm() {
       } catch {
         /* Storage may be disabled. */
       }
-      window.location.assign('/login?verified=1');
+      navigate('/login?verified=1', { replace: true });
     } catch (error: unknown) {
       showRequestError(error, true);
     } finally {

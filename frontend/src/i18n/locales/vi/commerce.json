@@ -56,7 +56,16 @@
     "selectAllAria": "Chọn tất cả sản phẩm trong giỏ",
     "selectItemAria": "Chọn {{name}}",
     "loading": "Đang tải giỏ hàng của bạn…",
-    "browseProducts": "Khám phá sản phẩm"
+    "browseProducts": "Khám phá sản phẩm",
+    "pageDescription": "Kiểm tra sản phẩm, chọn số lượng và xem tổng đơn hàng.",
+    "loadFailed": "Chưa tải được giỏ hàng. Vui lòng thử lại.",
+    "selectedItems": "Đã chọn {{count}} mặt hàng",
+    "selectItem": "Chọn {{name}}",
+    "decreaseQuantity": "Giảm số lượng {{name}}",
+    "increaseQuantity": "Tăng số lượng {{name}}",
+    "quantityFor": "Số lượng {{name}}",
+    "removeItem": "Xóa {{name}} khỏi giỏ hàng",
+    "removeVoucher": "Bỏ mã ưu đãi"
   },
   "checkout": {
     "title": "Thanh toán đơn hàng",

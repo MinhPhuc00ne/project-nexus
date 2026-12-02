@@ -3,8 +3,10 @@ import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../components/ToastNotification';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import PageTransition from '../components/common/PageTransition';
 import Sidebar, { adminNavigation } from '../components/adminDashboard/Layout/Sidebar';
 import AdminHeader from '../components/adminDashboard/Layout/AdminHeader';
+import { useAdminPendingCounts } from '../components/adminDashboard/Layout/useAdminPendingCounts';
 import { Button } from '../components/adminDashboard/shared/AdminUI';
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import {
@@ -15,7 +17,6 @@ import type { AdminActions, AdminData } from '../components/adminDashboard/share
 import type { UserProfile } from '@/features/account/types/user.types';
 import { Role } from '@nexus/contracts';
 import { useAuth } from '../contexts/AuthContext';
-import { listAdminDisputes, listAdminReports } from '@/features/admin/services/admin';
 
 const EMPTY_ADMIN_DATA: AdminData = {
   products: [],
@@ -99,29 +100,7 @@ function AdminWorkspace({ user }: { user: UserProfile }) {
   const { pathname } = useLocation();
   // Extract current page segment from URL, e.g. /admin/users -> users, to select its title.
   const tab = pathname.split('/')[2] ?? 'overview';
-  const [reportCount, setReportCount] = useState(0);
-  const [refundCount, setRefundCount] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    listAdminDisputes({ limit: 1 }, controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setRefundCount(result.counters.pendingReview);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setRefundCount(0);
-      });
-    Promise.all([
-      listAdminReports({ limit: 1, status: 'PENDING' }, controller.signal),
-      listAdminReports({ limit: 1, status: 'INVESTIGATING' }, controller.signal),
-    ])
-      .then(([pending, investigating]) => {
-        if (!controller.signal.aborted) setReportCount(pending.total + investigating.total);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setReportCount(0);
-      });
-    return () => controller.abort();
-  }, [tab]);
+  const { reportCount, refundCount } = useAdminPendingCounts(user.id);
   const contentRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
   // State below manages UI chrome: mobile drawer, toast notice, and detail modal.
@@ -152,7 +131,7 @@ function AdminWorkspace({ user }: { user: UserProfile }) {
   return (
     <div
       data-admin="shell"
-      className="h-dvh overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-[var(--color-primary)]/20"
+      className="nexus-shell nexus-dashboard h-dvh overflow-hidden bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] selection:bg-[var(--color-primary)]/20"
     >
       {/* Left navigation sidebar shared across all admin pages.
           open/onClose toggle mobile drawer visibility; counts display pending badges. */}
@@ -174,30 +153,32 @@ function AdminWorkspace({ user }: { user: UserProfile }) {
         />
         {/* Scrollable page body; sidebar and header remain fixed. */}
         <main ref={contentRef} className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1720px] px-4 py-5 sm:px-7 sm:py-6">
+          <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-8 sm:py-8">
             {/* Breadcrumb: Admin > current page title. */}
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+              <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                 <span>{t('admin:layout.breadcrumbRoot')}</span>
                 <ChevronRight size={12} aria-hidden="true" />
                 <span className="font-medium text-[var(--text-secondary)]">{title}</span>
               </div>
             </div>
-            {/* Child page heading; overview renders its own hero header. */}
-            {tab !== 'overview' && (
-              <h1 className="mb-5 text-2xl font-bold tracking-tight text-[var(--color-primary)]">
+            {/* Child page heading; overview and chat render their own headers. */}
+            {tab !== 'overview' && tab !== 'chat' && (
+              <h1 className="mb-6 text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
                 {title}
               </h1>
             )}
             {/* Child routes mount here: /admin/users renders Users, /admin/sellers renders Sellers, etc.
                 Router picks the page by URL; pages share state/actions via useAdminContext. */}
-            <Outlet
-              context={{ data: EMPTY_ADMIN_DATA, actions, pendingRefundCount: refundCount }}
-            />
+            <PageTransition>
+              <Outlet
+                context={{ data: EMPTY_ADMIN_DATA, actions, pendingRefundCount: refundCount }}
+              />
+            </PageTransition>
           </div>
         </main>
         {/* Shared footer at the bottom of the admin shell. */}
-        <footer className="flex shrink-0 flex-wrap justify-between gap-2 border-t border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 text-[10px] text-[var(--text-muted)] sm:px-7">
+        <footer className="flex shrink-0 flex-wrap justify-between gap-2 border-t border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-muted)] sm:px-8">
           <span>{t('admin:layout.footerOps')}</span>
           <span>{t('admin:layout.footerPlatform')}</span>
         </footer>

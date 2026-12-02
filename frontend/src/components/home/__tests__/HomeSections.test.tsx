@@ -133,5 +133,31 @@ describe('Home sections', () => {
     expect(container.querySelectorAll('a button')).toHaveLength(0);
     const images = container.querySelectorAll('img');
     expect(images.length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Vintage Mechanical Watch')).toHaveLength(2);
+  });
+
+  it('renders up to 3 AuctionSessionCard items in HomeLiveAuction and supports loading skeletons', () => {
+    const fourAuctions = [
+      sampleAuction,
+      { ...sampleAuction, id: 'auc-2', title: 'Second Lot' },
+      { ...sampleAuction, id: 'auc-3', title: 'Third Lot' },
+      { ...sampleAuction, id: 'auc-4', title: 'Fourth Lot' },
+    ];
+    const { container, rerender } = render(
+      <MemoryRouter>
+        <HomeLiveAuction auctions={fourAuctions} isLoading />
+      </MemoryRouter>,
+    );
+    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0);
+
+    rerender(
+      <MemoryRouter>
+        <HomeLiveAuction auctions={fourAuctions} isLoading={false} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Vintage Mechanical Watch')).toBeInTheDocument();
+    expect(screen.getByText('Second Lot')).toBeInTheDocument();
+    expect(screen.getByText('Third Lot')).toBeInTheDocument();
+    expect(screen.queryByText('Fourth Lot')).not.toBeInTheDocument();
   });
 });

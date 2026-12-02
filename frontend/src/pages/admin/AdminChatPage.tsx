@@ -146,8 +146,7 @@ function AutoReplyPanel() {
       .then((data) => {
         if (!controller.signal.aborted) {
           setResult(data);
-          if (page > Math.max(1, data.pagination.totalPages))
-            setPage(Math.max(1, data.pagination.totalPages));
+          if (page > Math.max(1, data.meta.totalPages)) setPage(Math.max(1, data.meta.totalPages));
         }
       })
       .catch((cause) => {
@@ -434,11 +433,7 @@ function AutoReplyPanel() {
                 </article>
               ))}
             </div>
-            <Pager
-              page={result.pagination.page}
-              totalPages={result.pagination.totalPages}
-              onChange={setPage}
-            />
+            <Pager page={result.meta.page} totalPages={result.meta.totalPages} onChange={setPage} />
           </>
         )}
       </Panel>
@@ -681,11 +676,7 @@ function ConversationAuditPanel() {
               ))}
             </TableBody>
           </Table>
-          <Pager
-            page={result.pagination.page}
-            totalPages={result.pagination.totalPages}
-            onChange={setPage}
-          />
+          <Pager page={result.meta.page} totalPages={result.meta.totalPages} onChange={setPage} />
         </>
       )}
       {selected && (
@@ -770,7 +761,7 @@ export default function AdminChatPage() {
   return (
     <main className="space-y-5">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
           {t('chat.title')}
         </h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">{t('chat.subtitle')}</p>

@@ -76,7 +76,7 @@ export default function StaffDashboard({
   return (
     <div
       data-staff="shell"
-      className="[--staff-ink:var(--text-primary)] [--staff-line:var(--border-default)] [--staff-primary:var(--color-primary)] [--staff-primary-soft:rgba(59,91,219,0.12)] [--staff-primary-strong:var(--color-primary-hover)] [--staff-accent:var(--color-primary)] [--staff-accent-strong:var(--color-primary-hover)] grid [grid-template-columns:256px_minmax(0,_1fr)] max-[1023px]:block h-screen overflow-hidden bg-[var(--bg-canvas)] text-[13px] text-[var(--text-primary)]"
+      className="nexus-shell nexus-dashboard [--staff-ink:var(--text-primary)] [--staff-line:var(--border-default)] [--staff-primary:var(--color-primary)] [--staff-primary-soft:rgba(59,91,219,0.12)] [--staff-primary-strong:var(--color-primary-hover)] [--staff-accent:var(--color-primary)] [--staff-accent-strong:var(--color-primary-hover)] grid [grid-template-columns:256px_minmax(0,_1fr)] max-[1023px]:block h-screen overflow-hidden bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)]"
     >
       <StaffSidebar
         activeNavigation={activeNavigation}

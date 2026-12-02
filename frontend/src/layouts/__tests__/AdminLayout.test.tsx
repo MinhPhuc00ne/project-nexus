@@ -1,9 +1,11 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Role } from '@nexus/contracts';
 import type { UserProfile } from '@/features/account/types/user.types';
 import i18n from '../../i18n';
+import { queryClient } from '../../lib/queryClient';
 import { ThemeProvider } from '../../contexts/ThemeContext';
 import { ToastProvider } from '../../components/ToastNotification';
 import { useAdminContext } from '../../components/adminDashboard/shared/useAdminContext';
@@ -63,6 +65,7 @@ function DetailTriggerPage() {
 
 describe('AdminLayout semantic shell and M1 DetailDialog', () => {
   beforeEach(async () => {
+    queryClient.clear();
     vi.clearAllMocks();
     window.localStorage.clear();
     document.documentElement.classList.remove('dark');
@@ -72,17 +75,19 @@ describe('AdminLayout semantic shell and M1 DetailDialog', () => {
 
   it('renders semantic shell tokens, ThemeToggle, and M1 Dialog for showDetail', async () => {
     const { container } = render(
-      <ThemeProvider>
-        <ToastProvider>
-          <MemoryRouter initialEntries={['/admin/overview']}>
-            <Routes>
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route path="overview" element={<DetailTriggerPage />} />
-              </Route>
-            </Routes>
-          </MemoryRouter>
-        </ToastProvider>
-      </ThemeProvider>,
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <ToastProvider>
+            <MemoryRouter initialEntries={['/admin/overview']}>
+              <Routes>
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route path="overview" element={<DetailTriggerPage />} />
+                </Route>
+              </Routes>
+            </MemoryRouter>
+          </ToastProvider>
+        </ThemeProvider>
+      </QueryClientProvider>,
     );
 
     const shell = container.querySelector('[data-admin="shell"]');

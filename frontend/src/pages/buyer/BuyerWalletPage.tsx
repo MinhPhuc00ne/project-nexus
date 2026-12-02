@@ -37,6 +37,7 @@ import {
 import WalletTopUpModal from '../../components/wallet/WalletTopUpModal';
 import BuyerWithdrawalModal from '../../components/wallet/BuyerWithdrawalModal';
 import BuyerLinkedBankCard from '../../components/wallet/BuyerLinkedBankCard';
+import BuyerPageHeader from '../../components/buyer/BuyerPageHeader';
 import type { SellerWithdrawal } from '@/features/wallet/types/seller-finance.types';
 
 type FilterType = 'ALL' | 'TOP_UP' | 'PAYMENT' | 'REFUND' | 'WITHDRAWAL';
@@ -326,8 +327,13 @@ export default function BuyerWalletPage() {
 
   return (
     <div className="space-y-5">
+      <BuyerPageHeader
+        title={t('nav.wallet')}
+        description={t('walletPage.cardTitle')}
+        icon={<Wallet size={21} />}
+      />
       {/* Balance Card */}
-      <div className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 via-orange-600 to-rose-600 p-5 text-white shadow-lg shadow-orange-900/10 sm:p-7">
+      <div className="relative isolate overflow-hidden rounded-2xl bg-[var(--color-navy)] p-5 text-white shadow-[var(--shadow-panel)] dark:border dark:border-[var(--border-default)] sm:p-7">
         <div className="pointer-events-none absolute -right-10 -top-20 size-56 rounded-full border-[28px] border-white/[0.07]" />
         <div className="pointer-events-none absolute -bottom-28 right-1/4 size-48 rounded-full bg-white/[0.05]" />
         <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
@@ -352,7 +358,7 @@ export default function BuyerWalletPage() {
             <Button
               type="button"
               onClick={() => setShowTopUp(true)}
-              className="bg-white text-orange-700 shadow-sm hover:bg-orange-50"
+              className="bg-white text-[#3659e3] shadow-sm hover:bg-blue-50"
             >
               <Plus size={15} aria-hidden="true" />
               <span>{t('walletPage.topUpButton')}</span>

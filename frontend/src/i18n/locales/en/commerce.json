@@ -56,7 +56,16 @@
     "selectAllAria": "Select all items in cart",
     "selectItemAria": "Select {{name}}",
     "loading": "Loading your shopping cart…",
-    "browseProducts": "Browse products"
+    "browseProducts": "Browse products",
+    "pageDescription": "Review your items, choose quantities, and check your order total.",
+    "loadFailed": "We couldn't load your cart. Please try again.",
+    "selectedItems": "{{count}} products selected",
+    "selectItem": "Select {{name}}",
+    "decreaseQuantity": "Decrease quantity of {{name}}",
+    "increaseQuantity": "Increase quantity of {{name}}",
+    "quantityFor": "Quantity of {{name}}",
+    "removeItem": "Remove {{name}} from cart",
+    "removeVoucher": "Remove voucher"
   },
   "checkout": {
     "title": "Order Checkout",

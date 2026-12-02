@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter } from 'react-router-dom';
 import AppRouter from './routes/AppRouter';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
@@ -9,11 +10,13 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <ToastProvider>
-          <AuthProvider>
-            <AppRouter />
-          </AuthProvider>
-        </ToastProvider>
+        <BrowserRouter>
+          <ToastProvider>
+            <AuthProvider>
+              <AppRouter />
+            </AuthProvider>
+          </ToastProvider>
+        </BrowserRouter>
       </ThemeProvider>
     </QueryClientProvider>
   );

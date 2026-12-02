@@ -1,8 +1,16 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ShoppingBag, ArrowRight, ChevronRight, Loader2 } from 'lucide-react';
-import { Button, EmptyState, Skeleton } from '@/components/ui';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  Loader2,
+  ShoppingBag,
+} from 'lucide-react';
+import { Button, buttonVariants, EmptyState, Skeleton } from '@/components/ui';
+import BuyerPageHeader from '@/components/buyer/BuyerPageHeader';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import { useToast } from '../../components/ToastNotification';
 import { toUserErrorMessage } from '../../lib/apiErrors';
@@ -33,6 +41,8 @@ export default function CartPage() {
   const toast = useToast();
   const [items, setItems] = useState<CartItem[]>(() => getCartItems());
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadRevision, setLoadRevision] = useState(0);
   const [appliedVoucher, setAppliedVoucher] = useState<{ code: string; discount: number } | null>(
     null,
   );
@@ -52,11 +62,13 @@ export default function CartPage() {
 
     const loadData = async () => {
       setLoading(true);
+      setLoadFailed(false);
       try {
-        const fetched = await fetchCart();
+        const fetched = await fetchCart({ force: loadRevision > 0 });
         if (isMounted) setItems(fetched);
       } catch (err) {
         console.error('Failed to load cart:', err);
+        if (isMounted) setLoadFailed(true);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -68,7 +80,7 @@ export default function CartPage() {
       window.removeEventListener('nexus:cart-change', handleCartSync);
       window.removeEventListener('storage', handleCartSync);
     };
-  }, []);
+  }, [loadRevision]);
 
   useEffect(() => {
     if (!getStoredToken()) return;
@@ -178,9 +190,9 @@ export default function CartPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] py-8 text-[var(--text-primary)]">
-      <div className="mx-auto max-w-[1280px] px-4">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <main className="min-h-screen bg-[var(--bg-canvas)] py-6 text-[var(--text-primary)] sm:py-8">
+      <div className="storefront-container space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <nav
             aria-label={t('commerce:checkout.cartBreadcrumbAria')}
             className="flex items-center gap-2 text-xs text-[var(--text-muted)]"
@@ -193,66 +205,95 @@ export default function CartPage() {
               {t('commerce:cart.title')}
             </span>
           </nav>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
-          >
+          <Link to="/search" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             <ArrowLeft size={14} aria-hidden="true" />
             <span>{t('commerce:cart.continueShopping')}</span>
-          </Button>
+          </Link>
         </div>
 
-        <h1 className="mb-6 flex items-center gap-3 text-2xl font-extrabold text-[var(--text-primary)] tabular-nums">
-          <ShoppingBag className="text-[var(--color-primary)]" size={28} aria-hidden="true" />
-          <span>{t('commerce:cart.heading', { count: totalQuantity })}</span>
-          {loading && items.length > 0 && (
-            <Loader2
-              size={18}
-              className="ml-2 animate-spin text-[var(--text-muted)] motion-reduce:animate-none"
-              aria-hidden="true"
-            />
-          )}
-        </h1>
+        <BuyerPageHeader
+          title={t('commerce:cart.heading', { count: totalQuantity })}
+          description={t('commerce:cart.pageDescription')}
+          icon={<ShoppingBag size={22} />}
+          actions={
+            loading &&
+            items.length > 0 && (
+              <span
+                role="status"
+                className="flex items-center gap-2 text-sm text-[var(--text-muted)]"
+              >
+                <Loader2
+                  size={16}
+                  className="animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+                {t('commerce:cart.loading')}
+              </span>
+            )
+          }
+        />
 
-        {loading && items.length === 0 ? (
+        {loadFailed && (
           <div
-            role="status"
-            aria-busy="true"
-            aria-label={t('commerce:cart.loading')}
-            className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12"
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-danger)]/40 bg-red-500/12 p-4 text-sm text-red-700 dark:text-red-300"
           >
-            <span className="sr-only">{t('commerce:cart.loading')}</span>
-            <div className="space-y-4 lg:col-span-8">
-              <Skeleton variant="rectangular" className="h-12 rounded-xl" />
-              <Skeleton variant="card" className="h-32 rounded-xl" />
-              <Skeleton variant="card" className="h-32 rounded-xl" />
-            </div>
-            <div className="space-y-4 lg:col-span-4">
-              <Skeleton variant="card" className="h-28 rounded-xl" />
-              <Skeleton variant="card" className="h-64 rounded-xl" />
-            </div>
+            <span className="flex items-center gap-2">
+              <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
+              {t('commerce:cart.loadFailed')}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setLoadRevision((current) => current + 1)}
+            >
+              {t('common:actions.retry')}
+            </Button>
           </div>
-        ) : items.length === 0 ? (
-          <div className="mx-auto my-8 max-w-xl">
-            <EmptyState
-              icon={<ShoppingBag size={28} aria-hidden="true" />}
-              title={t('commerce:cart.empty')}
-              description={t('commerce:cart.emptyDesc')}
-              action={
-                <Link
-                  to="/search"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--color-primary)] px-6 py-3 text-sm font-bold text-white shadow transition hover:bg-[var(--color-primary-hover)] sm:min-h-10"
-                >
-                  <span>{t('commerce:cart.browseProducts')}</span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              }
-            />
-          </div>
+        )}
+
+        {items.length === 0 ? (
+          loading ? (
+            <div
+              role="status"
+              aria-busy="true"
+              aria-label={t('commerce:cart.loading')}
+              className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
+            >
+              <span className="sr-only">{t('commerce:cart.loading')}</span>
+              <div className="space-y-4">
+                <Skeleton variant="rectangular" className="h-12 rounded-xl" />
+                <Skeleton variant="card" className="h-32 rounded-xl" />
+                <Skeleton variant="card" className="h-32 rounded-xl" />
+              </div>
+              <div className="space-y-4">
+                <Skeleton variant="card" className="h-28 rounded-xl" />
+                <Skeleton variant="card" className="h-64 rounded-xl" />
+              </div>
+            </div>
+          ) : (
+            !loadFailed && (
+              <div className="mx-auto my-8 max-w-xl">
+                <EmptyState
+                  icon={<ShoppingBag size={28} aria-hidden="true" />}
+                  title={t('commerce:cart.empty')}
+                  description={t('commerce:cart.emptyDesc')}
+                  action={
+                    <Link
+                      to="/search"
+                      className={buttonVariants({ size: 'lg', className: 'gap-2 font-bold' })}
+                    >
+                      <span>{t('commerce:cart.browseProducts')}</span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  }
+                />
+              </div>
+            )
+          )
         ) : (
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
             <CartItemList
               items={items}
               isAllSelected={isAllSelected}
@@ -329,6 +370,6 @@ export default function CartPage() {
         loading={removingItem}
         onConfirm={handleConfirmRemove}
       />
-    </div>
+    </main>
   );
 }

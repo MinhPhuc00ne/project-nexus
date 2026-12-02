@@ -261,7 +261,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
 
   return (
     <main className="min-h-screen bg-[var(--bg-canvas)] py-6 text-[var(--text-primary)]">
-      <div className="mx-auto max-w-[1280px] space-y-6 px-4">
+      <div className="storefront-container space-y-6">
         <nav
           aria-label={t('product.breadcrumbAria')}
           className="flex flex-wrap items-center gap-2 text-sm text-[var(--text-secondary)]"
@@ -279,16 +279,16 @@ function ProductContent({ product }: { product: ProductDetail }) {
           <span className="font-medium text-[var(--text-primary)]">{product.name}</span>
         </nav>
 
-        <section className="grid gap-8 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-xs sm:p-6 lg:grid-cols-12">
+        <section className="grid min-w-0 gap-5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-xs sm:gap-8 sm:p-6 lg:grid-cols-12">
           <ProductImageGallery
             product={product}
             selectedImgIdx={selectedImgIdx}
             onSelectImage={setSelectedImgIdx}
           />
-          <div className="space-y-5 lg:col-span-7">
+          <div className="min-w-0 space-y-5 lg:col-span-7">
             <div>
               <div className="flex items-start justify-between gap-3">
-                <h1 className="text-xl font-bold text-[var(--text-primary)] sm:text-2xl">
+                <h1 className="min-w-0 break-words text-xl font-semibold text-[var(--text-primary)] sm:text-2xl">
                   {product.name}
                 </h1>
                 <Button

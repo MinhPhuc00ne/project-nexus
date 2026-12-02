@@ -1,11 +1,14 @@
 import { useEffect } from 'react';
+import { useInRouterContext, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, CircleX, X, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ToastItemProps, ToastItem } from '../../types/toast.types';
 import { Button } from '../ui/button';
 
-export default function ToastFrame({
+type ToastFrameProps = ToastItemProps & Pick<ToastItem, 'variant'>;
+
+function ToastFrameInner({
   id,
   message,
   duration,
@@ -14,7 +17,8 @@ export default function ToastFrame({
   targetUrl,
   onClick,
   actionLabel,
-}: ToastItemProps & Pick<ToastItem, 'variant'>) {
+  onInternalNavigate,
+}: ToastFrameProps & { onInternalNavigate?: (path: string) => void }) {
   const { t } = useTranslation('common');
   const success = variant === 'success';
 
@@ -27,7 +31,16 @@ export default function ToastFrame({
     if (onClick) {
       onClick();
     } else if (targetUrl) {
-      window.location.assign(targetUrl);
+      try {
+        const destination = new URL(targetUrl, window.location.href);
+        if (destination.origin === window.location.origin && onInternalNavigate) {
+          onInternalNavigate(destination.pathname + destination.search + destination.hash);
+        } else {
+          window.location.assign(targetUrl);
+        }
+      } catch {
+        window.location.assign(targetUrl);
+      }
     }
     onDismiss(id);
   };
@@ -92,4 +105,17 @@ export default function ToastFrame({
       </Button>
     </div>
   );
+}
+
+function RouterToastFrame(props: ToastFrameProps) {
+  const navigate = useNavigate();
+  return <ToastFrameInner {...props} onInternalNavigate={(path) => navigate(path)} />;
+}
+
+export default function ToastFrame(props: ToastFrameProps) {
+  const inRouter = useInRouterContext();
+  if (inRouter) {
+    return <RouterToastFrame {...props} />;
+  }
+  return <ToastFrameInner {...props} />;
 }

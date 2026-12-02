@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Role } from '@nexus/contracts';
 import type { UserProfile } from '@/features/account/types/user.types';
@@ -68,15 +68,15 @@ describe('BuyerLayout', () => {
     });
 
     render(
-      <ToastProvider>
-        <MemoryRouter initialEntries={['/buyer']}>
+      <MemoryRouter initialEntries={['/buyer']}>
+        <ToastProvider>
           <Routes>
             <Route path="/buyer" element={<BuyerLayout />}>
               <Route index element={<BuyerChildPage />} />
             </Route>
           </Routes>
-        </MemoryRouter>
-      </ToastProvider>,
+        </ToastProvider>
+      </MemoryRouter>,
     );
 
     const breadcrumb = screen.getByRole('navigation', {
@@ -98,16 +98,16 @@ describe('BuyerLayout', () => {
     });
 
     render(
-      <ToastProvider>
-        <MemoryRouter initialEntries={['/buyer']}>
+      <MemoryRouter initialEntries={['/buyer']}>
+        <ToastProvider>
           <Routes>
             <Route path="/buyer" element={<BuyerLayout />}>
               <Route index element={<BuyerChildPage />} />
               <Route path="orders" element={<div>Orders Page</div>} />
             </Route>
           </Routes>
-        </MemoryRouter>
-      </ToastProvider>,
+        </ToastProvider>
+      </MemoryRouter>,
     );
 
     const trigger = screen.getByRole('button', {
@@ -148,15 +148,15 @@ describe('BuyerLayout', () => {
     });
 
     const { unmount } = render(
-      <ToastProvider>
-        <MemoryRouter initialEntries={['/buyer']}>
+      <MemoryRouter initialEntries={['/buyer']}>
+        <ToastProvider>
           <Routes>
             <Route path="/buyer" element={<BuyerLayout />}>
               <Route index element={<BuyerChildPage />} />
             </Route>
           </Routes>
-        </MemoryRouter>
-      </ToastProvider>,
+        </ToastProvider>
+      </MemoryRouter>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: i18n.t('buyer:layout.registerSeller') }));
@@ -169,16 +169,16 @@ describe('BuyerLayout', () => {
     });
 
     render(
-      <ToastProvider>
-        <MemoryRouter initialEntries={['/buyer']}>
+      <MemoryRouter initialEntries={['/buyer']}>
+        <ToastProvider>
           <Routes>
             <Route path="/buyer" element={<BuyerLayout />}>
               <Route index element={<BuyerChildPage />} />
             </Route>
             <Route path="/seller" element={<div>Seller Dashboard</div>} />
           </Routes>
-        </MemoryRouter>
-      </ToastProvider>,
+        </ToastProvider>
+      </MemoryRouter>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: i18n.t('buyer:layout.switchToSeller') }));
@@ -196,16 +196,16 @@ describe('BuyerLayout', () => {
     });
 
     render(
-      <ToastProvider>
-        <MemoryRouter initialEntries={['/buyer']}>
+      <MemoryRouter initialEntries={['/buyer']}>
+        <ToastProvider>
           <Routes>
             <Route path="/buyer" element={<BuyerLayout />}>
               <Route index element={<BuyerChildPage />} />
             </Route>
             <Route path="/seller" element={<div>Seller Dashboard</div>} />
           </Routes>
-        </MemoryRouter>
-      </ToastProvider>,
+        </ToastProvider>
+      </MemoryRouter>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: i18n.t('buyer:layout.switchToSeller') }));
@@ -214,5 +214,87 @@ describe('BuyerLayout', () => {
       expect(screen.getByText(i18n.t('common:header.modeSwitchFailed'))).toBeInTheDocument();
     });
     expect(screen.queryByText('Seller Dashboard')).not.toBeInTheDocument();
+  });
+
+  it('resets the page pane on navigation while preserving the sidebar and menu position', () => {
+    mockUseAuth.mockReturnValue({
+      user: makeProfile(),
+      switchActiveMode: mockSwitchActiveMode,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/buyer/profile']}>
+        <ToastProvider>
+          <Routes>
+            <Route path="/buyer" element={<BuyerLayout />}>
+              <Route
+                path="profile"
+                element={
+                  <div>
+                    Profile content
+                    <Link to="/buyer/profile?tab=auction-offers">Profile offers tab</Link>
+                  </div>
+                }
+              />
+              <Route path="orders" element={<div>Orders content</div>} />
+            </Route>
+          </Routes>
+        </ToastProvider>
+      </MemoryRouter>,
+    );
+
+    const sidebar = screen.getByRole('complementary');
+    const navigation = screen.getByRole('navigation', { name: i18n.t('common:nav.buyerNavAria') });
+    const content = screen.getByRole('region', { name: i18n.t('common:nav.buyerPortal') });
+    navigation.scrollTop = 120;
+    content.scrollTop = 500;
+
+    fireEvent.click(screen.getByRole('link', { name: i18n.t('buyer:nav.orders') }));
+
+    expect(screen.getByText('Orders content')).toBeVisible();
+    expect(screen.getByRole('complementary')).toBe(sidebar);
+    expect(navigation.scrollTop).toBe(120);
+    expect(content.scrollTop).toBe(0);
+  });
+
+  it('keeps the content and menu scroll positions when switching profile query tabs', () => {
+    mockUseAuth.mockReturnValue({
+      user: makeProfile(),
+      switchActiveMode: mockSwitchActiveMode,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/buyer/profile']}>
+        <ToastProvider>
+          <Routes>
+            <Route path="/buyer" element={<BuyerLayout />}>
+              <Route
+                path="profile"
+                element={
+                  <div>
+                    Profile content
+                    <Link to="/buyer/profile?tab=auction-offers">Profile offers tab</Link>
+                  </div>
+                }
+              />
+            </Route>
+          </Routes>
+        </ToastProvider>
+      </MemoryRouter>,
+    );
+
+    const navigation = screen.getByRole('navigation', { name: i18n.t('common:nav.buyerNavAria') });
+    const content = screen.getByRole('region', { name: i18n.t('common:nav.buyerPortal') });
+    navigation.scrollTop = 100;
+    content.scrollTop = 240;
+
+    fireEvent.click(screen.getByRole('link', { name: 'Profile offers tab' }));
+
+    expect(content.scrollTop).toBe(240);
+    expect(navigation.scrollTop).toBe(100);
+    expect(screen.getByRole('link', { name: i18n.t('buyer:nav.profile') })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 });

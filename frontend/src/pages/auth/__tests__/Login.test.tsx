@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,6 +18,14 @@ vi.mock('@/features/auth/services/auth', () => ({
   resetPassword: vi.fn(),
 }));
 
+vi.mock('@/features/auction/services/auction.service', () => ({
+  getAuctionsApi: vi.fn().mockResolvedValue({
+    items: [],
+    pagination: { page: 1, limit: 4, total: 0, totalPages: 0 },
+  }),
+  formatAuctionImage: (value: string) => value,
+}));
+
 vi.mock('../../../contexts/AuthContext', () => ({
   useAuth: () => ({
     login: mockEstablishSession,
@@ -24,17 +33,22 @@ vi.mock('../../../contexts/AuthContext', () => ({
 }));
 
 function renderLogin() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
   return render(
-    <ToastProvider>
-      <MemoryRouter initialEntries={['/login']}>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/" element={<div>Home Route</div>} />
-          <Route path="/seller" element={<div>Seller Route</div>} />
-          <Route path="/register" element={<div>Register Route</div>} />
-        </Routes>
-      </MemoryRouter>
-    </ToastProvider>,
+    <QueryClientProvider client={queryClient}>
+      <ToastProvider>
+        <MemoryRouter initialEntries={['/login']}>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<div>Home Route</div>} />
+            <Route path="/seller" element={<div>Seller Route</div>} />
+            <Route path="/register" element={<div>Register Route</div>} />
+          </Routes>
+        </MemoryRouter>
+      </ToastProvider>
+    </QueryClientProvider>,
   );
 }
 

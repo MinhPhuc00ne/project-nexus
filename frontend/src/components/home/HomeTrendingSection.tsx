@@ -82,7 +82,6 @@ export function HomeTrendingSection({ products, isLoading }: HomeTrendingSection
           className="group inline-flex min-h-11 items-center gap-1 text-xs font-bold text-orange-600 transition hover:underline dark:text-orange-400 sm:min-h-0"
         >
           <span>{t('home.categoriesSection.viewAll')}</span>
-          <span className="transition-transform group-hover:translate-x-0.5">→</span>
         </Link>
       </div>
 
