@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useRef, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Headset, MessageCircle } from 'lucide-react';
@@ -6,22 +6,37 @@ import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
 import { requestAuctionSupportChatApi } from '@/features/auction/services/auction.service';
 import { toUserErrorMessage } from '@/lib/apiErrors';
 import { openChatConversation } from '../chat/chatEvents';
+import { useAuth } from '../../contexts/AuthContext';
+import {
+  Button,
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  FormField,
+  Textarea,
+} from '../ui';
 
 export default function AuctionSupportRequest({ auctionId }: { auctionId: string }) {
   const { t } = useTranslation('auction');
-  const user = getStoredUser();
+  const { user, storedUser, token } = useAuth();
+  const effectiveUser = user ?? storedUser ?? getStoredUser();
+  const effectiveToken = token ?? getStoredToken();
   const canRequest = Boolean(
-    getStoredToken() && (user?.role === 'BUYER' || user?.role === 'SELLER'),
+    effectiveToken && (effectiveUser?.role === 'BUYER' || effectiveUser?.role === 'SELLER'),
   );
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
+  const pendingRef = useRef(false);
   const [error, setError] = useState('');
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     const body = message.trim();
-    if (!body || pending) return;
+    if (!body || pending || pendingRef.current) return;
+    pendingRef.current = true;
     setPending(true);
     setError('');
     try {
@@ -32,69 +47,89 @@ export default function AuctionSupportRequest({ auctionId }: { auctionId: string
     } catch (cause) {
       setError(toUserErrorMessage(cause, t('supportRequest.sendError')));
     } finally {
+      pendingRef.current = false;
       setPending(false);
     }
   }
 
   return (
     <>
-      <section className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-blue-50/70 p-5">
+      <section className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs">
         <div className="flex items-start gap-3">
-          <span className="rounded-xl bg-white p-2.5 text-primary shadow-sm">
+          <span
+            className="rounded-xl bg-[var(--color-primary)]/12 p-2.5 text-[var(--color-primary)] shrink-0"
+            aria-hidden="true"
+          >
             <Headset size={20} />
           </span>
           <div>
-            <h2 className="font-semibold text-slate-900">{t('supportRequest.heading')}</h2>
-            <p className="mt-1 text-sm text-slate-600">{t('supportRequest.subheading')}</p>
+            <h2 className="font-semibold text-[var(--text-primary)] m-0">
+              {t('supportRequest.heading')}
+            </h2>
+            <p className="mt-1 text-sm text-[var(--text-secondary)] m-0">
+              {t('supportRequest.subheading')}
+            </p>
           </div>
         </div>
         {canRequest ? (
-          <button
+          <Button
             type="button"
             onClick={() => {
               setError('');
               setOpen(true);
             }}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <MessageCircle size={16} /> {t('supportRequest.requestButton')}
-          </button>
-        ) : getStoredToken() ? (
-          <span className="text-sm text-slate-500">{t('supportRequest.roleNotice')}</span>
+            <MessageCircle size={16} aria-hidden="true" />
+            <span>{t('supportRequest.requestButton')}</span>
+          </Button>
+        ) : effectiveToken ? (
+          <span className="text-sm text-[var(--text-secondary)]">
+            {t('supportRequest.roleNotice')}
+          </span>
         ) : (
           <Link
             to="/login"
-            className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+            className="inline-flex min-h-11 sm:min-h-10 items-center justify-center rounded-md bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           >
             {t('supportRequest.loginToContact')}
           </Link>
         )}
       </section>
-      {open && (
-        <div
-          className="fixed inset-0 z-[1400] flex items-center justify-center bg-slate-950/50 p-4"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget && !pending) setOpen(false);
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="auction-support-title"
-            className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
-          >
-            <h2 id="auction-support-title" className="text-lg font-bold text-slate-900">
-              {t('supportRequest.modalTitle')}
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">{t('supportRequest.modalDesc')}</p>
-            <form onSubmit={(event) => void submit(event)} className="mt-4">
-              <label
-                htmlFor="auction-support-message"
-                className="text-xs font-semibold text-slate-700"
-              >
-                {t('supportRequest.messageLabel')}
-              </label>
-              <textarea
+
+      <Dialog
+        open={open}
+        onOpenChange={(nextOpen) => {
+          if (!pending) {
+            setOpen(nextOpen);
+          }
+        }}
+        size="md"
+        closeOnEsc={!pending}
+        closeOnOverlay={!pending}
+        showCloseButton={!pending}
+        closeLabel={t('supportRequest.close')}
+      >
+        <DialogHeader>
+          <DialogTitle>{t('supportRequest.modalTitle')}</DialogTitle>
+          <DialogDescription>{t('supportRequest.modalDesc')}</DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={(event) => void submit(event)}>
+          <div className="px-6 py-4 space-y-3">
+            <FormField
+              label={t('supportRequest.messageLabel')}
+              htmlFor="auction-support-message"
+              required
+              helperText={
+                <span className="flex justify-between gap-2 text-xs text-[var(--text-muted)]">
+                  <span>{t('supportRequest.maxChars')}</span>
+                  <span className="tabular-nums">
+                    {t('supportRequest.charCount', { count: message.length })}
+                  </span>
+                </span>
+              }
+            >
+              <Textarea
                 id="auction-support-message"
                 autoFocus
                 required
@@ -103,38 +138,34 @@ export default function AuctionSupportRequest({ auctionId }: { auctionId: string
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
                 placeholder={t('supportRequest.messagePlaceholder')}
-                className="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm leading-6 outline-none focus:border-primary focus:ring-2 focus:ring-blue-100"
               />
-              <div className="mt-1 flex justify-between text-[10px] text-slate-400">
-                <span>{t('supportRequest.maxChars')}</span>
-                <span>{message.length}/1500</span>
-              </div>
-              {error && (
-                <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-                  {error}
-                </p>
-              )}
-              <div className="mt-4 flex justify-end gap-2">
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-600 disabled:opacity-50"
-                >
-                  {t('supportRequest.close')}
-                </button>
-                <button
-                  type="submit"
-                  disabled={pending || !message.trim()}
-                  className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {pending ? t('supportRequest.sending') : t('supportRequest.submit')}
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
+            </FormField>
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg border border-[var(--color-danger)]/40 bg-red-500/12 p-3 text-sm text-red-700 dark:text-red-300 m-0"
+              >
+                {error}
+              </p>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending}
+              onClick={() => setOpen(false)}
+            >
+              {t('supportRequest.close')}
+            </Button>
+            <Button type="submit" loading={pending} disabled={!message.trim()}>
+              {pending ? t('supportRequest.sending') : t('supportRequest.submit')}
+            </Button>
+          </DialogFooter>
+        </form>
+      </Dialog>
     </>
   );
 }

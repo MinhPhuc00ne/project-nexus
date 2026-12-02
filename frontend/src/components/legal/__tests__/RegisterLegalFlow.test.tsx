@@ -48,7 +48,11 @@ describe('Legal documents and Register agreement flow', () => {
   });
 
   it('opens legal modal from RegisterForm, switches tabs, and checks agreement on accept', () => {
-    render(<RegisterForm />);
+    render(
+      <MemoryRouter>
+        <RegisterForm />
+      </MemoryRouter>,
+    );
 
     const checkbox = screen.getByRole('checkbox');
     expect(checkbox).not.toBeChecked();

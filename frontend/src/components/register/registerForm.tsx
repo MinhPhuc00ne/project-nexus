@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { register, RegistrationError, verifyEmail } from '@/features/auth/services/auth';
 import { toUserErrorMessage } from '../../lib/apiErrors';
+import { ROUTES } from '@/routes/paths';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { FormField } from '@/components/ui/form-field';
+import { Input } from '@/components/ui/input';
 import {
+  AlertCircle,
   ArrowRight,
   Eye,
   EyeOff,
@@ -18,6 +26,24 @@ import RegisterLegalModal from './RegisterLegalModal';
 type RegistrationField =
   'fullName' | 'email' | 'password' | 'confirmPassword' | 'code' | 'agreement';
 type FieldErrors = Partial<Record<RegistrationField, string[]>>;
+
+const FIELD_DOM_IDS: Record<RegistrationField, string> = {
+  fullName: 'register-name',
+  email: 'register-contact',
+  password: 'register-password',
+  confirmPassword: 'register-confirm-password',
+  code: 'register-otp',
+  agreement: 'register-agreement',
+};
+
+const FIELD_ORDER: RegistrationField[] = [
+  'fullName',
+  'email',
+  'password',
+  'confirmPassword',
+  'code',
+  'agreement',
+];
 
 function validatePasswordConfirmation(
   password: string,
@@ -73,21 +99,6 @@ function getRegistrationField(message: string, verifying: boolean): Registration
   return undefined;
 }
 
-function FieldError({ field, errors }: { field: RegistrationField; errors: FieldErrors }) {
-  if (!errors[field]?.length) return null;
-  return (
-    <div
-      id={`register-${field}-error`}
-      className="mt-1 space-y-1 text-xs text-red-600"
-      role="alert"
-    >
-      {errors[field].map((message) => (
-        <p key={message}>{message}</p>
-      ))}
-    </div>
-  );
-}
-
 export default function RegisterForm() {
   const { t } = useTranslation('auth');
   const [contact, setContact] = useState('');
@@ -103,11 +114,13 @@ export default function RegisterForm() {
   const [verified, setVerified] = useState(false);
   const [failed, setFailed] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [showErrorSummary, setShowErrorSummary] = useState(false);
   const [agreement, setAgreement] = useState(false);
   const [legalModalTab, setLegalModalTab] = useState<LegalDocType | null>(null);
   const [resendAt, setResendAt] = useState(0);
   const [resendSeconds, setResendSeconds] = useState(0);
   const requestInFlight = useRef(false);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!resendAt) return;
@@ -130,6 +143,17 @@ export default function RegisterForm() {
     setFieldErrors((previous) => ({ ...previous, [field]: errors[field] }));
   }
 
+  function focusFirstInvalid(errors: FieldErrors): void {
+    const firstField = FIELD_ORDER.find((field) => errors[field]?.length);
+    if (!firstField) return;
+    window.requestAnimationFrame(() => {
+      errorSummaryRef.current?.scrollIntoView?.({ block: 'nearest' });
+      const el = document.getElementById(FIELD_DOM_IDS[firstField]);
+      el?.scrollIntoView?.({ block: 'nearest' });
+      el?.focus();
+    });
+  }
+
   function showRequestError(error: unknown, verifying: boolean): void {
     const errors: FieldErrors = {};
     const generalMessages: string[] = [];
@@ -143,8 +167,10 @@ export default function RegisterForm() {
       generalMessages.push(toUserErrorMessage(error, t('registerForm.errors.requestFailed')));
     }
     setFieldErrors(errors);
+    setShowErrorSummary(Object.keys(errors).length > 0);
     setFailed(true);
     setFeedback(generalMessages.join(' · '));
+    focusFirstInvalid(errors);
   }
 
   function editDetails(): void {
@@ -153,6 +179,7 @@ export default function RegisterForm() {
     setFeedback('');
     setFailed(false);
     setFieldErrors({});
+    setShowErrorSummary(false);
     window.requestAnimationFrame(() => document.getElementById('register-contact')?.focus());
   }
 
@@ -171,8 +198,11 @@ export default function RegisterForm() {
     setFieldErrors(validationErrors);
     setFeedback('');
     if (Object.keys(validationErrors).length) {
+      setShowErrorSummary(true);
+      focusFirstInvalid(validationErrors);
       return;
     }
+    setShowErrorSummary(false);
     requestInFlight.current = true;
     setPending(true);
     setFailed(false);
@@ -197,12 +227,16 @@ export default function RegisterForm() {
       setPending(false);
     }
   }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     if (requestInFlight.current || verified) return;
     if (!sentEmail || sentEmail !== contact.trim()) {
-      setFieldErrors({ email: [t('registerForm.errors.sendOtpFirst')] });
+      const nextErrors: FieldErrors = { email: [t('registerForm.errors.sendOtpFirst')] };
+      setFieldErrors(nextErrors);
+      setShowErrorSummary(true);
       setFeedback('');
+      focusFirstInvalid(nextErrors);
       return;
     }
     const validationErrors: FieldErrors = {};
@@ -215,8 +249,11 @@ export default function RegisterForm() {
     setFieldErrors(validationErrors);
     setFeedback('');
     if (Object.keys(validationErrors).length) {
+      setShowErrorSummary(true);
+      focusFirstInvalid(validationErrors);
       return;
     }
+    setShowErrorSummary(false);
     requestInFlight.current = true;
     setPending(true);
     setFailed(false);
@@ -243,32 +280,55 @@ export default function RegisterForm() {
     }
   }
 
-  return (
-    <section
-      className="mx-auto w-full max-w-[526px] rounded-2xl border border-slate-200/80 bg-white px-6 py-8 shadow-[0_18px_24px_-14px_rgb(15_23_42_/_25%),0_4px_6px_-4px_rgb(15_23_42_/_12%)] sm:px-[30px]"
-      aria-labelledby="register-form-title"
-    >
-      <h2 id="register-form-title" className="text-xl leading-7 font-bold">
-        {t('registerForm.title')}
-      </h2>
-      <p className="mt-1 text-xs leading-5 text-slate-500">{t('registerForm.subtitle')}</p>
+  const summaryMessages = FIELD_ORDER.flatMap((field) => fieldErrors[field] ?? []);
 
-      <form
-        noValidate
-        className="mt-4 flex flex-col gap-3.5"
-        onSubmit={handleSubmit}
-        aria-busy={pending}
-      >
-        <div>
-          <label
-            className="mb-1 block text-xs leading-5 font-medium text-slate-700"
+  return (
+    <Card className="mx-auto w-full max-w-[526px] rounded-2xl px-6 py-8 shadow-lg sm:px-[30px] dark:shadow-none">
+      <section aria-labelledby="register-form-title">
+        <h2
+          id="register-form-title"
+          className="text-xl leading-7 font-bold text-[var(--text-primary)]"
+        >
+          {t('registerForm.title')}
+        </h2>
+        <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
+          {t('registerForm.subtitle')}
+        </p>
+
+        <form
+          noValidate
+          className="mt-4 flex flex-col gap-3.5"
+          onSubmit={(e) => {
+            void handleSubmit(e);
+          }}
+          aria-busy={pending}
+        >
+          {showErrorSummary && summaryMessages.length > 0 && (
+            <div
+              ref={errorSummaryRef}
+              tabIndex={-1}
+              role="alert"
+              className="rounded-lg border border-[var(--color-danger)]/35 bg-red-500/10 p-3 text-xs text-[var(--color-danger)]"
+            >
+              <p className="flex items-center gap-1.5 font-semibold">
+                <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+                {t('registerForm.errorSummaryTitle')}
+              </p>
+              <ul className="mt-1.5 list-disc space-y-0.5 pl-5">
+                {summaryMessages.map((msg) => (
+                  <li key={msg}>{msg}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <FormField
+            label={t('registerForm.fullNameLabel')}
             htmlFor="register-name"
+            required
+            error={fieldErrors.fullName?.join(' ')}
           >
-            {t('registerForm.fullNameLabel')} <span className="text-red-500">*</span>
-          </label>
-          <div className="flex min-h-9 items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
-            <UserRound size={14} className="shrink-0 text-slate-400" aria-hidden="true" />
-            <input
+            <Input
               id="register-name"
               name="name"
               value={fullName}
@@ -278,92 +338,84 @@ export default function RegisterForm() {
                 clearFieldError('fullName');
               }}
               onBlur={() => validateDetailsField('fullName')}
-              aria-invalid={Boolean(fieldErrors.fullName?.length)}
-              aria-describedby={
-                fieldErrors.fullName?.length ? 'register-fullName-error' : undefined
-              }
               autoComplete="name"
+              leftIcon={<UserRound size={15} />}
               placeholder={t('registerForm.fullNamePlaceholder')}
-              required
               maxLength={100}
-              pattern=".*\S.*"
-              className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-900 outline-none placeholder:text-slate-500"
             />
-          </div>
-          <FieldError field="fullName" errors={fieldErrors} />
-        </div>
+          </FormField>
 
-        <div>
-          <label
-            className="mb-1 block text-xs leading-5 font-medium text-slate-700"
+          <FormField
+            label={t('registerForm.emailLabel')}
             htmlFor="register-contact"
+            required
+            error={fieldErrors.email?.join(' ')}
           >
-            {t('registerForm.emailLabel')} <span className="text-red-500">*</span>
-          </label>
-          <div className="flex min-h-9 items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
-            <Mail size={14} className="shrink-0 text-slate-400" aria-hidden="true" />
-            <input
-              id="register-contact"
-              name="contact"
-              type="email"
-              disabled={pending || Boolean(sentEmail)}
-              autoComplete="username"
-              placeholder={t('registerForm.emailPlaceholder')}
-              required
-              value={contact}
-              onChange={(event) => {
-                setContact(event.target.value);
-                clearFieldError('email');
-                setFeedback('');
-              }}
-              onBlur={() => validateDetailsField('email')}
-              aria-invalid={Boolean(fieldErrors.email?.length)}
-              aria-describedby={fieldErrors.email?.length ? 'register-email-error' : undefined}
-              className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-900 outline-none placeholder:text-slate-500"
-            />
-            <button
-              className="shrink-0 cursor-pointer rounded-md bg-blue-50 px-2 py-1.5 text-[11px] font-medium text-blue-600 transition-colors hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
-              type="button"
-              onClick={handleSendOtp}
-              disabled={pending || verified || resendSeconds > 0}
-            >
-              {pending
-                ? t('registerForm.processing')
-                : resendSeconds > 0
-                  ? t('registerForm.resendIn', { seconds: resendSeconds })
-                  : sentEmail
-                    ? t('registerForm.resendOtp')
-                    : t('registerForm.sendOtp')}
-            </button>
-          </div>
-          <FieldError field="email" errors={fieldErrors} />
-        </div>
+            {(controlProps) => (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                <Input
+                  {...controlProps}
+                  name="contact"
+                  type="email"
+                  disabled={pending || Boolean(sentEmail)}
+                  autoComplete="username"
+                  leftIcon={<Mail size={15} />}
+                  placeholder={t('registerForm.emailPlaceholder')}
+                  value={contact}
+                  containerClassName="flex-1"
+                  onChange={(event) => {
+                    setContact(event.target.value);
+                    clearFieldError('email');
+                    setFeedback('');
+                  }}
+                  onBlur={() => validateDetailsField('email')}
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  loading={pending && !sentEmail}
+                  onClick={() => {
+                    void handleSendOtp();
+                  }}
+                  disabled={pending || verified || resendSeconds > 0}
+                  className="shrink-0 tabular-nums"
+                >
+                  {pending && !sentEmail
+                    ? t('registerForm.processing')
+                    : resendSeconds > 0
+                      ? t('registerForm.resendIn', { seconds: resendSeconds })
+                      : sentEmail
+                        ? t('registerForm.resendOtp')
+                        : t('registerForm.sendOtp')}
+                </Button>
+              </div>
+            )}
+          </FormField>
 
-        {sentEmail && !verified && (
-          <div className="rounded-lg bg-blue-50 px-3 py-2 text-xs leading-5 text-blue-700">
-            <p className="mb-2">{t('registerForm.otpSentBanner', { email: sentEmail })}</p>
-            <button
-              type="button"
-              className="shrink-0 cursor-pointer rounded-md bg-blue-50 px-2 py-1.5 text-[11px] font-medium text-blue-600 transition-colors hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={pending}
-              onClick={editDetails}
-            >
-              {t('registerForm.editDetails')}
-            </button>
-          </div>
-        )}
+          {sentEmail && !verified && (
+            <div className="rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/10 px-3 py-2 text-xs leading-5 text-[var(--color-primary)]">
+              <p className="mb-2">{t('registerForm.otpSentBanner', { email: sentEmail })}</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={pending}
+                onClick={editDetails}
+              >
+                {t('registerForm.editDetails')}
+              </Button>
+            </div>
+          )}
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          <div>
-            <label
-              className="mb-1 block text-xs leading-5 font-medium text-slate-700"
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <FormField
+              label={t('registerForm.passwordLabel')}
               htmlFor="register-password"
+              required
+              helperText={t('registerForm.passwordHint')}
+              error={fieldErrors.password?.join(' ')}
             >
-              {t('registerForm.passwordLabel')} <span className="text-red-500">*</span>
-            </label>
-            <div className="flex min-h-9 items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
-              <LockKeyhole size={14} className="shrink-0 text-slate-400" aria-hidden="true" />
-              <input
+              <Input
                 id="register-password"
                 name="password"
                 value={password}
@@ -380,48 +432,40 @@ export default function RegisterForm() {
                   }));
                 }}
                 onBlur={() => validateDetailsField('password')}
-                aria-invalid={Boolean(fieldErrors.password?.length)}
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                aria-describedby={`register-password-hint${fieldErrors.password?.length ? ' register-password-error' : ''}`}
+                leftIcon={<LockKeyhole size={15} />}
                 placeholder={t('registerForm.passwordPlaceholder')}
                 minLength={8}
-                required
-                className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-900 outline-none placeholder:text-slate-500"
-              />
-              <button
-                type="button"
-                aria-label={
-                  showPassword ? t('registerForm.hidePassword') : t('registerForm.showPassword')
+                rightAddon={
+                  <button
+                    type="button"
+                    aria-label={
+                      showPassword ? t('registerForm.hidePassword') : t('registerForm.showPassword')
+                    }
+                    aria-pressed={showPassword}
+                    aria-controls="register-password"
+                    disabled={pending || verified}
+                    onClick={() => setShowPassword((previous) => !previous)}
+                    className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:text-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:opacity-50 sm:min-h-8 sm:min-w-8"
+                  >
+                    {showPassword ? (
+                      <EyeOff size={16} aria-hidden="true" />
+                    ) : (
+                      <Eye size={16} aria-hidden="true" />
+                    )}
+                  </button>
                 }
-                aria-pressed={showPassword}
-                aria-controls="register-password"
-                disabled={pending || verified}
-                onClick={() => setShowPassword((previous) => !previous)}
-                className="shrink-0 rounded p-1 text-slate-500 hover:text-blue-600 disabled:opacity-50"
-              >
-                {showPassword ? (
-                  <EyeOff size={16} aria-hidden="true" />
-                ) : (
-                  <Eye size={16} aria-hidden="true" />
-                )}
-              </button>
-            </div>
-            <FieldError field="password" errors={fieldErrors} />
-            <p id="register-password-hint" className="mt-1 text-[10px] leading-4 text-slate-500">
-              {t('registerForm.passwordHint')}
-            </p>
-          </div>
-          <div>
-            <label
-              className="mb-1 block text-xs leading-5 font-medium text-slate-700"
+              />
+            </FormField>
+
+            <FormField
+              label={t('registerForm.confirmPasswordLabel')}
               htmlFor="register-confirm-password"
+              required
+              error={fieldErrors.confirmPassword?.join(' ')}
             >
-              {t('registerForm.confirmPasswordLabel')} <span className="text-red-500">*</span>
-            </label>
-            <div className="flex min-h-9 items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
-              <LockKeyhole size={14} className="shrink-0 text-slate-400" aria-hidden="true" />
-              <input
+              <Input
                 id="register-confirm-password"
                 name="confirmPassword"
                 type={showConfirmPassword ? 'text' : 'password'}
@@ -432,154 +476,168 @@ export default function RegisterForm() {
                   clearFieldError('confirmPassword');
                 }}
                 onBlur={() => validateDetailsField('confirmPassword')}
-                aria-invalid={Boolean(fieldErrors.confirmPassword?.length)}
-                aria-describedby={
-                  fieldErrors.confirmPassword?.length ? 'register-confirmPassword-error' : undefined
-                }
                 autoComplete="new-password"
+                leftIcon={<LockKeyhole size={15} />}
                 placeholder={t('registerForm.confirmPasswordPlaceholder')}
-                required
-                className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-900 outline-none placeholder:text-slate-500"
+                rightAddon={
+                  <button
+                    type="button"
+                    aria-label={
+                      showConfirmPassword
+                        ? t('registerForm.hideConfirmPassword')
+                        : t('registerForm.showConfirmPassword')
+                    }
+                    aria-pressed={showConfirmPassword}
+                    aria-controls="register-confirm-password"
+                    disabled={pending || verified}
+                    onClick={() => setShowConfirmPassword((previous) => !previous)}
+                    className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:text-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:opacity-50 sm:min-h-8 sm:min-w-8"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff size={16} aria-hidden="true" />
+                    ) : (
+                      <Eye size={16} aria-hidden="true" />
+                    )}
+                  </button>
+                }
               />
+            </FormField>
+
+            <div className="sm:col-span-2">
+              <FormField
+                label={t('registerForm.otpLabel')}
+                htmlFor="register-otp"
+                required
+                error={fieldErrors.code?.join(' ')}
+              >
+                <Input
+                  id="register-otp"
+                  name="otp"
+                  value={code}
+                  disabled={pending || !sentEmail || verified}
+                  onChange={(event) => {
+                    setCode(event.target.value.replace(/\D/g, '').slice(0, 6));
+                    clearFieldError('code');
+                    setFeedback('');
+                    setFailed(false);
+                  }}
+                  autoComplete="one-time-code"
+                  inputMode="numeric"
+                  leftIcon={<RectangleEllipsis size={15} />}
+                  placeholder={t('registerForm.otpPlaceholder')}
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  title={t('registerForm.otpTitle')}
+                  className="font-mono tracking-wider tabular-nums"
+                />
+              </FormField>
+            </div>
+          </div>
+
+          <div className="mt-1 flex items-start gap-2.5 text-xs leading-6 text-[var(--text-secondary)]">
+            <Checkbox
+              id="register-agreement"
+              name="agreement"
+              checked={agreement}
+              disabled={pending || verified}
+              onChange={(event) => {
+                setAgreement(event.target.checked);
+                clearFieldError('agreement');
+              }}
+              error={Boolean(fieldErrors.agreement?.length)}
+              aria-labelledby="register-agreement-text"
+              aria-describedby={
+                fieldErrors.agreement?.length ? 'register-agreement-error' : undefined
+              }
+            />
+            <span id="register-agreement-text" className="pt-1.5 sm:pt-1">
+              <label htmlFor="register-agreement" className="cursor-pointer">
+                {t('registerForm.agreementPrefix')}{' '}
+              </label>
               <button
                 type="button"
-                aria-label={
-                  showConfirmPassword
-                    ? t('registerForm.hideConfirmPassword')
-                    : t('registerForm.showConfirmPassword')
-                }
-                aria-pressed={showConfirmPassword}
-                aria-controls="register-confirm-password"
-                disabled={pending || verified}
-                onClick={() => setShowConfirmPassword((previous) => !previous)}
-                className="shrink-0 rounded p-1 text-slate-500 hover:text-blue-600 disabled:opacity-50"
+                onClick={() => setLegalModalTab('terms')}
+                className="inline-flex min-h-11 cursor-pointer items-center font-medium text-[var(--color-primary)] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-0"
               >
-                {showConfirmPassword ? (
-                  <EyeOff size={16} aria-hidden="true" />
-                ) : (
-                  <Eye size={16} aria-hidden="true" />
-                )}
-              </button>
-            </div>
-            <FieldError field="confirmPassword" errors={fieldErrors} />
+                {t('registerForm.termsLink')}
+              </button>{' '}
+              <label htmlFor="register-agreement" className="cursor-pointer">
+                {t('registerForm.agreementAnd')}{' '}
+              </label>
+              <button
+                type="button"
+                onClick={() => setLegalModalTab('privacy')}
+                className="inline-flex min-h-11 cursor-pointer items-center font-medium text-[var(--color-primary)] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-0"
+              >
+                {t('registerForm.privacyLink')}
+              </button>{' '}
+              <label htmlFor="register-agreement" className="cursor-pointer">
+                {t('registerForm.agreementSuffix')}
+              </label>
+            </span>
           </div>
-          <div className="sm:col-span-2">
-            <label
-              className="mb-1 block text-xs leading-5 font-medium text-slate-700"
-              htmlFor="register-otp"
+          {fieldErrors.agreement?.length ? (
+            <div
+              id="register-agreement-error"
+              className="space-y-1 text-xs font-medium text-[var(--color-danger)]"
+              role="alert"
             >
-              {t('registerForm.otpLabel')} <span className="text-red-500">*</span>
-            </label>
-            <div className="flex min-h-9 items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
-              <RectangleEllipsis size={14} className="shrink-0 text-slate-400" aria-hidden="true" />
-              <input
-                id="register-otp"
-                name="otp"
-                value={code}
-                disabled={pending || !sentEmail || verified}
-                onChange={(event) => {
-                  setCode(event.target.value.replace(/\D/g, '').slice(0, 6));
-                  clearFieldError('code');
-                  setFeedback('');
-                  setFailed(false);
-                }}
-                aria-invalid={Boolean(fieldErrors.code?.length)}
-                aria-describedby={fieldErrors.code?.length ? 'register-code-error' : undefined}
-                autoComplete="one-time-code"
-                inputMode="numeric"
-                placeholder={t('registerForm.otpPlaceholder')}
-                pattern="[0-9]{6}"
-                maxLength={6}
-                title={t('registerForm.otpTitle')}
-                required
-                className="min-w-0 flex-1 bg-transparent py-2 font-mono text-xs tracking-wider text-slate-900 outline-none placeholder:text-slate-500"
-              />
+              {fieldErrors.agreement.map((message) => (
+                <p key={message}>{message}</p>
+              ))}
             </div>
-            <FieldError field="code" errors={fieldErrors} />
-          </div>
-        </div>
+          ) : null}
 
-        <div className="mt-1 flex items-start gap-2 text-[11px] leading-[1.7] text-slate-500">
-          <input
-            id="register-agreement"
-            name="agreement"
-            checked={agreement}
-            disabled={pending || verified}
-            onChange={(event) => {
-              setAgreement(event.target.checked);
+          <RegisterLegalModal
+            activeTab={legalModalTab}
+            onTabChange={setLegalModalTab}
+            onClose={() => setLegalModalTab(null)}
+            onAgree={() => {
+              setAgreement(true);
               clearFieldError('agreement');
+              setLegalModalTab(null);
             }}
-            aria-invalid={Boolean(fieldErrors.agreement?.length)}
-            aria-describedby={
-              fieldErrors.agreement?.length ? 'register-agreement-error' : undefined
-            }
-            type="checkbox"
-            required
-            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-blue-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
           />
-          <label className="text-slate-600" htmlFor="register-agreement">
-            {t('registerForm.agreementPrefix')}{' '}
-            <button
-              type="button"
-              onClick={() => setLegalModalTab('terms')}
-              className="cursor-pointer font-medium text-blue-600 hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-            >
-              {t('registerForm.termsLink')}
-            </button>{' '}
-            {t('registerForm.agreementAnd')}{' '}
-            <button
-              type="button"
-              onClick={() => setLegalModalTab('privacy')}
-              className="cursor-pointer font-medium text-blue-600 hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-            >
-              {t('registerForm.privacyLink')}
-            </button>{' '}
-            {t('registerForm.agreementSuffix')}
-          </label>
-        </div>
-        <FieldError field="agreement" errors={fieldErrors} />
 
-        <RegisterLegalModal
-          activeTab={legalModalTab}
-          onTabChange={setLegalModalTab}
-          onClose={() => setLegalModalTab(null)}
-          onAgree={() => {
-            setAgreement(true);
-            clearFieldError('agreement');
-            setLegalModalTab(null);
-          }}
-        />
+          {feedback && (
+            <p
+              className={`rounded-lg px-3 py-2 text-xs leading-5 ${
+                failed
+                  ? 'border border-[var(--color-danger)]/30 bg-red-500/10 text-[var(--color-danger)]'
+                  : 'border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
+              }`}
+              role={failed ? 'alert' : 'status'}
+              aria-live="polite"
+            >
+              {feedback}
+            </p>
+          )}
 
-        {feedback && (
-          <p
-            className={`rounded-lg px-3 py-2 text-xs leading-5 ${failed ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}`}
-            role={failed ? 'alert' : 'status'}
-            aria-live="polite"
+          <Button
+            className="mt-2 h-11 w-full rounded-lg text-[13px] font-semibold"
+            type="submit"
+            loading={pending && Boolean(sentEmail)}
+            disabled={pending || !sentEmail || verified}
           >
-            {feedback}
-          </p>
-        )}
+            {pending && sentEmail
+              ? t('registerForm.processing')
+              : verified
+                ? t('registerForm.verified')
+                : t('registerForm.submitVerify')}
+            {!(pending && sentEmail) && <ArrowRight size={16} aria-hidden="true" />}
+          </Button>
+        </form>
 
-        <button
-          className="mt-2 flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
-          type="submit"
-          disabled={pending || !sentEmail || verified}
-        >
-          {pending
-            ? t('registerForm.processing')
-            : verified
-              ? t('registerForm.verified')
-              : t('registerForm.submitVerify')}{' '}
-          <ArrowRight size={16} aria-hidden="true" />
-        </button>
-      </form>
-
-      <p className="mt-[18px] border-t border-slate-100 pt-4 text-center text-xs leading-5 text-slate-500">
-        {t('registerForm.alreadyHaveAccount')}{' '}
-        <a className="ml-1 font-medium text-blue-600 hover:underline" href="/login">
-          {t('registerForm.loginNow')}
-        </a>
-      </p>
-    </section>
+        <p className="mt-[18px] border-t border-[var(--border-default)] pt-4 text-center text-xs leading-5 text-[var(--text-muted)]">
+          {t('registerForm.alreadyHaveAccount')}{' '}
+          <Link
+            className="ml-1 inline-flex min-h-11 items-center font-medium text-[var(--color-primary)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-0"
+            to={ROUTES.LOGIN}
+          >
+            {t('registerForm.loginNow')}
+          </Link>
+        </p>
+      </section>
+    </Card>
   );
 }

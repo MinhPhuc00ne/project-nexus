@@ -35,6 +35,7 @@ function HomePage() {
   const [isLoadingRecs, setIsLoadingRecs] = useState(true);
 
   const [liveAuctions, setLiveAuctions] = useState<AuctionEntity[]>([]);
+  const [isLoadingAuctions, setIsLoadingAuctions] = useState(true);
   const [flashProducts, setFlashProducts] = useState<HomeProduct[]>([]);
   const [flashSaleEndsAt, setFlashSaleEndsAt] = useState<string | null>(null);
   const [trendingProducts, setTrendingProducts] = useState<TrendingProductItem[]>([]);
@@ -86,6 +87,7 @@ function HomePage() {
 
     // Prioritize loading currently ACTIVE auction sessions.
     // If no ACTIVE sessions exist, load SCHEDULED sessions so buyers can track upcoming auctions.
+    setIsLoadingAuctions(true);
     void (async () => {
       try {
         const res = await getAuctionsApi({ limit: 4, status: AuctionStatus.ACTIVE });
@@ -99,6 +101,8 @@ function HomePage() {
         }
       } catch (err: unknown) {
         console.warn('Unable to load auction list from API:', err);
+      } finally {
+        if (isMounted) setIsLoadingAuctions(false);
       }
     })();
 
@@ -168,67 +172,85 @@ function HomePage() {
       <HomeHeroBanner slides={banners} loading={isLoadingBanners} />
 
       <section className="mt-4 grid gap-4 md:grid-cols-2">
-        <div className="rounded-[20px] border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-[20px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {t('home.freeShippingTag')}
               </p>
-              <h3 className="mt-2 text-[18px] font-bold text-slate-800">
+              <h2 className="mt-2 text-[18px] font-bold text-[var(--text-primary)]">
                 {t('home.freeShippingTitle')}
-              </h3>
+              </h2>
             </div>
 
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-500">
-              <Truck size={22} />
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/12 text-[var(--color-success)]">
+              <Truck size={22} strokeWidth={1.75} aria-hidden="true" />
             </div>
           </div>
 
-          <p className="mt-3 text-sm text-slate-500">{t('home.freeShippingDesc')}</p>
+          <p className="mt-3 text-sm text-[var(--text-secondary)]">{t('home.freeShippingDesc')}</p>
 
           <Link
             to="/search"
-            className="mt-4 inline-block text-sm font-semibold text-sky-500 hover:underline"
+            className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-primary)] hover:underline sm:min-h-0"
           >
             {t('home.claimCode')}
           </Link>
         </div>
 
-        <div className="rounded-[20px] border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-[20px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {t('home.escrowTag')}
               </p>
-              <h3 className="mt-2 text-[18px] font-bold text-slate-800">
+              <h2 className="mt-2 text-[18px] font-bold text-[var(--text-primary)]">
                 {t('home.payosGiftTitle')}
-              </h3>
+              </h2>
             </div>
 
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
-              <WalletCards size={22} />
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/12 text-[var(--color-warning)]">
+              <WalletCards size={22} strokeWidth={1.75} aria-hidden="true" />
             </div>
           </div>
 
-          <p className="mt-3 text-sm text-slate-500">{t('home.payosGiftDesc')}</p>
+          <p className="mt-3 text-sm text-[var(--text-secondary)]">{t('home.payosGiftDesc')}</p>
 
           <Link
             to="/buyer/wallet"
-            className="mt-4 inline-block text-sm font-semibold text-sky-500 hover:underline"
+            className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-primary)] hover:underline sm:min-h-0"
           >
             {t('home.explore')}
           </Link>
         </div>
       </section>
 
-      <section className="mt-4 rounded-[18px] border border-slate-200 bg-white px-3 py-3">
+      <section className="mt-4 rounded-[18px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-3">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-          <HomeBenefit icon={<Truck />} title={t('home.benefits.freeship')} />
-          <HomeBenefit icon={<Zap />} title={t('home.benefits.flashSale')} />
-          <HomeBenefit icon={<Gavel />} title={t('home.benefits.liveAuction')} />
-          <HomeBenefit icon={<ShieldCheck />} title={t('home.benefits.mall')} />
-          <HomeBenefit icon={<Tag />} title={t('home.benefits.loyalty')} />
-          <HomeBenefit icon={<WalletCards />} title={t('home.benefits.payosRefund')} />
+          <HomeBenefit
+            icon={<Truck size={20} strokeWidth={1.75} aria-hidden="true" />}
+            title={t('home.benefits.freeship')}
+          />
+          <HomeBenefit
+            icon={<Zap size={20} strokeWidth={1.75} aria-hidden="true" />}
+            title={t('home.benefits.flashSale')}
+          />
+          <HomeBenefit
+            icon={<Gavel size={20} strokeWidth={1.75} aria-hidden="true" />}
+            title={t('home.benefits.liveAuction')}
+          />
+          <HomeBenefit
+            icon={<ShieldCheck size={20} strokeWidth={1.75} aria-hidden="true" />}
+            title={t('home.benefits.mall')}
+          />
+          <HomeBenefit
+            icon={<Tag size={20} strokeWidth={1.75} aria-hidden="true" />}
+            title={t('home.benefits.loyalty')}
+          />
+          <HomeBenefit
+            icon={<WalletCards size={20} strokeWidth={1.75} aria-hidden="true" />}
+            title={t('home.benefits.payosRefund')}
+          />
         </div>
       </section>
 
@@ -236,17 +258,20 @@ function HomePage() {
 
       {/* No discounts, no section: an empty Flash Sale is better than a made-up one. */}
       {flashProducts.length > 0 && (
-        <section className="mt-5 rounded-[18px] border border-slate-200 bg-white p-4 sm:p-5">
+        <section className="mt-5 rounded-[18px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <h2 className="flex items-center gap-1.5 text-[16px] font-extrabold uppercase tracking-[0.08em] text-[#f24e1e]">
-                <Zap size={18} /> Flash Sale
+              <h2 className="flex items-center gap-1.5 text-[16px] font-extrabold uppercase tracking-[0.08em] text-orange-600 dark:text-orange-400">
+                <Zap size={18} strokeWidth={1.75} aria-hidden="true" /> {t('home.flashSale.title')}
               </h2>
 
               <HomeCountdown endsAt={flashSaleEndsAt} />
             </div>
 
-            <Link to="/search?onSale=true" className="text-xs font-semibold text-[#f36a22]">
+            <Link
+              to="/search?sortBy=newest"
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-orange-600 hover:underline dark:text-orange-400 sm:min-h-0"
+            >
               {t('home.viewAllPromos')}
             </Link>
           </div>
@@ -259,12 +284,12 @@ function HomePage() {
         </section>
       )}
 
-      <HomeLiveAuction auctions={liveAuctions} />
+      <HomeLiveAuction auctions={liveAuctions} isLoading={isLoadingAuctions} />
 
       {/* BEST-SELLING TRENDING PRODUCTS */}
       <HomeTrendingSection products={trendingProducts} isLoading={isLoadingTrending} />
 
-      {/* PERSONALIZED AI PRODUCT RECOMMENDATIONS */}
+      {/* PERSONALIZED PRODUCT RECOMMENDATIONS */}
       <HomeRecommendationsSection
         products={recommendations}
         isPersonalized={isPersonalized}

@@ -2,9 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { Role } from '@nexus/contracts';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft as ArrowLeftOutlined } from 'lucide-react';
-import { ShoppingCart as ShoppingCartOutlined } from 'lucide-react';
+import { ArrowLeft as ArrowLeftOutlined, ShoppingCart as ShoppingCartOutlined } from 'lucide-react';
 import { Star, Tag, Heart, Flag, Zap, Check, Flame } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { FormField } from '@/components/ui/form-field';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { getProductByIdAsync } from '@/features/catalog/services/products.service';
 import type { ProductDetail } from '@/features/catalog/types/product.types';
 import { addToCart, fetchCart, type CartItem } from '@/features/cart/services/cart';
@@ -58,32 +63,62 @@ export default function ProductDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
   const load = useCallback(() => getProductByIdAsync(id), [id]);
   const { data: product, loading, error, retry } = useProductResource(load);
-  if (loading)
+  if (loading) {
     return (
-      <div role="status" className="p-12 text-center text-slate-600">
-        {t('product.loadingProduct')}
-      </div>
+      <main className="min-h-screen bg-[var(--bg-canvas)] py-6" aria-busy="true">
+        <div className="mx-auto max-w-[1280px] space-y-6 px-4">
+          <Skeleton variant="text" className="h-4 w-64" />
+          <div className="grid gap-8 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 lg:grid-cols-12">
+            <div className="space-y-4 lg:col-span-5">
+              <Skeleton className="aspect-square w-full rounded-2xl" />
+              <div className="flex gap-3">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="size-20 shrink-0 rounded-xl" />
+                ))}
+              </div>
+            </div>
+            <div className="space-y-5 lg:col-span-7">
+              <Skeleton variant="text" className="h-8 w-3/4" />
+              <Skeleton variant="text" className="h-4 w-1/2" />
+              <Skeleton className="h-24 w-full rounded-lg" />
+              <Skeleton variant="text" lines={3} />
+              <div className="flex gap-3 pt-2">
+                <Skeleton className="h-11 w-40 rounded-lg" />
+                <Skeleton className="h-11 w-36 rounded-lg" />
+                <Skeleton className="size-11 rounded-lg" />
+              </div>
+            </div>
+          </div>
+          <Skeleton className="h-28 w-full rounded-lg" />
+        </div>
+      </main>
     );
-  if (error || !product)
+  }
+  if (error || !product) {
     return (
-      <div
-        role="alert"
-        className="mx-auto my-12 max-w-xl space-y-4 rounded-xl border border-red-100 bg-white p-8 text-center"
-      >
-        <h1 className="text-xl font-bold">{t('product.loadErrorTitle')}</h1>
-        <p>{error || t('product.notFound')}</p>
-        <button
-          type="button"
-          onClick={retry}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-white"
-        >
-          {t('product.retry')}
-        </button>
-        <Link to="/" className="ml-4 text-blue-600">
-          {t('product.backHome')}
-        </Link>
-      </div>
+      <main className="min-h-[70vh] bg-[var(--bg-canvas)] px-4 py-12">
+        <div className="mx-auto max-w-xl" role="alert">
+          <EmptyState
+            title={t('product.loadErrorTitle')}
+            description={error || t('product.notFound')}
+            action={
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button type="button" onClick={retry}>
+                  {t('product.retry')}
+                </Button>
+                <Link
+                  to="/"
+                  className="inline-flex h-10 min-h-11 items-center justify-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-10"
+                >
+                  {t('product.backHome')}
+                </Link>
+              </div>
+            }
+          />
+        </div>
+      </main>
     );
+  }
   return <ProductContent key={product.id} product={product} />;
 }
 
@@ -98,7 +133,6 @@ function ProductContent({ product }: { product: ProductDetail }) {
   const [showReportProductModal, setShowReportProductModal] = useState(false);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [checkoutItems, setCheckoutItems] = useState<CartItem[]>([]);
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [isInWishlist, setIsInWishlist] = useState(false);
 
   const optionGroups = Array.isArray(product.options)
@@ -148,7 +182,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
       if (isInWishlist) {
         await removeBuyerWishlistItem(product.id);
         setIsInWishlist(false);
-        setToast({ type: 'success', message: t('product.wishlistRemoved') });
+        globalToast.success(t('product.wishlistRemoved'));
       } else {
         await addBuyerWishlistItem({
           id: product.id,
@@ -160,14 +194,11 @@ function ProductContent({ product }: { product: ProductDetail }) {
           inStock: product.stock > 0,
         });
         setIsInWishlist(true);
-        setToast({ type: 'success', message: t('product.wishlistAdded') });
+        globalToast.success(t('product.wishlistAdded'));
       }
     } catch (error) {
       console.error('Unable to update the wishlist:', error);
-      setToast({
-        type: 'error',
-        message: toUserErrorMessage(error, t('product.wishlistFailed')),
-      });
+      globalToast.error(toUserErrorMessage(error, t('product.wishlistFailed')));
     }
   };
 
@@ -181,10 +212,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
 
     for (const grp of optionGroups) {
       if (!selectedOptions[grp.name]) {
-        setToast({
-          type: 'error',
-          message: t('product.selectOptionError', { name: grp.name }),
-        });
+        globalToast.error(t('product.selectOptionError', { name: grp.name }));
         return;
       }
     }
@@ -217,58 +245,41 @@ function ProductContent({ product }: { product: ProductDetail }) {
         setCheckoutItems([directItem]);
         setShowCheckoutModal(true);
       } else {
-        setToast({
-          type: 'success',
-          message: t('product.addedToCartToast', {
+        globalToast.success(
+          t('product.addedToCartToast', {
             count: quantity,
             options: optionSummary ? ` [${optionSummary}]` : '',
           }),
-        });
+        );
       }
     } catch (err: unknown) {
-      setToast({
-        type: 'error',
-        message: toUserErrorMessage(err, t('product.addToCartFailed')),
-      });
+      globalToast.error(toUserErrorMessage(err, t('product.addToCartFailed')));
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <main className="min-h-screen bg-[#f6f8fc] py-6">
+    <main className="min-h-screen bg-[var(--bg-canvas)] py-6 text-[var(--text-primary)]">
       <div className="mx-auto max-w-[1280px] space-y-6 px-4">
-        <nav className="flex flex-wrap items-center gap-3 text-sm text-slate-500">
-          <Link to="/" className="text-blue-600 font-medium">
-            <ArrowLeftOutlined /> {t('product.breadcrumbHome')}
+        <nav
+          aria-label={t('product.breadcrumbAria')}
+          className="flex flex-wrap items-center gap-2 text-sm text-[var(--text-secondary)]"
+        >
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center gap-1.5 font-medium text-[var(--color-primary)] hover:underline sm:min-h-0"
+          >
+            <ArrowLeftOutlined size={16} strokeWidth={1.75} aria-hidden="true" />{' '}
+            {t('product.breadcrumbHome')}
           </Link>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <span>{product.categoryName || t('product.breadcrumbProductFallback')}</span>
-          <span>/</span>
-          <span className="text-slate-800 font-medium">{product.name}</span>
+          <span aria-hidden="true">/</span>
+          <span className="font-medium text-[var(--text-primary)]">{product.name}</span>
         </nav>
 
-        {toast && (
-          <div
-            role="alert"
-            className={`flex items-center justify-between rounded-lg p-4 text-sm font-medium ${
-              toast.type === 'error'
-                ? 'border border-red-200 bg-red-50 text-red-700'
-                : 'border border-blue-200 bg-blue-50 text-blue-800'
-            }`}
-          >
-            <span>{toast.message}</span>
-            <button
-              type="button"
-              onClick={() => setToast(null)}
-              className="ml-4 font-bold opacity-60 hover:opacity-100"
-            >
-              ✕
-            </button>
-          </div>
-        )}
-
-        <section className="grid gap-8 rounded-lg border border-slate-200 bg-white p-6 lg:grid-cols-12 shadow-xs">
+        <section className="grid gap-8 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-xs sm:p-6 lg:grid-cols-12">
           <ProductImageGallery
             product={product}
             selectedImgIdx={selectedImgIdx}
@@ -277,22 +288,26 @@ function ProductContent({ product }: { product: ProductDetail }) {
           <div className="space-y-5 lg:col-span-7">
             <div>
               <div className="flex items-start justify-between gap-3">
-                <h1 className="text-2xl font-bold text-slate-900">{product.name}</h1>
-                <button
+                <h1 className="text-xl font-bold text-[var(--text-primary)] sm:text-2xl">
+                  {product.name}
+                </h1>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setShowReportProductModal(true)}
-                  className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:border-red-200 hover:bg-red-50/50 hover:text-red-600 transition cursor-pointer"
+                  className="shrink-0 text-[var(--text-secondary)] hover:border-[var(--color-danger)]/40 hover:text-[var(--color-danger)]"
                   title={t('product.reportProductTitle')}
                 >
-                  <Flag size={13} />
+                  <Flag size={14} strokeWidth={1.75} aria-hidden="true" />
                   <span>{t('product.reportProduct')}</span>
-                </button>
+                </Button>
               </div>
 
               {/* Rating summary under title */}
-              <div className="flex items-center gap-3 text-xs mt-2.5 flex-wrap">
+              <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs tabular-nums">
                 {(product.reviewsCount ?? 0) > 0 ? (
-                  <div className="flex items-center gap-1 text-blue-600 font-bold">
+                  <div className="flex items-center gap-1 font-bold text-[var(--color-primary)]">
                     <span className="underline">
                       {product.rating ? product.rating.toFixed(1) : '0.0'}
                     </span>
@@ -301,98 +316,117 @@ function ProductContent({ product }: { product: ProductDetail }) {
                         <Star
                           key={s}
                           size={12}
+                          aria-hidden="true"
                           className={
                             s <= Math.round(product.rating ?? 0)
-                              ? 'fill-blue-600 text-blue-600'
-                              : 'text-slate-200 fill-slate-200'
+                              ? 'fill-[var(--color-primary)] text-[var(--color-primary)]'
+                              : 'fill-[var(--border-default)] text-[var(--border-default)]'
                           }
                         />
                       ))}
                     </div>
                   </div>
                 ) : (
-                  <span className="font-medium text-slate-400">{t('product.noReviewsYet')}</span>
+                  <span className="font-medium text-[var(--text-muted)]">
+                    {t('product.noReviewsYet')}
+                  </span>
                 )}
-                <span className="text-slate-300">|</span>
-                <span className="text-slate-600">
-                  <strong className="text-slate-900">{product.reviewsCount ?? 0}</strong>{' '}
+                <span className="text-[var(--border-strong)]" aria-hidden="true">
+                  |
+                </span>
+                <span className="text-[var(--text-secondary)]">
+                  <strong className="tabular-nums text-[var(--text-primary)]">
+                    {product.reviewsCount ?? 0}
+                  </strong>{' '}
                   {t('product.reviewsCountLabel')}
                 </span>
-                <span className="text-slate-300">|</span>
-                <span className="text-slate-600">
+                <span className="text-[var(--border-strong)]" aria-hidden="true">
+                  |
+                </span>
+                <span className="text-[var(--text-secondary)]">
                   {t('product.soldLabel')}{' '}
-                  <strong className="text-slate-900">{product.soldCount ?? 0}</strong>
+                  <strong className="tabular-nums text-[var(--text-primary)]">
+                    {product.soldCount ?? 0}
+                  </strong>
                 </span>
                 {product.isTrending && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-2xs">
-                    <Flame size={12} />
+                  <Badge variant="warning" size="md" className="gap-1">
+                    <Flame size={12} aria-hidden="true" />
                     {t('product.trendingBadge')}
-                  </span>
+                  </Badge>
                 )}
               </div>
             </div>
 
             {/* Price & Sale Banner */}
-            <div className="rounded-lg border border-blue-100 bg-blue-50/70 p-4 space-y-1.5">
+            <div className="space-y-1.5 rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/8 p-4">
               {product.discount && product.discount > 0 && (
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded bg-blue-600 px-2 py-0.5 text-[11px] font-bold text-white">
-                    <Zap size={12} />
-                    {product.saleLabel || 'FLASH SALE'} -{product.discount}%
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded bg-[var(--color-primary)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
+                    <Zap size={12} aria-hidden="true" />
+                    {product.saleLabel || t('product.flashSaleFallback')} -{product.discount}%
                   </span>
-                  <span className="text-xs font-medium text-blue-700">
+                  <span className="text-xs font-medium text-[var(--color-primary)]">
                     {t('product.shopPromoApplying')}
                   </span>
                 </div>
               )}
-              <div className="flex items-baseline gap-3 flex-wrap">
-                <span className="text-3xl font-extrabold text-[#1c3973]">
+              <div className="flex flex-wrap items-baseline gap-3">
+                <span className="text-3xl font-extrabold tabular-nums text-[var(--color-primary)]">
                   {product.formattedPrice}
                 </span>
                 {product.formattedOldPrice && (
-                  <span className="text-sm font-medium text-slate-400 line-through">
+                  <span className="text-sm font-medium tabular-nums text-[var(--text-muted)] line-through">
                     {product.formattedOldPrice}
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center justify-between flex-wrap gap-3 text-sm">
-              <div className="flex items-center gap-2.5">
-                <span className="font-medium text-slate-500">{t('product.categoryLabel')}</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="font-medium text-[var(--text-secondary)]">
+                  {t('product.categoryLabel')}
+                </span>
                 {product.category?.id ? (
                   <Link
                     to={`/search?categoryId=${product.category.id}&categoryName=${encodeURIComponent(product.category.name)}`}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)] transition hover:bg-[var(--color-primary)]/15 sm:min-h-0"
                   >
-                    <Tag size={13} />
+                    <Tag size={13} aria-hidden="true" />
                     {product.category?.parent?.name
                       ? `${product.category.parent.name} › ${product.category.name}`
                       : product.categoryName || t('product.uncategorized')}
                   </Link>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                    <Tag size={13} />
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">
+                    <Tag size={13} aria-hidden="true" />
                     {product.categoryName || t('product.uncategorized')}
                   </span>
                 )}
               </div>
-              <p className={`text-xs font-semibold ${canBuy ? 'text-blue-700' : 'text-slate-500'}`}>
+              <p
+                className={`text-xs font-semibold tabular-nums ${
+                  canBuy ? 'text-[var(--color-primary)]' : 'text-[var(--text-muted)]'
+                }`}
+              >
                 {canBuy
                   ? t('product.inStockDetailed', { count: product.stock })
                   : t('product.temporarilyOutOfStock')}
               </p>
             </div>
 
-            {/* FEATURE #5: SELECT PRODUCT VARIANTS / OPTIONS (COLOR, SIZE, EDITION...) */}
+            {/* Product Variants / Options */}
             {optionGroups.length > 0 && (
-              <div className="space-y-3.5 border-y border-slate-100 py-4">
+              <div className="space-y-3.5 border-y border-[var(--border-default)] py-4">
                 {optionGroups.map((group) => (
                   <div key={group.id} className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">{group.name}:</span>
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        {group.name}:
+                      </span>
                       {selectedOptions[group.name] && (
-                        <span className="font-bold text-blue-700">
+                        <span className="font-bold text-[var(--color-primary)]">
                           {t('product.selectedOption', { value: selectedOptions[group.name] })}
                         </span>
                       )}
@@ -407,13 +441,14 @@ function ProductContent({ product }: { product: ProductDetail }) {
                             onClick={() =>
                               setSelectedOptions((prev) => ({ ...prev, [group.name]: val }))
                             }
-                            className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
+                            aria-pressed={isSelected}
+                            className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-9 ${
                               isSelected
-                                ? 'border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600'
-                                : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-slate-50'
+                                ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/12 text-[var(--color-primary)] ring-1 ring-[var(--color-primary)]'
+                                : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--color-primary)] hover:bg-[var(--bg-elevated)]'
                             }`}
                           >
-                            {isSelected && <Check size={12} className="text-blue-600" />}
+                            {isSelected && <Check size={12} aria-hidden="true" />}
                             <span>{val}</span>
                           </button>
                         );
@@ -424,9 +459,9 @@ function ProductContent({ product }: { product: ProductDetail }) {
               </div>
             )}
 
-            <label className="block space-y-2 text-sm font-medium text-slate-700">
-              <span>{t('product.quantityLabel')}</span>
-              <input
+            <FormField label={t('product.quantityLabel')} htmlFor="product-quantity">
+              <Input
+                id="product-quantity"
                 type="number"
                 min={1}
                 max={product.stock}
@@ -435,54 +470,65 @@ function ProductContent({ product }: { product: ProductDetail }) {
                 value={quantity}
                 onChange={(event) => {
                   const next = Number(event.target.value);
-                  if (Number.isInteger(next))
+                  if (Number.isInteger(next)) {
                     setQuantity(Math.max(1, Math.min(product.stock, next)));
+                  }
                 }}
-                className="block w-28 rounded-md border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
+                className="w-28 tabular-nums"
               />
-            </label>
+            </FormField>
 
             <div className="flex flex-wrap gap-3">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="lg"
+                loading={isSubmitting}
                 disabled={!canBuy || isSubmitting}
                 onClick={() => void add(false)}
-                className="rounded-lg border border-blue-600 bg-white px-5 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 disabled:opacity-40 cursor-pointer"
+                className="border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
               >
-                <ShoppingCartOutlined />{' '}
+                <ShoppingCartOutlined size={16} strokeWidth={1.75} aria-hidden="true" />
                 {isSubmitting ? t('product.addingToCart') : t('product.addToCart')}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                size="lg"
+                loading={isSubmitting}
                 disabled={!canBuy || isSubmitting}
                 onClick={() => void add(true)}
-                className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
               >
                 {t('product.buyNow')}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant={isInWishlist ? 'secondary' : 'outline'}
+                size="icon"
                 onClick={toggleWishlist}
+                aria-pressed={isInWishlist}
                 title={isInWishlist ? t('product.removeFromWishlist') : t('product.addToWishlist')}
                 aria-label={
                   isInWishlist ? t('product.removeFromWishlist') : t('product.addToWishlist')
                 }
-                className={`p-3 rounded-lg border transition flex items-center justify-center cursor-pointer ${
+                className={`size-11 ${
                   isInWishlist
-                    ? 'border-blue-600 bg-blue-50 text-blue-600'
-                    : 'border-slate-200 bg-white text-slate-500 hover:text-blue-600 hover:border-blue-200'
+                    ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
+                    : 'text-[var(--text-secondary)]'
                 }`}
               >
-                <Heart size={20} className={isInWishlist ? 'fill-blue-600 text-blue-600' : ''} />
-              </button>
+                <Heart
+                  size={20}
+                  className={
+                    isInWishlist ? 'fill-[var(--color-primary)] text-[var(--color-primary)]' : ''
+                  }
+                  aria-hidden="true"
+                />
+              </Button>
             </div>
           </div>
         </section>
 
-        <ProductShopBanner
-          product={product}
-          onReported={(msg) => setToast({ type: 'success', message: msg })}
-        />
+        <ProductShopBanner product={product} onReported={(msg) => globalToast.success(msg)} />
         <ProductInfoTabs product={product} />
         <RelatedProductsSection currentProductId={product.id} />
       </div>
@@ -493,7 +539,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
         targetType="PRODUCT"
         targetId={product.id}
         targetName={product.name}
-        onReported={(msg) => setToast({ type: 'success', message: msg })}
+        onReported={(msg) => globalToast.success(msg)}
       />
       <CheckoutModal
         isOpen={showCheckoutModal}
@@ -501,7 +547,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
         selectedItems={checkoutItems}
         shippingFee={30000}
         grandTotal={product.price * quantity + 30000}
-        showToast={(msg) => setToast({ type: 'success', message: msg })}
+        showToast={(msg) => globalToast.success(msg)}
       />
     </main>
   );

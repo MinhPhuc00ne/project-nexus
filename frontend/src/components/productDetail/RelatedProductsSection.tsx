@@ -1,8 +1,11 @@
 ﻿import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Image as PictureOutlined } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/ui/skeleton';
 import { getRelatedProducts } from '@/features/catalog/services/products.service';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../common/SafeImage';
 import useProductResource from './useProductResource';
 
 export default function RelatedProductsSection({ currentProductId }: { currentProductId: string }) {
@@ -11,44 +14,58 @@ export default function RelatedProductsSection({ currentProductId }: { currentPr
   const { data: products, loading, error, retry } = useProductResource(load);
   return (
     <section className="pb-12">
-      <h2 className="mb-5 text-lg font-bold text-slate-900">{t('product.relatedTitle')}</h2>
+      <h2 className="mb-5 text-lg font-bold text-[var(--text-primary)]">
+        {t('product.relatedTitle')}
+      </h2>
       {loading ? (
-        <p role="status" className="text-sm text-slate-500">
-          {t('product.loadingProduct')}
-        </p>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4" aria-busy="true">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3"
+            >
+              <Skeleton className="aspect-square w-full rounded-lg" />
+              <Skeleton variant="text" lines={2} className="mt-3" />
+              <Skeleton variant="text" className="mt-2 h-4 w-1/2" />
+            </div>
+          ))}
+        </div>
       ) : error ? (
-        <div role="alert" className="rounded-xl border border-red-100 bg-white p-4 text-sm">
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-[var(--color-danger)]"
+        >
           <p>{error}</p>
-          <button type="button" onClick={retry} className="mt-2 text-blue-600">
+          <Button type="button" variant="destructive" size="sm" onClick={retry}>
             {t('product.retry')}
-          </button>
+          </Button>
         </div>
       ) : !products?.length ? (
-        <p className="text-sm text-slate-500">{t('product.relatedEmpty')}</p>
+        <EmptyState title={t('product.relatedEmpty')} />
       ) : (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {products.map((product) => (
             <Link
               key={product.id}
               to={`/product/${product.id}`}
-              className="overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-blue-400"
+              className="group overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] transition hover:border-[var(--color-primary)] hover:shadow-md"
             >
-              <div className="flex aspect-square items-center justify-center bg-slate-50 p-4">
-                {product.images[0] ? (
-                  <img
-                    src={product.images[0]}
-                    alt={product.name}
-                    className="h-full w-full object-contain"
-                  />
-                ) : (
-                  <PictureOutlined className="text-3xl text-slate-300" />
-                )}
-              </div>
+              <SafeImage
+                src={product.images[0] || DEFAULT_IMAGE_FALLBACK}
+                alt={product.name}
+                loading="lazy"
+                aspectRatio="square"
+                fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+                containerClassName="w-full bg-[var(--bg-elevated)]"
+                className="object-contain p-4 transition duration-300 group-hover:scale-105 motion-reduce:transition-none"
+              />
               <div className="space-y-2 p-4">
-                <h3 className="line-clamp-2 text-sm font-semibold text-slate-800">
+                <h3 className="line-clamp-2 text-sm font-semibold text-[var(--text-primary)] transition group-hover:text-[var(--color-primary)]">
                   {product.name}
                 </h3>
-                <p className="text-sm font-bold text-blue-600">{product.formattedPrice}</p>
+                <p className="text-sm font-bold tabular-nums text-[var(--color-primary)]">
+                  {product.formattedPrice}
+                </p>
               </div>
             </Link>
           ))}

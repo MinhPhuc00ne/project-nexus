@@ -1,6 +1,6 @@
 /* ============================================================================
  * AuctionShowcaseHUD.css
- * Không gian Bảo Tàng Triển Lãm 3D + Hiệu ứng Hologram/Laser & Chuyển cảnh
+ * 3D Exhibition Museum Stage, Hologram/Laser Effects, and Scene Transitions
  * ============================================================================ */
 
 .museum-showcase-root {
@@ -18,7 +18,7 @@
   user-select: none;
 }
 
-/* Sàn đá cẩm thạch & Lưới không gian 3D */
+/* Marble floor and 3D spatial grid */
 .museum-floor-grid {
   position: absolute;
   left: -30%;
@@ -45,7 +45,7 @@
   }
 }
 
-/* Cột hành lang bảo tàng bên trái & phải */
+/* Left and right museum hall pillars */
 .museum-pillar {
   position: absolute;
   top: 0;
@@ -67,7 +67,7 @@
   transform: scaleX(-1);
 }
 
-/* Đèn Spotlight rọi từ trần bảo tàng */
+/* Overhead museum spotlight beam */
 .museum-spotlight-beam {
   position: absolute;
   top: -8%;
@@ -98,7 +98,7 @@
   }
 }
 
-/* Cánh cửa đại sảnh bảo tàng (Scene 1) */
+/* Grand hall doors (Scene 1) */
 .museum-door {
   position: absolute;
   top: 0;
@@ -134,13 +134,13 @@
   opacity: 0;
 }
 
-/* Khung SVG Neon Glow bảo tàng */
+/* Neon SVG museum frame glow */
 .hud-svg-frame {
   filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.45))
     drop-shadow(0 0 24px rgba(56, 189, 248, 0.25));
 }
 
-/* Tia laser quét thẩm định */
+/* Appraisal laser scanline */
 .hud-scanline {
   position: absolute;
   left: 0;
@@ -175,7 +175,7 @@
   }
 }
 
-/* Hiệu ứng Khung Tranh 3D cho sản phẩm ngoài danh sách 10 model */
+/* 3D gallery frame effect for seller items outside the 10 preset models */
 .museum-frame-stage {
   perspective: 1200px;
   transform-style: preserve-3d;
@@ -239,7 +239,7 @@
   }
 }
 
-/* Slide-in Panels thông số HUD từ cạnh phải */
+/* Right-edge HUD spec panel slide-in */
 @keyframes slideInRightTech {
   0% {
     opacity: 0;
@@ -262,7 +262,7 @@
   animation: slideInRightTech 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Chuyển cảnh Camera lướt qua từng bục bảo tàng */
+/* Camera transition across exhibition pedestals */
 @keyframes pedestalEnter {
   0% {
     opacity: 0;
@@ -278,7 +278,7 @@
   animation: pedestalEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Hiệu ứng Typography phóng to Climax */
+/* Climax typography zoom effect */
 @keyframes climaxZoom {
   0% {
     opacity: 0;
@@ -301,16 +301,16 @@
 }
 
 /* ============================================================================
- * ĐIỆN ẢNH CAO CẤP (CINEMATIC WOW UPGRADE)
+ * CINEMATIC BROADCAST PRESENTATION
  * ============================================================================ */
 
-/* Dải Letterbox anamorphic trên & dưới khung hình */
+/* Anamorphic top and bottom letterbox bars */
 .cinema-letterbox-bar {
   height: 14px;
   background: linear-gradient(180deg, #000000 0%, rgba(2, 6, 23, 0.92) 100%);
 }
 
-/* Luồng ánh sáng Bokeh & Hạt vàng chuyển động nền */
+/* Ambient bokeh light stream and gold particles */
 .cinema-bokeh-field {
   position: absolute;
   inset: 0;
@@ -336,7 +336,7 @@
   }
 }
 
-/* Hiệu ứng tia sáng lóe ống kính anamorphic mỗi khi chuyển phân cảnh */
+/* Anamorphic lens flare sweep on scene change */
 .cinema-flare-sweep {
   position: absolute;
   top: 0;
@@ -369,7 +369,7 @@
   }
 }
 
-/* Hiệu ứng Ken Burns: zoom chậm kết hợp lia góc máy cho ảnh Seller */
+/* Ken Burns slow zoom and pan for seller images */
 .ken-burns-pan {
   animation: kenBurnsCinema 8s ease-in-out infinite alternate;
   will-change: transform;
@@ -384,7 +384,7 @@
   }
 }
 
-/* Đường kẻ vàng chuyển động kiểu truyền hình cao cấp */
+/* Broadcast gold accent hairline */
 .broadcast-hairline {
   height: 2px;
   background: linear-gradient(90deg, #f59e0b, #fde047, #38bdf8, transparent);
@@ -404,7 +404,7 @@
   }
 }
 
-/* Sóng ánh sáng cộng hưởng ở màn đếm ngược mở sàn */
+/* Resonant light shockwave on floor opening countdown */
 .climax-shockwave {
   position: absolute;
   inset: -18px;
@@ -421,5 +421,30 @@
   100% {
     transform: scale(1.9);
     opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .museum-floor-grid,
+  .museum-spotlight-beam,
+  .hud-scanline,
+  .museum-frame-center,
+  .museum-frame-glass-glare,
+  .hud-panel-slide,
+  .museum-pedestal-enter,
+  .climax-title-anim,
+  .cinema-bokeh-field,
+  .cinema-flare-sweep,
+  .ken-burns-pan,
+  .broadcast-hairline,
+  .climax-shockwave {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+
+  .museum-door,
+  .museum-frame-wing {
+    transition: none;
   }
 }

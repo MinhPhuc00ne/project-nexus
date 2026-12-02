@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { ShoppingCart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getCategoriesApi, type CategoryNode } from '@/features/catalog/services/products.service';
-import { getCategoryImageUrl } from '../../constants/categoryImages';
+import { DEFAULT_CATEGORY_IMAGE, getCategoryImageUrl } from '../../constants/categoryImages';
 import { ROUTES } from '../../routes/paths';
+import { SafeImage } from '../common/SafeImage';
 
 export default function HomeCategoriesSection() {
   const { t } = useTranslation('guest');
@@ -33,20 +34,20 @@ export default function HomeCategoriesSection() {
   const displayCategories = categories.slice(0, 6);
 
   return (
-    <section className="mt-5 rounded-[18px] border border-sky-200 bg-gradient-to-b from-sky-50/70 to-white p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+    <section className="mt-5 rounded-[18px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-default)] pb-4">
         <div className="flex items-center gap-2">
-          <span className="text-sky-500">
-            <ShoppingCart size={18} />
+          <span className="text-[var(--color-primary)]">
+            <ShoppingCart size={18} strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <h2 className="text-[15px] font-extrabold uppercase tracking-[0.05em] text-slate-800">
+          <h2 className="text-[15px] font-extrabold uppercase tracking-[0.05em] text-[var(--text-primary)]">
             {t('home.categoriesSection.title')}
           </h2>
         </div>
 
         <Link
           to={ROUTES.CATEGORY}
-          className="text-xs font-semibold text-sky-500 hover:text-sky-600 transition"
+          className="inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-primary)] transition hover:underline sm:min-h-0"
         >
           {t('home.categoriesSection.viewAll')}
         </Link>
@@ -61,20 +62,23 @@ export default function HomeCategoriesSection() {
             <Link
               key={category.id}
               to={searchUrl}
-              className="group block rounded-[14px] border border-slate-100 bg-slate-50 p-3 text-center transition-[transform,box-shadow,border-color] duration-[180ms] ease-in-out hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-50 hover:shadow-[0_10px_24px_rgb(28_57_115_/_10%)] motion-reduce:transition-none motion-reduce:hover:transform-none"
+              className="group block rounded-[14px] border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3 text-center transition-[transform,box-shadow,border-color] duration-[180ms] ease-in-out hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:bg-[var(--bg-muted)] hover:shadow-md motion-reduce:transition-none motion-reduce:hover:transform-none"
             >
-              <img
+              <SafeImage
                 src={imageUrl}
                 alt={category.name}
+                fallbackSrc={DEFAULT_CATEGORY_IMAGE}
                 loading="lazy"
-                className="mx-auto h-20 w-20 rounded-[14px] object-cover transition-transform duration-200 group-hover:scale-105"
+                aspectRatio="square"
+                containerClassName="mx-auto h-20 w-20 rounded-[14px]"
+                className="transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none"
               />
 
-              <h3 className="mt-3 text-[13px] font-bold leading-5 text-slate-700 group-hover:text-blue-600 transition-colors">
+              <h3 className="mt-3 text-[13px] font-bold leading-5 text-[var(--text-primary)] transition-colors group-hover:text-[var(--color-primary)]">
                 {category.name}
               </h3>
 
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="mt-1 text-[11px] tabular-nums text-[var(--text-muted)]">
                 {category.children && category.children.length > 0
                   ? t('home.categoriesSection.subcategoriesCount', {
                       count: category.children.length,

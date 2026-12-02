@@ -21,6 +21,7 @@ import {
   type AuctionEntity,
   type AuctionConsignmentItem,
 } from '@/features/auction/services/auction.service';
+import { SafeImage, DEFAULT_IMAGE_FALLBACK } from '../common/SafeImage';
 
 interface CinematicAuctionIntroProps {
   isOpen: boolean;
@@ -183,7 +184,12 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
   const countdownDashOffset = 44 - (44 * (15 - countdown)) / 15;
 
   return (
-    <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-slate-950/95 backdrop-blur-2xl p-2.5 sm:p-5 transition-all duration-500 animate-fadeIn select-none">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cinematic-intro-title"
+      className="fixed inset-0 z-[3000] flex items-center justify-center bg-slate-950/95 backdrop-blur-2xl p-2.5 sm:p-5 transition-all duration-500 animate-fade-in motion-reduce:animate-none select-none"
+    >
       {/* Ambient Spotlight Background */}
       <div className="absolute inset-0 bg-radial from-rose-600/15 via-blue-600/5 to-transparent pointer-events-none" />
 
@@ -193,31 +199,40 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
         <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-800/90 bg-slate-950/80 backdrop-blur-md z-30">
           <div className="flex items-center gap-3 min-w-0">
             <div className="h-9 w-9 rounded-2xl bg-gradient-to-tr from-rose-600 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-rose-600/40 shrink-0">
-              <Film className="w-4 h-4 animate-pulse" />
+              <Film
+                className="w-4 h-4 animate-pulse motion-reduce:animate-none"
+                aria-hidden="true"
+              />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-black uppercase tracking-wider text-rose-400 bg-rose-500/15 px-2.5 py-0.5 rounded-full border border-rose-500/30">
                   {t('cinematic.badge')}
                 </span>
-                <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full border border-slate-700">
+                <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full border border-slate-700 tabular-nums">
                   {sessionCode}
                 </span>
                 {isLive ? (
                   <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
                     {t('cinematic.live')}
                   </span>
                 ) : (
                   <span className="text-[10px] font-bold text-amber-400 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
+                    <Clock className="w-3 h-3" aria-hidden="true" />
                     {auction?.status === 'SCHEDULED'
                       ? t('cinematic.upcoming')
                       : t('cinematic.session')}
                   </span>
                 )}
               </div>
-              <h2 className="text-xs sm:text-sm font-extrabold text-white tracking-wide truncate max-w-xs sm:max-w-lg mt-0.5 m-0">
+              <h2
+                id="cinematic-intro-title"
+                className="text-xs sm:text-sm font-extrabold text-white tracking-wide truncate max-w-xs sm:max-w-lg mt-0.5 m-0"
+              >
                 {sessionTitle}
               </h2>
             </div>
@@ -236,12 +251,12 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="group relative flex items-center gap-2 px-3.5 sm:px-4 py-2 bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white text-xs sm:text-sm font-extrabold rounded-full shadow-lg shadow-orange-500/30 transition-all hover:scale-105 active:scale-95 cursor-pointer border border-white/30"
+              className="group relative flex min-h-11 sm:min-h-9 items-center gap-2 px-3.5 sm:px-4 py-2 bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white text-xs sm:text-sm font-extrabold rounded-full shadow-lg shadow-orange-500/30 transition-all hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 cursor-pointer border border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               title={t('cinematic.skipTitle')}
             >
               {/* SVG countdown ring */}
               <div className="relative w-5 h-5 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 -rotate-90">
+                <svg className="w-5 h-5 -rotate-90" aria-hidden="true">
                   <circle
                     cx="10"
                     cy="10"
@@ -260,13 +275,18 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
                     fill="transparent"
                     strokeDasharray="44"
                     strokeDashoffset={countdownDashOffset}
-                    className="transition-all duration-1000 ease-linear"
+                    className="transition-all duration-1000 ease-linear motion-reduce:transition-none"
                   />
                 </svg>
-                <span className="absolute text-[9px] font-mono font-black">{countdown}</span>
+                <span className="absolute text-[9px] font-mono font-black tabular-nums">
+                  {countdown}
+                </span>
               </div>
               <span>{t('cinematic.skip')}</span>
-              <FastForward className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              <FastForward
+                className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </div>
@@ -277,17 +297,20 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
             <div className="flex flex-col items-center justify-center p-6 text-center max-w-md">
               {auction?.imageUrl ? (
                 <div className="relative mb-3 w-44 h-24 rounded-xl overflow-hidden border border-slate-700 shadow-md">
-                  <img
+                  <SafeImage
                     src={formatAuctionImage(auction.imageUrl)}
+                    fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                     alt={sessionTitle}
+                    aspectRatio="16/9"
+                    containerClassName="w-full h-full"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                    <Film className="w-8 h-8 text-rose-400" />
+                    <Film className="w-8 h-8 text-rose-400" aria-hidden="true" />
                   </div>
                 </div>
               ) : (
-                <Film className="w-14 h-14 text-slate-700 mb-3" />
+                <Film className="w-14 h-14 text-slate-700 mb-3" aria-hidden="true" />
               )}
               <h3 className="text-base font-bold text-white mb-1">
                 {videoError ? t('cinematic.videoErrorTitle') : t('cinematic.noVideoTitle')}
@@ -298,9 +321,9 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-lg transition cursor-pointer flex items-center gap-2"
+                className="min-h-11 sm:min-h-9 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-lg transition cursor-pointer flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <Gavel className="w-4 h-4" />
+                <Gavel className="w-4 h-4" aria-hidden="true" />
                 <span>{t('cinematic.enterRoomNow')}</span>
               </button>
             </div>
@@ -335,7 +358,10 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
           {/* Watermark Logo Overlay */}
           {Boolean(rawVideoUrl) && (
             <div className="absolute top-4 left-4 z-20 pointer-events-none flex items-center gap-2 bg-black/75 px-3 py-1 rounded-full border border-white/10 backdrop-blur-md">
-              <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+              <span
+                className="w-2 h-2 rounded-full bg-rose-500 animate-ping motion-reduce:animate-none"
+                aria-hidden="true"
+              />
               <span className="text-[10px] font-mono font-bold text-slate-200">
                 {t('cinematic.watermark')}
               </span>
@@ -347,9 +373,9 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
             <button
               type="button"
               onClick={toggleMute}
-              className="absolute top-4 right-4 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-semibold backdrop-blur-md shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer animate-pulse"
+              className="absolute top-4 right-4 z-20 flex min-h-11 sm:min-h-8 items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-semibold backdrop-blur-md shadow-xl transition-all hover:scale-105 active:scale-95 cursor-pointer animate-pulse motion-reduce:animate-none motion-reduce:transition-none motion-reduce:hover:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              <VolumeX className="w-3.5 h-3.5" />
+              <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('cinematic.unmutePrompt')}</span>
             </button>
           )}
@@ -364,46 +390,49 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
                   max="100"
                   value={videoProgress}
                   onChange={handleSeek}
+                  aria-label={t('cinematic.seekAria')}
                   className="w-full h-1.5 bg-slate-700/80 rounded-lg appearance-none cursor-pointer accent-orange-500"
                 />
               </div>
 
               <div className="flex items-center justify-between text-white text-xs">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={togglePlay}
-                    className="p-1 hover:bg-white/20 rounded-lg transition cursor-pointer"
+                    className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 inline-flex items-center justify-center hover:bg-white/20 rounded-lg transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     title={isPlaying ? t('cinematic.pauseTitle') : t('cinematic.playTitle')}
+                    aria-label={isPlaying ? t('cinematic.pauseTitle') : t('cinematic.playTitle')}
                   >
                     {isPlaying ? (
-                      <Pause className="w-4 h-4 fill-white" />
+                      <Pause className="w-4 h-4 fill-white" aria-hidden="true" />
                     ) : (
-                      <Play className="w-4 h-4 fill-white" />
+                      <Play className="w-4 h-4 fill-white" aria-hidden="true" />
                     )}
                   </button>
 
                   <button
                     type="button"
                     onClick={toggleMute}
-                    className="p-1 hover:bg-white/20 rounded-lg transition cursor-pointer"
+                    className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 inline-flex items-center justify-center hover:bg-white/20 rounded-lg transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     title={isMuted ? t('cinematic.unmuteTitle') : t('cinematic.muteTitle')}
+                    aria-label={isMuted ? t('cinematic.unmuteTitle') : t('cinematic.muteTitle')}
                   >
                     {isMuted ? (
-                      <VolumeX className="w-4 h-4 text-amber-400" />
+                      <VolumeX className="w-4 h-4 text-amber-400" aria-hidden="true" />
                     ) : (
-                      <Volume2 className="w-4 h-4" />
+                      <Volume2 className="w-4 h-4" aria-hidden="true" />
                     )}
                   </button>
 
-                  <span className="text-[11px] font-mono text-slate-300">
+                  <span className="text-[11px] font-mono text-slate-300 tabular-nums">
                     {Math.floor(currentTime / 60)}:
                     {String(Math.floor(currentTime % 60)).padStart(2, '0')} /{' '}
                     {Math.floor(duration / 60)}:{String(Math.floor(duration % 60)).padStart(2, '0')}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -413,10 +442,11 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
                         setIsPlaying(true);
                       }
                     }}
-                    className="p-1 hover:bg-white/20 rounded-lg transition cursor-pointer text-slate-300 hover:text-white"
+                    className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 inline-flex items-center justify-center hover:bg-white/20 rounded-lg transition cursor-pointer text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     title={t('cinematic.restartTitle')}
+                    aria-label={t('cinematic.restartTitle')}
                   >
-                    <RotateCcw className="w-4 h-4" />
+                    <RotateCcw className="w-4 h-4" aria-hidden="true" />
                   </button>
 
                   <button
@@ -426,10 +456,11 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
                         void videoRef.current.requestFullscreen();
                       }
                     }}
-                    className="p-1 hover:bg-white/20 rounded-lg transition cursor-pointer text-slate-300 hover:text-white"
+                    className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 inline-flex items-center justify-center hover:bg-white/20 rounded-lg transition cursor-pointer text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     title={t('cinematic.fullscreenTitle')}
+                    aria-label={t('cinematic.fullscreenTitle')}
                   >
-                    <Maximize2 className="w-4 h-4" />
+                    <Maximize2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -440,13 +471,13 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
         {/* BOTTOM SECTION: CATALOG OF ARTIFACTS / LOTS IN THIS SESSION */}
         <div className="bg-slate-950 px-4 sm:px-6 py-3 border-t border-slate-800/90 flex flex-col gap-2.5">
           {/* Catalog section header bar */}
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2 min-w-0">
-              <Layers className="w-4 h-4 text-sky-400 shrink-0" />
+              <Layers className="w-4 h-4 text-sky-400 shrink-0" aria-hidden="true" />
               <span className="text-xs font-bold text-white uppercase tracking-wider">
                 {t('cinematic.catalogTitle')}
               </span>
-              <span className="text-[11px] font-bold text-sky-400 bg-sky-950/60 border border-sky-500/30 px-2 py-0.5 rounded-full shrink-0">
+              <span className="text-[11px] font-bold text-sky-400 bg-sky-950/60 border border-sky-500/30 px-2 py-0.5 rounded-full shrink-0 tabular-nums">
                 {sessionItems.length > 0
                   ? t('cinematic.itemsCount', { count: sessionItems.length })
                   : t('cinematic.acceptingItems')}
@@ -456,9 +487,9 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs transition shadow-lg shadow-blue-600/30 flex items-center gap-2 cursor-pointer shrink-0"
+              className="min-h-11 sm:min-h-9 px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs transition shadow-lg shadow-blue-600/30 flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              <Gavel className="w-3.5 h-3.5" />
+              <Gavel className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('cinematic.bidNow')}</span>
             </button>
           </div>
@@ -470,34 +501,35 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
                 const isSelected = selectedLotIndex === idx;
                 const thumb = lot.images?.[0]
                   ? formatAuctionImage(lot.images[0])
-                  : 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=400&q=80';
+                  : DEFAULT_IMAGE_FALLBACK;
 
                 return (
                   <button
                     key={lot.id || idx}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => {
                       if (onSelectLot) onSelectLot(idx);
                     }}
-                    className={`flex items-center gap-2.5 p-2 px-3 rounded-xl border text-left cursor-pointer transition shrink-0 max-w-[240px] sm:max-w-[280px] ${
+                    className={`flex min-h-11 items-center gap-2.5 p-2 px-3 rounded-xl border text-left cursor-pointer transition shrink-0 max-w-[240px] sm:max-w-[280px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                       isSelected
                         ? 'border-rose-500 bg-rose-950/40 ring-1 ring-rose-500/60 shadow-md'
-                        : 'border-slate-800 bg-slate-900/80 hover:bg-slate-850 hover:border-slate-700'
+                        : 'border-slate-800 bg-slate-900/80 hover:bg-slate-800 hover:border-slate-700'
                     }`}
                   >
-                    <img
+                    <SafeImage
                       src={thumb}
+                      fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                       alt={lot.title}
-                      className="w-10 h-10 rounded-lg object-cover bg-slate-800 shrink-0 border border-slate-700"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=400&q=80';
-                      }}
+                      loading="lazy"
+                      aspectRatio="square"
+                      containerClassName="w-10 h-10 rounded-lg bg-slate-800 shrink-0 border border-slate-700"
+                      className="w-full h-full object-cover"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span
-                          className={`text-[9px] font-mono font-black px-1.5 py-0.2 rounded ${
+                          className={`text-[9px] font-mono font-black px-1.5 py-0.2 rounded tabular-nums ${
                             isSelected
                               ? 'bg-rose-500 text-white'
                               : 'bg-slate-800 text-slate-300 border border-slate-700'
@@ -507,14 +539,15 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
                         </span>
                         {isSelected && (
                           <span className="text-[9px] font-bold text-rose-400 flex items-center gap-0.5">
-                            <Sparkles className="w-2.5 h-2.5" /> {t('cinematic.selected')}
+                            <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />{' '}
+                            {t('cinematic.selected')}
                           </span>
                         )}
                       </div>
                       <p className="text-[11px] font-bold text-white truncate mt-0.5 m-0 max-w-[170px]">
                         {lot.title}
                       </p>
-                      <p className="text-[10px] font-extrabold text-rose-400 mt-0.5 m-0">
+                      <p className="text-[10px] font-extrabold text-rose-400 mt-0.5 m-0 tabular-nums">
                         {lot.startingPrice
                           ? t('cinematic.startPrice', { amount: formatVND(lot.startingPrice) })
                           : t('cinematic.awaitingValuation')}
@@ -527,7 +560,7 @@ export const CinematicAuctionIntro: React.FC<CinematicAuctionIntroProps> = ({
           ) : (
             /* Notice shown when Admin created the session without seller lots yet */
             <div className="flex items-center gap-3 p-2.5 px-3.5 rounded-xl border border-amber-500/30 bg-amber-950/20 text-amber-300 text-xs">
-              <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <span className="font-bold text-amber-200">
                   {t('cinematic.consignmentOpenLabel')}
