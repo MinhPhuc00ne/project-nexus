@@ -30,6 +30,7 @@ import {
 } from '../../components/seller/SellerUI';
 import useSellerProducts from '../../components/seller/useSellerProducts';
 import Popup from '../../components/Popup';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../../components/common/SafeImage';
 import { useSellerSession } from '../../components/seller/SellerSession';
 import { useToast } from '../../components/ToastNotification';
 import {
@@ -60,7 +61,7 @@ function SellerTrendingBadge({
   if (trendingExcluded) {
     return (
       <span
-        className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-1.5 py-0.5 text-[10px] font-medium text-red-700"
+        className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-1.5 py-0.5 text-[10px] font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
         title={t('products.trendingExcludedBadge')}
       >
         <AlertTriangleOutlined size={10} /> {t('products.trendingExcludedBadge')}
@@ -71,15 +72,15 @@ function SellerTrendingBadge({
   if (trendingInfo) {
     if (trendingInfo.rank === 1) {
       return (
-        <span className="inline-flex items-center gap-1 rounded bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
+        <span className="inline-flex items-center gap-1 rounded bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 text-[10px] font-black tabular-nums text-white shadow-xs">
           <FlameOutlined size={11} className="fill-white" />{' '}
           {t('products.trendingRankBadge', { rank: 1 })}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-orange-700">
-        <FlameOutlined size={11} className="text-orange-500 fill-orange-500" /> #{trendingInfo.rank}{' '}
+      <span className="inline-flex items-center gap-1 rounded border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-orange-700 dark:border-orange-900/60 dark:bg-orange-950/40 dark:text-orange-300">
+        <FlameOutlined size={11} className="fill-orange-500 text-orange-500" /> #{trendingInfo.rank}{' '}
         ({trendingInfo.purchaseCount})
       </span>
     );
@@ -88,7 +89,7 @@ function SellerTrendingBadge({
   if (trendingNotifiedAt) {
     return (
       <span
-        className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700"
+        className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300"
         title={t('products.trendingNotifiedTooltip')}
       >
         <FlameOutlined size={11} className="text-amber-500" />{' '}
@@ -316,14 +317,14 @@ export default function SellerProductsPage({ inventory = false }: { inventory?: 
         }
       >
         <div className="mb-5 flex flex-wrap items-center gap-3">
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-slate-400">
+          <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-[var(--text-muted)] sm:min-h-10">
             <SearchOutlined />
             <input
               aria-label={t('products.searchAria')}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t('products.searchPlaceholder')}
-              className="min-w-0 flex-1 bg-transparent text-sm text-slate-700 outline-none"
+              className="min-w-0 flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
             />
           </label>
           <select
@@ -339,7 +340,7 @@ export default function SellerProductsPage({ inventory = false }: { inventory?: 
                 return next;
               });
             }}
-            className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-600 font-medium"
+            className="min-h-11 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] sm:min-h-10"
           >
             <option value="all">{t('products.allStatuses')}</option>
             <option value="trending">
@@ -385,28 +386,30 @@ export default function SellerProductsPage({ inventory = false }: { inventory?: 
       >
         {saleModalProduct && (
           <div className="space-y-4 text-xs">
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 flex justify-between items-center">
-              <span className="text-slate-600">{t('products.saleModal.basePriceLabel')}</span>
-              <strong className="text-sm text-slate-900">
+            <div className="flex items-center justify-between rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3">
+              <span className="text-[var(--text-secondary)]">
+                {t('products.saleModal.basePriceLabel')}
+              </span>
+              <strong className="text-sm tabular-nums text-[var(--text-primary)]">
                 {formatCurrency(Number(saleModalProduct.basePrice))}
               </strong>
             </div>
 
-            <label className="flex items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50/70 p-3 cursor-pointer">
-              <span className="font-bold text-[#1c3973]">
+            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50/70 p-3 dark:border-blue-900/60 dark:bg-blue-950/35">
+              <span className="font-bold text-[var(--text-primary)]">
                 {t('products.saleModal.enableLabel')}
               </span>
               <input
                 type="checkbox"
                 checked={saleDraft.enabled}
                 onChange={(e) => setSaleDraft((prev) => ({ ...prev, enabled: e.target.checked }))}
-                className="h-4 w-4 accent-blue-600"
+                className="h-5 w-5 accent-[var(--color-primary)]"
               />
             </label>
 
             {saleDraft.enabled && (
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="font-semibold text-slate-700">
+                <label className="font-semibold text-[var(--text-secondary)]">
                   {t('products.saleModal.discountPercent')}
                   <input
                     type="number"
@@ -422,11 +425,11 @@ export default function SellerProductsPage({ inventory = false }: { inventory?: 
                         salePrice: Math.max(1000, Math.round((base * (100 - pct)) / 100)),
                       }));
                     }}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-600"
+                    className="mt-1.5 min-h-11 w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--color-primary)] sm:min-h-9"
                   />
                 </label>
 
-                <label className="font-semibold text-slate-700">
+                <label className="font-semibold text-[var(--text-secondary)]">
                   {t('products.saleModal.salePrice')}
                   <input
                     type="number"
@@ -446,16 +449,16 @@ export default function SellerProductsPage({ inventory = false }: { inventory?: 
                         discountPercent: pct,
                       }));
                     }}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-600"
+                    className="mt-1.5 min-h-11 w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--color-primary)] sm:min-h-9"
                   />
                 </label>
 
-                <label className="sm:col-span-2 font-semibold text-slate-700">
+                <label className="font-semibold text-[var(--text-secondary)] sm:col-span-2">
                   {t('products.saleModal.badgeLabel')}
                   <select
                     value={saleDraft.label || 'FLASH SALE'}
                     onChange={(e) => setSaleDraft((prev) => ({ ...prev, label: e.target.value }))}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-600"
+                    className="mt-1.5 min-h-11 w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--color-primary)] sm:min-h-9"
                   >
                     <option value="FLASH SALE">{t('products.saleModal.badges.FLASH_SALE')}</option>
                     <option value="HOT DEAL">{t('products.saleModal.badges.HOT_DEAL')}</option>
@@ -495,20 +498,20 @@ export default function SellerProductsPage({ inventory = false }: { inventory?: 
           </>
         }
       >
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-[var(--text-primary)]">
           {stopping ? t('products.toggleModal.bodyStop') : t('products.toggleModal.bodyRelist')}
           <strong className="break-words">{selectedProduct?.title}</strong>?
         </p>
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-[var(--text-muted)]">
           {stopping ? t('products.toggleModal.descStop') : t('products.toggleModal.descRelist')}
         </p>
         {pendingId && (
-          <p role="status" className="mt-3 text-sm text-blue-600">
+          <p role="status" className="mt-3 text-sm text-[var(--color-primary)]">
             {t('products.toggleModal.processingRequest')}
           </p>
         )}
         {actionError && (
-          <p role="alert" className="mt-3 text-sm text-red-600">
+          <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
             {actionError}
           </p>
         )}
@@ -544,7 +547,7 @@ function SellerProductsTable({
 
   if (loading) {
     return (
-      <p role="status" className="p-8 text-center text-sm text-slate-500">
+      <p role="status" className="p-8 text-center text-sm text-[var(--text-muted)]">
         {t('products.loading')}
       </p>
     );
@@ -552,7 +555,10 @@ function SellerProductsTable({
 
   if (error) {
     return (
-      <div role="alert" className="space-y-3 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+      <div
+        role="alert"
+        className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+      >
         <p>{error}</p>
         <SellerButton secondary onClick={reload}>
           {t('products.retry')}
@@ -580,7 +586,7 @@ function SellerProductsTable({
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] text-left text-xs">
-        <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+        <thead className="border-b border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
           <tr>
             {[
               t('products.cols.productVariants'),
@@ -596,7 +602,7 @@ function SellerProductsTable({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-[var(--border-default)]">
           {filtered.map((product) => {
             const sale = computeEffectiveSale(
               Number(product.basePrice),
@@ -611,23 +617,24 @@ function SellerProductsTable({
             const trendingInfo = trendingMap.get(product.id);
 
             return (
-              <tr key={product.id}>
+              <tr key={product.id} className="hover:bg-[var(--bg-elevated)]/50">
                 <td className="px-3 py-4">
                   <div className="flex items-center gap-3">
                     {product.images[0]?.imageUrl ? (
-                      <img
+                      <SafeImage
                         src={product.images[0].imageUrl}
+                        fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                         alt={product.title}
-                        className="h-14 w-14 rounded-lg border border-slate-100 object-contain"
+                        className="h-14 w-14 shrink-0 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] object-contain"
                       />
                     ) : (
-                      <PictureOutlined className="p-3 text-2xl text-slate-300" />
+                      <PictureOutlined className="p-3 text-2xl text-[var(--text-muted)]" />
                     )}
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <Link
                           to={`/product/${product.id}`}
-                          className="font-semibold text-blue-700 hover:underline"
+                          className="font-semibold text-[var(--color-primary)] hover:underline"
                         >
                           {product.title}
                         </Link>
@@ -637,13 +644,13 @@ function SellerProductsTable({
                           trendingExcluded={product.trendingExcluded}
                         />
                       </div>
-                      <p className="mt-1 text-slate-400">{product.category?.name}</p>
+                      <p className="mt-1 text-[var(--text-muted)]">{product.category?.name}</p>
                       {options.length > 0 && (
                         <div className="mt-1.5 flex flex-wrap gap-1">
                           {options.map((opt) => (
                             <span
                               key={opt.id ?? opt.name}
-                              className="inline-flex items-center gap-1 rounded border border-blue-100 bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700"
+                              className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300"
                             >
                               <TagOutlined /> {opt.name}: {opt.values.join(', ')}
                             </span>
@@ -653,23 +660,23 @@ function SellerProductsTable({
                     </div>
                   </div>
                 </td>
-                <td className="whitespace-nowrap px-3 py-4">
+                <td className="whitespace-nowrap px-3 py-4 tabular-nums">
                   {sale.isOnSale ? (
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-blue-700">
+                        <span className="font-bold text-[var(--color-primary)]">
                           {formatCurrency(sale.effectivePrice)}
                         </span>
-                        <span className="rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        <span className="rounded bg-[var(--color-primary)] px-1.5 py-0.5 text-[10px] font-bold text-white">
                           -{sale.discountPercent}%
                         </span>
                       </div>
-                      <span className="text-[11px] line-through text-slate-400">
+                      <span className="text-[11px] line-through text-[var(--text-muted)]">
                         {formatCurrency(sale.originalPrice)}
                       </span>
                     </div>
                   ) : (
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-[var(--text-primary)]">
                       {formatCurrency(Number(product.basePrice))}
                     </span>
                   )}
@@ -679,8 +686,12 @@ function SellerProductsTable({
                     {statusKeys[product.status] ? t(statusKeys[product.status]) : product.status}
                   </Badge>
                 </td>
-                <td className="px-3 py-4">{product.totalQty}</td>
-                <td className="px-3 py-4">{product.availableQty}</td>
+                <td className="px-3 py-4 tabular-nums text-[var(--text-primary)]">
+                  {product.totalQty}
+                </td>
+                <td className="px-3 py-4 tabular-nums text-[var(--text-primary)]">
+                  {product.availableQty}
+                </td>
                 <td className="px-3 py-4">
                   <div className="flex flex-wrap gap-2">
                     {canManage && (

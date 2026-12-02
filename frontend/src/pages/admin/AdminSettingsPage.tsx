@@ -9,6 +9,7 @@ import type {
   UpdateSystemSettingsDto,
 } from '@/features/admin/types/admin-settings.types';
 import { useToast } from '../../components/ToastNotification';
+import { Input } from '../../components/ui/input';
 import { Button, Panel } from '../../components/adminDashboard/shared/AdminUI';
 import {
   settingsFields,
@@ -118,17 +119,20 @@ export default function AdminSettingsPage() {
     <Panel
       title={t('settings.title')}
       subtitle={t('settings.subtitle')}
-      icon={<Settings2 size={19} />}
+      icon={<Settings2 size={19} aria-hidden="true" />}
     >
       {loading ? (
-        <p role="status" className="py-10 text-center text-sm text-slate-500">
+        <p role="status" className="py-10 text-center text-sm text-[var(--text-muted)]">
           {t('settings.loading')}
         </p>
       ) : loadError ? (
-        <div role="alert" className="space-y-3 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="space-y-3 rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
+        >
           <p>{loadError}</p>
           <Button variant="secondary" onClick={() => setRevision((value) => value + 1)}>
-            <RefreshCw size={14} /> {t('settings.retry')}
+            <RefreshCw size={14} aria-hidden="true" /> {t('settings.retry')}
           </Button>
         </div>
       ) : (
@@ -140,23 +144,23 @@ export default function AdminSettingsPage() {
                 <fieldset
                   key={group.id}
                   disabled={pending}
-                  className="min-w-0 space-y-4 rounded-xl border border-slate-200 p-4"
+                  className="min-w-0 space-y-4 rounded-xl border border-[var(--border-default)] p-4"
                 >
-                  <legend className="px-2 text-sm font-semibold text-slate-900">
+                  <legend className="px-2 text-sm font-semibold text-[var(--text-primary)]">
                     {t(`settings.groups.${group.id}`)}
                   </legend>
                   {group.fields.map((field) => (
                     <label
                       key={field.key}
-                      className="flex items-start justify-between gap-4 text-xs font-medium text-slate-600"
+                      className="flex items-start justify-between gap-4 text-xs font-medium text-[var(--text-secondary)]"
                     >
                       <span>
                         {t(`settings.fields.${field.key}`)}
-                        <span className="mt-1 block font-normal text-slate-400">
+                        <span className="mt-1 block font-normal tabular-nums text-[var(--text-muted)]">
                           {field.min}–{field.max}
                         </span>
                       </span>
-                      <input
+                      <Input
                         type="number"
                         name={field.key}
                         min={field.min}
@@ -168,7 +172,7 @@ export default function AdminSettingsPage() {
                           setForm({ ...form, [field.key]: event.target.value });
                           setSaveError('');
                         }}
-                        className="w-28 shrink-0 rounded-lg border border-slate-200 bg-slate-50 p-3 outline-none focus:border-blue-400 disabled:opacity-60"
+                        className="w-28 shrink-0 bg-[var(--bg-elevated)] tabular-nums"
                       />
                     </label>
                   ))}
@@ -176,13 +180,18 @@ export default function AdminSettingsPage() {
               ))}
             </div>
             {saveError && (
-              <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              <p
+                role="alert"
+                className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
+              >
                 {saveError}
               </p>
             )}
-            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
+            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--border-default)] pt-4">
               {dirty && (
-                <p className="mr-auto text-xs text-amber-700">{t('settings.unsavedChanges')}</p>
+                <p className="mr-auto text-xs text-amber-700 dark:text-amber-300">
+                  {t('settings.unsavedChanges')}
+                </p>
               )}
               <Button
                 type="button"
@@ -196,7 +205,7 @@ export default function AdminSettingsPage() {
                 {t('settings.reset')}
               </Button>
               <Button type="submit" disabled={pending || !dirty}>
-                <Save size={15} />
+                <Save size={15} aria-hidden="true" />
                 {pending ? t('settings.saving') : t('settings.save')}
               </Button>
             </div>

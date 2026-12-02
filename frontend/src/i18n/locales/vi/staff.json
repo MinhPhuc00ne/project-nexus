@@ -2,7 +2,8 @@
   "sidebar": {
     "subtitle": "Trung tâm hỗ trợ",
     "sectionTitle": "NGHIỆP VỤ HỖ TRỢ",
-    "closeMenu": "Đóng menu"
+    "closeMenu": "Đóng menu",
+    "gatewayBadge": "Cổng vận hành Nhân viên NEXUS"
   },
   "nav": {
     "team": "Quản Lý Nhân Viên",
@@ -111,6 +112,7 @@
     "selectedFile": "Đã chọn: {{name}}",
     "photoHint": "Hỗ trợ JPG, PNG, WEBP tối đa 10MB",
     "avatarUrlLabel": "Đường dẫn ảnh đại diện:",
+    "avatarUrlPlaceholder": "https://example.com/avatar.jpg",
     "fullNameLabel": "Họ và tên",
     "fullNamePlaceholder": "Nguyễn Văn A",
     "phoneLabel": "Số điện thoại",
@@ -199,19 +201,19 @@
     "conversation": {
       "canned": [
         {
-          "label": "👋 Chào khách",
+          "label": "Chào khách",
           "text": "Chào bạn! Tôi có thể hỗ trợ gì cho bạn ạ?"
         },
         {
-          "label": "📦 Hỏi mã đơn",
+          "label": "Hỏi mã đơn",
           "text": "Vui lòng cung cấp mã đơn hàng để tôi kiểm tra giúp bạn nhé."
         },
         {
-          "label": "⏳ Đang kiểm tra",
+          "label": "Đang kiểm tra",
           "text": "Tôi đang kiểm tra thông tin vận chuyển, bạn chờ trong giây lát nhé."
         },
         {
-          "label": "✅ Đã giải quyết",
+          "label": "Đã giải quyết",
           "text": "Yêu cầu của bạn đã được xử lý hoàn tất rồi nhé!"
         }
       ],
@@ -249,7 +251,8 @@
       "staffBadge": "Nhân viên hỗ trợ",
       "uploading": "Đang tải ảnh…",
       "sending": "Đang gửi…",
-      "sendBtn": "Gửi phản hồi"
+      "sendBtn": "Gửi phản hồi",
+      "attachmentPreview": "Tệp đính kèm"
     },
     "aside": {
       "profileTitle": "Hồ Sơ Khách Hàng",
@@ -337,6 +340,12 @@
     "approveItem": "Duyệt vật phẩm",
     "rejectItem": "Từ chối vật phẩm",
     "rejectReasonPrompt": "Nhập lý do từ chối vật phẩm:",
+    "rejectModalTitle": "Từ chối vật phẩm ký gửi",
+    "rejectModalDesc": "Nhập lý do rõ ràng để người bán xem xét và cập nhật lại hồ sơ cho {{title}}.",
+    "rejectReasonLabel": "Lý do từ chối",
+    "rejectReasonPlaceholder": "Nêu rõ nội dung cần chỉnh sửa…",
+    "rejectConfirm": "Xác nhận từ chối",
+    "cancel": "Hủy",
     "actionError": "Không thực hiện được thao tác đấu giá.",
     "detailsBtn": "Chi tiết",
     "detailsTitle": "Chi tiết phiên hỗ trợ",
@@ -554,6 +563,7 @@
     "loadErr": "Không tải được banner.",
     "loadHistoryErr": "Không thể tải lịch sử tắt banner.",
     "saveErr": "Không lưu được banner.",
+    "confirmDeactivateTitle": "Ngừng hiển thị banner",
     "confirmDeactivate": "Ngừng hiển thị banner “{{title}}”?",
     "deactivateErr": "Không thể ngừng hiển thị banner.",
     "sectionAria": "Quản lý banner sự kiện",
@@ -611,8 +621,8 @@
     "priorityHint": "Số càng cao sẽ được ưu tiên hiển thị trước",
     "quickSelect": "Chọn nhanh:",
     "priorityPresets": {
-      "high": "🔥 Rất cao · 100",
-      "medium": "⭐ Cao · 50",
+      "high": "Rất cao · 100",
+      "medium": "Cao · 50",
       "normal": "Chuẩn · 0"
     },
     "activateNowTitle": "Kích hoạt hiển thị ngay",

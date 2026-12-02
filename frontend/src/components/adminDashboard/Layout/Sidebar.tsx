@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../../common/SafeImage';
 import { dashboardChrome } from '../../dashboard/dashboardChrome';
 import type { AdminTab } from '../shared/adminTypes';
 
@@ -93,6 +94,7 @@ export default function Sidebar({
       {/* Dark backdrop only shown when mobile menu is open; clicking it closes the menu. */}
       {open && (
         <button
+          type="button"
           aria-label={t('sidebar.closeMenu')}
           onClick={onClose}
           className={dashboardChrome.sidebarBackdrop}
@@ -110,14 +112,20 @@ export default function Sidebar({
             className="flex flex-1 items-center"
           >
             {/* Vite serves public from the root URL, so paths omit /public. */}
-            <img src="/images/logo.png" alt="NEXUS" className="h-16 w-44 object-contain" />
+            <SafeImage
+              src="/images/logo.png"
+              fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+              alt="NEXUS"
+              className="h-16 w-44 object-contain"
+            />
           </NavLink>
           <button
+            type="button"
             aria-label={t('sidebar.closeMenu')}
             onClick={onClose}
-            className="ml-auto p-1 text-slate-500 lg:hidden"
+            className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elevated)] lg:hidden"
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
         <nav
@@ -155,12 +163,22 @@ export default function Sidebar({
                         `${dashboardChrome.navItem} ${isActive ? dashboardChrome.navActive : dashboardChrome.navIdle}`
                       }
                     >
-                      <Icon size={17} />
-                      <span className="flex-1">{t(`nav.${id}`, { defaultValue: label })}</span>
-                      {['sellers', 'refunds', 'reports'].includes(id) && (
-                        <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-primary">
-                          {getPendingCount()}
-                        </span>
+                      {({ isActive }) => (
+                        <>
+                          <Icon size={17} aria-hidden="true" />
+                          <span className="flex-1">{t(`nav.${id}`, { defaultValue: label })}</span>
+                          {['sellers', 'refunds', 'reports'].includes(id) && (
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                                isActive
+                                  ? 'bg-white/20 text-white'
+                                  : 'bg-[var(--color-primary)]/12 text-[var(--color-primary)]'
+                              }`}
+                            >
+                              {getPendingCount()}
+                            </span>
+                          )}
+                        </>
                       )}
                     </NavLink>
                   );
@@ -169,9 +187,9 @@ export default function Sidebar({
             </div>
           ))}
         </nav>
-        <div className="border-t border-slate-100 p-4">
-          <div className="flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2.5 text-[10px] font-medium text-primary">
-            <ChartNoAxesCombined size={15} />
+        <div className="border-t border-[var(--border-default)] p-4">
+          <div className="flex items-center gap-2 rounded-lg bg-[var(--color-primary)]/10 px-3 py-2.5 text-[10px] font-medium text-[var(--color-primary)]">
+            <ChartNoAxesCombined size={15} aria-hidden="true" />
             <span>{t('sidebar.engineLabel')}</span>
             <span className="ml-auto size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
           </div>

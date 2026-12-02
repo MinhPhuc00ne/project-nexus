@@ -44,17 +44,18 @@ export default function SellerSession({ children }: { children: ReactNode }) {
   if (!token) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   if (isLoading || retrying || (needsSellerMode && !modeError))
     return (
-      <p role="status" className="p-8 text-center">
+      <p role="status" className="p-8 text-center text-sm text-[var(--text-secondary)]">
         {t('session.verifying')}
       </p>
     );
   if (user && user.role !== Role.SELLER) return <Navigate to="/" replace />;
   if (modeError) {
     return (
-      <div role="alert" className="p-8 text-center">
+      <div role="alert" className="p-8 text-center text-[var(--text-primary)]">
         <p>{t('session.syncModeFailed', { error: modeError })}</p>
         <button
-          className="mt-4 rounded bg-blue-700 px-4 py-2 text-white"
+          type="button"
+          className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)] sm:min-h-9"
           onClick={() => setModeError(null)}
         >
           {t('session.retry')}
@@ -72,10 +73,11 @@ export default function SellerSession({ children }: { children: ReactNode }) {
       }
     };
     return (
-      <div role="alert" className="p-8 text-center">
+      <div role="alert" className="p-8 text-center text-[var(--text-primary)]">
         <p>{t('session.loadProfileFailed')}</p>
         <button
-          className="mt-4 rounded bg-blue-700 px-4 py-2 text-white"
+          type="button"
+          className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)] sm:min-h-9"
           onClick={() => void retry()}
         >
           {t('session.retry')}

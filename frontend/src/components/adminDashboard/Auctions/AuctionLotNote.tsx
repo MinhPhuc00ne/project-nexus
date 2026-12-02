@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { saveAdminAuctionLotNoteApi } from '@/features/auction/services/auction.service';
 import { toUserErrorMessage } from '../../../lib/apiErrors';
+import { Textarea } from '../../ui/textarea';
 import { Button } from '../shared/AdminUI';
 
 export default function AuctionLotNote({
@@ -27,15 +28,17 @@ export default function AuctionLotNote({
   }, []);
   return (
     <section
-      className="space-y-2 border-t border-slate-100 pt-4"
+      className="space-y-2 border-t border-[var(--border-default)] pt-4"
       aria-label={t('auctions.lotNote.sectionAria')}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xs font-semibold text-slate-600">{t('auctions.lotNote.heading')}</h3>
+        <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+          {t('auctions.lotNote.heading')}
+        </h3>
         {!editing && (
           <button
             type="button"
-            className="text-xs font-semibold text-blue-600 hover:underline"
+            className="inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-primary)] hover:underline sm:min-h-8"
             onClick={() => {
               setError('');
               setEditing(true);
@@ -46,7 +49,7 @@ export default function AuctionLotNote({
         )}
       </div>
       {!editing && (
-        <p className="whitespace-pre-wrap break-words text-xs text-slate-500">
+        <p className="whitespace-pre-wrap break-words text-xs text-[var(--text-muted)]">
           {note || t('auctions.lotNote.empty')}
         </p>
       )}
@@ -77,15 +80,15 @@ export default function AuctionLotNote({
               });
           }}
         >
-          <label className="block text-xs">
+          <label className="block text-xs text-[var(--text-primary)]">
             {t('auctions.lotNote.contentLabel')}
-            <textarea
+            <Textarea
               name="staffNote"
               maxLength={2000}
               rows={3}
               defaultValue={note ?? ''}
               disabled={saving}
-              className="mt-1 w-full rounded-lg border border-slate-200 p-3"
+              className="mt-1"
             />
           </label>
           <div className="flex gap-2">
@@ -104,7 +107,7 @@ export default function AuctionLotNote({
         </form>
       )}
       {error && (
-        <p role="alert" className="text-xs text-red-700">
+        <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}

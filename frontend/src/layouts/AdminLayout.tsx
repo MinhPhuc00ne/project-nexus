@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../components/ToastNotification';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar, { adminNavigation } from '../components/adminDashboard/Layout/Sidebar';
 import AdminHeader from '../components/adminDashboard/Layout/AdminHeader';
 import { Button } from '../components/adminDashboard/shared/AdminUI';
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import {
   AdminSellerRequestsProvider,
   useAdminSellerRequests,
@@ -34,8 +35,8 @@ export default function AdminLayout() {
   if (!token) return <Navigate to="/login" replace />;
   if (isLoading || retrying) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-6">
-        <p role="status" className="text-sm text-slate-600">
+      <main className="flex min-h-dvh items-center justify-center bg-[var(--bg-canvas)] p-6">
+        <p role="status" className="text-sm text-[var(--text-secondary)]">
           {t('common:states.checkingAccess')}
         </p>
       </main>
@@ -59,25 +60,28 @@ export default function AdminLayout() {
     }
   };
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-6">
-      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <h1 className="text-xl font-bold text-primary">
+    <main className="flex min-h-dvh items-center justify-center bg-[var(--bg-canvas)] p-6">
+      <section className="w-full max-w-md rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-8 text-center shadow-sm">
+        <h1 className="text-xl font-bold text-[var(--color-primary)]">
           {user ? t('common:access.forbiddenTitle') : t('common:access.cannotVerifyTitle')}
         </h1>
-        <p role={!user ? 'alert' : undefined} className="mt-3 text-sm leading-6 text-slate-500">
+        <p
+          role={!user ? 'alert' : undefined}
+          className="mt-3 text-sm leading-6 text-[var(--text-muted)]"
+        >
           {user ? t('admin:layout.forbiddenDesc') : t('common:access.cannotVerifyDesc')}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {!user && <Button onClick={() => void retry()}>{t('common:actions.retry')}</Button>}
           <Link
             to="/"
-            className="rounded-lg bg-blue-50 px-4 py-2.5 text-xs font-semibold text-primary"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-primary)]/10 px-4 py-2.5 text-xs font-semibold text-[var(--color-primary)] sm:min-h-10"
           >
             {t('common:access.backHome')}
           </Link>
           <Link
             to="/login"
-            className="rounded-lg bg-slate-100 px-4 py-2.5 text-xs font-semibold text-slate-600"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)] sm:min-h-10"
           >
             {t('common:access.switchAccount')}
           </Link>
@@ -146,7 +150,10 @@ function AdminWorkspace({ user }: { user: UserProfile }) {
   // Derive counts from live data so approving an application updates the badge on next render.
   const sellerCount = sellerRequests.pendingTotal;
   return (
-    <div className="h-dvh overflow-hidden bg-[#f5f7fb] text-slate-800 selection:bg-blue-100">
+    <div
+      data-admin="shell"
+      className="h-dvh overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-[var(--color-primary)]/20"
+    >
       {/* Left navigation sidebar shared across all admin pages.
           open/onClose toggle mobile drawer visibility; counts display pending badges. */}
       <Sidebar
@@ -170,15 +177,17 @@ function AdminWorkspace({ user }: { user: UserProfile }) {
           <div className="mx-auto w-full max-w-[1720px] px-4 py-5 sm:px-7 sm:py-6">
             {/* Breadcrumb: Admin > current page title. */}
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[11px] text-slate-400">
+              <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
                 <span>{t('admin:layout.breadcrumbRoot')}</span>
-                <ChevronRight size={12} />
-                <span className="font-medium text-slate-600">{title}</span>
+                <ChevronRight size={12} aria-hidden="true" />
+                <span className="font-medium text-[var(--text-secondary)]">{title}</span>
               </div>
             </div>
             {/* Child page heading; overview renders its own hero header. */}
             {tab !== 'overview' && (
-              <h1 className="mb-5 text-2xl font-bold tracking-tight text-primary">{title}</h1>
+              <h1 className="mb-5 text-2xl font-bold tracking-tight text-[var(--color-primary)]">
+                {title}
+              </h1>
             )}
             {/* Child routes mount here: /admin/users renders Users, /admin/sellers renders Sellers, etc.
                 Router picks the page by URL; pages share state/actions via useAdminContext. */}
@@ -188,60 +197,31 @@ function AdminWorkspace({ user }: { user: UserProfile }) {
           </div>
         </main>
         {/* Shared footer at the bottom of the admin shell. */}
-        <footer className="flex shrink-0 flex-wrap justify-between gap-2 border-t border-slate-200 bg-white px-4 py-3 text-[10px] text-slate-400 sm:px-7">
+        <footer className="flex shrink-0 flex-wrap justify-between gap-2 border-t border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 text-[10px] text-[var(--text-muted)] sm:px-7">
           <span>{t('admin:layout.footerOps')}</span>
           <span>{t('admin:layout.footerPlatform')}</span>
         </footer>
       </div>
-      {/* Read-only detail modal. */}
-      {detail && <DetailDialog {...detail} onClose={() => setDetail(null)} />}
-    </div>
-  );
-}
-
-// Shared detail modal opened by AdminLayout for child pages; declared locally where used.
-// Detail dialog closes via button, backdrop click, or Escape key when focused inside.
-// stopPropagation keeps the modal open when clicking inside its content.
-function DetailDialog({
-  title,
-  content,
-  onClose,
-}: {
-  title: string;
-  content: string;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation('common');
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
-      onClick={onClose}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') onClose();
+      {/* Read-only detail modal using M1 Dialog. */}
+      <Dialog
+        open={Boolean(detail)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setDetail(null);
         }}
+        size="md"
       >
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="text-lg font-bold text-primary">{title}</h2>
-          <button
-            autoFocus
-            type="button"
-            onClick={onClose}
-            aria-label={t('actions.close')}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-          >
-            <X size={18} />
-          </button>
+        <DialogHeader>
+          <DialogTitle className="text-[var(--color-primary)]">{detail?.title}</DialogTitle>
+        </DialogHeader>
+        <div className="px-6 py-5">
+          <p className="whitespace-pre-line text-sm leading-7 text-[var(--text-secondary)]">
+            {detail?.content}
+          </p>
         </div>
-        <p className="my-5 whitespace-pre-line text-sm leading-7 text-slate-600">{content}</p>
-        <Button onClick={onClose}>{t('actions.close')}</Button>
-      </section>
+        <DialogFooter>
+          <Button onClick={() => setDetail(null)}>{t('common:actions.close')}</Button>
+        </DialogFooter>
+      </Dialog>
     </div>
   );
 }

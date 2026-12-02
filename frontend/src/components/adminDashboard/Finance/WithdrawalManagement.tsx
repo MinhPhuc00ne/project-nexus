@@ -9,6 +9,10 @@ import {
 } from '@/features/admin/services/admin';
 import { getIntlLocale } from '../../../i18n/config';
 import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from '../../ui/dialog';
+import { Select } from '../../ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
+import { Textarea } from '../../ui/textarea';
 import { Badge, Button, EmptyState, Panel } from '../shared/AdminUI';
 import { formatMoney } from '../shared/adminData';
 import { useToast } from '../../ToastNotification';
@@ -112,14 +116,17 @@ export default function WithdrawalManagement() {
   function renderWithdrawals() {
     if (loading) {
       return (
-        <p role="status" className="py-10 text-center text-sm text-slate-500">
+        <p role="status" className="py-10 text-center text-sm text-[var(--text-muted)]">
           {t('finance.withdrawals.loading')}
         </p>
       );
     }
     if (error) {
       return (
-        <div role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+        <div
+          role="alert"
+          className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+        >
           {error}
           <div className="mt-3">
             <Button variant="secondary" onClick={() => setRevision((value) => value + 1)}>
@@ -134,84 +141,95 @@ export default function WithdrawalManagement() {
     }
     return (
       <>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500">
-              <tr>
-                {[
-                  t('finance.withdrawals.cols.seller'),
-                  t('finance.withdrawals.cols.amount'),
-                  t('finance.withdrawals.cols.bank'),
-                  t('finance.withdrawals.cols.submittedAt'),
-                  t('finance.withdrawals.cols.status'),
-                  t('finance.withdrawals.cols.actions'),
-                ].map((label) => (
-                  <th key={label} scope="col" className="p-3 font-semibold">
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {result.items.map((item) => (
-                <tr key={item.id} className="align-top">
-                  <td className="p-3">
-                    <p className="font-semibold text-slate-800">{item.sellerName}</p>
-                    <p className="mt-1 text-slate-500">{item.sellerEmail}</p>
-                    {item.sellerPhone && <p className="mt-1 text-slate-500">{item.sellerPhone}</p>}
-                  </td>
-                  <td className="whitespace-nowrap p-3 font-bold text-slate-900">
-                    {formatMoney(item.amount)}
-                  </td>
-                  <td className="p-3">
-                    <p className="font-medium">{item.bankName}</p>
-                    <p className="mt-1">{item.accountNumber}</p>
-                    <p className="mt-1 uppercase text-slate-500">{item.accountHolderName}</p>
-                  </td>
-                  <td className="whitespace-nowrap p-3 text-slate-500">{date(item.createdAt)}</td>
-                  <td className="p-3">
-                    <Badge tone={tone(item.status)}>
-                      {t(`finance.withdrawals.statuses.${item.status}`)}
-                    </Badge>
-                    {item.rejectionReason && (
-                      <p className="mt-2 max-w-48 text-rose-700">
-                        {t('finance.withdrawals.reasonPrefix', { reason: item.rejectionReason })}
-                      </p>
-                    )}
-                    {item.adminNote && (
-                      <p className="mt-2 max-w-48 text-slate-500">
-                        {t('finance.withdrawals.notePrefix', { note: item.adminNote })}
-                      </p>
-                    )}
-                    {item.reviewedBy && (
-                      <p className="mt-2 text-slate-400">
-                        {t('finance.withdrawals.reviewedBy', {
-                          name: item.reviewedBy.fullName,
-                          date: date(item.reviewedAt),
-                        })}
-                      </p>
-                    )}
-                  </td>
-                  <td className="p-3">
-                    {item.status === 'PENDING' ? (
-                      <div className="flex flex-wrap gap-2">
-                        <Button onClick={() => openReview(item, 'APPROVED')}>
-                          {t('finance.withdrawals.approveBtn')}
-                        </Button>
-                        <Button variant="danger" onClick={() => openReview(item, 'REJECTED')}>
-                          {t('finance.withdrawals.rejectBtn')}
-                        </Button>
-                      </div>
-                    ) : (
-                      <span className="text-slate-400">{t('finance.withdrawals.processed')}</span>
-                    )}
-                  </td>
-                </tr>
+        <Table className="min-w-[980px] text-left text-xs">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              {[
+                t('finance.withdrawals.cols.seller'),
+                t('finance.withdrawals.cols.amount'),
+                t('finance.withdrawals.cols.bank'),
+                t('finance.withdrawals.cols.submittedAt'),
+                t('finance.withdrawals.cols.status'),
+                t('finance.withdrawals.cols.actions'),
+              ].map((label) => (
+                <TableHead
+                  key={label}
+                  className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]"
+                >
+                  {label}
+                </TableHead>
               ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="mt-4 flex items-center justify-between gap-3 text-xs text-slate-500">
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {result.items.map((item) => (
+              <TableRow key={item.id} className="align-top">
+                <TableCell className="p-3">
+                  <p className="font-semibold text-[var(--text-primary)]">{item.sellerName}</p>
+                  <p className="mt-1 text-[var(--text-secondary)]">{item.sellerEmail}</p>
+                  {item.sellerPhone && (
+                    <p className="mt-1 tabular-nums text-[var(--text-muted)]">{item.sellerPhone}</p>
+                  )}
+                </TableCell>
+                <TableCell className="whitespace-nowrap p-3 font-bold tabular-nums text-[var(--text-primary)]">
+                  {formatMoney(item.amount)}
+                </TableCell>
+                <TableCell className="p-3">
+                  <p className="font-medium text-[var(--text-primary)]">{item.bankName}</p>
+                  <p className="mt-1 tabular-nums text-[var(--text-secondary)]">
+                    {item.accountNumber}
+                  </p>
+                  <p className="mt-1 uppercase text-[var(--text-muted)]">
+                    {item.accountHolderName}
+                  </p>
+                </TableCell>
+                <TableCell className="whitespace-nowrap p-3 tabular-nums text-[var(--text-muted)]">
+                  {date(item.createdAt)}
+                </TableCell>
+                <TableCell className="p-3">
+                  <Badge tone={tone(item.status)}>
+                    {t(`finance.withdrawals.statuses.${item.status}`)}
+                  </Badge>
+                  {item.rejectionReason && (
+                    <p className="mt-2 max-w-48 text-rose-700 dark:text-rose-300">
+                      {t('finance.withdrawals.reasonPrefix', { reason: item.rejectionReason })}
+                    </p>
+                  )}
+                  {item.adminNote && (
+                    <p className="mt-2 max-w-48 text-[var(--text-secondary)]">
+                      {t('finance.withdrawals.notePrefix', { note: item.adminNote })}
+                    </p>
+                  )}
+                  {item.reviewedBy && (
+                    <p className="mt-2 tabular-nums text-[var(--text-muted)]">
+                      {t('finance.withdrawals.reviewedBy', {
+                        name: item.reviewedBy.fullName,
+                        date: date(item.reviewedAt),
+                      })}
+                    </p>
+                  )}
+                </TableCell>
+                <TableCell className="p-3">
+                  {item.status === 'PENDING' ? (
+                    <div className="flex flex-wrap gap-2">
+                      <Button onClick={() => openReview(item, 'APPROVED')}>
+                        {t('finance.withdrawals.approveBtn')}
+                      </Button>
+                      <Button variant="danger" onClick={() => openReview(item, 'REJECTED')}>
+                        {t('finance.withdrawals.rejectBtn')}
+                      </Button>
+                    </div>
+                  ) : (
+                    <span className="text-[var(--text-muted)]">
+                      {t('finance.withdrawals.processed')}
+                    </span>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <div className="mt-4 flex items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
           <span>
             {t('finance.withdrawals.pageLabel', {
               page,
@@ -252,27 +270,28 @@ export default function WithdrawalManagement() {
     <Panel
       title={t('finance.withdrawals.title')}
       subtitle={t('finance.withdrawals.subtitle')}
-      icon={<WalletCards size={19} />}
+      icon={<WalletCards size={19} aria-hidden="true" />}
       action={
         <Button
           variant="secondary"
           disabled={loading}
           onClick={() => setRevision((value) => value + 1)}
         >
-          <RefreshCw size={14} /> {t('finance.withdrawals.refresh')}
+          <RefreshCw size={14} aria-hidden="true" /> {t('finance.withdrawals.refresh')}
         </Button>
       }
     >
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <label className="text-xs text-slate-500">
+        <label className="text-xs text-[var(--text-muted)]">
           {t('finance.withdrawals.statusLabel')}
-          <select
+          <Select
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as AdminWithdrawalStatus | '');
               setPage(1);
             }}
-            className="mt-1 block h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800"
+            containerClassName="mt-1 w-auto min-w-44"
+            className="text-xs"
           >
             <option value="">{t('finance.withdrawals.allStatuses')}</option>
             {WITHDRAWAL_STATUSES.map((value) => (
@@ -280,86 +299,87 @@ export default function WithdrawalManagement() {
                 {t(`finance.withdrawals.statuses.${value}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs tabular-nums text-[var(--text-muted)]">
           {t('finance.withdrawals.totalCount', { count: result?.total ?? 0 })}
         </span>
       </div>
       {renderWithdrawals()}
-      {target && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget && !saving) setTarget(null);
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="withdrawal-review-title"
-            className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
-          >
-            <h2 id="withdrawal-review-title" className="text-lg font-bold text-slate-900">
-              {decision === 'APPROVED'
-                ? t('finance.withdrawals.modalApproveTitle')
-                : t('finance.withdrawals.modalRejectTitle')}
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              {target.sellerName} · {formatMoney(target.amount)} · {target.bankName}{' '}
-              {target.accountNumber}
-            </p>
-            <form onSubmit={(event) => void submitReview(event)} className="mt-4 space-y-3">
+      <Dialog
+        open={Boolean(target)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !saving) setTarget(null);
+        }}
+        closeOnOverlay={!saving}
+        closeOnEsc={!saving}
+        showCloseButton={!saving}
+        size="md"
+      >
+        <DialogHeader>
+          <DialogTitle>
+            {decision === 'APPROVED'
+              ? t('finance.withdrawals.modalApproveTitle')
+              : t('finance.withdrawals.modalRejectTitle')}
+          </DialogTitle>
+        </DialogHeader>
+        {target && (
+          <form onSubmit={(event) => void submitReview(event)}>
+            <div className="space-y-3 px-6 py-4">
+              <p className="text-sm tabular-nums text-[var(--text-secondary)]">
+                {target.sellerName} · {formatMoney(target.amount)} · {target.bankName}{' '}
+                {target.accountNumber}
+              </p>
               {decision === 'REJECTED' && (
-                <label className="block text-xs font-medium text-slate-600">
+                <label className="block text-xs font-medium text-[var(--text-secondary)]">
                   {t('finance.withdrawals.rejectReasonLabel')}
-                  <textarea
+                  <Textarea
                     required
                     autoFocus
                     maxLength={1000}
                     value={rejectionReason}
                     onChange={(event) => setRejectionReason(event.target.value)}
                     rows={3}
-                    className="mt-1 w-full rounded-lg border border-slate-200 p-3 text-sm"
+                    className="mt-1 text-sm"
                   />
                 </label>
               )}
-              <label className="block text-xs font-medium text-slate-600">
+              <label className="block text-xs font-medium text-[var(--text-secondary)]">
                 {t('finance.withdrawals.adminNoteLabel')}
-                <textarea
+                <Textarea
                   maxLength={1000}
                   value={adminNote}
                   onChange={(event) => setAdminNote(event.target.value)}
                   rows={2}
-                  className="mt-1 w-full rounded-lg border border-slate-200 p-3 text-sm"
+                  className="mt-1 text-sm"
                 />
               </label>
               {actionError && (
-                <p role="alert" className="text-sm text-rose-700">
+                <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
                   {actionError}
                 </p>
               )}
-              <div className="flex justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={saving}
-                  onClick={() => setTarget(null)}
-                >
-                  {t('finance.withdrawals.cancel')}
-                </Button>
-                <Button
-                  type="submit"
-                  variant={decision === 'REJECTED' ? 'danger' : 'primary'}
-                  disabled={saving || (decision === 'REJECTED' && !rejectionReason.trim())}
-                >
-                  {getSubmitLabel()}
-                </Button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={saving}
+                onClick={() => setTarget(null)}
+              >
+                {t('finance.withdrawals.cancel')}
+              </Button>
+              <Button
+                type="submit"
+                variant={decision === 'REJECTED' ? 'danger' : 'primary'}
+                disabled={saving || (decision === 'REJECTED' && !rejectionReason.trim())}
+              >
+                {getSubmitLabel()}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
+      </Dialog>
     </Panel>
   );
 }

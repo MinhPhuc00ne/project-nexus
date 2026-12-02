@@ -6,6 +6,8 @@ import type { AdminAuctionEntity } from '@/features/auction/services/auction.ser
 import { Gavel, Plus, RefreshCw } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
 import Popup from '../../components/Popup';
+import { Select } from '../../components/ui/select';
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { AuctionShowcaseHUD } from '../../components/auction/showcase/AuctionShowcaseHUD';
 import {
   Button,
@@ -74,10 +76,10 @@ export default function AdminAuctionsPage() {
     <Panel
       title={t('auctions.page.title')}
       subtitle={t('auctions.page.subtitle')}
-      icon={<Gavel size={19} />}
+      icon={<Gavel size={19} aria-hidden="true" />}
       action={
         <Button onClick={() => setCreating(true)}>
-          <Plus size={15} />
+          <Plus size={15} aria-hidden="true" />
           {t('auctions.page.createBtn')}
         </Button>
       }
@@ -90,14 +92,15 @@ export default function AdminAuctionsPage() {
             placeholder={t('auctions.page.searchPlaceholder')}
           />
         </div>
-        <select
+        <Select
           aria-label={t('auctions.page.statusAria')}
           value={status}
           onChange={(event) => {
             setStatus(event.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-200 bg-white p-3 text-xs"
+          containerClassName="w-auto min-w-44"
+          className="text-xs"
         >
           <option value="">{t('auctions.page.allStatuses')}</option>
           {AUCTION_STATUS_KEYS.map((value) => (
@@ -105,28 +108,34 @@ export default function AdminAuctionsPage() {
               {t(`auctions.statuses.${value}`)}
             </option>
           ))}
-        </select>
+        </Select>
         <Button
           variant="secondary"
           disabled={loading}
           onClick={() => setRevision((value) => value + 1)}
         >
-          <RefreshCw size={14} />
+          <RefreshCw size={14} aria-hidden="true" />
           {t('auctions.common.refresh')}
         </Button>
       </div>
       {loading && (
-        <p role="status" className="py-10 text-center text-sm text-slate-500">
+        <p role="status" className="py-10 text-center text-sm text-[var(--text-muted)]">
           {t('auctions.page.loading')}
         </p>
       )}
       {banners.error && (
-        <p role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+        <p
+          role="alert"
+          className="mb-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+        >
           {t('management.bannerCheckWarning', { error: banners.error })}
         </p>
       )}
       {error && (
-        <div role="alert" className="space-y-3 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="space-y-3 rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
+        >
           <p>{error}</p>
           <Button variant="secondary" onClick={() => setRevision((value) => value + 1)}>
             {t('auctions.common.retry')}
@@ -137,40 +146,41 @@ export default function AdminAuctionsPage() {
         data &&
         (data.items.length ? (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[850px] text-left text-xs">
-                <thead className="bg-blue-50 text-slate-500">
-                  <tr>
-                    {COLUMN_KEYS.map((key) => (
-                      <th key={key} className="p-4 font-semibold">
-                        {t(`auctions.page.columns.${key}`)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {data.items.map((item) => (
-                    <AuctionRow
-                      now={now}
-                      key={item.id}
-                      item={item}
-                      setSelectedAuction={setSelectedAuction}
-                      startingId={startingId}
-                      setLockingAuction={setLockingAuction}
-                      locking={locking}
-                      setLockError={setLockError}
-                      openShowcaseForAuction={openShowcaseForAuction}
-                      handleStartAuction={handleStartAuction}
-                      onEdit={setEditingAuction}
-                      onDelete={setDeletingAuction}
-                      onPromote={setPromotingAuction}
-                      banners={banners}
-                    />
+            <Table className="min-w-[850px] text-left text-xs">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  {COLUMN_KEYS.map((key) => (
+                    <TableHead
+                      key={key}
+                      className="h-auto p-4 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]"
+                    >
+                      {t(`auctions.page.columns.${key}`)}
+                    </TableHead>
                   ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="mt-5 flex items-center justify-between gap-3 text-xs text-slate-500">
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.items.map((item) => (
+                  <AuctionRow
+                    now={now}
+                    key={item.id}
+                    item={item}
+                    setSelectedAuction={setSelectedAuction}
+                    startingId={startingId}
+                    setLockingAuction={setLockingAuction}
+                    locking={locking}
+                    setLockError={setLockError}
+                    openShowcaseForAuction={openShowcaseForAuction}
+                    handleStartAuction={handleStartAuction}
+                    onEdit={setEditingAuction}
+                    onDelete={setDeletingAuction}
+                    onPromote={setPromotingAuction}
+                    banners={banners}
+                  />
+                ))}
+              </TableBody>
+            </Table>
+            <div className="mt-5 flex items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
               <span>
                 {t('auctions.page.pagination', {
                   total: data.pagination.total,
@@ -222,16 +232,16 @@ export default function AdminAuctionsPage() {
           </div>
         }
       >
-        <p className="text-sm leading-relaxed text-slate-600">
+        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
           <Trans
             i18nKey="auctions.page.lockModalBody"
             ns="admin"
             values={{ title: lockingAuction?.title ?? '' }}
-            components={{ strong: <strong /> }}
+            components={{ strong: <strong className="text-[var(--text-primary)]" /> }}
           />
         </p>
         {(lockError || lockDisabledReason) && (
-          <p role="alert" className="mt-3 text-sm text-red-600">
+          <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
             {lockError || lockDisabledReason}
           </p>
         )}

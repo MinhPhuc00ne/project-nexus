@@ -10,6 +10,7 @@ import {
 } from '../../components/adminDashboard/Auctions/auctionStatuses';
 import AuctionAwardsPanel from '../../components/adminDashboard/Auctions/AuctionAwardsPanel';
 import AuctionComplaintsPanel from '../../components/adminDashboard/Auctions/AuctionComplaintsPanel';
+import { Select } from '../../components/ui/select';
 import { useAuth } from '../../contexts/AuthContext';
 import { getIntlLocale } from '../../i18n/config';
 import {
@@ -94,23 +95,24 @@ function AuctionLotsWorkspace({ auctionId }: { auctionId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/admin/auctions"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--color-primary)] hover:underline sm:min-h-10"
         >
-          <ArrowLeft size={16} /> {t('auctions.lotsPage.backToAuctions')}
+          <ArrowLeft size={16} aria-hidden="true" /> {t('auctions.lotsPage.backToAuctions')}
         </Link>
         {tab !== 'awards' && (
           <Button disabled={!!pendingId} onClick={() => changeTab('awards')}>
-            <Trophy size={16} /> {t('auctions.lotsPage.awardsShortcut')} <ArrowRight size={15} />
+            <Trophy size={16} aria-hidden="true" /> {t('auctions.lotsPage.awardsShortcut')}{' '}
+            <ArrowRight size={15} aria-hidden="true" />
           </Button>
         )}
       </div>
       <Panel
         title={data?.title ?? t('auctions.lotsPage.fallbackTitle')}
         subtitle={t('auctions.lotsPage.subtitle')}
-        icon={<Gavel size={20} />}
+        icon={<Gavel size={20} aria-hidden="true" />}
         action={
           <Button variant="secondary" disabled={loading || !!pendingId} onClick={refresh}>
-            <RefreshCw size={15} /> {t('auctions.common.refresh')}
+            <RefreshCw size={15} aria-hidden="true" /> {t('auctions.common.refresh')}
           </Button>
         }
       >
@@ -141,9 +143,16 @@ function AuctionLotsWorkspace({ auctionId }: { auctionId: string }) {
                 ['failedLots', lots.filter((lot) => lot.lotStatus === 'FAILED').length],
               ] as const
             ).map(([key, value]) => (
-              <div key={key} className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs text-slate-500">{t(`auctions.lotsPage.stats.${key}`)}</p>
-                <p className="mt-2 text-2xl font-bold text-primary">{value}</p>
+              <div
+                key={key}
+                className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-4"
+              >
+                <p className="text-xs text-[var(--text-muted)]">
+                  {t(`auctions.lotsPage.stats.${key}`)}
+                </p>
+                <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--color-primary)]">
+                  {value}
+                </p>
               </div>
             ))}
           </div>
@@ -151,7 +160,7 @@ function AuctionLotsWorkspace({ auctionId }: { auctionId: string }) {
       </Panel>
       <nav
         aria-label={t('auctions.lotsPage.navAria')}
-        className="flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1.5"
+        className="flex flex-wrap gap-1 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-1.5"
       >
         {(
           [
@@ -164,7 +173,11 @@ function AuctionLotsWorkspace({ auctionId }: { auctionId: string }) {
             type="button"
             key={value}
             aria-current={tab === value ? 'page' : undefined}
-            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition-colors disabled:opacity-50 ${tab === value ? 'bg-primary text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-primary'}`}
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition-colors disabled:opacity-50 ${
+              tab === value
+                ? 'bg-[var(--color-primary)] text-white shadow-sm'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--color-primary)]'
+            }`}
             disabled={!!pendingId}
             onClick={() => changeTab(value)}
           >
@@ -174,19 +187,25 @@ function AuctionLotsWorkspace({ auctionId }: { auctionId: string }) {
         ))}
       </nav>
       {introRemaining > 0 && (
-        <p role="status" className="rounded-xl bg-blue-50 p-4 text-sm text-primary">
+        <p
+          role="status"
+          className="rounded-xl bg-[var(--color-primary)]/10 p-4 text-sm tabular-nums text-[var(--color-primary)]"
+        >
           {t('auctions.lotsPage.introNotice', { seconds: introRemaining })}
         </p>
       )}
       {realtimeError && (
-        <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+        <p
+          role="alert"
+          className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+        >
           {realtimeError}
         </p>
       )}
       {error && (
         <p
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
         >
           {error}
         </p>
@@ -194,18 +213,21 @@ function AuctionLotsWorkspace({ auctionId }: { auctionId: string }) {
       {actionError && (
         <p
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
         >
           {actionError}
         </p>
       )}
       {notice && (
-        <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+        <p
+          role="status"
+          className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+        >
           {notice}
         </p>
       )}
       {loading && !data && (
-        <p role="status" className="py-12 text-center text-sm text-slate-500">
+        <p role="status" className="py-12 text-center text-sm text-[var(--text-muted)]">
           {t('auctions.lotsPage.loading')}
         </p>
       )}
@@ -236,11 +258,12 @@ function AuctionLotsWorkspace({ auctionId }: { auctionId: string }) {
                 placeholder={t('auctions.lotsPage.searchPlaceholder')}
               />
             </div>
-            <select
+            <Select
               aria-label={t('auctions.lotsPage.filterAria')}
               value={status}
               onChange={(event) => setStatus(event.target.value)}
-              className="rounded-lg border border-slate-200 bg-white p-3 text-xs"
+              containerClassName="w-auto min-w-44"
+              className="text-xs"
             >
               <option value="">{t('auctions.lotsPage.allLotStatuses')}</option>
               {AUCTION_STATUS_KEYS.map((value) => (
@@ -248,7 +271,7 @@ function AuctionLotsWorkspace({ auctionId }: { auctionId: string }) {
                   {t(`auctions.statuses.${value}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           {!lots.length ? (
             <EmptyState text={t('auctions.lotsPage.emptyNoLots')} />

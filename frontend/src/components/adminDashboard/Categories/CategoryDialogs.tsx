@@ -5,6 +5,7 @@ import { categoryMoveError, flattenCategories } from '../../../utils/category-tr
 import type { CategoryTreeItem } from '@/features/catalog/types/category.types';
 import Popup from '../../Popup';
 import { Input } from '../../ui/input';
+import { Select } from '../../ui/select';
 import { Button } from '../shared/AdminUI';
 import { useToast } from '../../ToastNotification';
 import { toUserErrorMessage } from '../../../lib/apiErrors';
@@ -127,7 +128,7 @@ export default function CategoryDialogs({
       <form onSubmit={submit} className="space-y-4">
         {action.kind === 'create' || action.kind === 'edit' ? (
           <>
-            <p className="break-words rounded-lg bg-blue-50 p-3 text-sm text-slate-600">
+            <p className="break-words rounded-lg border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/8 p-3 text-sm text-[var(--text-secondary)]">
               {action.kind === 'edit'
                 ? t('categories.dialogs.editDesc')
                 : action.parent
@@ -137,7 +138,7 @@ export default function CategoryDialogs({
                     })
                   : t('categories.dialogs.createRootDesc')}
             </p>
-            <label className="block text-sm font-medium">
+            <label className="block text-sm font-medium text-[var(--text-primary)]">
               {t('categories.dialogs.nameLabel')}
               <Input
                 autoFocus
@@ -149,7 +150,7 @@ export default function CategoryDialogs({
                 className="mt-2"
               />
             </label>
-            <label className="block text-sm font-medium">
+            <label className="block text-sm font-medium text-[var(--text-primary)]">
               {t('categories.dialogs.slugLabel')}
               <Input
                 value={slug}
@@ -160,13 +161,13 @@ export default function CategoryDialogs({
               />
             </label>
             {action.kind === 'edit' && (
-              <label className="block text-sm font-medium">
+              <label className="block text-sm font-medium text-[var(--text-primary)]">
                 {t('categories.dialogs.parentLabel')}
-                <select
+                <Select
                   value={parentId}
                   disabled={pending}
                   onChange={(event) => setParentId(event.target.value)}
-                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white p-3 text-sm"
+                  containerClassName="mt-2"
                 >
                   <option value="">{t('categories.dialogs.noParent')}</option>
                   {parentOptions
@@ -176,22 +177,22 @@ export default function CategoryDialogs({
                         {path}
                       </option>
                     ))}
-                </select>
+                </Select>
               </label>
             )}
           </>
         ) : action.kind === 'move' ? (
-          <div className="space-y-3 text-sm text-slate-600">
+          <div className="space-y-3 text-sm text-[var(--text-secondary)]">
             <p className="break-words">
               {t('categories.dialogs.movePrefix')}
-              <strong>{action.category.name}</strong>
+              <strong className="text-[var(--text-primary)]">{action.category.name}</strong>
               {t('categories.dialogs.moveFrom')}
-              <strong>
+              <strong className="text-[var(--text-primary)]">
                 {parentOptions.find((item) => item.category.id === action.category.parentId)
                   ?.path ?? t('categories.dialogs.rootLevel')}
               </strong>
               {t('categories.dialogs.moveTo')}
-              <strong>
+              <strong className="text-[var(--text-primary)]">
                 {action.parent
                   ? parentOptions.find((item) => item.category.id === action.parent?.id)?.path
                   : t('categories.dialogs.rootLevel')}
@@ -201,16 +202,16 @@ export default function CategoryDialogs({
             <p>{t('categories.dialogs.moveNote')}</p>
           </div>
         ) : (
-          <div className="space-y-3 text-sm text-slate-600">
+          <div className="space-y-3 text-sm text-[var(--text-secondary)]">
             <p className="break-words">
               {t('categories.dialogs.deleteConfirmPrefix')}
-              <strong>{action.category.name}</strong>?
+              <strong className="text-[var(--text-primary)]">{action.category.name}</strong>?
             </p>
             <p>{t('categories.dialogs.deleteNote')}</p>
           </div>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}

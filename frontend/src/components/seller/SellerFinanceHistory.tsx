@@ -29,7 +29,7 @@ import {
 } from './financeFormat';
 
 const selectClass =
-  'rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-blue-500';
+  'min-h-11 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--color-primary)] sm:min-h-9';
 
 type HistoryData =
   | { kind: 'transactions'; data: FinancePage<FinanceTransaction> }
@@ -61,7 +61,7 @@ export default function SellerFinanceHistory({ revision }: { revision: number })
         <div
           role="tablist"
           aria-label={t('finance.history.title')}
-          className="flex gap-1 rounded-lg bg-blue-50 p-1"
+          className="flex gap-1 rounded-lg bg-[var(--bg-elevated)] p-1"
         >
           {(
             [
@@ -77,7 +77,11 @@ export default function SellerFinanceHistory({ revision }: { revision: number })
                 setTab(key);
                 setPage(1);
               }}
-              className={`rounded-md px-4 py-2 text-xs font-medium ${tab === key ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-500 hover:text-blue-700'}`}
+              className={`min-h-11 rounded-md px-4 py-2 text-xs font-medium transition-colors sm:min-h-8 ${
+                tab === key
+                  ? 'bg-[var(--bg-surface)] text-[var(--color-primary)] shadow-xs'
+                  : 'text-[var(--text-muted)] hover:text-[var(--color-primary)]'
+              }`}
             >
               {label}
             </button>
@@ -125,7 +129,7 @@ export default function SellerFinanceHistory({ revision }: { revision: number })
           (result.data.items.length ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[620px] text-left text-xs">
-                <thead className="border-y border-blue-100 bg-blue-50/60 text-slate-500">
+                <thead className="border-y border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
                   <tr>
                     {[
                       t('finance.history.colTimeId'),
@@ -142,20 +146,25 @@ export default function SellerFinanceHistory({ revision }: { revision: number })
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--border-default)]">
                   {result.kind === 'transactions'
                     ? result.data.items.map((item) => (
-                        <tr key={item.id} className="align-top hover:bg-blue-50/30">
-                          <td className="px-3 py-4">
-                            <p>{financeDate(item.createdAt)}</p>
-                            <small className="mt-1 block text-slate-400">
+                        <tr
+                          key={item.id}
+                          className="align-top transition-colors hover:bg-[var(--bg-elevated)]/50"
+                        >
+                          <td className="px-3 py-4 tabular-nums">
+                            <p className="text-[var(--text-primary)]">
+                              {financeDate(item.createdAt)}
+                            </p>
+                            <small className="mt-1 block text-[var(--text-muted)]">
                               {formatShortCode(item.id, 'TX')}
                             </small>
                           </td>
-                          <td className="px-3 py-4 font-medium">
+                          <td className="px-3 py-4 font-medium text-[var(--text-primary)]">
                             {getTransactionLabel(item.type)}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-4 font-semibold text-blue-700">
+                          <td className="whitespace-nowrap px-3 py-4 font-semibold tabular-nums text-[var(--color-primary)]">
                             {financeMoney(item.amount)}
                           </td>
                           <td className="px-3 py-4">
@@ -171,26 +180,33 @@ export default function SellerFinanceHistory({ revision }: { revision: number })
                               {getTransactionStatusLabel(item.status)}
                             </Badge>
                           </td>
-                          <td className="max-w-[300px] break-words px-3 py-4 leading-6 text-slate-500">
+                          <td className="max-w-[300px] break-words px-3 py-4 leading-6 text-[var(--text-secondary)]">
                             {item.description || '—'}
                           </td>
                         </tr>
                       ))
                     : result.data.items.map((item) => (
-                        <tr key={item.id} className="align-top hover:bg-blue-50/30">
-                          <td className="px-3 py-4">
-                            <p>{financeDate(item.createdAt)}</p>
-                            <small className="mt-1 block text-slate-400">
+                        <tr
+                          key={item.id}
+                          className="align-top transition-colors hover:bg-[var(--bg-elevated)]/50"
+                        >
+                          <td className="px-3 py-4 tabular-nums">
+                            <p className="text-[var(--text-primary)]">
+                              {financeDate(item.createdAt)}
+                            </p>
+                            <small className="mt-1 block text-[var(--text-muted)]">
                               {formatShortCode(item.id, 'WDR')}
                             </small>
                           </td>
                           <td className="px-3 py-4">
-                            <p className="font-medium">{item.bankName}</p>
-                            <small className="mt-1 block text-slate-500">
+                            <p className="font-medium text-[var(--text-primary)]">
+                              {item.bankName}
+                            </p>
+                            <small className="mt-1 block tabular-nums text-[var(--text-muted)]">
                               •••• {item.accountNumber.slice(-4)}
                             </small>
                           </td>
-                          <td className="whitespace-nowrap px-3 py-4 font-semibold text-blue-700">
+                          <td className="whitespace-nowrap px-3 py-4 font-semibold tabular-nums text-[var(--color-primary)]">
                             {financeMoney(item.amount)}
                           </td>
                           <td className="px-3 py-4">
@@ -210,7 +226,8 @@ export default function SellerFinanceHistory({ revision }: { revision: number })
                           </td>
                           <td className="px-3 py-4">
                             <button
-                              className="inline-flex items-center gap-1 text-blue-600 hover:underline"
+                              type="button"
+                              className="inline-flex min-h-11 items-center gap-1 text-[var(--color-primary)] hover:underline sm:min-h-8"
                               onClick={() => setDetail(item)}
                             >
                               <EyeOutlined /> {t('finance.history.viewDetail')}
@@ -232,7 +249,7 @@ export default function SellerFinanceHistory({ revision }: { revision: number })
             />
           ))}
         {result && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-default)] pt-4 text-xs tabular-nums text-[var(--text-muted)]">
             <span>
               {t('ui.paginationSummary', {
                 total: result.data.total,

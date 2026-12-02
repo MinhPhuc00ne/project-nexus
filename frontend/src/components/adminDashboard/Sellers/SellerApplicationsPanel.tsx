@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import Popup from '../../Popup';
 import { useToast } from '../../ToastNotification';
+import { Textarea } from '../../ui/textarea';
 import { getIntlLocale } from '../../../i18n/config';
 import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { formatShortCode } from '../../../lib/formatters';
@@ -165,11 +166,14 @@ export default function SellerApplicationsPanel({
       )}
       {/* Prioritize loading/error state before rendering the application list. */}
       {state.loading ? (
-        <p role="status" className="py-8 text-center text-slate-500">
+        <p role="status" className="py-8 text-center text-[var(--text-muted)]">
           {t('sellers.loading')}
         </p>
       ) : state.error ? (
-        <div role="alert" className="space-y-3 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="space-y-3 rounded-lg bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+        >
           <p>{state.error}</p>
           <Button variant="secondary" onClick={state.refresh}>
             {t('sellers.retry')}
@@ -182,12 +186,14 @@ export default function SellerApplicationsPanel({
             {(preview ? visible.slice(0, 2) : visible).map((request) => (
               <article
                 key={request.id}
-                className="space-y-3 rounded-xl border border-blue-100 bg-slate-50 p-4"
+                className="space-y-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="break-words text-sm font-bold">{request.storeName}</h3>
-                    <p className="mt-1 break-words text-xs text-slate-600">
+                    <h3 className="break-words text-sm font-bold text-[var(--text-primary)]">
+                      {request.storeName}
+                    </h3>
+                    <p className="mt-1 break-words text-xs text-[var(--text-secondary)]">
                       {t('sellers.applicant', {
                         name:
                           request.user?.fullName ||
@@ -195,7 +201,9 @@ export default function SellerApplicationsPanel({
                           formatShortCode(request.userId, 'USR'),
                       })}
                     </p>
-                    <p className="mt-1 break-all text-xs text-slate-500">{request.user?.email}</p>
+                    <p className="mt-1 break-all text-xs text-[var(--text-muted)]">
+                      {request.user?.email}
+                    </p>
                   </div>
                   <Badge
                     tone={
@@ -211,16 +219,18 @@ export default function SellerApplicationsPanel({
                 </div>
                 <dl className="grid gap-2 text-xs sm:grid-cols-2">
                   <div>
-                    <dt className="text-slate-500">{t('sellers.contact')}</dt>
-                    <dd>{request.phone}</dd>
+                    <dt className="text-[var(--text-muted)]">{t('sellers.contact')}</dt>
+                    <dd className="tabular-nums text-[var(--text-primary)]">{request.phone}</dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">{t('sellers.submittedAt')}</dt>
-                    <dd>{new Date(request.createdAt).toLocaleString(locale)}</dd>
+                    <dt className="text-[var(--text-muted)]">{t('sellers.submittedAt')}</dt>
+                    <dd className="tabular-nums text-[var(--text-primary)]">
+                      {new Date(request.createdAt).toLocaleString(locale)}
+                    </dd>
                   </div>
                 </dl>
                 {request.rejectionReason && (
-                  <p className="text-xs text-red-700">
+                  <p className="text-xs text-rose-700 dark:text-rose-300">
                     {t('sellers.rejectionReason', { reason: request.rejectionReason })}
                   </p>
                 )}
@@ -250,7 +260,7 @@ export default function SellerApplicationsPanel({
           {visible.length === 0 && <EmptyState text={t('sellers.empty')} />}
           {/* Changing page in context fetches the next page from the backend. */}
           {!preview && (
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
               <span>
                 {t('sellers.pagination', {
                   total: state.result.total,
@@ -280,8 +290,9 @@ export default function SellerApplicationsPanel({
       )}
       {preview && (
         <button
+          type="button"
           onClick={() => actions.navigate('sellers')}
-          className="mt-4 text-xs font-semibold text-primary hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-primary)] hover:underline sm:min-h-8"
         >
           {t('sellers.viewAll')}
         </button>
@@ -302,7 +313,7 @@ export default function SellerApplicationsPanel({
           <p role="alert">{detailError}</p>
         ) : (
           detail && (
-            <div className="space-y-4 text-sm">
+            <div className="space-y-4 text-sm text-[var(--text-primary)]">
               <h3 className="font-bold">{detail.storeName}</h3>
               <dl className="grid gap-3 break-words sm:grid-cols-2">
                 {[
@@ -333,12 +344,12 @@ export default function SellerApplicationsPanel({
                   ],
                 ].map(([label, value]) => (
                   <div key={String(label)}>
-                    <dt className="text-xs text-slate-500">{label}</dt>
-                    <dd>{value || t('sellers.notProvided')}</dd>
+                    <dt className="text-xs text-[var(--text-muted)]">{label}</dt>
+                    <dd className="tabular-nums">{value || t('sellers.notProvided')}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="whitespace-pre-wrap">
+              <p className="whitespace-pre-wrap text-[var(--text-secondary)]">
                 {detail.storeDescription || t('sellers.noDescription')}
               </p>
               {documentUrl ? (
@@ -346,15 +357,15 @@ export default function SellerApplicationsPanel({
                   href={documentUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-block font-semibold text-blue-700 underline"
+                  className="inline-flex min-h-11 items-center font-semibold text-[var(--color-primary)] underline sm:min-h-8"
                 >
                   {t('sellers.openAttachment')}
                 </a>
               ) : (
-                <p>{t('sellers.noAttachment')}</p>
+                <p className="text-[var(--text-muted)]">{t('sellers.noAttachment')}</p>
               )}
               {detail.rejectionReason && (
-                <p className="text-red-700">
+                <p className="text-rose-700 dark:text-rose-300">
                   {t('sellers.rejectionReason', { reason: detail.rejectionReason })}
                 </p>
               )}
@@ -397,20 +408,20 @@ export default function SellerApplicationsPanel({
                 })}
           </p>
           {!decision?.approve && (
-            <label className="block text-sm">
+            <label className="block text-sm text-[var(--text-primary)]">
               {t('sellers.rejectReasonLabel')}
-              <textarea
+              <Textarea
                 required
                 disabled={submitting}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 rows={3}
-                className="mt-2 w-full rounded-lg border p-3"
+                className="mt-2"
               />
             </label>
           )}
           {actionError && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
               {actionError}
             </p>
           )}

@@ -46,7 +46,7 @@ function PreferencesForm({ initial }: { initial: NotificationPreferences }): Rea
   }
   return (
     <form className="space-y-5" onSubmit={submit}>
-      <p className="text-xs leading-6 text-slate-500">{t('notifications.prefsIntro')}</p>
+      <p className="text-xs leading-6 text-[var(--text-muted)]">{t('notifications.prefsIntro')}</p>
       <fieldset disabled={action.pending} className="space-y-3 disabled:opacity-60">
         {(
           [
@@ -74,14 +74,18 @@ function PreferencesForm({ initial }: { initial: NotificationPreferences }): Rea
           return (
             <label
               key={channel}
-              className="flex cursor-pointer items-center gap-4 rounded-xl border border-blue-100 p-4 hover:bg-blue-50/40"
+              className="flex min-h-14 cursor-pointer items-center gap-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 transition-colors hover:bg-[var(--bg-elevated)]"
             >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-lg text-blue-600">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-lg text-[var(--color-primary)] dark:bg-blue-950/50">
                 <Icon />
               </span>
               <span className="flex-1">
-                <strong className="block text-sm font-semibold text-slate-800">{label}</strong>
-                <span className="mt-1 block text-xs leading-5 text-slate-500">{description}</span>
+                <strong className="block text-sm font-semibold text-[var(--text-primary)]">
+                  {label}
+                </strong>
+                <span className="mt-1 block text-xs leading-5 text-[var(--text-muted)]">
+                  {description}
+                </span>
               </span>
               <input
                 type="checkbox"
@@ -100,18 +104,21 @@ function PreferencesForm({ initial }: { initial: NotificationPreferences }): Rea
               />
               <span
                 aria-hidden="true"
-                className="relative h-6 w-11 shrink-0 rounded-full bg-slate-200 transition peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-400 peer-focus-visible:ring-offset-2 after:absolute after:left-1 after:top-1 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-5"
+                className="relative h-6 w-11 shrink-0 rounded-full bg-[var(--bg-muted)] transition peer-checked:bg-[var(--color-primary)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-primary)] peer-focus-visible:ring-offset-2 after:absolute after:left-1 after:top-1 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-5"
               />
             </label>
           );
         })}
       </fieldset>
       {action.error && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+        >
           {action.error}
         </p>
       )}
-      <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+      <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--border-default)] pt-4">
         <SellerButton
           secondary
           disabled={action.pending || !dirty}

@@ -225,10 +225,13 @@ function FinanceWorkspace(): ReactElement {
       {pendingDepositOrderCode !== null && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs text-blue-800"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200"
         >
-          <span className="flex items-center gap-2 font-medium">
-            <Loader2 className="size-4 animate-spin text-blue-600" aria-hidden="true" />
+          <span className="flex items-center gap-2 font-medium tabular-nums">
+            <Loader2
+              className="size-4 animate-spin text-[var(--color-primary)]"
+              aria-hidden="true"
+            />
             {t('finance.topUp.checkingStatus', { orderCode: pendingDepositOrderCode })}
           </span>
           <div className="flex flex-wrap items-center gap-2">
@@ -248,7 +251,7 @@ function FinanceWorkspace(): ReactElement {
       {user.isShopSuspended && (
         <p
           role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
         >
           {t('finance.suspendedAlert')}
           {user.suspensionReason
@@ -260,7 +263,7 @@ function FinanceWorkspace(): ReactElement {
         {revenue.data && <SellerFinanceSummary data={revenue.data} />}
       </SellerResourceState>
       {!revenue.loading && revenue.data && balance < 50000 && !user.isShopSuspended && (
-        <p className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs leading-6 text-blue-800">
+        <p className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs leading-6 text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
           {t('finance.minWithdrawNotice')}
         </p>
       )}
@@ -275,9 +278,9 @@ function FinanceWorkspace(): ReactElement {
           ].map((text, index) => (
             <li
               key={text}
-              className="flex gap-3 rounded-xl bg-blue-50/60 p-4 leading-6 text-slate-600"
+              className="flex gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-4 leading-6 text-[var(--text-secondary)]"
             >
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] font-semibold tabular-nums text-white">
                 {index + 1}
               </span>
               {text}
@@ -311,7 +314,7 @@ function FinanceWorkspace(): ReactElement {
           onClose={() => setPayosPopupOpen(false)}
           title={
             <span className="flex items-center gap-2">
-              <QrCode className="size-5 text-blue-600" aria-hidden="true" />
+              <QrCode className="size-5 text-[var(--color-primary)]" aria-hidden="true" />
               {t('finance.topUpBtn')}
             </span>
           }
@@ -328,7 +331,7 @@ function FinanceWorkspace(): ReactElement {
                   href={payosDeposit.payment.checkoutUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-[var(--color-primary)] hover:underline sm:min-h-8"
                 >
                   <ExternalLink className="size-3.5" aria-hidden="true" />
                   {t('finance.topUp.openPayosLink')}
@@ -336,9 +339,12 @@ function FinanceWorkspace(): ReactElement {
               </div>
             )}
             {payosDeposit.orderCode > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs text-blue-800">
-                <span className="flex items-center gap-2 font-medium">
-                  <Loader2 className="size-4 animate-spin text-blue-600" aria-hidden="true" />
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
+                <span className="flex items-center gap-2 font-medium tabular-nums">
+                  <Loader2
+                    className="size-4 animate-spin text-[var(--color-primary)]"
+                    aria-hidden="true"
+                  />
                   {t('finance.topUp.checkingStatus', { orderCode: payosDeposit.orderCode })}
                 </span>
                 <SellerButton secondary onClick={saved}>

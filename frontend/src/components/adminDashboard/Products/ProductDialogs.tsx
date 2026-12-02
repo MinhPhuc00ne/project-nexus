@@ -11,6 +11,9 @@ import { getIntlLocale } from '../../../i18n/config';
 import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { formatShortCode } from '../../../lib/formatters';
 import Popup from '../../Popup';
+import SafeImage from '../../common/SafeImage';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
+import { Textarea } from '../../ui/textarea';
 import { Button } from '../shared/AdminUI';
 import { DetailFields } from '../shared/CommerceUI';
 import { formatMoney } from '../shared/adminData';
@@ -62,12 +65,12 @@ export function ProductDetailDialog({
       }
     >
       {loading && (
-        <p role="status" className="py-8 text-center text-sm text-slate-500">
+        <p role="status" className="py-8 text-center text-sm text-[var(--text-muted)]">
           {t('products.detail.loading')}
         </p>
       )}
       {!loading && error && (
-        <div role="alert" className="space-y-3 text-sm text-red-700">
+        <div role="alert" className="space-y-3 text-sm text-rose-700 dark:text-rose-300">
           <p>{error}</p>
           <Button variant="secondary" onClick={() => setRevision((value) => value + 1)}>
             {t('products.detail.retry')}
@@ -79,16 +82,16 @@ export function ProductDetailDialog({
           {detail.images.length > 0 ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {detail.images.map((image) => (
-                <img
+                <SafeImage
                   key={image.id}
                   src={image.imageUrl}
                   alt={detail.title}
-                  className="aspect-square w-full rounded-xl border border-slate-200 bg-slate-50 object-contain"
+                  className="aspect-square w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] object-contain"
                 />
               ))}
             </div>
           ) : (
-            <p className="text-sm text-slate-500">{t('products.detail.noImages')}</p>
+            <p className="text-sm text-[var(--text-muted)]">{t('products.detail.noImages')}</p>
           )}
           <DetailFields
             fields={[
@@ -126,51 +129,56 @@ export function ProductDetailDialog({
               ],
             ]}
           />
-          <section className="border-t border-slate-100 pt-4">
-            <h3 className="mb-2 text-sm font-bold">{t('products.detail.descTitle')}</h3>
-            <p className="break-words whitespace-pre-wrap text-sm text-slate-600">
+          <section className="border-t border-[var(--border-default)] pt-4">
+            <h3 className="mb-2 text-sm font-bold text-[var(--text-primary)]">
+              {t('products.detail.descTitle')}
+            </h3>
+            <p className="break-words whitespace-pre-wrap text-sm text-[var(--text-secondary)]">
               {detail.description || t('products.detail.noDesc')}
             </p>
           </section>
-          <section className="border-t border-slate-100 pt-4">
-            <h3 className="mb-3 text-sm font-bold">{t('products.detail.inventoryTitle')}</h3>
+          <section className="border-t border-[var(--border-default)] pt-4">
+            <h3 className="mb-3 text-sm font-bold text-[var(--text-primary)]">
+              {t('products.detail.inventoryTitle')}
+            </h3>
             {detail.inventories.length ? (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[440px] text-left text-xs">
-                  <thead className="bg-blue-50">
-                    <tr>
-                      {[
-                        t('products.detail.inventoryCols.warehouse'),
-                        t('products.detail.inventoryCols.total'),
-                        t('products.detail.inventoryCols.available'),
-                        t('products.detail.inventoryCols.reserved'),
-                      ].map((label) => (
-                        <th scope="col" key={label} className="p-3">
-                          {label}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {detail.inventories.map((inventory) => (
-                      <tr key={inventory.id} className="border-b border-slate-100">
-                        <td className="p-3">
-                          {inventory.warehouse.name}
-                          <p className="mt-1 text-slate-500">
-                            {inventory.warehouse.code} ·{' '}
-                            {inventory.warehouse.address || t('products.detail.noAddress')}
-                          </p>
-                        </td>
-                        <td className="p-3">{inventory.totalQty}</td>
-                        <td className="p-3">{inventory.availableQty}</td>
-                        <td className="p-3">{inventory.reservedQty}</td>
-                      </tr>
+              <Table className="min-w-[440px] text-left text-xs">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    {[
+                      t('products.detail.inventoryCols.warehouse'),
+                      t('products.detail.inventoryCols.total'),
+                      t('products.detail.inventoryCols.available'),
+                      t('products.detail.inventoryCols.reserved'),
+                    ].map((label) => (
+                      <TableHead
+                        key={label}
+                        className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]"
+                      >
+                        {label}
+                      </TableHead>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {detail.inventories.map((inventory) => (
+                    <TableRow key={inventory.id}>
+                      <TableCell className="p-3">
+                        {inventory.warehouse.name}
+                        <p className="mt-1 tabular-nums text-[var(--text-muted)]">
+                          {inventory.warehouse.code} ·{' '}
+                          {inventory.warehouse.address || t('products.detail.noAddress')}
+                        </p>
+                      </TableCell>
+                      <TableCell className="p-3 tabular-nums">{inventory.totalQty}</TableCell>
+                      <TableCell className="p-3 tabular-nums">{inventory.availableQty}</TableCell>
+                      <TableCell className="p-3 tabular-nums">{inventory.reservedQty}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             ) : (
-              <p className="text-sm text-slate-500">{t('products.detail.noInventory')}</p>
+              <p className="text-sm text-[var(--text-muted)]">{t('products.detail.noInventory')}</p>
             )}
           </section>
         </div>
@@ -238,19 +246,19 @@ export function ProductActionDialog({
   return (
     <Popup isOpen title={title} onClose={close} closeOnEsc={!pending} closeOnOverlay={!pending}>
       <form onSubmit={submit} className="space-y-4">
-        <p className="break-words text-sm text-slate-600">
-          {title}: <strong>{product.title}</strong>?
+        <p className="break-words text-sm text-[var(--text-secondary)]">
+          {title}: <strong className="text-[var(--text-primary)]">{product.title}</strong>?
         </p>
         {kind === 'delete' ? (
-          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+          <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-200">
             {t('products.actionDialog.deleteWarning')}
           </p>
         ) : (
-          <label className="block text-sm font-medium">
+          <label className="block text-sm font-medium text-[var(--text-primary)]">
             {kind === 'hide'
               ? t('products.actionDialog.hideReasonLabel')
               : t('products.actionDialog.activateNoteLabel')}
-            <textarea
+            <Textarea
               autoFocus
               required={kind === 'hide'}
               maxLength={500}
@@ -258,12 +266,12 @@ export function ProductActionDialog({
               disabled={pending}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              className="mt-2 w-full rounded-lg border border-slate-200 p-3"
+              className="mt-2"
             />
           </label>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}

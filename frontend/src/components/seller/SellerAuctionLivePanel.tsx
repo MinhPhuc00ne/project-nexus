@@ -10,6 +10,7 @@ import type {
 } from '@/features/auction/services/auction.service';
 import { formatAuctionImage } from '@/features/auction/services/auction.service';
 import { AuctionShowcaseHUD } from '../auction/showcase/AuctionShowcaseHUD';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../common/SafeImage';
 import { Badge, Panel, SellerButton } from './SellerUI';
 
 /**
@@ -66,17 +67,18 @@ export default function SellerAuctionLivePanel({
 
   return (
     <>
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm">
         <div className="grid gap-5 p-5 lg:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.6fr)]">
-          <div className="grid min-h-52 place-items-center overflow-hidden rounded-lg bg-slate-50">
+          <div className="grid min-h-52 place-items-center overflow-hidden rounded-lg bg-[var(--bg-elevated)]">
             {auction.imageUrl ? (
-              <img
+              <SafeImage
                 src={formatAuctionImage(auction.imageUrl)}
+                fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                 alt={auction.title}
                 className="h-full max-h-72 w-full object-contain p-3"
               />
             ) : (
-              <Box className="h-14 w-14 text-blue-300" aria-hidden="true" />
+              <Box className="h-14 w-14 text-[var(--text-muted)]" aria-hidden="true" />
             )}
           </div>
           <div className="min-w-0 space-y-4">
@@ -87,21 +89,25 @@ export default function SellerAuctionLivePanel({
               )}
             </div>
             <div>
-              <h2 className="text-xl font-bold text-slate-900">{auction.title}</h2>
+              <h2 className="text-xl font-bold text-[var(--text-primary)]">{auction.title}</h2>
               {auction.description && (
-                <p className="mt-2 text-sm leading-6 text-slate-600">{auction.description}</p>
+                <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
+                  {auction.description}
+                </p>
               )}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                <p className="text-xs text-slate-500">{t('auctions.livePanel.startsAt')}</p>
-                <p className="mt-1 text-sm font-semibold text-slate-800">
+              <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3">
+                <p className="text-xs text-[var(--text-muted)]">
+                  {t('auctions.livePanel.startsAt')}
+                </p>
+                <p className="mt-1 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                   {new Date(auction.startTime).toLocaleString(locale)}
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                <p className="text-xs text-slate-500">{t('auctions.livePanel.endsAt')}</p>
-                <p className="mt-1 text-sm font-semibold text-slate-800">
+              <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3">
+                <p className="text-xs text-[var(--text-muted)]">{t('auctions.livePanel.endsAt')}</p>
+                <p className="mt-1 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                   {new Date(auction.endTime).toLocaleString(locale)}
                 </p>
               </div>
@@ -124,7 +130,7 @@ export default function SellerAuctionLivePanel({
                   {t('auctions.livePanel.streamingPrefix', { title: auction.title })}
                 </strong>
               </div>
-              <span className="shrink-0 text-xs text-slate-300">
+              <span className="shrink-0 text-xs tabular-nums text-slate-300">
                 {t('auctions.livePanel.bidsCount', { count: auction.totalBidsCount })}
               </span>
             </div>
@@ -141,8 +147,9 @@ export default function SellerAuctionLivePanel({
                     className="max-h-[430px] w-full rounded-lg bg-black object-contain"
                   />
                 ) : activeLiveLot?.images?.[0] ? (
-                  <img
+                  <SafeImage
                     src={formatAuctionImage(activeLiveLot.images[0])}
+                    fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                     alt={activeLiveLot.title}
                     className="max-h-[390px] w-full object-contain"
                   />
@@ -162,10 +169,10 @@ export default function SellerAuctionLivePanel({
                       <Badge tone="amber">{t('auctions.livePanel.extendBadge')}</Badge>
                     )}
                   </div>
-                  <p className="mt-1 text-3xl font-bold text-amber-300">
+                  <p className="mt-1 text-3xl font-bold tabular-nums text-amber-300">
                     {money(activeLotHighestBid)}
                   </p>
-                  <p className="mt-2 text-xs text-slate-300">
+                  <p className="mt-2 text-xs tabular-nums text-slate-300">
                     {t('auctions.livePanel.lotBidsAndEnd', {
                       count: activeLotBidsCount,
                       date: new Date(activeLotEndTime).toLocaleString(locale),
@@ -180,7 +187,7 @@ export default function SellerAuctionLivePanel({
                     {activeLiveLot?.title ?? t('auctions.livePanel.awaitingLot')}
                   </p>
                   {activeLiveLot && (
-                    <p className="mt-1 text-xs text-slate-300">
+                    <p className="mt-1 text-xs tabular-nums text-slate-300">
                       {t('auctions.livePanel.lotMeta', {
                         lot: activeLiveLot.lotNumber ?? liveLotIndex + 1,
                         status: auctionStatusLabel(activeLiveLot.lotStatus ?? auction.status),
@@ -196,7 +203,11 @@ export default function SellerAuctionLivePanel({
                         key={item.id}
                         type="button"
                         onClick={() => onLiveLotChange(index)}
-                        className={`rounded-md px-2.5 py-1.5 text-xs font-semibold ${index === liveLotIndex ? 'bg-blue-500 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+                        className={`min-h-11 rounded-md px-2.5 py-1.5 text-xs font-semibold tabular-nums sm:min-h-8 ${
+                          index === liveLotIndex
+                            ? 'bg-blue-500 text-white'
+                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                        }`}
                       >
                         {t('auctions.livePanel.lotTab', { lot: item.lotNumber ?? index + 1 })}
                       </button>

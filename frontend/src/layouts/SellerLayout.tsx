@@ -29,6 +29,8 @@ import type { SellerDraft } from '../components/seller/sellerData';
 import { useToast } from '../components/ToastNotification';
 import LogoutConfirmDialog from '../components/auth/LogoutConfirmDialog';
 import LanguageSwitcher from '../components/common/LanguageSwitcher';
+import ThemeToggle from '../components/common/ThemeToggle';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../components/common/SafeImage';
 import { formatShortCode } from '@/lib/formatters';
 import { dashboardChrome } from '../components/dashboard/dashboardChrome';
 
@@ -171,7 +173,7 @@ function SellerWorkspace() {
       }}
     >
       <div
-        className="min-h-[100vh] bg-[#f6f8fc] text-[#182541] text-[13px] leading-[1.55] [&_*]:box-border [&_button]:[-webkit-tap-highlight-color:transparent] [&_button]:cursor-pointer [&_button]:[font:inherit] [&_button]:[transition:background_0.16s,_color_0.16s,_box-shadow_0.16s] [&_a]:[-webkit-tap-highlight-color:transparent] [&_a]:no-underline [&_input]:[-webkit-tap-highlight-color:transparent] [&_input]:[font:inherit] [&_select]:[-webkit-tap-highlight-color:transparent] [&_select]:cursor-pointer [&_select]:[font:inherit] [&_textarea]:[-webkit-tap-highlight-color:transparent] [&_textarea]:[font:inherit] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-[0.48] [&_:focus-visible]:[outline:3px_solid_#99b8ff] [&_:focus-visible]:[outline-offset:3px] [&_p]:mt-0 motion-reduce:[&_*]:[scroll-behavior:auto]! motion-reduce:[&_*]:[transition:none]! motion-reduce:[&_*]:[animation:none]!"
+        className="min-h-[100vh] bg-[var(--bg-canvas)] text-[var(--text-primary)] text-[13px] leading-[1.55] [&_*]:box-border [&_button]:[-webkit-tap-highlight-color:transparent] [&_button]:cursor-pointer [&_button]:[font:inherit] [&_button]:transition-[background-color,color,box-shadow,border-color] [&_button]:duration-150 [&_a]:[-webkit-tap-highlight-color:transparent] [&_a]:no-underline [&_input]:[-webkit-tap-highlight-color:transparent] [&_input]:[font:inherit] [&_select]:[-webkit-tap-highlight-color:transparent] [&_select]:cursor-pointer [&_select]:[font:inherit] [&_textarea]:[-webkit-tap-highlight-color:transparent] [&_textarea]:[font:inherit] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-[0.48] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[var(--color-primary)] [&_p]:mt-0 motion-reduce:[&_*]:[scroll-behavior:auto]! motion-reduce:[&_*]:[transition:none]! motion-reduce:[&_*]:[animation:none]!"
         data-seller="shell"
       >
         {sidebar && (
@@ -189,16 +191,16 @@ function SellerWorkspace() {
         >
           <Link
             to="/seller"
-            className={`${dashboardChrome.sidebarBrand} [&>img]:size-9 [&>img]:object-contain [&_strong]:text-[19px] [&_strong]:font-bold [&_strong]:tracking-tight [&_strong]:text-slate-900 [&_small]:block [&_small]:text-[9px] [&_small]:tracking-wider [&_small]:text-slate-500`}
+            className={`${dashboardChrome.sidebarBrand} [&>img]:size-9 [&>img]:object-contain [&_strong]:text-[19px] [&_strong]:font-bold [&_strong]:tracking-tight [&_strong]:text-[var(--text-primary)] [&_small]:block [&_small]:text-[9px] [&_small]:tracking-wider [&_small]:text-[var(--text-muted)]`}
             data-seller="brand"
           >
-            <img src="/images/NEXUS.png" alt="NEXUS" />
+            <SafeImage src="/images/NEXUS.png" fallbackSrc={DEFAULT_IMAGE_FALLBACK} alt="NEXUS" />
             <span>
               <strong>NEXUS</strong>
               <small>SELLER CENTER</small>
             </span>
             <span
-              className="ml-auto rounded bg-blue-50 px-1.5 py-0.5 text-[9px] font-medium text-primary"
+              className="ml-auto rounded bg-blue-50 px-1.5 py-0.5 text-[9px] font-medium tabular-nums text-[var(--color-primary)] dark:bg-blue-950/50"
               data-seller="version"
             >
               v2.4
@@ -226,14 +228,17 @@ function SellerWorkspace() {
               </NavLink>
             ))}
           </nav>
-          <div className="mt-auto border-t border-slate-100 p-4" data-seller="sidebar-bottom">
+          <div
+            className="mt-auto border-t border-[var(--border-default)] p-4"
+            data-seller="sidebar-bottom"
+          >
             <div
-              className="rounded-lg bg-blue-50 px-3 py-2.5 text-[10px] text-primary [&>div]:flex [&>div]:items-center [&>div]:gap-1.5 [&>div]:font-semibold [&_p]:my-2 [&_p]:text-[10px] [&_p]:leading-relaxed [&_p]:text-slate-500 [&>a]:flex [&>a]:items-center [&>a]:justify-between [&>a]:font-medium"
+              className="rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-2.5 text-[10px] text-[var(--color-primary)] dark:border-blue-900/50 dark:bg-blue-950/35 [&>div]:flex [&>div]:items-center [&>div]:gap-1.5 [&>div]:font-semibold [&_p]:my-2 [&_p]:text-[10px] [&_p]:leading-relaxed [&_p]:text-[var(--text-secondary)] [&>a]:flex [&>a]:min-h-8 [&>a]:items-center [&>a]:justify-between [&>a]:font-medium [&>a]:text-[var(--color-primary)]"
               data-seller="studio-card"
             >
               <div>
                 <span
-                  className="w-1.5 h-1.5 inline-block rounded-full bg-[#14b58a] shrink-0"
+                  className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
                   data-seller="dot"
                 />{' '}
                 {t('layout.studioTitle')} <CodeSandboxOutlined size={15} aria-hidden="true" />
@@ -244,7 +249,7 @@ function SellerWorkspace() {
               </Link>
             </div>
             <button
-              className="flex w-full items-center gap-2 rounded-lg border-0 bg-transparent px-3 pt-4 text-left text-xs! font-medium text-slate-500 hover:text-primary [&>svg:last-child]:ml-auto"
+              className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-lg border-0 bg-transparent px-3 py-2 text-left text-xs! font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--color-primary)] sm:min-h-9 [&>svg:last-child]:ml-auto"
               data-seller="support-link"
               onClick={() => navigate('/seller/disputes')}
             >
@@ -268,11 +273,11 @@ function SellerWorkspace() {
             </button>
             <div className={`ml-auto ${dashboardChrome.headerActions}`} data-seller="topbar-right">
               <span
-                className={`hidden items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-[10px] font-semibold text-emerald-700 xl:flex [&.is-paused]:bg-slate-100 [&.is-paused]:text-slate-500 [&.is-paused_[data-seller~=dot]]:bg-slate-400 ${!user.isSellerActive ? 'is-paused' : ''}`}
+                className={`hidden items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 xl:flex [&.is-paused]:bg-[var(--bg-elevated)] [&.is-paused]:text-[var(--text-muted)] [&.is-paused_[data-seller~=dot]]:bg-[var(--text-muted)] ${!user.isSellerActive ? 'is-paused' : ''}`}
                 data-seller="shop-status"
               >
                 <span
-                  className="w-1.5 h-1.5 inline-block rounded-full bg-[#14b58a] shrink-0"
+                  className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
                   data-seller="dot"
                 />
                 {(() => {
@@ -281,6 +286,7 @@ function SellerWorkspace() {
                   return t('layout.buyerMode');
                 })()}
               </span>
+              <ThemeToggle compact />
               <LanguageSwitcher compact />
               <div className="relative" data-seller="popover-anchor" ref={noticeRef}>
                 <SellerNotifications
@@ -307,10 +313,18 @@ function SellerWorkspace() {
                     className={`${dashboardChrome.avatar} order-2 [&_img]:size-full [&_img]:object-cover`}
                     data-seller="avatar"
                   >
-                    {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initials}
+                    {user.avatarUrl ? (
+                      <SafeImage
+                        src={user.avatarUrl}
+                        fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+                        alt={user.fullName}
+                      />
+                    ) : (
+                      initials
+                    )}
                   </span>
                   <span
-                    className="order-1 hidden max-w-36 text-right sm:block [&_strong]:block [&_strong]:truncate [&_strong]:text-xs [&_strong]:font-semibold [&_strong]:text-slate-900 [&_small]:mt-0.5 [&_small]:block [&_small]:text-[9px] [&_small]:font-bold [&_small]:tracking-wider [&_small]:text-primary"
+                    className="order-1 hidden max-w-36 text-right sm:block [&_strong]:block [&_strong]:truncate [&_strong]:text-xs [&_strong]:font-semibold [&_strong]:text-[var(--text-primary)] [&_small]:mt-0.5 [&_small]:block [&_small]:text-[9px] [&_small]:font-bold [&_small]:tracking-wider [&_small]:tabular-nums [&_small]:text-[var(--color-primary)]"
                     data-seller="account-copy"
                   >
                     <strong>{user.fullName}</strong>
@@ -318,11 +332,15 @@ function SellerWorkspace() {
                       {t('layout.sellerIdPrefix', { id: formatShortCode(user.id, 'USR') })}
                     </small>
                   </span>
-                  <DownOutlined size={13} className="order-3 text-slate-400" aria-hidden="true" />
+                  <DownOutlined
+                    size={13}
+                    className="order-3 text-[var(--text-muted)]"
+                    aria-hidden="true"
+                  />
                 </button>
                 {account && (
                   <div
-                    className={`${dashboardChrome.accountMenu} z-50 [&_p]:mb-2 [&_p]:mt-1 [&_p]:break-words [&_p]:border-b [&_p]:border-slate-100 [&_p]:px-3 [&_p]:pb-3 [&_p]:text-xs [&_p]:text-slate-500 [&>strong]:block [&>strong]:px-3 [&>strong]:pt-3 [&>strong]:text-sm [&>strong]:font-semibold [&>strong]:text-slate-900 [&_button]:flex [&_button]:w-full [&_button]:items-center [&_button]:gap-2.5 [&_button]:rounded-lg [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-3 [&_button]:py-2.5 [&_button]:text-left [&_button]:text-xs! [&_button]:text-slate-700 [&_button:hover]:bg-blue-50 [&_button:hover]:text-primary [&_[data-seller~=logout]]:text-red-500 [&_[data-seller~=logout]:hover]:bg-red-50`}
+                    className={`${dashboardChrome.accountMenu} z-50 [&_p]:mb-2 [&_p]:mt-1 [&_p]:break-words [&_p]:border-b [&_p]:border-[var(--border-default)] [&_p]:px-3 [&_p]:pb-3 [&_p]:text-xs [&_p]:text-[var(--text-secondary)] [&>strong]:block [&>strong]:px-3 [&>strong]:pt-3 [&>strong]:text-sm [&>strong]:font-semibold [&>strong]:text-[var(--text-primary)] [&_button]:flex [&_button]:min-h-11 [&_button]:w-full [&_button]:items-center [&_button]:gap-2.5 [&_button]:rounded-lg [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-3 [&_button]:py-2.5 [&_button]:text-left [&_button]:text-xs! [&_button]:text-[var(--text-primary)] [&_button:hover]:bg-[var(--bg-elevated)] [&_button:hover]:text-[var(--color-primary)] sm:[&_button]:min-h-9 [&_[data-seller~=logout]]:text-red-600 dark:[&_[data-seller~=logout]]:text-red-400 [&_[data-seller~=logout]:hover]:bg-red-50 dark:[&_[data-seller~=logout]:hover]:bg-red-950/40`}
                     data-seller="popover account-menu"
                   >
                     <strong>{user.fullName}</strong>
@@ -358,13 +376,17 @@ function SellerWorkspace() {
             {user.isShopSuspended && (
               <div
                 role="alert"
-                className="mb-5 space-y-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                className="mb-5 space-y-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
               >
                 <p className="font-semibold">{t('layout.suspendedBanner')}</p>
                 {user.suspensionReason && (
                   <p>{t('layout.suspendedReason', { reason: user.suspensionReason })}</p>
                 )}
-                <button type="button" className="underline" onClick={() => void refreshProfile()}>
+                <button
+                  type="button"
+                  className="min-h-11 underline sm:min-h-8"
+                  onClick={() => void refreshProfile()}
+                >
                   {t('layout.recheckStatus')}
                 </button>
               </div>
@@ -372,7 +394,7 @@ function SellerWorkspace() {
             <Outlet />
           </main>
           <footer
-            className="py-6 px-8 flex justify-between text-[#99a6bc] text-[10px] gap-3 [&>span:last-child]:flex [&>span:last-child]:items-center [&>span:last-child]:gap-1.5 max-[760px]:py-5 max-[760px]:px-4.5 max-[760px]:[&>span:last-child]:hidden"
+            className="flex justify-between gap-3 px-8 py-6 text-[10px] text-[var(--text-muted)] [&>span:last-child]:flex [&>span:last-child]:items-center [&>span:last-child]:gap-1.5 max-[760px]:px-4.5 max-[760px]:py-5 max-[760px]:[&>span:last-child]:hidden"
             data-seller="footer"
           >
             <span>© {new Date().getFullYear()} NEXUS · Seller Center</span>

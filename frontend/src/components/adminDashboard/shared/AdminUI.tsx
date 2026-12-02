@@ -1,8 +1,11 @@
-import { Search, Inbox } from 'lucide-react';
+import { Inbox, Search } from 'lucide-react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
+import { Badge as ShadcnBadge, type BadgeVariant } from '../../ui/badge';
 import { Button as ShadcnButton } from '../../ui/button';
 import { Card } from '../../ui/card';
+import { EmptyState as ShadcnEmptyState } from '../../ui/empty-state';
 import { Input } from '../../ui/input';
 
 export function Panel({
@@ -22,20 +25,25 @@ export function Panel({
 }) {
   return (
     <Card
-      className={`min-w-0 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 sm:p-6 ${className}`}
+      className={cn(
+        'min-w-0 rounded-2xl border-[var(--border-default)] bg-[var(--bg-surface)] p-5 text-[var(--text-primary)] shadow-sm sm:p-6',
+        className,
+      )}
     >
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           {icon && (
-            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-primary">
+            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
               {icon}
             </span>
           )}
           <div>
-            <h2 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+            <h2 className="text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg">
               {title}
             </h2>
-            {subtitle && <p className="mt-1 text-xs leading-relaxed text-slate-500">{subtitle}</p>}
+            {subtitle && (
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{subtitle}</p>
+            )}
           </div>
         </div>
         {action}
@@ -52,23 +60,35 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'danger' }) {
   const colors = {
-    primary: 'bg-primary text-white hover:bg-primary-dark',
-    secondary: 'bg-blue-50 text-primary hover:bg-blue-100',
-    danger: 'bg-rose-50 text-rose-700 hover:bg-rose-100',
+    primary: 'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]',
+    secondary:
+      'border border-[var(--border-default)] bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/18 dark:bg-[var(--color-primary)]/15 dark:hover:bg-[var(--color-primary)]/25',
+    danger:
+      'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-950/75',
   };
 
   return (
     <ShadcnButton
-      variant={
-        variant === 'danger' ? 'destructive' : variant === 'secondary' ? 'secondary' : 'default'
-      }
-      className={`h-auto min-h-10 rounded-lg px-3.5 py-2.5 text-xs font-semibold focus-visible:outline-blue-600 disabled:cursor-not-allowed ${colors[variant]} ${className}`}
+      variant={variant === 'danger' ? 'ghost' : variant === 'secondary' ? 'secondary' : 'default'}
+      className={cn(
+        'h-auto min-h-11 rounded-lg px-3.5 py-2.5 text-xs font-semibold focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed sm:min-h-10',
+        colors[variant],
+        className,
+      )}
       {...props}
     >
       {children}
     </ShadcnButton>
   );
 }
+
+const TONE_TO_VARIANT: Record<'blue' | 'green' | 'red' | 'amber' | 'gray', BadgeVariant> = {
+  blue: 'primary',
+  green: 'success',
+  red: 'danger',
+  amber: 'warning',
+  gray: 'default',
+};
 
 export function Badge({
   children,
@@ -77,20 +97,13 @@ export function Badge({
   children: ReactNode;
   tone?: 'blue' | 'green' | 'red' | 'amber' | 'gray';
 }) {
-  const colors = {
-    blue: 'bg-blue-50 text-primary',
-    green: 'bg-emerald-50 text-emerald-700',
-    red: 'bg-rose-50 text-rose-700',
-    amber: 'bg-amber-50 text-amber-700',
-    gray: 'bg-slate-100 text-slate-600',
-  };
-
   return (
-    <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[10px] font-bold ${colors[tone]}`}
+    <ShadcnBadge
+      variant={TONE_TO_VARIANT[tone]}
+      className="rounded-md px-2 py-1 text-[10px] font-bold tabular-nums"
     >
       {children}
-    </span>
+    </ShadcnBadge>
   );
 }
 
@@ -106,25 +119,24 @@ export function SearchInput({
   const { t } = useTranslation('admin');
   const resolvedPlaceholder = placeholder ?? t('shared.searchPlaceholder');
   return (
-    <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-slate-400">
-      <Search size={16} />
-      <Input
-        className="h-auto w-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-xs text-slate-800 shadow-none outline-none placeholder:text-slate-400 focus-visible:outline-none"
-        aria-label={resolvedPlaceholder}
-        placeholder={resolvedPlaceholder}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </label>
+    <Input
+      leftIcon={<Search size={16} aria-hidden="true" />}
+      className="bg-[var(--bg-elevated)] text-xs"
+      aria-label={resolvedPlaceholder}
+      placeholder={resolvedPlaceholder}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
   );
 }
 
 export function EmptyState({ text }: { text?: string }) {
   const { t } = useTranslation('admin');
   return (
-    <div className="flex flex-col items-center gap-3 py-12 text-center text-sm text-slate-400">
-      <Inbox size={32} strokeWidth={1.5} />
-      <p>{text ?? t('shared.emptyDefault')}</p>
-    </div>
+    <ShadcnEmptyState
+      icon={<Inbox size={28} strokeWidth={1.5} aria-hidden="true" />}
+      title={text ?? t('shared.emptyDefault')}
+      className="border-0 bg-transparent py-10"
+    />
   );
 }

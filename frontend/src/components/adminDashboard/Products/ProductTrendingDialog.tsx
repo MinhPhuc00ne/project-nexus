@@ -8,6 +8,7 @@ import type { AdminProduct } from '@/features/admin/types/admin-product.types';
 import Popup from '../../Popup';
 import { useToast } from '../../ToastNotification';
 import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
+import { Textarea } from '../../ui/textarea';
 import { Button } from '../shared/AdminUI';
 
 export default function ProductTrendingDialog({
@@ -77,34 +78,42 @@ export default function ProductTrendingDialog({
       showCloseButton={!pending}
     >
       <form onSubmit={(event) => void submit(event)} className="space-y-4">
-        <div className="flex items-start gap-3 rounded-lg bg-amber-50 p-4">
-          <Flame size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-600" />
+        <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800/50 dark:bg-amber-950/40">
+          <Flame
+            size={20}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"
+          />
           <div className="min-w-0">
-            <p className="break-words text-sm font-semibold text-slate-900">{product.title}</p>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="break-words text-sm font-semibold text-[var(--text-primary)]">
+              {product.title}
+            </p>
+            <p className="mt-1 text-xs tabular-nums text-[var(--text-secondary)]">
               {t('products.trending.purchaseCount', { count: purchaseCount })}
             </p>
           </div>
         </div>
-        <p className="text-sm leading-6 text-slate-600">{t('products.trending.removeHint')}</p>
-        <label className="block text-sm font-medium text-slate-700">
+        <p className="text-sm leading-6 text-[var(--text-secondary)]">
+          {t('products.trending.removeHint')}
+        </p>
+        <label className="block text-sm font-medium text-[var(--text-primary)]">
           {t('products.trending.reasonLabel')}
-          <textarea
+          <Textarea
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             maxLength={500}
             rows={3}
             disabled={pending}
             placeholder={t('products.trending.reasonPlaceholder')}
-            className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm disabled:bg-slate-50"
+            className="mt-2"
           />
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+        <div className="flex justify-end gap-2 border-t border-[var(--border-default)] pt-4">
           <Button type="button" variant="secondary" disabled={pending} onClick={close}>
             {t('auctions.common.cancel')}
           </Button>

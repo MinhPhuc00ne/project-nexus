@@ -110,7 +110,7 @@ export default function SellerCategoryPicker({
         if (!event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="block text-sm font-medium text-[var(--text-secondary)]">
         {t('categoryPicker.productCategory')} <span className="text-red-500">*</span>
       </label>
       <div className="relative">
@@ -150,7 +150,7 @@ export default function SellerCategoryPicker({
             reveal();
             input.current?.focus();
           }}
-          className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-3 pr-10 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500"
+          className="min-h-11 w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] py-2 pl-3 pr-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20 disabled:bg-[var(--bg-elevated)] disabled:text-[var(--text-muted)] sm:min-h-10"
         />
         <button
           type="button"
@@ -167,12 +167,12 @@ export default function SellerCategoryPicker({
               reveal();
             }
           }}
-          className="absolute inset-y-0 right-0 rounded-r-lg px-3 text-slate-500 disabled:cursor-not-allowed"
+          className="absolute inset-y-0 right-0 rounded-r-lg px-3 text-[var(--text-muted)] disabled:cursor-not-allowed"
         >
           <ChevronDown size={16} aria-hidden="true" className={expanded ? 'rotate-180' : ''} />
         </button>
         {expanded && (
-          <div className="absolute inset-x-0 top-full z-20 mt-1 rounded-lg border border-slate-200 bg-white shadow-lg">
+          <div className="absolute inset-x-0 top-full z-20 mt-1 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-lg">
             <ul
               id={`${id}-options`}
               role="listbox"
@@ -189,31 +189,35 @@ export default function SellerCategoryPicker({
                   onMouseDown={(event) => event.preventDefault()}
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => choose(option)}
-                  className={`flex cursor-pointer items-start gap-2 px-3 py-2.5 text-sm ${index === activeIndex ? 'bg-blue-50 text-blue-800' : 'text-slate-700'} ${option.id === value ? 'font-semibold' : ''}`}
+                  className={`flex cursor-pointer items-start gap-2 px-3 py-2.5 text-sm ${index === activeIndex ? 'bg-[var(--bg-elevated)] text-[var(--color-primary)]' : 'text-[var(--text-primary)]'} ${option.id === value ? 'font-semibold' : ''}`}
                 >
                   <span className="min-w-0 flex-1 break-words">{option.label}</span>
                   {option.id === value && (
-                    <Check size={16} className="mt-0.5 shrink-0 text-blue-600" aria-hidden="true" />
+                    <Check
+                      size={16}
+                      className="mt-0.5 shrink-0 text-[var(--color-primary)]"
+                      aria-hidden="true"
+                    />
                   )}
                 </li>
               ))}
             </ul>
             {!matches.length && (
-              <p role="status" className="px-3 py-4 text-sm text-slate-500">
+              <p role="status" className="px-3 py-4 text-sm text-[var(--text-muted)]">
                 {t('categoryPicker.noCategoryMatch')}
               </p>
             )}
           </div>
         )}
       </div>
-      <p id={`${id}-hint`} className="text-xs text-slate-500">
+      <p id={`${id}-hint`} className="text-xs text-[var(--text-muted)]">
         {expanded && selected
           ? t('categoryPicker.selectedCategory', { value1: selected.label })
           : ''}
         {t('categoryPicker.categorySearchHint')}
       </p>
       {invalid && (
-        <p id={`${id}-error`} role="alert" className="text-xs text-red-600">
+        <p id={`${id}-error`} role="alert" className="text-xs text-red-600 dark:text-red-400">
           {t('categoryPicker.categoryFromList')}
         </p>
       )}

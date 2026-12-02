@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Wallet } from 'lucide-react';
+import { Input } from '../../ui/input';
+import { Select } from '../../ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
 import { Badge, Button, EmptyState, Panel, SearchInput } from '../shared/AdminUI';
 import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { formatShortCode, isUuid } from '../../../lib/formatters';
@@ -94,14 +97,12 @@ export default function TransactionHistory() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  const inputClass =
-    'mt-1 block max-w-full rounded-lg border border-slate-200 bg-white p-2 text-sm text-slate-800';
   return (
     <div className="space-y-5">
       <Panel
         title={t('finance.transactions.title')}
         subtitle={t('finance.transactions.subtitle')}
-        icon={<Wallet size={19} />}
+        icon={<Wallet size={19} aria-hidden="true" />}
         action={
           <Button
             variant="secondary"
@@ -120,10 +121,11 @@ export default function TransactionHistory() {
               placeholder={t('finance.transactions.searchPlaceholder')}
             />
           </div>
-          <label className="text-xs text-slate-500">
+          <label className="text-xs text-[var(--text-muted)]">
             {t('finance.transactions.typeLabel')}
-            <select
-              className={inputClass}
+            <Select
+              containerClassName="mt-1 w-auto min-w-40"
+              className="text-xs"
               value={type}
               onChange={(event) => {
                 setType(event.target.value as AdminWalletTransactionType | '');
@@ -136,34 +138,34 @@ export default function TransactionHistory() {
                   {t(`finance.types.${value}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
-          <label className="text-xs text-slate-500">
+          <label className="text-xs text-[var(--text-muted)]">
             {t('finance.transactions.fromDate')}
-            <input
+            <Input
               type="date"
               value={from}
-              aria-invalid={invalidRange}
+              error={invalidRange}
               aria-describedby={invalidRange ? 'transaction-date-error' : undefined}
               onChange={(event) => {
                 setFrom(event.target.value);
                 setPage(1);
               }}
-              className={inputClass}
+              className="mt-1 w-auto tabular-nums"
             />
           </label>
-          <label className="text-xs text-slate-500">
+          <label className="text-xs text-[var(--text-muted)]">
             {t('finance.transactions.toDate')}
-            <input
+            <Input
               type="date"
               value={to}
-              aria-invalid={invalidRange}
+              error={invalidRange}
               aria-describedby={invalidRange ? 'transaction-date-error' : undefined}
               onChange={(event) => {
                 setTo(event.target.value);
                 setPage(1);
               }}
-              className={inputClass}
+              className="mt-1 w-auto tabular-nums"
             />
           </label>
           <Button
@@ -193,15 +195,19 @@ export default function TransactionHistory() {
           )}
         </div>
         {invalidRange ? (
-          <p id="transaction-date-error" role="alert" className="text-sm text-red-600">
+          <p
+            id="transaction-date-error"
+            role="alert"
+            className="text-sm text-red-600 dark:text-red-400"
+          >
             {t('finance.transactions.invalidRangeErr')}
           </p>
         ) : loading ? (
-          <p role="status" className="py-12 text-center text-sm text-slate-500">
+          <p role="status" className="py-12 text-center text-sm text-[var(--text-muted)]">
             {t('finance.transactions.loading')}
           </p>
         ) : error ? (
-          <div role="alert" className="space-y-3 text-sm text-red-600">
+          <div role="alert" className="space-y-3 text-sm text-red-600 dark:text-red-400">
             <p>{error}</p>
             <Button variant="secondary" onClick={() => setRefresh((value) => value + 1)}>
               {t('finance.transactions.retry')}
@@ -211,83 +217,90 @@ export default function TransactionHistory() {
           result && (
             <>
               {result.items.length ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[820px] text-left text-xs">
-                    <thead className="bg-blue-50 text-slate-500">
-                      <tr>
-                        {[
-                          t('finance.transactions.cols.tx'),
-                          t('finance.transactions.cols.typeTime'),
-                          t('finance.transactions.cols.orderSeller'),
-                          t('finance.transactions.cols.amount'),
-                          t('finance.transactions.cols.status'),
-                          t('finance.transactions.cols.actions'),
-                        ].map((title) => (
-                          <th scope="col" key={title} className="p-3 font-semibold">
-                            {title}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {result.items.map((row) => (
-                        <tr key={row.id} className="align-top hover:bg-slate-50/70">
-                          <td className="max-w-56 break-all p-3 leading-5">
-                            <p className="font-semibold">{formatShortCode(row.id, 'TX')}</p>
-                            <p className="text-slate-500">
-                              {row.referenceId
-                                ? isUuid(row.referenceId)
-                                  ? formatShortCode(row.referenceId, 'REF')
-                                  : row.referenceId
-                                : '—'}
-                            </p>
-                          </td>
-                          <td className="p-3 leading-5">
-                            <p>{t(`finance.types.${row.type}`, { defaultValue: row.type })}</p>
-                            <p className="text-slate-500">{date(row.createdAt)}</p>
-                          </td>
-                          <td className="max-w-64 break-words p-3 leading-5">
-                            {row.orderDetails ? (
-                              <>
-                                <p className="break-all">
-                                  {formatShortCode(row.orderDetails.orderId, 'ORD')}
-                                </p>
-                                <p>{row.orderDetails.shopName || '—'}</p>
-                              </>
-                            ) : (
-                              <p>{row.description || '—'}</p>
-                            )}
-                          </td>
-                          <td className="whitespace-nowrap p-3 font-semibold">
-                            {formatMoney(row.amount)}
-                          </td>
-                          <td className="p-3">
-                            <Badge
-                              tone={
-                                row.status === 'SUCCESS'
-                                  ? 'green'
-                                  : row.status === 'FAILED'
-                                    ? 'red'
-                                    : 'amber'
-                              }
-                            >
-                              {t(`finance.statuses.${row.status}`, { defaultValue: row.status })}
-                            </Badge>
-                          </td>
-                          <td className="p-3">
-                            <Button variant="secondary" onClick={() => setDetail(row)}>
-                              {t('finance.transactions.detailsBtn')}
-                            </Button>
-                          </td>
-                        </tr>
+                <Table className="min-w-[820px] text-left text-xs">
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      {[
+                        t('finance.transactions.cols.tx'),
+                        t('finance.transactions.cols.typeTime'),
+                        t('finance.transactions.cols.orderSeller'),
+                        t('finance.transactions.cols.amount'),
+                        t('finance.transactions.cols.status'),
+                        t('finance.transactions.cols.actions'),
+                      ].map((title) => (
+                        <TableHead
+                          key={title}
+                          className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]"
+                        >
+                          {title}
+                        </TableHead>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {result.items.map((row) => (
+                      <TableRow key={row.id} className="align-top">
+                        <TableCell className="max-w-56 break-all p-3 leading-5 tabular-nums">
+                          <p className="font-semibold text-[var(--text-primary)]">
+                            {formatShortCode(row.id, 'TX')}
+                          </p>
+                          <p className="text-[var(--text-muted)]">
+                            {row.referenceId
+                              ? isUuid(row.referenceId)
+                                ? formatShortCode(row.referenceId, 'REF')
+                                : row.referenceId
+                              : '—'}
+                          </p>
+                        </TableCell>
+                        <TableCell className="p-3 leading-5">
+                          <p>{t(`finance.types.${row.type}`, { defaultValue: row.type })}</p>
+                          <p className="tabular-nums text-[var(--text-muted)]">
+                            {date(row.createdAt)}
+                          </p>
+                        </TableCell>
+                        <TableCell className="max-w-64 break-words p-3 leading-5">
+                          {row.orderDetails ? (
+                            <>
+                              <p className="break-all tabular-nums">
+                                {formatShortCode(row.orderDetails.orderId, 'ORD')}
+                              </p>
+                              <p className="text-[var(--text-secondary)]">
+                                {row.orderDetails.shopName || '—'}
+                              </p>
+                            </>
+                          ) : (
+                            <p>{row.description || '—'}</p>
+                          )}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap p-3 font-semibold tabular-nums">
+                          {formatMoney(row.amount)}
+                        </TableCell>
+                        <TableCell className="p-3">
+                          <Badge
+                            tone={
+                              row.status === 'SUCCESS'
+                                ? 'green'
+                                : row.status === 'FAILED'
+                                  ? 'red'
+                                  : 'amber'
+                            }
+                          >
+                            {t(`finance.statuses.${row.status}`, { defaultValue: row.status })}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="p-3">
+                          <Button variant="secondary" onClick={() => setDetail(row)}>
+                            {t('finance.transactions.detailsBtn')}
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               ) : (
                 <EmptyState text={t('finance.transactions.empty')} />
               )}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
                 <span>
                   {t('finance.transactions.pagination', {
                     total: result.total,

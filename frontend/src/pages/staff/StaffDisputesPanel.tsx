@@ -6,6 +6,21 @@ import type {
   StaffDisputeStatus,
   StaffDisputesPage,
 } from '@/features/staff/services/staff';
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  FormField,
+  Input,
+  Select,
+  Skeleton,
+  Textarea,
+} from '../../components/ui';
 import { getIntlLocale } from '../../i18n/config';
 import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import { toUserErrorMessage } from '../../lib/apiErrors';
@@ -17,6 +32,15 @@ const DISPUTE_STATUSES: StaffDisputeStatus[] = [
   'RESOLVED_BUYER_FAVOR',
   'CANCELLED',
 ];
+
+function disputeBadgeVariant(
+  status: StaffDisputeStatus,
+): 'primary' | 'warning' | 'success' | 'default' {
+  if (status === 'OPEN') return 'warning';
+  if (status === 'UNDER_REVIEW') return 'primary';
+  if (status === 'RESOLVED_BUYER_FAVOR' || status === 'RESOLVED_SELLER_FAVOR') return 'success';
+  return 'default';
+}
 
 export default function StaffDisputesPanel() {
   const { t, i18n } = useTranslation('staff');
@@ -101,58 +125,71 @@ export default function StaffDisputesPanel() {
     <section className="mt-5 space-y-4" aria-label={t('disputes.sectionAria')}>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {summaryCards.map(({ label, value }) => (
-          <div key={label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">{label}</p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{value ?? '—'}</p>
+          <div
+            key={label}
+            className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-sm"
+          >
+            <p className="text-xs font-medium text-[var(--text-secondary)]">{label}</p>
+            <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--text-primary)]">
+              {value ?? '—'}
+            </p>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4">
-        <input
-          aria-label={t('disputes.searchAria')}
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-          placeholder={t('disputes.searchPlaceholder')}
-          className="min-w-56 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm"
-        />
-        <select
-          aria-label={t('disputes.statusAria')}
-          value={status}
-          onChange={(event) => {
-            setPage(1);
-            setStatus(event.target.value as StaffDisputeStatus | '');
-          }}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
-        >
-          <option value="">{t('disputes.allStatuses')}</option>
-          {DISPUTE_STATUSES.map((key) => (
-            <option key={key} value={key}>
-              {t(`disputes.statuses.${key}`)}
-            </option>
-          ))}
-        </select>
-        <button
+      <div className="flex flex-wrap gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+        <div className="min-w-56 flex-1">
+          <Input
+            aria-label={t('disputes.searchAria')}
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder={t('disputes.searchPlaceholder')}
+          />
+        </div>
+        <div className="w-full sm:w-56">
+          <Select
+            aria-label={t('disputes.statusAria')}
+            value={status}
+            onChange={(event) => {
+              setPage(1);
+              setStatus(event.target.value as StaffDisputeStatus | '');
+            }}
+          >
+            <option value="">{t('disputes.allStatuses')}</option>
+            {DISPUTE_STATUSES.map((key) => (
+              <option key={key} value={key}>
+                {t(`disputes.statuses.${key}`)}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <Button
           type="button"
+          variant="outline"
           onClick={() => setReload((value) => value + 1)}
-          className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50"
+          className="font-medium"
         >
           {t('disputes.reload')}
-        </button>
+        </Button>
       </div>
 
-      {error && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+      {error && !selected && (
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+        >
           {error}
         </p>
       )}
       {loading ? (
-        <p
+        <div
           role="status"
-          className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500"
+          aria-label={t('disputes.loading')}
+          className="space-y-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4"
         >
-          {t('disputes.loading')}
-        </p>
+          <Skeleton variant="card" />
+          <Skeleton variant="card" />
+        </div>
       ) : result?.items.length ? (
         <div className="space-y-3">
           {result.items.map((dispute) => {
@@ -163,27 +200,27 @@ export default function StaffDisputesPanel() {
             return (
               <article
                 key={dispute.id}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-sm"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="font-bold text-slate-900">
+                    <h2 className="font-bold tabular-nums text-[var(--text-primary)]">
                       {t('disputes.cardTitle', {
                         id: formatShortCode(dispute.id, 'DSP').replace(/^#/, ''),
                       })}
                     </h2>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs tabular-nums text-[var(--text-secondary)]">
                       {t('disputes.orderAndTime', {
                         orderId: formatShortCode(dispute.orderId, 'ORD'),
                         time: new Date(dispute.createdAt).toLocaleString(locale),
                       })}
                     </p>
                   </div>
-                  <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                  <Badge variant={disputeBadgeVariant(dispute.status)} size="md">
                     {t(`disputes.statuses.${dispute.status}`)}
-                  </span>
+                  </Badge>
                 </div>
-                <p className="mt-3 text-sm text-slate-700">{dispute.reason}</p>
+                <p className="mt-3 text-sm text-[var(--text-primary)]">{dispute.reason}</p>
                 {evidenceUrls.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {evidenceUrls.map((url, index) => (
@@ -192,26 +229,30 @@ export default function StaffDisputesPanel() {
                         href={url}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-lg border border-blue-100 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50"
+                        className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/15 sm:min-h-8"
                       >
                         {t('disputes.openEvidence', { index: index + 1 })}
                       </a>
                     ))}
                   </div>
                 )}
-                <div className="mt-3 grid gap-2 text-xs text-slate-600 sm:grid-cols-2">
+                <div className="mt-3 grid gap-2 text-xs text-[var(--text-secondary)] sm:grid-cols-2">
                   <p>
-                    {t('disputes.openedBy')} <b>{dispute.openedBy.fullName}</b> (
+                    {t('disputes.openedBy')}{' '}
+                    <b className="text-[var(--text-primary)]">{dispute.openedBy.fullName}</b> (
                     {dispute.openedBy.email})
                   </p>
-                  <p>
-                    {t('disputes.orderTotal')} <b>{formatCurrency(dispute.order.totalAmount)}</b>
+                  <p className="tabular-nums">
+                    {t('disputes.orderTotal')}{' '}
+                    <b className="text-[var(--text-primary)]">
+                      {formatCurrency(dispute.order.totalAmount)}
+                    </b>
                   </p>
                   <p>{t('disputes.buyer', { name: dispute.order.buyer.fullName })}</p>
                   <p>{t('disputes.seller', { name: dispute.order.seller.fullName })}</p>
                 </div>
                 {dispute.order.items.length > 0 && (
-                  <ul className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-600">
+                  <ul className="mt-3 space-y-1 border-t border-[var(--border-default)] pt-3 text-xs tabular-nums text-[var(--text-secondary)]">
                     {dispute.order.items.map((item) => (
                       <li key={item.id}>
                         {item.title} × {item.quantity} — {formatCurrency(item.totalPrice)}
@@ -220,28 +261,30 @@ export default function StaffDisputesPanel() {
                   </ul>
                 )}
                 {dispute.resolutionNotes && (
-                  <p className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+                  <p className="mt-3 rounded-lg bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-secondary)]">
                     {t('disputes.resolutionNotes', { notes: dispute.resolutionNotes })}
                   </p>
                 )}
                 {canResolve && (
-                  <button
+                  <Button
                     type="button"
+                    size="sm"
                     onClick={() => {
                       setSelected(dispute);
                       setVerdict('BUYER');
                       setReason('');
+                      setError('');
                     }}
-                    className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                    className="mt-4 font-semibold"
                   >
                     {t('disputes.resolveBtn')}
-                  </button>
+                  </Button>
                 )}
               </article>
             );
           })}
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
-            <span>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-secondary)]">
+            <span className="tabular-nums">
               {t('disputes.pagination', {
                 page: result.page,
                 totalPages: Math.max(1, result.totalPages),
@@ -249,96 +292,96 @@ export default function StaffDisputesPanel() {
               })}
             </span>
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 disabled={page <= 1 || loading}
                 onClick={() => setPage((value) => value - 1)}
-                className="rounded-md border px-3 py-1.5 disabled:opacity-40"
               >
                 {t('disputes.prev')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 disabled={page >= result.totalPages || loading}
                 onClick={() => setPage((value) => value + 1)}
-                className="rounded-md border px-3 py-1.5 disabled:opacity-40"
               >
                 {t('disputes.next')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       ) : (
-        <p className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-          {t('disputes.empty')}
-        </p>
+        <EmptyState title={t('disputes.empty')} />
       )}
 
-      {selected && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"
-          role="presentation"
-        >
-          <form
-            onSubmit={submitResolution}
-            className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="staff-dispute-resolution-title"
-          >
-            <div>
-              <h2 id="staff-dispute-resolution-title" className="text-lg font-bold text-slate-900">
-                {t('disputes.modalTitle')}
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                {t('disputes.modalDesc', { orderId: formatShortCode(selected.orderId, 'ORD') })}
-              </p>
-            </div>
-            <label className="block space-y-1 text-sm font-medium text-slate-700">
-              {t('disputes.verdictLabel')}
-              <select
+      <Dialog
+        open={Boolean(selected)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !saving) {
+            setSelected(null);
+          }
+        }}
+        size="md"
+        closeOnEsc={!saving}
+        closeOnOverlay={!saving}
+        showCloseButton={!saving}
+        closeLabel={t('header.closeAria')}
+      >
+        <DialogHeader>
+          <DialogTitle>{t('disputes.modalTitle')}</DialogTitle>
+          <DialogDescription className="tabular-nums">
+            {selected
+              ? t('disputes.modalDesc', { orderId: formatShortCode(selected.orderId, 'ORD') })
+              : ''}
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={submitResolution}>
+          <div className="space-y-4 px-6 py-4">
+            <FormField label={t('disputes.verdictLabel')}>
+              <Select
                 value={verdict}
                 onChange={(event) => setVerdict(event.target.value as 'BUYER' | 'SELLER')}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2"
               >
                 <option value="BUYER">{t('disputes.verdictBuyer')}</option>
                 <option value="SELLER">{t('disputes.verdictSeller')}</option>
-              </select>
-            </label>
-            <label className="block space-y-1 text-sm font-medium text-slate-700">
-              {t('disputes.reasonLabel')}
-              <textarea
+              </Select>
+            </FormField>
+
+            <FormField label={t('disputes.reasonLabel')} required>
+              <Textarea
                 required
                 minLength={1}
                 maxLength={2000}
+                rows={4}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
-                className="min-h-28 w-full rounded-lg border border-slate-200 px-3 py-2"
               />
-            </label>
+            </FormField>
+
             {error && (
-              <p role="alert" className="text-sm text-red-700">
+              <p role="alert" className="text-sm text-red-700 dark:text-red-300">
                 {error}
               </p>
             )}
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => setSelected(null)}
-                className="rounded-lg border px-4 py-2 text-sm"
-              >
-                {t('disputes.cancel')}
-              </button>
-              <button
-                type="submit"
-                disabled={saving || !reason.trim()}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                {saving ? t('disputes.saving') : t('disputes.confirmResolve')}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={saving}
+              onClick={() => setSelected(null)}
+            >
+              {t('disputes.cancel')}
+            </Button>
+            <Button type="submit" loading={saving} disabled={!reason.trim()}>
+              {saving ? t('disputes.saving') : t('disputes.confirmResolve')}
+            </Button>
+          </DialogFooter>
+        </form>
+      </Dialog>
     </section>
   );
 }

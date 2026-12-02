@@ -12,6 +12,7 @@ import {
   canConfirmAwardAction,
   type AwardAction,
 } from '@/features/admin/types/admin-auction-operations.types';
+import { Select } from '../../ui/select';
 import { Badge, Button, EmptyState, Panel } from '../shared/AdminUI';
 import { useAuctionOperationResource } from './useAuctionOperationResource';
 import AuctionAwardActionDialog from './AuctionAwardActionDialog';
@@ -77,16 +78,21 @@ export default function AuctionAwardsPanel({
             ['paid', resource.rows.filter((row) => row.status === 'PAID').length],
           ] as const
         ).map(([key, value]) => (
-          <div key={key} className="rounded-xl bg-slate-50 p-4">
-            <p className="text-xs text-slate-500">{t(`auctions.awardsPanel.stats.${key}`)}</p>
-            <p className="mt-2 text-2xl font-bold text-primary">
+          <div
+            key={key}
+            className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-4"
+          >
+            <p className="text-xs text-[var(--text-muted)]">
+              {t(`auctions.awardsPanel.stats.${key}`)}
+            </p>
+            <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--color-primary)]">
               {resource.loading && !resource.rows.length ? '—' : value}
             </p>
           </div>
         ))}
       </div>
       <div className="mb-4 flex flex-wrap gap-3">
-        <select
+        <Select
           aria-label={t('auctions.awardsPanel.filterLotAria')}
           value={lotId}
           disabled={resource.pending}
@@ -94,7 +100,8 @@ export default function AuctionAwardsPanel({
             onLotChange(event.target.value);
             setSelection(null);
           }}
-          className="max-w-full rounded-lg border border-slate-200 p-3 text-xs"
+          containerClassName="w-auto max-w-full min-w-44"
+          className="text-xs"
         >
           <option value="">{t('auctions.awardsPanel.allLots')}</option>
           {lotId && !lotOptions.some((lot) => lot.id === lotId) && (
@@ -105,8 +112,8 @@ export default function AuctionAwardsPanel({
               {t('auctions.common.lotPrefix', { number: lot.lotNumber ?? '—' })} · {lot.title}
             </option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select
           aria-label={t('auctions.awardsPanel.filterStatusAria')}
           value={status}
           disabled={resource.pending}
@@ -114,7 +121,8 @@ export default function AuctionAwardsPanel({
             setStatus(event.target.value);
             setSelection(null);
           }}
-          className="rounded-lg border border-slate-200 p-3 text-xs"
+          containerClassName="w-auto min-w-40"
+          className="text-xs"
         >
           <option value="">{t('auctions.awardsPanel.allStatuses')}</option>
           {AUCTION_AWARD_STATES.map((value) => (
@@ -122,7 +130,7 @@ export default function AuctionAwardsPanel({
               {t(`auctions.awardStates.${value}`)}
             </option>
           ))}
-        </select>
+        </Select>
         {lotId && (
           <Button
             variant="secondary"
@@ -137,17 +145,20 @@ export default function AuctionAwardsPanel({
         )}
       </div>
       {resource.loading && (
-        <p role="status" className="mb-3 text-sm text-slate-500">
+        <p role="status" className="mb-3 text-sm text-[var(--text-muted)]">
           {t('auctions.awardsPanel.loading')}
         </p>
       )}
       {(resource.error || resource.actionError) && (
-        <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p
+          role="alert"
+          className="mb-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+        >
           {resource.error || resource.actionError}
         </p>
       )}
       {resource.notice && (
-        <p role="status" className="mb-3 text-sm text-emerald-700">
+        <p role="status" className="mb-3 text-sm text-emerald-700 dark:text-emerald-300">
           {resource.notice}
         </p>
       )}
@@ -161,19 +172,22 @@ export default function AuctionAwardsPanel({
           const canPenalize = canConfirmAwardAction(award, 'payment-default');
           const canWithdraw = canConfirmAwardAction(award, 'not-buying');
           return (
-            <article key={award.id} className="space-y-4 rounded-xl border border-slate-200 p-4">
+            <article
+              key={award.id}
+              className="space-y-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4"
+            >
               <div className="flex flex-wrap justify-between gap-3">
                 <div>
-                  <h3 className="font-semibold">
+                  <h3 className="font-semibold text-[var(--text-primary)]">
                     {award.auctionItem?.lotNumber
                       ? `${t('auctions.common.lotPrefix', { number: award.auctionItem.lotNumber })} · `
                       : ''}
                     {award.auctionItem?.title ?? t('auctions.awardsPanel.fallbackItemTitle')}
                   </h3>
-                  <p className="mt-1 text-sm">
+                  <p className="mt-1 text-sm text-[var(--text-primary)]">
                     {award.buyer?.fullName ?? t('auctions.awardsPanel.unknownBuyer')}
                   </p>
-                  <p className="text-xs text-slate-500">{award.buyer?.email}</p>
+                  <p className="text-xs text-[var(--text-muted)]">{award.buyer?.email}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Badge
@@ -207,20 +221,25 @@ export default function AuctionAwardsPanel({
                   ],
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-slate-500">{label}</dt>
-                    <dd className="mt-1 font-semibold">{value}</dd>
+                    <dt className="text-[var(--text-muted)]">{label}</dt>
+                    <dd className="mt-1 font-semibold tabular-nums text-[var(--text-primary)]">
+                      {value}
+                    </dd>
                   </div>
                 ))}
               </dl>
               {award.resolutionNote && (
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[var(--text-secondary)]">
                   {t('auctions.awardsPanel.note', { note: award.resolutionNote })}
                 </p>
               )}
               {award.order && (
-                <p className="text-xs">
+                <p className="text-xs text-[var(--text-secondary)]">
                   {t('auctions.awardsPanel.orderLabel')}{' '}
-                  <Link to="/admin/orders" className="break-all text-blue-600 underline">
+                  <Link
+                    to="/admin/orders"
+                    className="break-all font-medium tabular-nums text-[var(--color-primary)] underline"
+                  >
                     {formatShortCode(award.order.id, 'ORD')}
                   </Link>{' '}
                   · {award.order.status}

@@ -42,6 +42,7 @@ function PrintableWaybill({
   const { t } = useTranslation('seller');
   const toast = useToast();
   const printRef = useRef<HTMLDivElement>(null);
+  const barcodeErroredRef = useRef(false);
   const [barcodeReady, setBarcodeReady] = useState(false);
   const [barcodeFailed, setBarcodeFailed] = useState(false);
   const [imageRevision, setImageRevision] = useState(0);
@@ -77,24 +78,30 @@ function PrintableWaybill({
       <SellerWaybillSheet
         bill={copy}
         onBarcodeLoad={() => {
+          if (barcodeErroredRef.current) return;
           setBarcodeReady(true);
           setBarcodeFailed(false);
         }}
         onBarcodeError={() => {
+          barcodeErroredRef.current = true;
           setBarcodeReady(false);
           setBarcodeFailed(true);
         }}
       />
       {barcodeFailed && (
-        <p role="alert" className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+        <p
+          role="alert"
+          className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
+        >
           {t('orders.waybill.barcodeError')}
         </p>
       )}
-      <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+      <div className="flex justify-end gap-2 border-t border-[var(--border-default)] pt-4">
         {barcodeFailed && (
           <SellerButton
             secondary
             onClick={() => {
+              barcodeErroredRef.current = false;
               setBarcodeReady(false);
               setBarcodeFailed(false);
               setImageRevision((value) => value + 1);

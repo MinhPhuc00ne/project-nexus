@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Button, FormField, Input } from '../../components/ui';
 import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   activateStaff,
@@ -89,97 +90,90 @@ export default function StaffActivationPage() {
     }
   };
 
-  const inputClass = 'mt-1 w-full rounded-lg border border-slate-200 p-3 text-sm';
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-6">
-      <section className="w-full max-w-lg space-y-5 rounded-2xl border bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-bold text-primary">{t('activation.title')}</h1>
+    <main className="flex min-h-dvh items-center justify-center bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)]">
+      <section className="w-full max-w-lg space-y-5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-sm">
+        <h1 className="text-xl font-bold text-[var(--color-primary)]">{t('activation.title')}</h1>
         {loading ? (
-          <p role="status">{t('activation.checkingInvite')}</p>
+          <p role="status" className="text-sm text-[var(--text-secondary)]">
+            {t('activation.checkingInvite')}
+          </p>
         ) : assignedEmail ? (
-          <div role="status" className="space-y-3">
+          <div role="status" className="space-y-3 text-sm text-[var(--text-primary)]">
             <p>
               {t('activation.successPrefix')}
               <b>{assignedEmail}</b>
               {t('activation.successSuffix')}
             </p>
-            <Link to="/login" className="text-primary underline">
+            <Link to="/login" className="font-semibold text-[var(--color-primary)] underline">
               {t('activation.goToLogin')}
             </Link>
           </div>
         ) : (
           <>
             {error && (
-              <p role="alert" className="text-sm text-red-700">
+              <p
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+              >
                 {error}
               </p>
             )}
             {!info && token && (
-              <button onClick={() => setRetry((value) => value + 1)}>
+              <Button variant="outline" onClick={() => setRetry((value) => value + 1)}>
                 {t('activation.retry')}
-              </button>
+              </Button>
             )}
             {info && (
               <form onSubmit={submit} className="space-y-4">
-                <p className="break-all text-sm">
+                <p className="break-all text-sm text-[var(--text-primary)]">
                   {t('activation.assignedEmailLabel')}{' '}
                   <b>{info.assignedEmail || t('activation.assignedOnActivation')}</b>
                 </p>
-                <p className="break-all text-sm text-slate-500">
+                <p className="break-all text-sm text-[var(--text-secondary)]">
                   {t('activation.personalEmailLabel', { email: info.personalEmail })}
                 </p>
                 <fieldset disabled={pending} className="space-y-4">
-                  <label className="block text-sm">
-                    {t('activation.fullNameLabel')}
-                    <input
+                  <FormField label={t('activation.fullNameLabel')} required>
+                    <Input
                       required
                       value={fullName}
                       onChange={(event) => setFullName(event.target.value)}
                       autoComplete="name"
-                      className={inputClass}
                     />
-                  </label>
-                  <label className="block text-sm">
-                    {t('activation.phoneLabel')}
-                    <input
+                  </FormField>
+                  <FormField label={t('activation.phoneLabel')} required>
+                    <Input
                       required
                       type="tel"
                       value={phoneNumber}
                       onChange={(event) => setPhoneNumber(event.target.value)}
                       autoComplete="tel"
-                      className={inputClass}
                     />
-                  </label>
-                  <label className="block text-sm">
-                    {t('activation.newPasswordLabel')}
-                    <input
+                  </FormField>
+                  <FormField label={t('activation.newPasswordLabel')} required>
+                    <Input
                       required
                       type="password"
                       minLength={6}
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                       autoComplete="new-password"
-                      className={inputClass}
                     />
-                  </label>
-                  <label className="block text-sm">
-                    {t('activation.confirmPasswordLabel')}
-                    <input
+                  </FormField>
+                  <FormField label={t('activation.confirmPasswordLabel')} required>
+                    <Input
                       required
                       type="password"
                       minLength={6}
                       value={confirmation}
                       onChange={(event) => setConfirmation(event.target.value)}
                       autoComplete="new-password"
-                      className={inputClass}
                     />
-                  </label>
-                  <button
-                    type="submit"
-                    className="w-full rounded-lg bg-primary p-3 text-sm font-semibold text-white disabled:opacity-50"
-                  >
+                  </FormField>
+                  <Button type="submit" loading={pending} className="w-full font-semibold">
                     {pending ? t('activation.activating') : t('activation.activateBtn')}
-                  </button>
+                  </Button>
                 </fieldset>
               </form>
             )}

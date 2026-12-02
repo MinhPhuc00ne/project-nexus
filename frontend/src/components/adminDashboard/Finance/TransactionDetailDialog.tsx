@@ -92,7 +92,7 @@ export default function TransactionDetailDialog({
                 ]}
               />
               <Link
-                className="text-sm font-semibold text-primary underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-primary)] underline"
                 to={`/admin/orders?order=${encodeURIComponent(detail.orderDetails.orderId)}`}
               >
                 {t('finance.transactions.detail.viewRelatedOrder')}

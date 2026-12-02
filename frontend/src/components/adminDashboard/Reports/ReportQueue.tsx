@@ -4,6 +4,9 @@ import { getIntlLocale } from '../../../i18n/config';
 import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { formatShortCode, isUuid } from '../../../lib/formatters';
 import Popup from '../../Popup';
+import { Select } from '../../ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
+import { Textarea } from '../../ui/textarea';
 import { Badge, Button, EmptyState, Panel } from '../shared/AdminUI';
 import { DetailFields } from '../shared/CommerceUI';
 import { listAdminReports, reviewAdminReport } from '@/features/admin/services/admin';
@@ -26,8 +29,10 @@ function ReportIdentity({
 }) {
   return (
     <div>
-      <p className="font-medium">{name}</p>
-      {id && <p className="mt-1 break-all text-xs text-slate-500">{idLabel}</p>}
+      <p className="font-medium text-[var(--text-primary)]">{name}</p>
+      {id && (
+        <p className="mt-1 break-all text-xs tabular-nums text-[var(--text-muted)]">{idLabel}</p>
+      )}
     </div>
   );
 }
@@ -108,9 +113,10 @@ export default function ReportQueue() {
         </Button>
       }
     >
-      <select
+      <Select
         aria-label={t('reports.statusAria')}
-        className="mb-4 rounded-lg border border-slate-200 px-3 py-2 text-sm"
+        containerClassName="mb-4 w-auto min-w-44 max-w-full"
+        className="text-xs"
         value={status}
         onChange={(event) => {
           setStatus(event.target.value as AdminReportStatus | '');
@@ -123,13 +129,13 @@ export default function ReportQueue() {
             {t(`reports.statuses.${value}`)}
           </option>
         ))}
-      </select>
+      </Select>
       {loading ? (
-        <p role="status" className="py-12 text-center text-sm text-slate-500">
+        <p role="status" className="py-12 text-center text-sm text-[var(--text-muted)]">
           {t('reports.loading')}
         </p>
       ) : error ? (
-        <div role="alert" className="space-y-3 text-sm text-rose-700">
+        <div role="alert" className="space-y-3 text-sm text-rose-700 dark:text-rose-300">
           <p>{error}</p>
           <Button variant="secondary" onClick={() => setRefresh((v) => v + 1)}>
             {t('reports.retry')}
@@ -139,85 +145,86 @@ export default function ReportQueue() {
         <EmptyState text={t('reports.empty')} />
       ) : (
         <>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b text-xs text-slate-500">
-                <tr>
-                  {[
-                    t('reports.cols.report'),
-                    t('reports.cols.target'),
-                    t('reports.cols.status'),
-                    t('reports.cols.actions'),
-                  ].map((label) => (
-                    <th key={label} className="p-3">
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {result.items.map((item) => (
-                  <tr key={item.id} className="border-b border-slate-100 align-top">
-                    <td className="max-w-xs break-words p-3">
-                      <p className="font-semibold">{item.title}</p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {new Date(item.createdAt).toLocaleString(locale)}
-                      </p>
-                    </td>
-                    <td className="max-w-56 break-words p-3">
-                      <p className="mb-1 text-xs text-slate-500">
-                        {item.productId ? t('reports.targetProduct') : t('reports.targetShop')}
-                      </p>
-                      <ReportIdentity
-                        name={item.productId ? productName(item) : shopName(item)}
-                        id={item.productId || item.shopId}
-                        idLabel={t('reports.codePrefix', {
-                          id: formatShortCode(
-                            item.productId || item.shopId,
-                            item.productId ? 'PRD' : 'SHP',
-                          ),
-                        })}
-                      />
-                      {item.productId && (
-                        <p className="mt-2 text-xs text-slate-500">
-                          {t('reports.shopPrefix', { name: shopName(item) })}
-                        </p>
-                      )}
-                    </td>
-                    <td className="p-3">
-                      <Badge
-                        tone={
-                          item.status === 'PENDING'
-                            ? 'amber'
-                            : item.status === 'CONFIRMED'
-                              ? 'red'
-                              : item.status === 'DISMISSED'
-                                ? 'gray'
-                                : 'blue'
-                        }
-                      >
-                        {t(`reports.statuses.${item.status}`)}
-                      </Badge>
-                    </td>
-                    <td className="p-3">
-                      <Button
-                        variant="secondary"
-                        onClick={() => {
-                          setDetail(item);
-                          setDecision(null);
-                          setReason('');
-                          setSaveError('');
-                        }}
-                      >
-                        {t('reports.viewDetails')}
-                      </Button>
-                    </td>
-                  </tr>
+          <Table className="min-w-[680px] text-left text-sm">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                {[
+                  t('reports.cols.report'),
+                  t('reports.cols.target'),
+                  t('reports.cols.status'),
+                  t('reports.cols.actions'),
+                ].map((label) => (
+                  <TableHead
+                    key={label}
+                    className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]"
+                  >
+                    {label}
+                  </TableHead>
                 ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="mt-4 flex items-center justify-between gap-3 text-xs text-slate-500">
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {result.items.map((item) => (
+                <TableRow key={item.id} className="align-top">
+                  <TableCell className="max-w-xs break-words p-3">
+                    <p className="font-semibold text-[var(--text-primary)]">{item.title}</p>
+                    <p className="mt-1 text-xs tabular-nums text-[var(--text-muted)]">
+                      {new Date(item.createdAt).toLocaleString(locale)}
+                    </p>
+                  </TableCell>
+                  <TableCell className="max-w-56 break-words p-3">
+                    <p className="mb-1 text-xs text-[var(--text-muted)]">
+                      {item.productId ? t('reports.targetProduct') : t('reports.targetShop')}
+                    </p>
+                    <ReportIdentity
+                      name={item.productId ? productName(item) : shopName(item)}
+                      id={item.productId || item.shopId}
+                      idLabel={t('reports.codePrefix', {
+                        id: formatShortCode(
+                          item.productId || item.shopId,
+                          item.productId ? 'PRD' : 'SHP',
+                        ),
+                      })}
+                    />
+                    {item.productId && (
+                      <p className="mt-2 text-xs text-[var(--text-muted)]">
+                        {t('reports.shopPrefix', { name: shopName(item) })}
+                      </p>
+                    )}
+                  </TableCell>
+                  <TableCell className="p-3">
+                    <Badge
+                      tone={
+                        item.status === 'PENDING'
+                          ? 'amber'
+                          : item.status === 'CONFIRMED'
+                            ? 'red'
+                            : item.status === 'DISMISSED'
+                              ? 'gray'
+                              : 'blue'
+                      }
+                    >
+                      {t(`reports.statuses.${item.status}`)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="p-3">
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setDetail(item);
+                        setDecision(null);
+                        setReason('');
+                        setSaveError('');
+                      }}
+                    >
+                      {t('reports.viewDetails')}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <div className="mt-4 flex items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
             <p>
               {t('reports.pagination', {
                 total: result.total,
@@ -322,7 +329,9 @@ export default function ReportQueue() {
               ]}
             />
             <section>
-              <h3 className="mb-2 text-sm font-semibold">{t('reports.evidenceTitle')}</h3>
+              <h3 className="mb-2 text-sm font-semibold text-[var(--text-primary)]">
+                {t('reports.evidenceTitle')}
+              </h3>
               {evidence.length ? (
                 evidence.map((url, index) =>
                   /^https?:\/\//i.test(url) ? (
@@ -331,37 +340,40 @@ export default function ReportQueue() {
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mb-2 block break-all text-sm text-primary underline"
+                      className="mb-1 inline-flex min-h-11 items-center break-all text-sm text-[var(--color-primary)] underline sm:min-h-8"
                     >
                       {t('reports.evidenceIndex', { index: index + 1 })}
                     </a>
                   ) : (
-                    <p key={`${index}-${url}`} className="break-all text-sm">
+                    <p
+                      key={`${index}-${url}`}
+                      className="break-all text-sm text-[var(--text-secondary)]"
+                    >
                       {url}
                     </p>
                   ),
                 )
               ) : (
-                <p className="text-sm text-slate-500">{t('reports.noEvidence')}</p>
+                <p className="text-sm text-[var(--text-muted)]">{t('reports.noEvidence')}</p>
               )}
             </section>
             {canReview && (
-              <div className="space-y-3 border-t pt-4">
-                <label className="block text-sm">
+              <div className="space-y-3 border-t border-[var(--border-default)] pt-4">
+                <label className="block text-sm text-[var(--text-primary)]">
                   {t('reports.reasonLabel')}
-                  <textarea
+                  <Textarea
                     required
                     minLength={5}
                     maxLength={2000}
                     disabled={saving}
                     value={reason}
                     onChange={(event) => setReason(event.target.value)}
-                    className="mt-1 block min-h-24 w-full rounded-lg border p-2"
+                    className="mt-1 min-h-24"
                   />
                 </label>
-                <p className="text-xs text-slate-500">{t('reports.reasonHint')}</p>
+                <p className="text-xs text-[var(--text-muted)]">{t('reports.reasonHint')}</p>
                 {saveError && (
-                  <p role="alert" className="text-sm text-rose-700">
+                  <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
                     {saveError}
                   </p>
                 )}
@@ -394,7 +406,7 @@ export default function ReportQueue() {
         )}
         {detail && decision && (
           <div className="space-y-4">
-            <p className="text-sm text-slate-700">
+            <p className="text-sm text-[var(--text-primary)]">
               {t('reports.confirmPromptPrefix')}
               <strong>
                 {decision === 'CONFIRMED' ? t('reports.confirmVerb') : t('reports.dismissVerb')}
@@ -402,13 +414,19 @@ export default function ReportQueue() {
               {t('reports.confirmPromptMid')}
               <strong>{detail.title}</strong>?
             </p>
-            <div className="rounded-lg bg-slate-50 p-3 text-sm">
-              <p className="mb-1 font-semibold">{t('reports.reasonLabel')}</p>
-              <p className="whitespace-pre-wrap break-words">{reason.trim()}</p>
+            <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3 text-sm">
+              <p className="mb-1 font-semibold text-[var(--text-primary)]">
+                {t('reports.reasonLabel')}
+              </p>
+              <p className="whitespace-pre-wrap break-words text-[var(--text-secondary)]">
+                {reason.trim()}
+              </p>
             </div>
-            <p className="text-sm text-amber-700">{t('reports.finalWarning')}</p>
+            <p className="text-sm text-amber-700 dark:text-amber-300">
+              {t('reports.finalWarning')}
+            </p>
             {saveError && (
-              <p role="alert" className="text-sm text-rose-700">
+              <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
                 {saveError}
               </p>
             )}

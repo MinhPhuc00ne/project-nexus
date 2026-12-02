@@ -194,7 +194,7 @@ export default function SellerAuctionDetailPage(): ReactElement {
   if (loading) {
     return (
       <Panel title={t('auctions.detail.loadingTitle')}>
-        <p className="py-10 text-center text-sm text-slate-500">
+        <p role="status" className="py-10 text-center text-sm text-[var(--text-muted)]">
           {t('auctions.detail.loadingDesc')}
         </p>
       </Panel>
@@ -290,7 +290,7 @@ export default function SellerAuctionDetailPage(): ReactElement {
         liveItems={auction.items}
       />
 
-      <div className="flex items-center gap-2 text-xs text-slate-500">
+      <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
         <Clock3 size={15} aria-hidden="true" />
         {t('auctions.detail.apiFooter')}
       </div>

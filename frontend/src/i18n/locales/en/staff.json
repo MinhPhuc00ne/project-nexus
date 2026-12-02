@@ -2,7 +2,8 @@
   "sidebar": {
     "subtitle": "Support Center",
     "sectionTitle": "SUPPORT OPERATIONS",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "gatewayBadge": "NEXUS Staff Gateway"
   },
   "nav": {
     "team": "Team Management",
@@ -111,6 +112,7 @@
     "selectedFile": "Selected: {{name}}",
     "photoHint": "Supports JPG, PNG, and WEBP up to 10 MB",
     "avatarUrlLabel": "Avatar URL:",
+    "avatarUrlPlaceholder": "https://example.com/avatar.jpg",
     "fullNameLabel": "Full name",
     "fullNamePlaceholder": "John Doe",
     "phoneLabel": "Phone number",
@@ -199,19 +201,19 @@
     "conversation": {
       "canned": [
         {
-          "label": "👋 Greet",
+          "label": "Greet",
           "text": "Hello! How can I help you today?"
         },
         {
-          "label": "📦 Ask Order ID",
+          "label": "Ask Order ID",
           "text": "Please provide your order ID so I can check it for you."
         },
         {
-          "label": "⏳ Checking",
+          "label": "Checking",
           "text": "I am checking the shipping details, please hold on a moment."
         },
         {
-          "label": "✅ Resolved",
+          "label": "Resolved",
           "text": "Your request has been completely resolved!"
         }
       ],
@@ -249,7 +251,8 @@
       "staffBadge": "Support Staff",
       "uploading": "Uploading images…",
       "sending": "Sending…",
-      "sendBtn": "Send reply"
+      "sendBtn": "Send reply",
+      "attachmentPreview": "Attachment"
     },
     "aside": {
       "profileTitle": "Customer Profile",
@@ -337,6 +340,12 @@
     "approveItem": "Approve item",
     "rejectItem": "Reject item",
     "rejectReasonPrompt": "Enter a reason for rejecting this item:",
+    "rejectModalTitle": "Reject consignment item",
+    "rejectModalDesc": "Provide a clear reason so the seller can review and update the submission for {{title}}.",
+    "rejectReasonLabel": "Rejection reason",
+    "rejectReasonPlaceholder": "Explain what needs to be updated…",
+    "rejectConfirm": "Confirm rejection",
+    "cancel": "Cancel",
     "actionError": "Unable to complete the auction action.",
     "detailsBtn": "Details",
     "detailsTitle": "Auction support details",
@@ -554,6 +563,7 @@
     "loadErr": "Unable to load banners.",
     "loadHistoryErr": "Unable to load banner disable history.",
     "saveErr": "Unable to save banner.",
+    "confirmDeactivateTitle": "Disable event banner",
     "confirmDeactivate": "Disable banner \"{{title}}\"?",
     "deactivateErr": "Unable to disable banner.",
     "sectionAria": "Event banner management",
@@ -611,8 +621,8 @@
     "priorityHint": "Higher numbers are displayed first",
     "quickSelect": "Quick select:",
     "priorityPresets": {
-      "high": "🔥 Very high · 100",
-      "medium": "⭐ High · 50",
+      "high": "Very high · 100",
+      "medium": "High · 50",
       "normal": "Normal · 0"
     },
     "activateNowTitle": "Enable display immediately",

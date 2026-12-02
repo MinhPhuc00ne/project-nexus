@@ -3,6 +3,7 @@ import { X as CloseOutlined } from 'lucide-react';
 import { Image as PictureOutlined, Upload as UploadOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toUserErrorMessage, UserFacingError } from '../../lib/apiErrors';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../common/SafeImage';
 import {
   PRODUCT_IMAGE_LIMIT,
   validateProductImages,
@@ -45,12 +46,12 @@ export default function SellerProductImages({
 
   return (
     <div className="space-y-4">
-      <label className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/40 p-7 text-center hover:bg-blue-50">
-        <UploadOutlined className="text-3xl text-blue-600" />
-        <span className="text-sm font-semibold text-slate-800">
+      <label className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed border-[var(--color-primary)]/40 bg-blue-50/40 p-7 text-center transition-colors hover:bg-blue-50 dark:bg-blue-950/30 dark:hover:bg-blue-950/45">
+        <UploadOutlined className="text-3xl text-[var(--color-primary)]" />
+        <span className="text-sm font-semibold text-[var(--text-primary)]">
           {t('productForm.images.chooseLabel')}
         </span>
-        <span className="text-xs leading-6 text-slate-500">
+        <span className="text-xs leading-6 text-[var(--text-muted)]">
           {t('productForm.images.hint', { limit: PRODUCT_IMAGE_LIMIT })}
         </span>
         <input
@@ -65,7 +66,7 @@ export default function SellerProductImages({
         />
       </label>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
@@ -74,10 +75,11 @@ export default function SellerProductImages({
           {existingImages.map((url, index) => (
             <li
               key={`${index}-${url}`}
-              className="relative rounded-xl border border-slate-200 bg-slate-50 p-2"
+              className="relative rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-2"
             >
-              <img
+              <SafeImage
                 src={url}
+                fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                 alt={t('productForm.images.savedAlt', { index: index + 1 })}
                 className="aspect-square w-full rounded-lg object-contain"
               />
@@ -90,11 +92,11 @@ export default function SellerProductImages({
                     existingImages.filter((_, position) => position !== index),
                   );
                 }}
-                className="absolute right-1 top-1 rounded-full border border-slate-200 bg-white p-1 text-slate-600"
+                className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-sm hover:text-red-600"
               >
-                <CloseOutlined />
+                <CloseOutlined size={14} />
               </button>
-              <p className="mt-2 text-[10px] text-slate-500">
+              <p className="mt-2 text-[10px] text-[var(--text-muted)]">
                 {index === 0
                   ? t('productForm.images.coverLabel')
                   : t('productForm.images.savedLabel')}
@@ -106,9 +108,13 @@ export default function SellerProductImages({
       {previews.length ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {previews.map((url, index) => (
-            <li key={url} className="relative rounded-xl border border-slate-200 bg-slate-50 p-2">
-              <img
+            <li
+              key={url}
+              className="relative rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-2"
+            >
+              <SafeImage
                 src={url}
+                fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                 alt={t('productForm.images.newAlt', { index: index + 1 })}
                 className="aspect-square w-full rounded-lg object-contain"
               />
@@ -119,11 +125,11 @@ export default function SellerProductImages({
                   setError('');
                   onChange(files.filter((_, itemIndex) => itemIndex !== index));
                 }}
-                className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm"
+                className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-sm hover:text-red-600"
               >
-                <CloseOutlined />
+                <CloseOutlined size={14} />
               </button>
-              <p className="mt-2 truncate text-[10px] text-slate-500">
+              <p className="mt-2 truncate text-[10px] text-[var(--text-muted)]">
                 {index === 0 ? t('productForm.images.coverPrefix') : ''}
                 {files[index]?.name}
               </p>
@@ -131,12 +137,14 @@ export default function SellerProductImages({
           ))}
         </ul>
       ) : !existingImages.length ? (
-        <p className="flex items-center gap-2 text-xs text-slate-500">
+        <p className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
           <PictureOutlined />
           {t('productForm.images.noneSelected')}
         </p>
       ) : null}
-      <p className="text-xs leading-6 text-slate-500">{t('productForm.images.footerHint')}</p>
+      <p className="text-xs leading-6 text-[var(--text-muted)]">
+        {t('productForm.images.footerHint')}
+      </p>
     </div>
   );
 }

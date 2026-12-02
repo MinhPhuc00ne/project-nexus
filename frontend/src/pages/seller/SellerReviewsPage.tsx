@@ -119,22 +119,27 @@ export default function SellerReviewsPage() {
           title={t('reviews.productReviewsTitle')}
           subtitle={t('reviews.productReviewsSubtitle')}
         >
-          <div className="flex items-center gap-5 rounded-xl border border-blue-100 bg-blue-50/60 p-5">
+          <div className="flex items-center gap-5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-5">
             <div className="text-center">
-              <strong className="block text-4xl font-bold text-[#1c3973]">
+              <strong className="block text-4xl font-bold tabular-nums text-[var(--text-primary)]">
                 {averageRating ? averageRating.toFixed(1) : '—'}
-                <small className="text-base text-slate-500">/5</small>
+                <small className="text-base text-[var(--text-muted)]">/5</small>
               </strong>
-              <div className="mt-2 flex justify-center gap-1 text-blue-600">
+              <div className="mt-2 flex justify-center gap-1 text-[var(--color-primary)]">
                 {[1, 2, 3, 4, 5].map((star) =>
                   star <= Math.round(averageRating) ? (
-                    <StarFilled key={star} fill="currentColor" />
+                    <StarFilled key={star} fill="currentColor" size={16} aria-hidden="true" />
                   ) : (
-                    <StarOutlined key={star} className="text-slate-300" />
+                    <StarOutlined
+                      key={star}
+                      className="text-[var(--text-muted)]"
+                      size={16}
+                      aria-hidden="true"
+                    />
                   ),
                 )}
               </div>
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs tabular-nums text-[var(--text-muted)]">
                 {t('reviews.totalReviews', { count: statsSource.length })}
               </p>
             </div>
@@ -145,11 +150,14 @@ export default function SellerReviewsPage() {
                 ).length;
                 const width = statsSource.length ? (count / statsSource.length) * 100 : 0;
                 return (
-                  <div key={star} className="flex items-center gap-2 text-xs text-slate-600">
+                  <div
+                    key={star}
+                    className="flex items-center gap-2 text-xs tabular-nums text-[var(--text-secondary)]"
+                  >
                     <span className="w-10">{t('reviews.starLabel', { star })}</span>
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-muted)]">
                       <i
-                        className="block h-full rounded-full bg-blue-600"
+                        className="block h-full rounded-full bg-[var(--color-primary)]"
                         style={{ width: `${width}%` }}
                       />
                     </div>
@@ -165,36 +173,46 @@ export default function SellerReviewsPage() {
           title={t('reviews.reputationTitle')}
           subtitle={t('reviews.reputationSubtitle')}
           action={
-            <SafetyCertificateOutlined className="text-xl text-blue-600" aria-hidden="true" />
+            <SafetyCertificateOutlined
+              className="text-xl text-[var(--color-primary)]"
+              aria-hidden="true"
+            />
           }
         >
-          <div className="rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5">
-            <p className="text-xs font-medium text-slate-500">
+          <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-5">
+            <p className="text-xs font-medium text-[var(--text-muted)]">
               {t('reviews.reputationScoreLabel')}
             </p>
-            <strong className="mt-1 block text-3xl text-[#1c3973]">
-              {user.reputationScore} <small className="text-base text-slate-500">/ 100</small>
+            <strong className="mt-1 block text-3xl tabular-nums text-[var(--text-primary)]">
+              {user.reputationScore}{' '}
+              <small className="text-base text-[var(--text-muted)]">/ 100</small>
             </strong>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">
               {t(`reviews.trustLevels.${user.trustLevel}`, { defaultValue: user.trustLevel })}
             </p>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-            <div className="rounded-lg border border-slate-200 bg-white p-3">
-              <p className="text-slate-500">{t('reviews.productReviewCount')}</p>
-              <strong className="mt-1 block text-lg text-blue-700">{reviewCounts.product}</strong>
+            <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-3">
+              <p className="text-[var(--text-muted)]">{t('reviews.productReviewCount')}</p>
+              <strong className="mt-1 block text-lg tabular-nums text-[var(--color-primary)]">
+                {reviewCounts.product}
+              </strong>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-3">
-              <p className="text-slate-500">{t('reviews.shopReviewCount')}</p>
-              <strong className="mt-1 block text-lg text-blue-700">{reviewCounts.shop}</strong>
+            <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-3">
+              <p className="text-[var(--text-muted)]">{t('reviews.shopReviewCount')}</p>
+              <strong className="mt-1 block text-lg tabular-nums text-[var(--color-primary)]">
+                {reviewCounts.shop}
+              </strong>
             </div>
           </div>
-          <p className="mt-4 text-xs leading-6 text-slate-500">{t('reviews.reputationNote')}</p>
+          <p className="mt-4 text-xs leading-6 text-[var(--text-muted)]">
+            {t('reviews.reputationNote')}
+          </p>
         </Panel>
       </div>
 
       <Panel title={t('reviews.feedbackTitle')} subtitle={t('reviews.feedbackSubtitle')}>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-default)] pb-4">
           <div
             className="flex flex-wrap gap-1.5"
             role="group"
@@ -205,10 +223,10 @@ export default function SellerReviewsPage() {
                 key={String(option)}
                 type="button"
                 onClick={() => setStarFilter(option)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold tabular-nums transition sm:min-h-8 ${
                   starFilter === option
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-700'
+                    ? 'bg-[var(--color-primary)] text-white'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--color-primary)]'
                 }`}
               >
                 {option === 'all'
@@ -223,20 +241,20 @@ export default function SellerReviewsPage() {
               aria-label={t('reviews.typeAll')}
               value={kindFilter}
               onChange={(e) => setKindFilter(e.target.value as KindFilter)}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-blue-400 focus:outline-none"
+              className="min-h-11 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--color-primary)] focus:outline-none sm:min-h-8"
             >
               <option value="all">{t('reviews.typeAll')}</option>
               <option value="PRODUCT">{t('reviews.typeProduct')}</option>
               <option value="SHOP">{t('reviews.typeShop')}</option>
             </select>
 
-            <label className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700">
-              <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            <label className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] sm:min-h-8">
+              <ArrowUpDown className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
               <select
                 aria-label={t('reviews.sortLabel')}
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as ReviewSortBy)}
-                className="bg-transparent focus:outline-none"
+                className="bg-transparent text-[var(--text-primary)] focus:outline-none"
               >
                 <option value="newest">{t('reviews.sortNewest')}</option>
                 <option value="oldest">{t('reviews.sortOldest')}</option>
@@ -281,36 +299,51 @@ function ReviewsContent({
     return <EmptyState title={t('reviews.emptyTitle')} description={t('reviews.emptyDesc')} />;
   }
   return (
-    <div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white px-4">
+    <div className="mt-4 divide-y divide-[var(--border-default)] rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4">
       {reviews.map((review) => {
         const productReview = review.kind === 'PRODUCT' ? (review as ProductReviewItem) : null;
         return (
           <article key={`${review.kind}-${review.id}`} className="py-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <strong className="flex items-center gap-2 text-sm text-slate-800">
-                <MessageOutlined className="text-blue-600" />
+              <strong className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
+                <MessageOutlined className="text-[var(--color-primary)]" />
                 {review.reviewer.fullName}
               </strong>
               <span
                 className={`rounded-md px-2 py-1 text-[11px] font-semibold ${
                   review.kind === 'SHOP'
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'bg-slate-100 text-slate-600'
+                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                 }`}
               >
                 {review.kind === 'SHOP'
                   ? t('reviews.shopReviewBadge')
                   : t('reviews.productReviewBadge')}
               </span>
-              <span className="text-sm font-semibold text-blue-700">
-                {'★'.repeat(review.rating)}
-                {'☆'.repeat(5 - review.rating)}
+              <span
+                className="inline-flex items-center gap-0.5 text-[var(--color-primary)]"
+                aria-label={`${review.rating}/5`}
+              >
+                {[1, 2, 3, 4, 5].map((star) =>
+                  star <= review.rating ? (
+                    <StarFilled key={star} fill="currentColor" size={14} aria-hidden="true" />
+                  ) : (
+                    <StarOutlined
+                      key={star}
+                      size={14}
+                      className="text-[var(--text-muted)]"
+                      aria-hidden="true"
+                    />
+                  ),
+                )}
               </span>
             </div>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">
               {review.comment || t('reviews.noComment')}
             </p>
-            <p className="mt-2 text-xs text-slate-400">{formatDate(review.createdAt)}</p>
+            <p className="mt-2 text-xs tabular-nums text-[var(--text-muted)]">
+              {formatDate(review.createdAt)}
+            </p>
 
             <SellerReviewReplyThread
               reviewId={review.id}

@@ -27,7 +27,7 @@ export default function OrderDetail({ id }: { id: string }) {
   }, [id, refresh]);
   if (error)
     return (
-      <div role="alert" className="space-y-3 text-sm text-red-600">
+      <div role="alert" className="space-y-3 text-sm text-rose-700 dark:text-rose-300">
         <p>{error}</p>
         <Button variant="secondary" onClick={() => setRefresh((value) => value + 1)}>
           {t('orders.detail.retry')}
@@ -36,7 +36,7 @@ export default function OrderDetail({ id }: { id: string }) {
     );
   if (!detail)
     return (
-      <p role="status" className="text-sm text-slate-500">
+      <p role="status" className="text-sm text-[var(--text-muted)]">
         {t('orders.detail.loading')}
       </p>
     );
@@ -80,36 +80,46 @@ export default function OrderDetail({ id }: { id: string }) {
         ]}
       />
       <section className="space-y-2">
-        <h3 className="text-sm font-semibold">{t('orders.detail.productsTitle')}</h3>
+        <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+          {t('orders.detail.productsTitle')}
+        </h3>
         {detail.items.map((item) => (
-          <div key={item.id} className="rounded-lg border border-slate-200 p-3 text-sm">
-            <p className="font-medium">
+          <div
+            key={item.id}
+            className="rounded-lg border border-[var(--border-default)] p-3 text-sm"
+          >
+            <p className="font-medium text-[var(--text-primary)]">
               {item.titleSnapshot ?? item.product?.title ?? t('orders.detail.defaultItem')}
             </p>
-            <p className="mt-1 text-slate-500">
+            <p className="mt-1 tabular-nums text-[var(--text-muted)]">
               {item.quantity} × {money(item.unitPrice)} = {money(item.totalPrice)}
             </p>
           </div>
         ))}
       </section>
       <section className="space-y-2">
-        <h3 className="text-sm font-semibold">{t('orders.detail.paymentsTitle')}</h3>
+        <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+          {t('orders.detail.paymentsTitle')}
+        </h3>
         {detail.payments.length ? (
           detail.payments.map((payment) => (
-            <div key={payment.id} className="rounded-lg border border-slate-200 p-3 text-sm">
-              <p>
+            <div
+              key={payment.id}
+              className="rounded-lg border border-[var(--border-default)] p-3 text-sm"
+            >
+              <p className="tabular-nums text-[var(--text-primary)]">
                 {payment.provider} · {money(payment.amount)} ·{' '}
                 {t(`orders.paymentStatuses.${payment.status}`, {
                   defaultValue: payment.status,
                 })}
               </p>
-              <p className="mt-1 break-all text-xs text-slate-500">
+              <p className="mt-1 break-all text-xs tabular-nums text-[var(--text-muted)]">
                 {formatShortCode(payment.id, 'PAY')} · {date(payment.createdAt)}
               </p>
             </div>
           ))
         ) : (
-          <p className="text-sm text-slate-500">{t('orders.detail.noPayments')}</p>
+          <p className="text-sm text-[var(--text-muted)]">{t('orders.detail.noPayments')}</p>
         )}
       </section>
       {detail.escrowRecord && (
@@ -146,14 +156,21 @@ export default function OrderDetail({ id }: { id: string }) {
       )}
       {!!detail.refunds.length && (
         <section className="space-y-2">
-          <h3 className="text-sm font-semibold">{t('orders.detail.refundsTitle')}</h3>
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+            {t('orders.detail.refundsTitle')}
+          </h3>
           {detail.refunds.map((refund) => (
-            <div key={refund.id} className="rounded-lg border border-slate-200 p-3 text-sm">
-              <p>
+            <div
+              key={refund.id}
+              className="rounded-lg border border-[var(--border-default)] p-3 text-sm"
+            >
+              <p className="tabular-nums text-[var(--text-primary)]">
                 {money(refund.amount)} · {refund.destination} · {refund.status}
               </p>
               {refund.externalReference && (
-                <p className="break-all text-xs text-slate-500">{refund.externalReference}</p>
+                <p className="break-all text-xs tabular-nums text-[var(--text-muted)]">
+                  {refund.externalReference}
+                </p>
               )}
             </div>
           ))}

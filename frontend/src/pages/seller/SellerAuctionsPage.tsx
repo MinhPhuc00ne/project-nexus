@@ -166,11 +166,11 @@ export default function SellerAuctionsPage() {
         />
       </div>
       <div
-        className="flex items-center flex-wrap gap-2.5 bg-white [border:1px_solid_#e5ebf4] rounded-[10px] p-[13px] [&_select]:[border:1px_solid_#e5ebf4] [&_select]:rounded-[7px] [&_select]:bg-[#f9fbff] [&_select]:py-2 [&_select]:px-2.5 [&_select]:text-[#7384a1] [&_select]:text-[10px] [&_select]:min-h-8.5 [&_select]:max-w-full max-[540px]:p-[11px] max-[540px]:gap-2 max-[540px]:[&>[data-seller~=search-field]]:max-w-[none] max-[540px]:[&>[data-seller~=search-field]]:min-w-full max-[540px]:[&>[data-seller~=button]]:flex-1 max-[540px]:[&>[data-seller~=button]]:py-2 max-[540px]:[&>[data-seller~=button]]:px-2.5 max-[540px]:[&_select]:flex-1"
+        className="flex flex-wrap items-center gap-2.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[13px] [&_select]:min-h-11 [&_select]:max-w-full [&_select]:rounded-[7px] [&_select]:border [&_select]:border-[var(--border-default)] [&_select]:bg-[var(--bg-elevated)] [&_select]:px-2.5 [&_select]:py-2 [&_select]:text-[10px] [&_select]:text-[var(--text-primary)] sm:[&_select]:min-h-8.5 max-[540px]:gap-2 max-[540px]:p-[11px] max-[540px]:[&>[data-seller~=search-field]]:min-w-full max-[540px]:[&>[data-seller~=search-field]]:max-w-[none] max-[540px]:[&>[data-seller~=button]]:flex-1 max-[540px]:[&>[data-seller~=button]]:px-2.5 max-[540px]:[&>[data-seller~=button]]:py-2 max-[540px]:[&_select]:flex-1"
         data-seller="toolbar"
       >
         <div
-          className="flex gap-1 items-center flex-wrap [&_button]:[border:0] [&_button]:bg-transparent [&_button]:text-[#7a89a1] [&_button]:py-2 [&_button]:px-3 [&_button]:rounded-[6px] [&_button]:text-[10px] [&_button]:flex [&_button]:items-center [&_button]:gap-[7px] [&_button]:whitespace-nowrap [&_button.is-active]:text-[#315eea] [&_button.is-active]:bg-[#edf3ff] [&_button.is-active]:font-[650] [&_button>span]:text-[9px] [&_button>span]:bg-[#edf1f8] [&_button>span]:py-0 [&_button>span]:px-[5px] [&_button>span]:rounded-[4px] [&_button.is-active>span]:bg-[#315eea] [&_button.is-active>span]:text-[#fff] max-[540px]:[&_button]:py-[7px] max-[540px]:[&_button]:px-2.5 max-[540px]:[&_button]:text-[9px]"
+          className="flex flex-wrap items-center gap-1 [&_button]:flex [&_button]:min-h-11 [&_button]:items-center [&_button]:gap-[7px] [&_button]:rounded-[6px] [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-3 [&_button]:py-2 [&_button]:text-[10px] [&_button]:whitespace-nowrap [&_button]:text-[var(--text-muted)] sm:[&_button]:min-h-8 [&_button.is-active]:bg-blue-50 [&_button.is-active]:font-[650] [&_button.is-active]:text-[var(--color-primary)] dark:[&_button.is-active]:bg-blue-950/50 [&_button>span]:rounded-[4px] [&_button>span]:bg-[var(--bg-elevated)] [&_button>span]:px-[5px] [&_button>span]:py-0 [&_button>span]:text-[9px] [&_button.is-active>span]:bg-[var(--color-primary)] [&_button.is-active>span]:text-white max-[540px]:[&_button]:px-2.5 max-[540px]:[&_button]:py-[7px] max-[540px]:[&_button]:text-[9px]"
           data-seller="tabs"
         >
           {(
@@ -192,7 +192,7 @@ export default function SellerAuctionsPage() {
           ))}
         </div>
         <label
-          className="flex items-center gap-2 [border:1px_solid_#e5ebf4] rounded-[7px] py-2 px-2.5 min-w-[160px] flex-1 max-w-[330px] text-[#8da0bf] bg-[#f9fbff] [&_input]:[border:0] [&_input]:bg-transparent [&_input]:[outline:none] [&_input]:w-full [&_input]:min-w-0 [&_input]:text-[10px] [&_input::placeholder]:text-[#a0aec3]"
+          className="flex min-h-11 min-w-[160px] max-w-[330px] flex-1 items-center gap-2 rounded-[7px] border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2.5 py-2 text-[var(--text-muted)] sm:min-h-9 [&_input]:w-full [&_input]:min-w-0 [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-[10px] [&_input]:text-[var(--text-primary)] [&_input]:outline-none [&_input::placeholder]:text-[var(--text-muted)]"
           data-seller="search-field"
         >
           <SearchOutlined className="text-[16px]" aria-hidden="true" />
@@ -212,11 +212,13 @@ export default function SellerAuctionsPage() {
       </div>
       {isLoading ? (
         <Panel title={t('auctions.list.panelTitle')}>
-          <p className="py-8 text-center text-sm text-slate-500">{t('auctions.list.loading')}</p>
+          <p className="py-8 text-center text-sm text-[var(--text-muted)]">
+            {t('auctions.list.loading')}
+          </p>
         </Panel>
       ) : loadError ? (
         <Panel title={t('auctions.list.panelTitle')}>
-          <div role="alert" className="py-8 text-center text-sm text-red-600">
+          <div role="alert" className="py-8 text-center text-sm text-red-600 dark:text-red-400">
             {loadError}
           </div>
         </Panel>
@@ -253,7 +255,7 @@ export default function SellerAuctionsPage() {
             {auctionDrafts.map((draft) => (
               <div
                 key={draft.id}
-                className="flex items-center gap-[13px] p-[13px] [border:1px_solid_#e9eef7] rounded-[9px] [&>svg]:text-[#7c9bd8]! [&>svg]:shrink-0 [&_strong]:text-[12px] [&_strong]:font-[550] [&_strong]:block [&_small]:text-[10px] [&_small]:text-[#91a2bc] [&_small]:block [&_small]:mt-1 [&_[data-seller~=badge]]:ml-auto [&_button]:ml-2 max-[540px]:flex-wrap max-[540px]:[&>div]:min-w-[170px] max-[540px]:[&>div]:flex-1 max-[540px]:[&_small]:text-[9px] max-[540px]:[&_[data-seller~=text-button]]:ml-auto"
+                className="flex items-center gap-[13px] rounded-[9px] border border-[var(--border-default)] p-[13px] [&>svg]:shrink-0 [&>svg]:text-[var(--color-primary)]! [&_strong]:block [&_strong]:text-[12px] [&_strong]:font-[550] [&_strong]:text-[var(--text-primary)] [&_small]:mt-1 [&_small]:block [&_small]:text-[10px] [&_small]:tabular-nums [&_small]:text-[var(--text-muted)] [&_[data-seller~=badge]]:ml-auto [&_button]:ml-2 max-[540px]:flex-wrap max-[540px]:[&>div]:min-w-[170px] max-[540px]:[&>div]:flex-1 max-[540px]:[&_small]:text-[9px] max-[540px]:[&_[data-seller~=text-button]]:ml-auto"
                 data-seller="draft-row"
               >
                 <CodeSandboxOutlined className="text-[22px]" aria-hidden="true" />
@@ -275,7 +277,7 @@ export default function SellerAuctionsPage() {
         data-seller="policy-grid"
       >
         <div
-          className="bg-white [border:1px_solid_#e5ebf4] rounded-[11px] p-[21px] [&>svg]:text-[#7291d7]! [&>svg]:mb-3 [&_h3]:text-[12px] [&_h3]:font-semibold [&_h3]:mb-[9px] [&_p]:text-[11px] [&_p]:text-[#8c9bb1] [&_p]:m-0 [&_p]:leading-[1.9] max-[1050px]:p-[17px] max-[760px]:[&_h3]:text-[11px] max-[760px]:[&_p]:text-[10px] max-[540px]:p-4.5 max-[540px]:grid max-[540px]:[grid-template-columns:24px_1fr] max-[540px]:gap-x-3 max-[540px]:[&>svg]:[grid-row:1/3] max-[540px]:[&>svg]:m-0 max-[540px]:[&_h3]:[margin:0_0_7px] max-[540px]:[&_h3]:text-[12px] max-[540px]:[&_p]:text-[10px]"
+          className="rounded-[11px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[21px] [&>svg]:mb-3 [&>svg]:text-[var(--color-primary)]! [&_h3]:mb-[9px] [&_h3]:text-[12px] [&_h3]:font-semibold [&_h3]:text-[var(--text-primary)] [&_p]:m-0 [&_p]:text-[11px] [&_p]:leading-[1.9] [&_p]:text-[var(--text-secondary)] max-[1050px]:p-[17px] max-[760px]:[&_h3]:text-[11px] max-[760px]:[&_p]:text-[10px] max-[540px]:grid max-[540px]:[grid-template-columns:24px_1fr] max-[540px]:gap-x-3 max-[540px]:p-4.5 max-[540px]:[&>svg]:[grid-row:1/3] max-[540px]:[&>svg]:m-0 max-[540px]:[&_h3]:[margin:0_0_7px] max-[540px]:[&_h3]:text-[12px] max-[540px]:[&_p]:text-[10px]"
           data-seller="policy"
         >
           <FieldTimeOutlined className="text-[22px]" aria-hidden="true" />
@@ -283,7 +285,7 @@ export default function SellerAuctionsPage() {
           <p>{t('auctions.list.policy1Body')}</p>
         </div>
         <div
-          className="bg-white [border:1px_solid_#e5ebf4] rounded-[11px] p-[21px] [&>svg]:text-[#7291d7]! [&>svg]:mb-3 [&_h3]:text-[12px] [&_h3]:font-semibold [&_h3]:mb-[9px] [&_p]:text-[11px] [&_p]:text-[#8c9bb1] [&_p]:m-0 [&_p]:leading-[1.9] max-[1050px]:p-[17px] max-[760px]:[&_h3]:text-[11px] max-[760px]:[&_p]:text-[10px] max-[540px]:p-4.5 max-[540px]:grid max-[540px]:[grid-template-columns:24px_1fr] max-[540px]:gap-x-3 max-[540px]:[&>svg]:[grid-row:1/3] max-[540px]:[&>svg]:m-0 max-[540px]:[&_h3]:[margin:0_0_7px] max-[540px]:[&_h3]:text-[12px] max-[540px]:[&_p]:text-[10px]"
+          className="rounded-[11px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[21px] [&>svg]:mb-3 [&>svg]:text-[var(--color-primary)]! [&_h3]:mb-[9px] [&_h3]:text-[12px] [&_h3]:font-semibold [&_h3]:text-[var(--text-primary)] [&_p]:m-0 [&_p]:text-[11px] [&_p]:leading-[1.9] [&_p]:text-[var(--text-secondary)] max-[1050px]:p-[17px] max-[760px]:[&_h3]:text-[11px] max-[760px]:[&_p]:text-[10px] max-[540px]:grid max-[540px]:[grid-template-columns:24px_1fr] max-[540px]:gap-x-3 max-[540px]:p-4.5 max-[540px]:[&>svg]:[grid-row:1/3] max-[540px]:[&>svg]:m-0 max-[540px]:[&_h3]:[margin:0_0_7px] max-[540px]:[&_h3]:text-[12px] max-[540px]:[&_p]:text-[10px]"
           data-seller="policy"
         >
           <SafetyCertificateOutlined className="text-[22px]" aria-hidden="true" />
@@ -291,7 +293,7 @@ export default function SellerAuctionsPage() {
           <p>{t('auctions.list.policy2Body')}</p>
         </div>
         <div
-          className="bg-white [border:1px_solid_#e5ebf4] rounded-[11px] p-[21px] [&>svg]:text-[#7291d7]! [&>svg]:mb-3 [&_h3]:text-[12px] [&_h3]:font-semibold [&_h3]:mb-[9px] [&_p]:text-[11px] [&_p]:text-[#8c9bb1] [&_p]:m-0 [&_p]:leading-[1.9] max-[1050px]:p-[17px] max-[760px]:[&_h3]:text-[11px] max-[760px]:[&_p]:text-[10px] max-[540px]:p-4.5 max-[540px]:grid max-[540px]:[grid-template-columns:24px_1fr] max-[540px]:gap-x-3 max-[540px]:[&>svg]:[grid-row:1/3] max-[540px]:[&>svg]:m-0 max-[540px]:[&_h3]:[margin:0_0_7px] max-[540px]:[&_h3]:text-[12px] max-[540px]:[&_p]:text-[10px]"
+          className="rounded-[11px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[21px] [&>svg]:mb-3 [&>svg]:text-[var(--color-primary)]! [&_h3]:mb-[9px] [&_h3]:text-[12px] [&_h3]:font-semibold [&_h3]:text-[var(--text-primary)] [&_p]:m-0 [&_p]:text-[11px] [&_p]:leading-[1.9] [&_p]:text-[var(--text-secondary)] max-[1050px]:p-[17px] max-[760px]:[&_h3]:text-[11px] max-[760px]:[&_p]:text-[10px] max-[540px]:grid max-[540px]:[grid-template-columns:24px_1fr] max-[540px]:gap-x-3 max-[540px]:p-4.5 max-[540px]:[&>svg]:[grid-row:1/3] max-[540px]:[&>svg]:m-0 max-[540px]:[&_h3]:[margin:0_0_7px] max-[540px]:[&_h3]:text-[12px] max-[540px]:[&_p]:text-[10px]"
           data-seller="policy"
         >
           <CodeSandboxOutlined className="text-[22px]" aria-hidden="true" />

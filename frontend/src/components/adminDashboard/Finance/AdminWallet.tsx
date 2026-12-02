@@ -15,6 +15,9 @@ import type {
 import { getIntlLocale } from '../../../i18n/config';
 import { toUserErrorMessage, UserFacingError } from '@/lib/apiErrors';
 import { formatShortCode, isUuid } from '@/lib/formatters';
+import { Input } from '../../ui/input';
+import { Select } from '../../ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
 import { formatMoney } from '../shared/adminData';
 import { Button, Panel } from '../shared/AdminUI';
 import { TRANSACTION_TYPES } from './transactionPresentation';
@@ -25,9 +28,11 @@ const amountFormatter = new Intl.NumberFormat('vi-VN');
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-2 break-words text-lg font-bold text-slate-900">{value}</p>
+    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/60 p-4">
+      <p className="text-xs text-[var(--text-muted)]">{label}</p>
+      <p className="mt-2 break-words text-lg font-bold tabular-nums text-[var(--text-primary)]">
+        {value}
+      </p>
     </div>
   );
 }
@@ -175,7 +180,7 @@ export default function AdminWallet() {
       <Panel
         title={t('finance.wallet.title')}
         subtitle={t('finance.wallet.subtitle')}
-        icon={<Wallet size={19} />}
+        icon={<Wallet size={19} aria-hidden="true" />}
         action={
           <Button
             variant="secondary"
@@ -189,7 +194,7 @@ export default function AdminWallet() {
         {error && (
           <div
             role="alert"
-            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
           >
             <p>{error}</p>
             <Button variant="secondary" onClick={() => setRefreshKey((current) => current + 1)}>
@@ -216,7 +221,7 @@ export default function AdminWallet() {
           />
         </div>
         {summary && (
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs tabular-nums text-[var(--text-muted)]">
             {t('finance.wallet.summaryFooter', {
               count: summary.totalTransactions,
               date: formatDate(summary.updatedAt),
@@ -233,9 +238,9 @@ export default function AdminWallet() {
           onSubmit={submitDeposit}
           className="grid gap-3 md:grid-cols-[1fr_2fr_auto] md:items-end"
         >
-          <label className="block text-xs font-medium text-slate-700">
+          <label className="block text-xs font-medium text-[var(--text-secondary)]">
             {t('finance.wallet.amountLabel')}
-            <input
+            <Input
               required
               type="text"
               inputMode="numeric"
@@ -245,19 +250,19 @@ export default function AdminWallet() {
                 const digits = event.target.value.replace(/\./g, '');
                 if (/^\d*$/.test(digits)) setAmount(digits);
               }}
-              className="mt-1 w-full rounded-lg border border-slate-200 p-3 text-sm"
+              className="mt-1 tabular-nums"
               placeholder={t('finance.wallet.amountPlaceholder')}
             />
           </label>
-          <label className="block text-xs font-medium text-slate-700">
+          <label className="block text-xs font-medium text-[var(--text-secondary)]">
             {t('finance.wallet.noteLabel')}
-            <input
+            <Input
               type="text"
               maxLength={500}
               value={description}
               disabled={depositPending}
               onChange={(event) => setDescription(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-200 p-3 text-sm"
+              className="mt-1"
               placeholder={t('finance.wallet.notePlaceholder')}
             />
           </label>
@@ -266,17 +271,17 @@ export default function AdminWallet() {
           </Button>
         </form>
         {payment && (
-          <Button type="button" onClick={() => setQrOpen(true)}>
+          <Button type="button" onClick={() => setQrOpen(true)} className="mt-3">
             {t('finance.wallet.continuePayment')}
           </Button>
         )}
         {depositError && (
-          <p role="alert" className="mt-3 text-sm text-red-700">
+          <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">
             {depositError}
           </p>
         )}
         {notice && (
-          <p role="status" className="mt-3 text-sm text-emerald-700">
+          <p role="status" className="mt-3 text-sm text-emerald-700 dark:text-emerald-300">
             {notice}
           </p>
         )}
@@ -287,15 +292,16 @@ export default function AdminWallet() {
         subtitle={t('finance.wallet.historySubtitle')}
       >
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <label className="text-xs text-slate-500">
+          <label className="text-xs text-[var(--text-muted)]">
             {t('finance.wallet.typeFilterLabel')}
-            <select
+            <Select
               value={type}
               onChange={(event) => {
                 setType(event.target.value as AdminWalletTransactionType | '');
                 setPage(1);
               }}
-              className="mt-1 block rounded-lg border border-slate-200 bg-white p-2 text-slate-800"
+              containerClassName="mt-1 w-auto min-w-48"
+              className="text-xs"
             >
               <option value="">{t('finance.wallet.allTypes')}</option>
               {TRANSACTION_TYPES.map((value) => (
@@ -303,66 +309,73 @@ export default function AdminWallet() {
                   {t(`finance.types.${value}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs tabular-nums text-[var(--text-muted)]">
             {t('finance.wallet.totalCount', { count: total })}
           </span>
         </div>
         {loading ? (
-          <p role="status" className="py-8 text-center text-sm text-slate-500">
+          <p role="status" className="py-8 text-center text-sm text-[var(--text-muted)]">
             {t('finance.wallet.loadingHistory')}
           </p>
         ) : transactions.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500">
-                <tr>
-                  {[
-                    t('finance.wallet.cols.time'),
-                    t('finance.wallet.cols.type'),
-                    t('finance.wallet.cols.description'),
-                    t('finance.wallet.cols.reference'),
-                    t('finance.wallet.cols.amount'),
-                    t('finance.wallet.cols.status'),
-                  ].map((heading) => (
-                    <th key={heading} scope="col" className="p-3 font-semibold">
-                      {heading}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {transactions.map((transaction) => (
-                  <tr key={transaction.id} className="align-top">
-                    <td className="whitespace-nowrap p-3">{formatDate(transaction.createdAt)}</td>
-                    <td className="p-3">{t(`finance.types.${transaction.type}`)}</td>
-                    <td className="max-w-64 break-words p-3">{transaction.description || '—'}</td>
-                    <td className="max-w-48 break-all p-3">
-                      {transaction.referenceId
-                        ? isUuid(transaction.referenceId)
-                          ? formatShortCode(transaction.referenceId, 'REF')
-                          : transaction.referenceId
-                        : '—'}
-                    </td>
-                    <td className="whitespace-nowrap p-3 font-semibold">
-                      {transaction.type === 'DEPOSIT' || transaction.type === 'PLATFORM_FEE'
-                        ? '+'
-                        : '−'}
-                      {formatMoney(transaction.amount)}
-                    </td>
-                    <td className="p-3">{t(`finance.statuses.${transaction.status}`)}</td>
-                  </tr>
+          <Table className="min-w-[720px] text-left text-xs">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                {[
+                  t('finance.wallet.cols.time'),
+                  t('finance.wallet.cols.type'),
+                  t('finance.wallet.cols.description'),
+                  t('finance.wallet.cols.reference'),
+                  t('finance.wallet.cols.amount'),
+                  t('finance.wallet.cols.status'),
+                ].map((heading) => (
+                  <TableHead
+                    key={heading}
+                    className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]"
+                  >
+                    {heading}
+                  </TableHead>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {transactions.map((transaction) => (
+                <TableRow key={transaction.id} className="align-top">
+                  <TableCell className="whitespace-nowrap p-3 tabular-nums">
+                    {formatDate(transaction.createdAt)}
+                  </TableCell>
+                  <TableCell className="p-3">{t(`finance.types.${transaction.type}`)}</TableCell>
+                  <TableCell className="max-w-64 break-words p-3">
+                    {transaction.description || '—'}
+                  </TableCell>
+                  <TableCell className="max-w-48 break-all p-3 tabular-nums">
+                    {transaction.referenceId
+                      ? isUuid(transaction.referenceId)
+                        ? formatShortCode(transaction.referenceId, 'REF')
+                        : transaction.referenceId
+                      : '—'}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap p-3 font-semibold tabular-nums">
+                    {transaction.type === 'DEPOSIT' || transaction.type === 'PLATFORM_FEE'
+                      ? '+'
+                      : '−'}
+                    {formatMoney(transaction.amount)}
+                  </TableCell>
+                  <TableCell className="p-3">
+                    {t(`finance.statuses.${transaction.status}`)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         ) : (
-          <p className="py-8 text-center text-sm text-slate-500">
+          <p className="py-8 text-center text-sm text-[var(--text-muted)]">
             {error ? t('finance.wallet.historyLoadErr') : t('finance.wallet.emptyHistory')}
           </p>
         )}
-        <div className="mt-4 flex items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="mt-4 flex items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
           <span>{t('finance.wallet.pageLabel', { page, totalPages })}</span>
           <div className="flex gap-2">
             <Button

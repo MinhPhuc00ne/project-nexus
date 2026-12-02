@@ -11,6 +11,10 @@ import {
 import { getStoredToken } from '@/features/auth/services/auth';
 import { useToast } from '../../ToastNotification';
 import Popup from '../../Popup';
+import SafeImage from '../../common/SafeImage';
+import { Input } from '../../ui/input';
+import { Switch } from '../../ui/switch';
+import { Textarea } from '../../ui/textarea';
 import { Button } from '../shared/AdminUI';
 import { minEndDateTime } from '../../../utils/date-time';
 import ConsignmentDeadlineField from './ConsignmentDeadlineField';
@@ -188,9 +192,6 @@ export default function CreateAuctionDialog({
     }
   }
 
-  const inputClass =
-    'mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500';
-
   function getSubmitLabel() {
     if (saving) {
       return t('management.saving');
@@ -214,33 +215,34 @@ export default function CreateAuctionDialog({
     >
       <form onSubmit={(event) => void submit(event)} className="space-y-5">
         <fieldset disabled={saving} className="space-y-5 disabled:opacity-60">
-          <label className="block text-xs font-medium">
-            {t('auctions.create.nameLabel')} <span className="text-red-600">*</span>
-            <input
+          <label className="block text-xs font-medium text-[var(--text-primary)]">
+            {t('auctions.create.nameLabel')}{' '}
+            <span className="text-rose-600 dark:text-rose-400">*</span>
+            <Input
               autoFocus
               required
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              className={inputClass}
+              className="mt-2"
               placeholder={t('auctions.create.namePlaceholder')}
             />
           </label>
-          <label className="block text-xs font-medium">
+          <label className="block text-xs font-medium text-[var(--text-primary)]">
             {t('auctions.create.descriptionLabel')}
-            <textarea
+            <Textarea
               rows={4}
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              className={inputClass}
+              className="mt-2"
             />
           </label>
           <div className="space-y-2">
-            <span className="block text-xs font-medium text-slate-700">
+            <span className="block text-xs font-medium text-[var(--text-secondary)]">
               {t('auctions.create.bannerLabel')}
             </span>
             {imagePreview || imageUrl ? (
-              <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                <img
+              <div className="relative overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]">
+                <SafeImage
                   src={imagePreview || imageUrl}
                   alt={t('auctions.create.bannerAlt')}
                   className="h-36 w-full object-cover"
@@ -252,7 +254,7 @@ export default function CreateAuctionDialog({
                     setImageUrl('');
                     setImagePreview('');
                   }}
-                  className="absolute right-2 top-2 rounded-full bg-slate-900/70 p-1 text-white shadow-xs transition-colors hover:bg-red-600 cursor-pointer"
+                  className="absolute right-2 top-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-slate-950/75 text-white shadow-xs transition-colors hover:bg-rose-600 sm:size-8"
                   title={t('auctions.create.removeImage')}
                   aria-label={t('auctions.create.removeImage')}
                 >
@@ -260,12 +262,12 @@ export default function CreateAuctionDialog({
                 </button>
               </div>
             ) : (
-              <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-blue-200 bg-blue-50/60 p-4 text-center text-xs text-slate-600 hover:bg-blue-50">
-                <ImagePlus className="text-blue-600" size={24} aria-hidden="true" />
-                <span className="font-medium text-blue-700">
+              <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-[var(--color-primary)]/40 bg-[var(--color-primary)]/8 p-4 text-center text-xs text-[var(--text-secondary)] hover:bg-[var(--color-primary)]/14">
+                <ImagePlus className="text-[var(--color-primary)]" size={24} aria-hidden="true" />
+                <span className="font-medium text-[var(--color-primary)]">
                   {t('auctions.create.uploadPrompt')}
                 </span>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-[var(--text-muted)]">
                   {t('auctions.create.uploadHint')}
                 </span>
                 <input
@@ -292,10 +294,10 @@ export default function CreateAuctionDialog({
               </label>
             )}
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-400 shrink-0">
+              <span className="shrink-0 text-[11px] text-[var(--text-muted)]">
                 {t('auctions.create.orImageUrl')}
               </span>
-              <input
+              <Input
                 type="text"
                 inputMode="url"
                 value={imageUrl}
@@ -307,14 +309,15 @@ export default function CreateAuctionDialog({
                   }
                 }}
                 placeholder={t('auctions.create.urlPlaceholder')}
-                className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-blue-500"
+                className="flex-1 text-xs"
               />
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-xs font-medium">
-              {t('auctions.create.startLabel')} <span className="text-red-600">*</span>
-              <input
+            <label className="block text-xs font-medium text-[var(--text-primary)]">
+              {t('auctions.create.startLabel')}{' '}
+              <span className="text-rose-600 dark:text-rose-400">*</span>
+              <Input
                 required
                 type="datetime-local"
                 value={startTime}
@@ -323,49 +326,46 @@ export default function CreateAuctionDialog({
                   setStartTime(start);
                   if (start && endTime && new Date(endTime) <= new Date(start)) setEndTime('');
                 }}
-                className={inputClass}
+                className="mt-2 tabular-nums"
               />
             </label>
-            <label className="block text-xs font-medium">
-              {t('auctions.create.endLabel')} <span className="text-red-600">*</span>
-              <input
+            <label className="block text-xs font-medium text-[var(--text-primary)]">
+              {t('auctions.create.endLabel')}{' '}
+              <span className="text-rose-600 dark:text-rose-400">*</span>
+              <Input
                 required
                 type="datetime-local"
                 value={endTime}
                 min={minEndDateTime(startTime)}
                 onChange={(event) => setEndTime(event.target.value)}
-                className={inputClass}
+                className="mt-2 tabular-nums"
               />
             </label>
           </div>
           {!auction && (
-            <div className="flex items-start justify-between gap-4 rounded-lg border border-blue-100 bg-blue-50 p-4">
+            <div className="flex items-start justify-between gap-4 rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/8 p-4">
               <div>
-                <p className="text-sm font-semibold text-slate-800">
+                <p className="text-sm font-semibold text-[var(--text-primary)]">
                   {t('management.promoteLabel')}
                 </p>
-                <p id="auction-banner-hint" className="mt-1 text-xs leading-5 text-slate-600">
+                <p
+                  id="auction-banner-hint"
+                  className="mt-1 text-xs leading-5 text-[var(--text-secondary)]"
+                >
                   {t('management.promoteHint')}
                 </p>
               </div>
-              <button
-                type="button"
-                role="switch"
+              <Switch
+                checked={promoteOnCreate}
+                onCheckedChange={setPromoteOnCreate}
                 aria-label={t('management.promoteLabel')}
                 aria-describedby="auction-banner-hint"
-                aria-checked={promoteOnCreate}
                 disabled={saving}
-                onClick={() => setPromoteOnCreate((current) => !current)}
                 title={t('management.promoteAfterCreate')}
-                className={`relative mt-0.5 h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed ${promoteOnCreate ? 'bg-primary' : 'bg-slate-300'}`}
-              >
-                <span
-                  className={`absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform ${promoteOnCreate ? 'translate-x-5 left-0.5' : 'left-0.5'}`}
-                />
-              </button>
+              />
             </div>
           )}
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[var(--text-muted)]">
             {auction ? t('management.editTimezoneHint') : t('management.createTimezoneHint')}
           </p>
           <ConsignmentDeadlineField
@@ -376,38 +376,41 @@ export default function CreateAuctionDialog({
             required={!auction}
           />
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-xs font-medium">
+            <label className="block text-xs font-medium text-[var(--text-primary)]">
               {t('auctions.create.buyerRepLabel')}
-              <input
+              <Input
                 required
                 type="number"
                 min="0"
                 step="1"
                 value={buyerScore}
                 onChange={(event) => setBuyerScore(event.target.value)}
-                className={inputClass}
+                className="mt-2 tabular-nums"
               />
             </label>
-            <label className="block text-xs font-medium">
+            <label className="block text-xs font-medium text-[var(--text-primary)]">
               {t('auctions.create.sellerRepLabel')}
-              <input
+              <Input
                 required
                 type="number"
                 min="0"
                 step="1"
                 value={sellerScore}
                 onChange={(event) => setSellerScore(event.target.value)}
-                className={inputClass}
+                className="mt-2 tabular-nums"
               />
             </label>
           </div>
         </fieldset>
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+          >
             {error}
           </p>
         )}
-        <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+        <div className="flex justify-end gap-3 border-t border-[var(--border-default)] pt-4">
           <Button type="button" variant="secondary" disabled={saving} onClick={onClose}>
             {t('auctions.common.cancel')}
           </Button>

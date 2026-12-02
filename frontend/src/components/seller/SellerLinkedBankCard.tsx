@@ -69,7 +69,7 @@ function LinkedBankModal({
       showCloseButton={!action.pending}
       title={
         <span className="flex items-center gap-2">
-          <BankOutlined className="text-blue-600" />
+          <BankOutlined className="text-[var(--color-primary)]" />
           {isEdit ? t('finance.linkedBank.editTitle') : t('finance.linkedBank.linkTitle')}
         </span>
       }
@@ -113,11 +113,14 @@ function LinkedBankModal({
           </label>
         </fieldset>
         {action.error && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+          >
             {action.error}
           </p>
         )}
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+        <div className="flex justify-end gap-2 border-t border-[var(--border-default)] pt-4">
           <SellerButton secondary onClick={close} disabled={action.pending}>
             {t('finance.linkedBank.cancel')}
           </SellerButton>
@@ -155,33 +158,37 @@ export default function SellerLinkedBankCard({ onSaved }: { onSaved?: () => void
       }
     >
       {hasLinkedBank ? (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-blue-100 bg-blue-50/40 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50/40 p-4 dark:border-blue-900/60 dark:bg-blue-950/30">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-[var(--color-primary)] dark:bg-blue-950/60">
               <BankOutlined className="size-5" aria-hidden="true" />
             </span>
             <div className="space-y-0.5 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <strong className="text-sm text-slate-900">{user.bankName}</strong>
+                <strong className="text-sm text-[var(--text-primary)]">{user.bankName}</strong>
                 <Badge tone="green">{t('finance.linkedBank.linkedBadge')}</Badge>
               </div>
-              <p className="font-mono text-sm font-semibold text-slate-800">{user.accountNumber}</p>
-              <p className="uppercase text-slate-500">{user.accountHolderName}</p>
+              <p className="font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                {user.accountNumber}
+              </p>
+              <p className="uppercase text-[var(--text-muted)]">{user.accountHolderName}</p>
             </div>
           </div>
-          <p className="text-xs text-slate-500">{t('finance.linkedBank.autoFillHint')}</p>
+          <p className="text-xs text-[var(--text-muted)]">{t('finance.linkedBank.autoFillHint')}</p>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-[var(--border-default)] bg-[var(--bg-elevated)] p-4">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-muted)] text-[var(--text-muted)]">
               <BankOutlined className="size-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-medium text-slate-800">
+              <p className="text-sm font-medium text-[var(--text-primary)]">
                 {t('finance.linkedBank.emptyTitle')}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500">{t('finance.linkedBank.emptyDesc')}</p>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                {t('finance.linkedBank.emptyDesc')}
+              </p>
             </div>
           </div>
           <SellerButton onClick={() => setModalOpen(true)}>

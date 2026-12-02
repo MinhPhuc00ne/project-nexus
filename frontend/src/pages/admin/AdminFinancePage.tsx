@@ -77,11 +77,14 @@ export default function AdminFinancePage() {
         <TransactionHistory />
       ) : tab === 'overview' ? (
         analyticsLoading && !analytics ? (
-          <p role="status" className="py-12 text-center text-sm text-slate-500">
+          <p role="status" className="py-12 text-center text-sm text-[var(--text-muted)]">
             {t('finance.loadingAnalytics')}
           </p>
         ) : analyticsError ? (
-          <div role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+          <div
+            role="alert"
+            className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+          >
             {analyticsError}
             <div className="mt-3">
               <Button
@@ -98,7 +101,9 @@ export default function AdminFinancePage() {
             <RevenueComposition analytics={analytics} />
           </div>
         ) : (
-          <p className="py-12 text-center text-sm text-slate-500">{t('finance.noAnalytics')}</p>
+          <p className="py-12 text-center text-sm text-[var(--text-muted)]">
+            {t('finance.noAnalytics')}
+          </p>
         )
       ) : tab === 'wallet' ? (
         <AdminWallet />

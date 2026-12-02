@@ -3,7 +3,26 @@ import { useTranslation } from 'react-i18next';
 import { BadgeCheck, UserPlus, RefreshCw, Users, CheckCircle } from 'lucide-react';
 import { listStaff, inviteStaff } from '@/features/admin/services/admin';
 import type { StaffUser } from '@/features/admin/types/admin.types';
-import Popup from '../../components/Popup';
+import {
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  FormField,
+  Input,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui';
 import { getIntlLocale } from '../../i18n/config';
 import { toUserErrorMessage } from '../../lib/apiErrors';
 
@@ -78,173 +97,170 @@ export default function StaffTeamManagementPanel({ notify }: StaffTeamManagement
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+    <Card className="mt-4 rounded-2xl p-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-default)] pb-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-            <BadgeCheck className="w-6 h-6 text-indigo-600" />
+          <h2 className="flex items-center gap-2 text-xl font-bold text-[var(--text-primary)]">
+            <BadgeCheck className="h-6 w-6 text-[var(--color-primary)]" aria-hidden="true" />
             {t('team.title')}
           </h2>
-          <p className="text-sm text-slate-500 mt-1">{t('team.subtitle')}</p>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">{t('team.subtitle')}</p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setShowAddStaffModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition shadow-sm cursor-pointer"
-          >
-            <UserPlus className="w-4 h-4" />
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" onClick={() => setShowAddStaffModal(true)} className="font-bold">
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
             {t('team.addBtn')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="outline"
             onClick={() => void fetchStaffList()}
             disabled={isLoadingStaff}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoadingStaff ? 'animate-spin' : ''}`} />
+            <RefreshCw
+              className={`h-4 w-4 ${isLoadingStaff ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
             {t('team.refresh')}
-          </button>
+          </Button>
         </div>
       </div>
 
       {staffError && (
-        <div className="p-4 mb-6 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div
+          role="alert"
+          className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+        >
           {staffError}
         </div>
       )}
 
       {isLoadingStaff ? (
-        <div className="py-20 text-center text-slate-500">
-          <RefreshCw className="w-8 h-8 mx-auto mb-2 text-indigo-500 animate-spin" />
-          {t('team.loading')}
+        <div role="status" aria-label={t('team.loading')} className="space-y-3 py-8">
+          <Skeleton variant="text" lines={4} />
         </div>
       ) : staffList.length === 0 ? (
-        <div className="py-16 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-          <Users className="w-10 h-10 mx-auto mb-2 text-slate-300" />
-          {t('team.empty')}
-        </div>
+        <EmptyState
+          icon={<Users className="h-7 w-7" aria-hidden="true" />}
+          title={t('team.empty')}
+        />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-xs uppercase text-slate-400">
-                <th className="py-3 px-4">{t('team.cols.fullName')}</th>
-                <th className="py-3 px-4">{t('team.cols.email')}</th>
-                <th className="py-3 px-4">{t('team.cols.phone')}</th>
-                <th className="py-3 px-4">{t('team.cols.role')}</th>
-                <th className="py-3 px-4">{t('team.cols.status')}</th>
-                <th className="py-3 px-4">{t('team.cols.createdAt')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {staffList.map((s) => (
-                <tr key={s.id} className="hover:bg-slate-50/80 transition">
-                  <td className="py-3 px-4 font-semibold text-slate-800">{s.fullName}</td>
-                  <td className="py-3 px-4 text-slate-600">{s.email}</td>
-                  <td className="py-3 px-4 text-slate-600">{s.phoneNumber || '—'}</td>
-                  <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-100 text-indigo-700">
-                      {t('header.supportStaffRole')}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4">
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
-                      <CheckCircle className="w-3.5 h-3.5" /> {t('team.activeStatus')}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-xs text-slate-400">
-                    {new Date(s.createdAt).toLocaleDateString(getIntlLocale(i18n.language))}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table regionLabel={t('team.title')}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('team.cols.fullName')}</TableHead>
+              <TableHead>{t('team.cols.email')}</TableHead>
+              <TableHead>{t('team.cols.phone')}</TableHead>
+              <TableHead>{t('team.cols.role')}</TableHead>
+              <TableHead>{t('team.cols.status')}</TableHead>
+              <TableHead>{t('team.cols.createdAt')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {staffList.map((s) => (
+              <TableRow key={s.id}>
+                <TableCell className="font-semibold text-[var(--text-primary)]">
+                  {s.fullName}
+                </TableCell>
+                <TableCell className="text-[var(--text-secondary)]">{s.email}</TableCell>
+                <TableCell className="tabular-nums text-[var(--text-secondary)]">
+                  {s.phoneNumber || '—'}
+                </TableCell>
+                <TableCell>
+                  <Badge variant="primary">{t('header.supportStaffRole')}</Badge>
+                </TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle className="h-3.5 w-3.5" aria-hidden="true" />{' '}
+                    {t('team.activeStatus')}
+                  </span>
+                </TableCell>
+                <TableCell className="whitespace-nowrap text-xs tabular-nums text-[var(--text-muted)]">
+                  {new Date(s.createdAt).toLocaleDateString(getIntlLocale(i18n.language))}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
 
       {/* Admin invites staff via personal email; staff set their own password via activation link. */}
-      <Popup
-        isOpen={showAddStaffModal}
-        onClose={() => {
-          if (!staffPending) setShowAddStaffModal(false);
+      <Dialog
+        open={showAddStaffModal}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !staffPending) setShowAddStaffModal(false);
         }}
-        title={t('team.modalTitle')}
         size="md"
+        closeOnEsc={!staffPending}
+        closeOnOverlay={!staffPending}
+        showCloseButton={!staffPending}
+        closeLabel={t('header.closeAria')}
       >
-        <form onSubmit={handleCreateStaff} className="space-y-3.5">
-          <p className="text-sm text-slate-600">{t('team.modalDesc')}</p>
+        <DialogHeader>
+          <DialogTitle>{t('team.modalTitle')}</DialogTitle>
+          <DialogDescription>{t('team.modalDesc')}</DialogDescription>
+        </DialogHeader>
 
-          {staffFormError && (
-            <div className="p-3 text-sm text-red-600 bg-red-50 rounded-lg border border-red-200">
-              {staffFormError}
-            </div>
-          )}
+        <form onSubmit={handleCreateStaff}>
+          <div className="space-y-3.5 px-6 py-4">
+            {staffFormError && (
+              <div
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+              >
+                {staffFormError}
+              </div>
+            )}
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {t('team.emailLabel')} <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="email"
-              required
-              placeholder={t('team.emailPlaceholder')}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              value={staffEmail}
-              onChange={(e) => setStaffEmail(e.target.value)}
-              disabled={staffPending}
-            />
+            <FormField label={t('team.emailLabel')} required>
+              <Input
+                type="email"
+                required
+                placeholder={t('team.emailPlaceholder')}
+                value={staffEmail}
+                onChange={(e) => setStaffEmail(e.target.value)}
+                disabled={staffPending}
+              />
+            </FormField>
+
+            <FormField label={t('team.fullNameLabel')} required>
+              <Input
+                type="text"
+                required
+                placeholder={t('team.fullNamePlaceholder')}
+                value={staffFullName}
+                onChange={(e) => setStaffFullName(e.target.value)}
+                disabled={staffPending}
+              />
+            </FormField>
+
+            <FormField label={t('team.phoneLabel')}>
+              <Input
+                type="tel"
+                placeholder={t('team.phonePlaceholder')}
+                value={staffPhone}
+                onChange={(e) => setStaffPhone(e.target.value)}
+                disabled={staffPending}
+              />
+            </FormField>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {t('team.fullNameLabel')} <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder={t('team.fullNamePlaceholder')}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              value={staffFullName}
-              onChange={(e) => setStaffFullName(e.target.value)}
-              disabled={staffPending}
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {t('team.phoneLabel')}
-            </label>
-            <input
-              type="tel"
-              placeholder={t('team.phonePlaceholder')}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              value={staffPhone}
-              onChange={(e) => setStaffPhone(e.target.value)}
-              disabled={staffPending}
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-            <button
+          <DialogFooter>
+            <Button
               type="button"
-              className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer"
+              variant="outline"
               onClick={() => setShowAddStaffModal(false)}
               disabled={staffPending}
             >
               {t('team.cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={staffPending}
-              className="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition disabled:opacity-50 cursor-pointer"
-            >
+            </Button>
+            <Button type="submit" loading={staffPending}>
               {staffPending ? t('team.sendingInvite') : t('team.sendInvite')}
-            </button>
-          </div>
+            </Button>
+          </DialogFooter>
         </form>
-      </Popup>
-    </div>
+      </Dialog>
+    </Card>
   );
 }

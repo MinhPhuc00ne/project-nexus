@@ -54,16 +54,17 @@ export default function StaffDashboard({
 
   if (activeNavigation === 'team' && managementAccess !== 'allowed') {
     return (
-      <main className="p-8">
-        <p role="status">
+      <main className="min-h-dvh bg-[var(--bg-canvas)] p-8 text-[var(--text-primary)]">
+        <p role="status" className="text-sm text-[var(--text-secondary)]">
           {managementAccess === 'loading'
             ? t('dashboard.checkingPermission')
             : t('dashboard.adminOnlyNotice')}
         </p>
         {managementAccess === 'denied' && (
           <button
+            type="button"
             onClick={() => navigate('/staff/inbox')}
-            className="mt-4 text-primary cursor-pointer"
+            className="mt-4 min-h-11 cursor-pointer text-sm font-semibold text-[var(--color-primary)] hover:underline sm:min-h-9"
           >
             {t('dashboard.backToInbox')}
           </button>
@@ -73,7 +74,10 @@ export default function StaffDashboard({
   }
 
   return (
-    <div className="[--staff-ink:#17233d] [--staff-line:#e7eaf3] [--staff-primary:#1f5fe3] [--staff-primary-soft:#eaf1ff] [--staff-primary-strong:#1849b7] [--staff-accent:#1f5fe3] [--staff-accent-strong:#1849b7] grid [grid-template-columns:256px_minmax(0,_1fr)] max-[1023px]:block h-screen overflow-hidden bg-[#f8f7fc] [color:var(--staff-ink)] [font-family:Inter,_ui-sans-serif,_system-ui,_-apple-system,_BlinkMacSystemFont,_'Segoe_UI',_sans-serif] text-[13px] text-slate-800">
+    <div
+      data-staff="shell"
+      className="[--staff-ink:var(--text-primary)] [--staff-line:var(--border-default)] [--staff-primary:var(--color-primary)] [--staff-primary-soft:rgba(59,91,219,0.12)] [--staff-primary-strong:var(--color-primary-hover)] [--staff-accent:var(--color-primary)] [--staff-accent-strong:var(--color-primary-hover)] grid [grid-template-columns:256px_minmax(0,_1fr)] max-[1023px]:block h-screen overflow-hidden bg-[var(--bg-canvas)] text-[13px] text-[var(--text-primary)]"
+    >
       <StaffSidebar
         activeNavigation={activeNavigation}
         onSelectNavigation={setActiveNavigation}
@@ -94,35 +98,45 @@ export default function StaffDashboard({
         >
           {activeNavigation === 'inbox' ? (
             <div className="flex items-center justify-between pb-2 shrink-0">
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+              <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
                 <span>{t('dashboard.channelBreadcrumb')}</span>
-                <ChevronRight size={12} />
-                <b className="font-semibold text-slate-700">{sectionTitle}</b>
+                <ChevronRight size={12} aria-hidden="true" />
+                <b className="font-semibold text-[var(--text-primary)]">{sectionTitle}</b>
               </div>
               <div className="flex items-center gap-2">
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-xs">
-                  <Headphones size={13} className="text-blue-600" />
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] shadow-xs">
+                  <Headphones
+                    size={13}
+                    className="text-[var(--color-primary)]"
+                    aria-hidden="true"
+                  />
                   <span>{t('dashboard.staffSession')}</span>
                 </div>
               </div>
             </div>
           ) : (
             <>
-              <div className="staff-breadcrumb flex items-center gap-1.5 text-[10px] text-slate-400">
+              <div className="staff-breadcrumb flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
                 <span>{t('dashboard.channelBreadcrumb')}</span>
-                <ChevronRight size={13} />
-                <b className="font-semibold text-slate-600">{sectionTitle}</b>
+                <ChevronRight size={13} aria-hidden="true" />
+                <b className="font-semibold text-[var(--text-secondary)]">{sectionTitle}</b>
               </div>
               <div className="[&_h1]:[max-width:500px] [&_h1]:[line-height:1.16] [&_p]:mb-0 max-[760px]:flex-col mt-2.5 flex items-start justify-between gap-4">
                 <div>
-                  <h1 className="m-0 text-[clamp(20px,2vw,27px)] font-black tracking-[-0.035em] text-slate-900">
+                  <h1 className="m-0 text-[clamp(20px,2vw,27px)] font-black tracking-[-0.035em] text-[var(--text-primary)]">
                     {sectionTitle}
                   </h1>
-                  <p className="mt-1.5 text-[11px] text-slate-500">{sectionDescription}</p>
+                  <p className="mt-1.5 text-[11px] text-[var(--text-secondary)]">
+                    {sectionDescription}
+                  </p>
                 </div>
                 <div className="max-[760px]:w-full max-[760px]:flex-wrap max-[420px]:[&_>_*]:[flex:1_1_auto] flex items-center gap-2">
-                  <div className="inline-flex items-center gap-1.5 [padding:7px_9px] [border:1px_solid_#e8eaf3] [border-radius:8px] [color:#33405a] [background:white] [font-size:9px] leading-tight text-left cursor-pointer [&_>_svg]:[color:var(--staff-primary)] [&_b]:[color:var(--staff-primary)]">
-                    <Headphones size={16} />
+                  <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[10px] font-medium leading-tight text-[var(--text-secondary)] shadow-xs">
+                    <Headphones
+                      size={16}
+                      className="text-[var(--color-primary)]"
+                      aria-hidden="true"
+                    />
                     <span>{t('dashboard.workSession')}</span>
                   </div>
                 </div>
@@ -144,17 +158,17 @@ export default function StaffDashboard({
             <StaffAuctionSupportPanel />
           ) : activeNavigation !== 'inbox' ? (
             <section
-              className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="mt-5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-sm"
               aria-label={sectionTitle}
             >
-              <h2 className="text-base font-bold text-slate-800">
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
                 {t('dashboard.trackingScopeTitle')}
               </h2>
               <ul className="mt-4 grid gap-3 md:grid-cols-3">
                 {sectionTopics.map((topic) => (
                   <li
                     key={topic}
-                    className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm leading-6 text-slate-700"
+                    className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-4 text-sm leading-6 text-[var(--text-secondary)]"
                   >
                     {topic}
                   </li>
@@ -162,11 +176,17 @@ export default function StaffDashboard({
               </ul>
               <div
                 role="status"
-                className="mt-6 rounded-xl border border-dashed border-slate-200 px-6 py-12 text-center"
+                className="mt-6 rounded-xl border border-dashed border-[var(--border-default)] px-6 py-12 text-center"
               >
-                <Inbox className="mx-auto mb-3 text-slate-400" size={28} />
-                <h3 className="font-semibold text-slate-700">{t('dashboard.noDataTitle')}</h3>
-                <p className="mt-2 text-sm text-slate-500">
+                <Inbox
+                  className="mx-auto mb-3 text-[var(--text-muted)]"
+                  size={28}
+                  aria-hidden="true"
+                />
+                <h3 className="font-semibold text-[var(--text-primary)]">
+                  {t('dashboard.noDataTitle')}
+                </h3>
+                <p className="mt-2 text-sm text-[var(--text-secondary)]">
                   {t('dashboard.noDataFallback', { title: sectionTitle.toLowerCase() })}
                 </p>
               </div>
@@ -182,8 +202,11 @@ export default function StaffDashboard({
       </div>
 
       {toast && (
-        <div className="fixed [right:22px] [bottom:22px] [z-index:80] flex [max-width:min(420px,_calc(100vw_-_32px))] items-center [gap:9px] [padding:12px_16px] [border:1px_solid_#d8e8df] [border-radius:9px] [color:#256447] [background:white] [box-shadow:0_12px_35px_rgb(27_42_67_/_16%)] text-xs font-bold [&_svg]:[flex:0_0_auto]">
-          <Check size={16} />
+        <div
+          role="status"
+          className="fixed right-5 bottom-5 z-[80] flex max-w-[min(420px,calc(100vw-32px))] items-center gap-2 rounded-lg border border-emerald-200 bg-[var(--bg-surface)] px-4 py-3 text-xs font-bold text-emerald-700 shadow-lg dark:border-emerald-900/60 dark:text-emerald-300 [&_svg]:shrink-0"
+        >
+          <Check size={16} aria-hidden="true" />
           {toast}
         </div>
       )}

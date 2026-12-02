@@ -10,6 +10,7 @@ import { formatShortCode } from '../../i18n/formatters';
 import { money, type SellerAuction } from './sellerData';
 import { canSubmitConsignment } from './sellerConsignmentHelpers';
 import { Badge, SellerLink } from './SellerUI';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../common/SafeImage';
 
 /**
  * Seller auction card component properties.
@@ -28,12 +29,12 @@ export default function SellerAuctionCard({ auction }: SellerAuctionCardProps) {
   const { t } = useTranslation('seller');
   return (
     <article
-      className="bg-white [border:1px_solid_#e5ebf4] rounded-[12px] overflow-hidden [&:hover_[data-seller~=auction-image]_img]:[transform:scale(1.04)] [&_h2]:text-[14px] [&_h2]:font-[650] [&_h2]:leading-[1.6] [&_h2]:my-[7px] [&_h2]:mx-0 max-[1250px]:[&_h2]:text-[12px] max-[1050px]:[&_h2]:text-[15px] max-[540px]:[&_h2]:text-[12px]"
+      className="overflow-hidden rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-surface)] [&:hover_[data-seller~=auction-image]_img]:scale-104 [&_h2]:mx-0 [&_h2]:my-[7px] [&_h2]:text-[14px] [&_h2]:leading-[1.6] [&_h2]:font-[650] [&_h2]:text-[var(--text-primary)] max-[1250px]:[&_h2]:text-[12px] max-[1050px]:[&_h2]:text-[15px] max-[540px]:[&_h2]:text-[12px]"
       data-seller="auction-card"
       key={auction.id}
     >
       <div
-        className="flex items-center justify-between py-4 px-5 [border-bottom:1px_solid_#eef2f8] gap-2 [&>span:last-child]:flex [&>span:last-child]:items-center [&>span:last-child]:gap-[5px] [&>span:last-child]:text-[9px] [&>span:last-child]:text-[#8da0bc] max-[540px]:py-[13px] max-[540px]:px-[15px]"
+        className="flex items-center justify-between gap-2 border-b border-[var(--border-default)] px-5 py-4 [&>span:last-child]:flex [&>span:last-child]:items-center [&>span:last-child]:gap-[5px] [&>span:last-child]:text-[9px] [&>span:last-child]:text-[var(--text-muted)] max-[540px]:px-[15px] max-[540px]:py-[13px]"
         data-seller="auction-card-top"
       >
         <Badge
@@ -52,17 +53,24 @@ export default function SellerAuctionCard({ auction }: SellerAuctionCardProps) {
         </span>
       </div>
       <div
-        className="flex gap-4.5 p-5 [&>div:last-child]:min-w-0 [&_small]:text-[#99a7be] [&_small]:text-[9px] [&_p]:text-[10px] [&_p]:text-[#8e9eb7] [&_p]:leading-[1.9] [&_p]:m-0 max-[1250px]:p-4 max-[1250px]:gap-[13px] max-[1050px]:p-5 max-[1050px]:gap-5 max-[540px]:p-[15px] max-[540px]:gap-[13px] max-[540px]:[&_p]:text-[9px]"
+        className="flex gap-4.5 p-5 [&>div:last-child]:min-w-0 [&_small]:text-[9px] [&_small]:tabular-nums [&_small]:text-[var(--text-muted)] [&_p]:m-0 [&_p]:text-[10px] [&_p]:leading-[1.9] [&_p]:text-[var(--text-secondary)] max-[1250px]:gap-[13px] max-[1250px]:p-4 max-[1050px]:gap-5 max-[1050px]:p-5 max-[540px]:gap-[13px] max-[540px]:p-[15px] max-[540px]:[&_p]:text-[9px]"
         data-seller="auction-card-body"
       >
         <div
-          className="w-[140px] h-[170px] shrink-0 [background:linear-gradient(135deg,_#eef3fb,_#e6edf9)] rounded-[9px] overflow-hidden relative grid [place-items:center] [&_img]:w-[95%] [&_img]:h-[90%] [&_img]:object-contain [&_img]:mix-blend-multiply [&_img]:[transition:transform_0.3s] [&>span]:absolute [&>span]:bottom-2.5 [&>span]:text-[7px] [&>span]:tracking-[2px] [&>span]:text-[#8fa4ca] min-[1600px]:w-[175px] min-[1600px]:h-[190px] max-[1250px]:w-[110px] max-[1250px]:h-[145px] max-[1050px]:w-[160px] max-[1050px]:h-[175px] max-[540px]:w-[100px] max-[540px]:h-[145px]"
+          className="relative grid h-[170px] w-[140px] shrink-0 place-items-center overflow-hidden rounded-[9px] bg-[var(--bg-elevated)] [&_img]:h-[90%] [&_img]:w-[95%] [&_img]:object-contain [&_img]:transition-transform [&_img]:duration-300 [&>span]:absolute [&>span]:bottom-2.5 [&>span]:text-[7px] [&>span]:tracking-[2px] [&>span]:text-[var(--text-muted)] min-[1600px]:h-[190px] min-[1600px]:w-[175px] max-[1250px]:h-[145px] max-[1250px]:w-[110px] max-[1050px]:h-[175px] max-[1050px]:w-[160px] max-[540px]:h-[145px] max-[540px]:w-[100px]"
           data-seller="auction-image"
         >
           {auction.image ? (
-            <img src={auction.image} alt={auction.title} />
+            <SafeImage
+              src={auction.image}
+              fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+              alt={auction.title}
+            />
           ) : (
-            <CodeSandboxOutlined className="text-[34px] text-[#8fa4ca]" aria-hidden="true" />
+            <CodeSandboxOutlined
+              className="text-[34px] text-[var(--text-muted)]"
+              aria-hidden="true"
+            />
           )}
           <span>{t('auctions.card.collectionLabel')}</span>
         </div>
@@ -75,7 +83,7 @@ export default function SellerAuctionCard({ auction }: SellerAuctionCardProps) {
           <h2>{auction.title}</h2>
           <p>{auction.description}</p>
           <div
-            className="flex justify-between gap-2.5 mt-[15px] [&_strong]:block [&_strong]:text-[#27436d] [&_strong]:text-[15px] [&_strong]:tracking-[-0.3px] [&_strong]:font-[650] [&>div:last-child]:text-right [&>div:last-child]:shrink-0 [&>div:last-child_strong]:text-[#315eea] max-[540px]:flex-wrap max-[540px]:gap-2 max-[540px]:[&_strong]:text-[13px] max-[540px]:[&>div:last-child]:text-left max-[540px]:[&>div:last-child]:flex max-[540px]:[&>div:last-child]:gap-1 max-[540px]:[&>div:last-child]:items-center max-[540px]:[&_small]:text-[8px]"
+            className="mt-[15px] flex justify-between gap-2.5 [&_strong]:block [&_strong]:text-[15px] [&_strong]:font-[650] [&_strong]:tracking-[-0.3px] [&_strong]:tabular-nums [&_strong]:text-[var(--text-primary)] [&>div:last-child]:shrink-0 [&>div:last-child]:text-right [&>div:last-child_strong]:text-[var(--color-primary)] max-[540px]:flex-wrap max-[540px]:gap-2 max-[540px]:[&_strong]:text-[13px] max-[540px]:[&>div:last-child]:flex max-[540px]:[&>div:last-child]:items-center max-[540px]:[&>div:last-child]:gap-1 max-[540px]:[&>div:last-child]:text-left max-[540px]:[&_small]:text-[8px]"
             data-seller="auction-pricing"
           >
             <div>
@@ -94,7 +102,7 @@ export default function SellerAuctionCard({ auction }: SellerAuctionCardProps) {
         </div>
       </div>
       <div
-        className="flex items-center gap-2 [padding:0_20px_15px] text-[#8ca0bf] text-[9px] [&>svg]:shrink-0 [&>svg]:text-[#849fce]!"
+        className="flex items-center gap-2 [padding:0_20px_15px] text-[9px] text-[var(--text-muted)] [&>svg]:shrink-0 [&>svg]:text-[var(--color-primary)]!"
         data-seller="auction-event"
       >
         <SafetyCertificateOutlined className="text-[16px]" aria-hidden="true" />
@@ -105,7 +113,7 @@ export default function SellerAuctionCard({ auction }: SellerAuctionCardProps) {
         </span>
       </div>
       <div
-        className="[border-top:1px_solid_#eff3f9] py-[13px] px-5 flex justify-between items-center gap-2.5 bg-[#fcfdff] [&>span]:flex [&>span]:items-center [&>span]:gap-[5px] [&>span]:text-[9px] [&>span]:text-[#91a3be] max-[540px]:py-3 max-[540px]:px-[15px] max-[540px]:flex-wrap max-[540px]:[&>span]:text-[8px] max-[540px]:[&_[data-seller~=button]]:text-[9px]! max-[540px]:[&_[data-seller~=button]]:py-[7px] max-[540px]:[&_[data-seller~=button]]:px-2.5"
+        className="flex items-center justify-between gap-2.5 border-t border-[var(--border-default)] bg-[var(--bg-elevated)] px-5 py-[13px] [&>span]:flex [&>span]:items-center [&>span]:gap-[5px] [&>span]:text-[9px] [&>span]:text-[var(--text-muted)] max-[540px]:flex-wrap max-[540px]:px-[15px] max-[540px]:py-3 max-[540px]:[&>span]:text-[8px] max-[540px]:[&_[data-seller~=button]]:px-2.5 max-[540px]:[&_[data-seller~=button]]:py-[7px] max-[540px]:[&_[data-seller~=button]]:text-[9px]!"
         data-seller="auction-card-footer"
       >
         <span>

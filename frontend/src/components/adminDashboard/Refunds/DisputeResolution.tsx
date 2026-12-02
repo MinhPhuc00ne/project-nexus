@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { resolveAdminDispute } from '@/features/admin/services/admin';
 import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { formatShortCode } from '../../../lib/formatters';
+import { Textarea } from '../../ui/textarea';
 import { Button } from '../shared/AdminUI';
 
 export default function DisputeResolution({
@@ -51,7 +52,7 @@ export default function DisputeResolution({
   if (decision)
     return (
       <div className="space-y-4">
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-[var(--text-primary)]">
           {t('refunds.resolution.confirmPrefix')}
           <strong>
             {decision === 'BUYER'
@@ -59,19 +60,23 @@ export default function DisputeResolution({
               : t('refunds.resolution.confirmRejectVerb')}
           </strong>
           {t('refunds.resolution.confirmSuffix')}
-          <strong className="break-all">{formatShortCode(orderId, 'ORD')}</strong>?
+          <strong className="break-all tabular-nums">{formatShortCode(orderId, 'ORD')}</strong>?
         </p>
-        <div className="rounded-lg bg-slate-50 p-3 text-sm">
-          <p className="mb-1 font-semibold">{t('refunds.resolution.reasonTitle')}</p>
-          <p className="whitespace-pre-wrap break-words">{reason.trim()}</p>
+        <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3 text-sm">
+          <p className="mb-1 font-semibold text-[var(--text-primary)]">
+            {t('refunds.resolution.reasonTitle')}
+          </p>
+          <p className="whitespace-pre-wrap break-words text-[var(--text-secondary)]">
+            {reason.trim()}
+          </p>
         </div>
-        <p className="text-sm text-amber-700">
+        <p className="text-sm text-amber-700 dark:text-amber-300">
           {decision === 'BUYER'
             ? t('refunds.resolution.buyerFavorHint')
             : t('refunds.resolution.sellerFavorHint')}
         </p>
         {error && (
-          <p role="alert" className="text-sm text-rose-700">
+          <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}
@@ -96,19 +101,19 @@ export default function DisputeResolution({
     );
 
   return (
-    <div className="space-y-3 border-t border-slate-200 pt-4">
-      <label className="block text-sm text-slate-700">
+    <div className="space-y-3 border-t border-[var(--border-default)] pt-4">
+      <label className="block text-sm text-[var(--text-primary)]">
         {t('refunds.resolution.reasonLabel')}
-        <textarea
+        <Textarea
           required
           minLength={5}
           maxLength={2000}
           value={reason}
           onChange={(event) => setReason(event.target.value)}
-          className="mt-1 block min-h-24 w-full rounded-lg border border-slate-200 p-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="mt-1 min-h-24"
         />
       </label>
-      <p className="text-xs text-slate-500">{t('refunds.resolution.reasonHint')}</p>
+      <p className="text-xs text-[var(--text-muted)]">{t('refunds.resolution.reasonHint')}</p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={!validReason} onClick={() => choose('BUYER')}>
           {t('refunds.resolution.approveRefundBtn')}

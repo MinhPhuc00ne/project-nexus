@@ -80,7 +80,9 @@ export default function SellerAuctionConsignmentPage(): ReactElement {
             </SellerButton>
           }
         >
-          <p className="text-sm text-slate-500">{t('auctions.consignment.loadErrHint')}</p>
+          <p className="text-sm text-[var(--text-muted)]">
+            {t('auctions.consignment.loadErrHint')}
+          </p>
         </Panel>
       )}
 

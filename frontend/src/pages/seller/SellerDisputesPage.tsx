@@ -60,21 +60,24 @@ function DisputesWorkspace(): ReactElement {
       />
       <Panel title={t('disputes.panelTitle')} subtitle={t('disputes.panelSubtitle')}>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2 text-xs text-blue-800">
+          <div className="flex flex-wrap gap-2 text-xs tabular-nums text-[var(--color-primary)]">
             {resource.data &&
               [
                 [t('disputes.counters.all'), resource.data.counters.all],
                 [t('disputes.counters.open'), resource.data.counters.open],
                 [t('disputes.counters.underReview'), resource.data.counters.underReview],
               ].map(([label, count]) => (
-                <span className="rounded-lg bg-blue-50 px-3 py-2" key={label}>
+                <span
+                  className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 dark:border-blue-900/60 dark:bg-blue-950/40"
+                  key={label}
+                >
                   {label}: <b>{count}</b>
                 </span>
               ))}
           </div>
           <select
             aria-label={t('disputes.statusAria')}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs"
+            className="min-h-11 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] sm:min-h-9"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value as SellerDisputeStatus | '');
@@ -99,18 +102,21 @@ function DisputesWorkspace(): ReactElement {
               {resource.data.items.length ? (
                 <div className="space-y-4">
                   {resource.data.items.map((item) => (
-                    <article key={item.id} className="rounded-xl border border-blue-100 p-4">
+                    <article
+                      key={item.id}
+                      className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4"
+                    >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <Link
                             to={`/seller/orders/${item.orderId}`}
-                            className="text-xs font-semibold text-blue-700"
+                            className="text-xs font-semibold tabular-nums text-[var(--color-primary)] hover:underline"
                           >
                             {t('disputes.orderNumber', {
                               id: formatShortCode(item.orderId, 'ORD').replace(/^#/, ''),
                             })}
                           </Link>
-                          <p className="mt-2 text-xs text-slate-500">
+                          <p className="mt-2 text-xs tabular-nums text-[var(--text-muted)]">
                             {item.openedBy.fullName} · {financeDate(item.createdAt)}
                           </p>
                         </div>
@@ -118,11 +124,11 @@ function DisputesWorkspace(): ReactElement {
                           {getDisputeLabel(item.status)}
                         </Badge>
                       </div>
-                      <p className="my-4 line-clamp-3 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">
+                      <p className="my-4 line-clamp-3 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--text-primary)]">
                         {item.reason}
                       </p>
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                        <span className="text-xs text-slate-500">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-default)] pt-3">
+                        <span className="text-xs tabular-nums text-[var(--text-muted)]">
                           {item.order.items.map((product) => product.title).join(', ') ||
                             t('disputes.orderDetailFallback')}{' '}
                           · {financeMoney(item.order.totalAmount)}

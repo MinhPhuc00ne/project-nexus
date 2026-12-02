@@ -3,6 +3,7 @@ import { ImagePlus, Loader2, MessageSquare, Send, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../ToastNotification';
 import { toUserErrorMessage } from '../../lib/apiErrors';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../common/SafeImage';
 import {
   createReviewReplyApi,
   getReviewRepliesApi,
@@ -59,7 +60,7 @@ function ReviewMediaGallery({
             src={item.url}
             controls
             preload="metadata"
-            className="h-24 w-36 rounded-lg border border-slate-200 bg-black object-cover"
+            className="h-24 w-36 rounded-lg border border-[var(--border-default)] bg-black object-cover"
           />
         ) : (
           <a
@@ -67,9 +68,15 @@ function ReviewMediaGallery({
             href={item.url}
             target="_blank"
             rel="noreferrer"
-            className="block overflow-hidden rounded-lg border border-slate-200 transition hover:opacity-90"
+            className="block overflow-hidden rounded-lg border border-[var(--border-default)] transition hover:opacity-90"
           >
-            <img src={item.url} alt="" loading="lazy" className="h-20 w-20 object-cover" />
+            <SafeImage
+              src={item.url}
+              fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+              alt=""
+              loading="lazy"
+              className="h-20 w-20 object-cover"
+            />
           </a>
         ),
       )}
@@ -102,32 +109,34 @@ function ReplyListSection({
 
   if (loading && replies.length === 0) {
     return (
-      <p className="flex items-center gap-2 text-xs text-slate-500">
+      <p className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
         {t('reviews.replies.loading')}
       </p>
     );
   }
   if (loadError) {
-    return <p className="text-xs text-red-600">{loadError}</p>;
+    return <p className="text-xs text-red-600 dark:text-red-400">{loadError}</p>;
   }
   if (replies.length === 0) {
     if (legacyReply) {
       return (
-        <div className="rounded-lg border border-blue-100 bg-white p-3 text-xs">
+        <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-3 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
+            <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
               {t('reviews.replies.sellerBadge')}
             </span>
             {legacyRepliedAt && (
-              <span className="text-[11px] text-slate-400">{formatDate(legacyRepliedAt)}</span>
+              <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                {formatDate(legacyRepliedAt)}
+              </span>
             )}
           </div>
-          <p className="mt-1.5 text-slate-700">{legacyReply}</p>
+          <p className="mt-1.5 text-[var(--text-secondary)]">{legacyReply}</p>
         </div>
       );
     }
-    return <p className="text-xs text-slate-500">{t('reviews.replies.empty')}</p>;
+    return <p className="text-xs text-[var(--text-muted)]">{t('reviews.replies.empty')}</p>;
   }
 
   return (
@@ -137,24 +146,28 @@ function ReplyListSection({
         return (
           <div
             key={reply.id}
-            className={`rounded-lg border p-3 text-xs ${
-              isSeller ? 'border-blue-100 bg-white' : 'border-slate-200 bg-white/90'
-            }`}
+            className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-3 text-xs"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <strong className="text-slate-800">{reply.author.fullName}</strong>
+                <strong className="text-[var(--text-primary)]">{reply.author.fullName}</strong>
                 <span
                   className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                    isSeller ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'
+                    isSeller
+                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
+                      : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                   }`}
                 >
                   {isSeller ? t('reviews.replies.sellerBadge') : t('reviews.replies.buyerBadge')}
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400">{formatDate(reply.createdAt)}</span>
+              <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                {formatDate(reply.createdAt)}
+              </span>
             </div>
-            <p className="mt-1.5 whitespace-pre-line text-slate-700">{reply.content}</p>
+            <p className="mt-1.5 whitespace-pre-line text-[var(--text-secondary)]">
+              {reply.content}
+            </p>
             <ReviewMediaGallery media={reply.media} />
           </div>
         );
@@ -165,7 +178,7 @@ function ReplyListSection({
           type="button"
           disabled={loading}
           onClick={onLoadMore}
-          className="text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50"
+          className="min-h-11 text-xs font-semibold text-[var(--color-primary)] hover:underline disabled:opacity-50 sm:min-h-8"
         >
           {loading ? t('reviews.replies.loading') : t('reviews.replies.loadMore')}
         </button>
@@ -295,8 +308,10 @@ export default function SellerReviewReplyThread({
       <ReviewMediaGallery media={media} mediaUrls={mediaUrls} />
 
       {legacyReply && !expanded && (
-        <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50/50 px-3 py-2 text-xs text-slate-700">
-          <span className="font-semibold text-blue-700">{t('reviews.replies.legacyReply')}: </span>
+        <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50/50 px-3 py-2 text-xs text-[var(--text-secondary)] dark:border-blue-900/60 dark:bg-blue-950/30">
+          <span className="font-semibold text-[var(--color-primary)]">
+            {t('reviews.replies.legacyReply')}:{' '}
+          </span>
           <span>{legacyReply}</span>
         </div>
       )}
@@ -305,7 +320,7 @@ export default function SellerReviewReplyThread({
         <button
           type="button"
           onClick={handleToggle}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:border-[var(--color-primary)]/40 hover:text-[var(--color-primary)] sm:min-h-8"
         >
           <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
           {expanded ? t('reviews.replies.toggleClose') : t('reviews.replies.toggleOpen')}
@@ -313,7 +328,7 @@ export default function SellerReviewReplyThread({
       </div>
 
       {expanded && (
-        <div className="mt-3 space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+        <div className="mt-3 space-y-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3.5">
           <ReplyListSection
             loading={loading}
             loadError={loadError}
@@ -335,7 +350,7 @@ export default function SellerReviewReplyThread({
                 placeholder={t('reviews.replies.placeholder')}
                 maxLength={2000}
                 disabled={submitting}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none disabled:bg-slate-100"
+                className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--color-primary)] focus:outline-none disabled:bg-[var(--bg-muted)]"
               />
 
               {selectedFiles.length > 0 && (
@@ -343,14 +358,14 @@ export default function SellerReviewReplyThread({
                   {selectedFiles.map((file, index) => (
                     <span
                       key={`${file.name}-${file.size}-${index}`}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-700"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] text-[var(--text-primary)]"
                     >
                       <span className="max-w-[160px] truncate">{file.name}</span>
                       <button
                         type="button"
                         aria-label={t('reviews.replies.removeFile', { name: file.name })}
                         onClick={() => handleRemoveFile(index)}
-                        className="text-slate-400 hover:text-red-600"
+                        className="text-[var(--text-muted)] hover:text-red-600"
                       >
                         <X className="h-3 w-3" aria-hidden="true" />
                       </button>
@@ -359,13 +374,13 @@ export default function SellerReviewReplyThread({
                 </div>
               )}
 
-              {formError && <p className="text-xs text-red-600">{formError}</p>}
+              {formError && <p className="text-xs text-red-600 dark:text-red-400">{formError}</p>}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <label
                     htmlFor={fileInputId}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-blue-200 hover:text-blue-700"
+                    className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:border-[var(--color-primary)]/40 hover:text-[var(--color-primary)] sm:min-h-8"
                   >
                     <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
                     {t('reviews.replies.attachMedia')}
@@ -379,7 +394,7 @@ export default function SellerReviewReplyThread({
                     disabled={submitting}
                     className="sr-only"
                   />
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-[var(--text-muted)]">
                     {t('reviews.replies.mediaHint')}
                   </span>
                 </div>
@@ -387,7 +402,7 @@ export default function SellerReviewReplyThread({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--color-primary-hover)] disabled:opacity-60 sm:min-h-8"
                 >
                   {submitting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

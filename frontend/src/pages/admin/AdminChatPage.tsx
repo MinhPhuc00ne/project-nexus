@@ -1,6 +1,19 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClipboardList, MessageCircle, Plus, RefreshCw, ShieldAlert } from 'lucide-react';
+import { Checkbox } from '../../components/ui/checkbox';
+import { Dialog, DialogHeader, DialogTitle } from '../../components/ui/dialog';
+import { Input } from '../../components/ui/input';
+import { Select } from '../../components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/table';
+import { Textarea } from '../../components/ui/textarea';
 import { Badge, Button, EmptyState, Panel } from '../../components/adminDashboard/shared/AdminUI';
 import { useToast } from '../../components/ToastNotification';
 import { getIntlLocale } from '../../i18n/config';
@@ -48,7 +61,7 @@ function Pager({
 }) {
   const { t } = useTranslation('admin');
   return (
-    <div className="mt-4 flex items-center justify-between gap-3 text-xs text-slate-500">
+    <div className="mt-4 flex items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
       <span>{t('chat.pager.pageOf', { page, total: Math.max(totalPages, 1) })}</span>
       <div className="flex gap-2">
         <Button variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>
@@ -77,31 +90,19 @@ function Overlay({
 }) {
   const { t } = useTranslation('admin');
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+    <Dialog
+      open
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
       }}
+      size="lg"
+      closeLabel={t('chat.close')}
     >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
-      >
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-slate-900">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100"
-          >
-            {t('chat.close')}
-          </button>
-        </div>
-        {children}
-      </section>
-    </div>
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+      </DialogHeader>
+      <div className="flex-1 overflow-y-auto px-6 py-4">{children}</div>
+    </Dialog>
   );
 }
 
@@ -225,75 +226,70 @@ function AutoReplyPanel() {
       <Panel
         title={t('chat.create.title')}
         subtitle={t('chat.create.subtitle')}
-        icon={<Plus size={18} />}
+        icon={<Plus size={18} aria-hidden="true" />}
       >
         <form className="grid gap-3 md:grid-cols-2" onSubmit={(event) => void submitCreate(event)}>
-          <label className="grid gap-1.5 text-xs font-medium text-slate-600">
+          <label className="grid gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
             {t('chat.create.nameLabel')}
-            <input
+            <Input
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={100}
-              className="h-10 rounded-lg border border-slate-200 px-3 text-sm"
               placeholder={t('chat.create.namePlaceholder')}
             />
           </label>
-          <label className="grid gap-1.5 text-xs font-medium text-slate-600">
+          <label className="grid gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
             {t('chat.create.triggerLabel')}
-            <select
+            <Select
               value={triggerType}
               onChange={(event) => setTriggerType(event.target.value as AdminAutoReplyTrigger)}
-              className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"
             >
               {TRIGGER_KEYS.map((key) => (
                 <option key={key} value={key}>
                   {t(`chat.triggers.${key}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           {triggerType === 'KEYWORD' && (
-            <label className="grid gap-1.5 text-xs font-medium text-slate-600 md:col-span-2">
+            <label className="grid gap-1.5 text-xs font-medium text-[var(--text-secondary)] md:col-span-2">
               {t('chat.create.keywordLabel')}
-              <input
+              <Input
                 required
                 value={keyword}
                 onChange={(event) => setKeyword(event.target.value)}
                 maxLength={100}
-                className="h-10 rounded-lg border border-slate-200 px-3 text-sm"
               />
             </label>
           )}
-          <label className="grid gap-1.5 text-xs font-medium text-slate-600 md:col-span-2">
+          <label className="grid gap-1.5 text-xs font-medium text-[var(--text-secondary)] md:col-span-2">
             {t('chat.create.contentLabel')}
-            <textarea
+            <Textarea
               required
               value={content}
               onChange={(event) => setContent(event.target.value)}
               maxLength={1000}
               rows={3}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
               placeholder={t('chat.create.contentPlaceholder')}
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-slate-600">
-            <input
-              type="checkbox"
+          <div>
+            <Checkbox
+              label={t('chat.create.activateNow')}
               checked={isActive}
               onChange={(event) => setIsActive(event.target.checked)}
-            />{' '}
-            {t('chat.create.activateNow')}
-          </label>
+            />
+          </div>
           <div className="flex justify-end">
             <Button
               type="submit"
               disabled={saving || !content.trim() || (triggerType === 'KEYWORD' && !keyword.trim())}
             >
-              <Plus size={14} /> {t('chat.create.submit')}
+              <Plus size={14} aria-hidden="true" /> {t('chat.create.submit')}
             </Button>
           </div>
           {actionError && !cancelTarget && !history && (
-            <p role="alert" className="text-xs text-rose-700 md:col-span-2">
+            <p role="alert" className="text-xs text-rose-700 dark:text-rose-300 md:col-span-2">
               {actionError}
             </p>
           )}
@@ -303,45 +299,45 @@ function AutoReplyPanel() {
       <Panel
         title={t('chat.list.title')}
         subtitle={t('chat.list.subtitle')}
-        icon={<MessageCircle size={18} />}
+        icon={<MessageCircle size={18} aria-hidden="true" />}
         action={
           <Button
             variant="secondary"
             disabled={loading}
             onClick={() => setRevision((value) => value + 1)}
           >
-            <RefreshCw size={14} /> {t('chat.refresh')}
+            <RefreshCw size={14} aria-hidden="true" /> {t('chat.refresh')}
           </Button>
         }
       >
         <div className="mb-4 grid gap-2 sm:grid-cols-3">
-          <select
+          <Select
             aria-label={t('chat.list.scopeAria')}
             value={scope}
             onChange={(event) => {
               setScope(event.target.value as '' | AdminAutoReplyScope);
               setPage(1);
             }}
-            className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs"
+            className="text-xs"
           >
             <option value="">{t('chat.list.allScopes')}</option>
             <option value="SYSTEM">{t('chat.list.systemScope')}</option>
             <option value="SHOP">{t('chat.list.shopScope')}</option>
-          </select>
-          <select
+          </Select>
+          <Select
             aria-label={t('chat.list.statusAria')}
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as '' | AdminAutoReplyStatus);
               setPage(1);
             }}
-            className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs"
+            className="text-xs"
           >
             <option value="">{t('chat.list.allStatuses')}</option>
             <option value="ACTIVE">{t('chat.list.activeStatus')}</option>
             <option value="CANCELLED_BY_ADMIN">{t('chat.list.lockedStatus')}</option>
-          </select>
-          <input
+          </Select>
+          <Input
             aria-label={t('chat.list.shopIdAria')}
             value={shopId}
             onChange={(event) => {
@@ -349,15 +345,18 @@ function AutoReplyPanel() {
               setPage(1);
             }}
             placeholder={t('chat.list.shopIdPlaceholder')}
-            className="h-10 rounded-lg border border-slate-200 px-3 text-xs"
+            className="text-xs"
           />
         </div>
         {loading ? (
-          <p role="status" className="py-10 text-center text-sm text-slate-500">
+          <p role="status" className="py-10 text-center text-sm text-[var(--text-muted)]">
             {t('chat.list.loading')}
           </p>
         ) : error ? (
-          <div role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+          <div
+            role="alert"
+            className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+          >
             {error}
             <div className="mt-3">
               <Button variant="secondary" onClick={() => setRevision((value) => value + 1)}>
@@ -371,11 +370,14 @@ function AutoReplyPanel() {
           <>
             <div className="space-y-3">
               {result.items.map((reply) => (
-                <article key={reply.id} className="rounded-xl border border-slate-200 p-4">
+                <article
+                  key={reply.id}
+                  className="rounded-xl border border-[var(--border-default)] p-4"
+                >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-semibold text-slate-900">
+                        <h3 className="font-semibold text-[var(--text-primary)]">
                           {reply.name || t('chat.list.defaultName')}
                         </h3>
                         <Badge tone={reply.scope === 'SYSTEM' ? 'blue' : 'amber'}>
@@ -389,7 +391,7 @@ function AutoReplyPanel() {
                             : t('chat.list.lockedStatus')}
                         </Badge>
                       </div>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs tabular-nums text-[var(--text-muted)]">
                         {t(`chat.triggers.${reply.triggerType}`)}
                         {reply.keyword ? ` · ${reply.keyword}` : ''} ·{' '}
                         {t('chat.list.createdAt', {
@@ -397,7 +399,7 @@ function AutoReplyPanel() {
                         })}
                       </p>
                       {reply.shop && (
-                        <p className="mt-1 break-all text-xs text-slate-500">
+                        <p className="mt-1 break-all text-xs tabular-nums text-[var(--text-muted)]">
                           {t('chat.list.shopPrefix')} {reply.shop.fullName} · {reply.shop.email} ·{' '}
                           {formatShortCode(reply.shop.id, 'SHP')}
                         </p>
@@ -410,7 +412,7 @@ function AutoReplyPanel() {
                           disabled={historyLoading}
                           onClick={() => void showHistory(reply)}
                         >
-                          <ClipboardList size={14} /> {t('chat.list.historyBtn')}
+                          <ClipboardList size={14} aria-hidden="true" /> {t('chat.list.historyBtn')}
                         </Button>
                       )}
                       {reply.scope === 'SHOP' && reply.status === 'ACTIVE' && (
@@ -421,12 +423,12 @@ function AutoReplyPanel() {
                             setActionError('');
                           }}
                         >
-                          <ShieldAlert size={14} /> {t('chat.list.lockBtn')}
+                          <ShieldAlert size={14} aria-hidden="true" /> {t('chat.list.lockBtn')}
                         </Button>
                       )}
                     </div>
                   </div>
-                  <p className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm leading-6 text-slate-700">
+                  <p className="mt-3 whitespace-pre-wrap rounded-lg bg-[var(--bg-elevated)] p-3 text-sm leading-6 text-[var(--text-secondary)]">
                     {reply.content}
                   </p>
                 </article>
@@ -448,25 +450,24 @@ function AutoReplyPanel() {
             setActionError('');
           }}
         >
-          <p className="mb-3 text-sm text-slate-600">
+          <p className="mb-3 text-sm tabular-nums text-[var(--text-secondary)]">
             {cancelTarget.name || t('chat.list.defaultName')} ·{' '}
             {cancelTarget.shop?.fullName || formatShortCode(cancelTarget.shopId, 'SHP')}
           </p>
           <form onSubmit={(event) => void submitCancel(event)}>
-            <label className="grid gap-1.5 text-xs font-medium text-slate-600">
+            <label className="grid gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
               {t('chat.lockModal.reasonLabel')}
-              <textarea
+              <Textarea
                 autoFocus
                 required
                 maxLength={500}
                 value={cancelReason}
                 onChange={(event) => setCancelReason(event.target.value)}
                 rows={3}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
               />
             </label>
             {actionError && (
-              <p role="alert" className="mt-2 text-xs text-rose-700">
+              <p role="alert" className="mt-2 text-xs text-rose-700 dark:text-rose-300">
                 {actionError}
               </p>
             )}
@@ -485,35 +486,37 @@ function AutoReplyPanel() {
         <Overlay title={t('chat.historyModal.title')} onClose={() => setHistory(null)}>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-slate-500">{t('chat.historyModal.status')}</dt>
-              <dd className="mt-1 font-medium">
+              <dt className="text-xs text-[var(--text-muted)]">{t('chat.historyModal.status')}</dt>
+              <dd className="mt-1 font-medium text-[var(--text-primary)]">
                 {history.status === 'ACTIVE'
                   ? t('chat.list.activeStatus')
                   : t('chat.historyModal.lockedByAdmin')}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">{t('chat.historyModal.lockedAt')}</dt>
-              <dd className="mt-1 font-medium">
+              <dt className="text-xs text-[var(--text-muted)]">
+                {t('chat.historyModal.lockedAt')}
+              </dt>
+              <dd className="mt-1 font-medium tabular-nums text-[var(--text-primary)]">
                 {formatDateTime(history.cancelledAt, i18n.language)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">{t('chat.historyModal.actor')}</dt>
-              <dd className="mt-1 font-medium">
+              <dt className="text-xs text-[var(--text-muted)]">{t('chat.historyModal.actor')}</dt>
+              <dd className="mt-1 font-medium text-[var(--text-primary)]">
                 {history.cancelledBy?.fullName || '—'}{' '}
                 {history.cancelledBy?.email ? `(${history.cancelledBy.email})` : ''}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">{t('chat.historyModal.shop')}</dt>
-              <dd className="mt-1 font-medium">
+              <dt className="text-xs text-[var(--text-muted)]">{t('chat.historyModal.shop')}</dt>
+              <dd className="mt-1 font-medium text-[var(--text-primary)]">
                 {history.shop?.fullName || t('chat.list.systemScope')}
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-xs text-slate-500">{t('chat.historyModal.reason')}</dt>
-              <dd className="mt-1 whitespace-pre-wrap">
+              <dt className="text-xs text-[var(--text-muted)]">{t('chat.historyModal.reason')}</dt>
+              <dd className="mt-1 whitespace-pre-wrap text-[var(--text-secondary)]">
                 {history.cancelReason || t('chat.historyModal.noReason')}
               </dd>
             </div>
@@ -582,40 +585,44 @@ function ConversationAuditPanel() {
     <Panel
       title={t('chat.audit.title')}
       subtitle={t('chat.audit.subtitle')}
-      icon={<ClipboardList size={18} />}
+      icon={<ClipboardList size={18} aria-hidden="true" />}
       action={
         <Button
           variant="secondary"
           disabled={loading}
           onClick={() => setRevision((value) => value + 1)}
         >
-          <RefreshCw size={14} /> {t('chat.refresh')}
+          <RefreshCw size={14} aria-hidden="true" /> {t('chat.refresh')}
         </Button>
       }
     >
       <div className="mb-4 flex justify-end">
-        <select
+        <Select
           aria-label={t('chat.audit.filterAria')}
           value={type}
           onChange={(event) => {
             setType(event.target.value);
             setPage(1);
           }}
-          className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs sm:max-w-xs"
+          containerClassName="w-full sm:max-w-xs"
+          className="text-xs"
         >
           <option value="">{t('chat.audit.allTypes')}</option>
           <option value="STAFF_BUYER">{t('chat.audit.types.STAFF_BUYER')}</option>
           <option value="STAFF_SELLER">{t('chat.audit.types.STAFF_SELLER')}</option>
           <option value="SUPPORT_TICKET">{t('chat.audit.types.SUPPORT_TICKET')}</option>
           <option value="BUYER_SELLER">{t('chat.audit.types.BUYER_SELLER')}</option>
-        </select>
+        </Select>
       </div>
       {loading ? (
-        <p role="status" className="py-10 text-center text-sm text-slate-500">
+        <p role="status" className="py-10 text-center text-sm text-[var(--text-muted)]">
           {t('chat.audit.loading')}
         </p>
       ) : error ? (
-        <div role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+        <div
+          role="alert"
+          className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+        >
           {error}
           <div className="mt-3">
             <Button variant="secondary" onClick={() => setRevision((value) => value + 1)}>
@@ -627,49 +634,53 @@ function ConversationAuditPanel() {
         <EmptyState text={t('chat.audit.empty')} />
       ) : (
         <>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-xs">
-              <thead className="text-slate-500">
-                <tr>
-                  <th className="px-3 py-2 font-semibold">
-                    {t('chat.audit.columns.participants')}
-                  </th>
-                  <th className="px-3 py-2 font-semibold">{t('chat.audit.columns.type')}</th>
-                  <th className="px-3 py-2 font-semibold">{t('chat.audit.columns.updated')}</th>
-                  <th className="px-3 py-2 font-semibold">{t('chat.audit.columns.lastMessage')}</th>
-                  <th className="px-3 py-2" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {result.items.map((conversation) => (
-                  <tr key={conversation.id}>
-                    <td className="px-3 py-3">
-                      <p className="font-semibold text-slate-800">
-                        {participantNames(conversation)}
-                      </p>
-                      <p className="mt-1 break-all text-[10px] text-slate-400">
-                        {formatShortCode(conversation.id, 'CHT')}
-                      </p>
-                    </td>
-                    <td className="px-3 py-3">
-                      <Badge tone="gray">{conversation.type}</Badge>
-                    </td>
-                    <td className="px-3 py-3 text-slate-500">
-                      {formatDateTime(conversation.updatedAt, i18n.language)}
-                    </td>
-                    <td className="max-w-64 truncate px-3 py-3 text-slate-500">
-                      {conversation.lastMessage || t('chat.audit.noMessage')}
-                    </td>
-                    <td className="px-3 py-3 text-right">
-                      <Button variant="secondary" onClick={() => void openAudit(conversation)}>
-                        {t('chat.audit.viewAudit')}
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table className="min-w-[680px] text-left text-xs">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="h-auto px-3 py-2 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]">
+                  {t('chat.audit.columns.participants')}
+                </TableHead>
+                <TableHead className="h-auto px-3 py-2 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]">
+                  {t('chat.audit.columns.type')}
+                </TableHead>
+                <TableHead className="h-auto px-3 py-2 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]">
+                  {t('chat.audit.columns.updated')}
+                </TableHead>
+                <TableHead className="h-auto px-3 py-2 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]">
+                  {t('chat.audit.columns.lastMessage')}
+                </TableHead>
+                <TableHead className="h-auto px-3 py-2" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {result.items.map((conversation) => (
+                <TableRow key={conversation.id}>
+                  <TableCell className="px-3 py-3">
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      {participantNames(conversation)}
+                    </p>
+                    <p className="mt-1 break-all text-[10px] tabular-nums text-[var(--text-muted)]">
+                      {formatShortCode(conversation.id, 'CHT')}
+                    </p>
+                  </TableCell>
+                  <TableCell className="px-3 py-3">
+                    <Badge tone="gray">{conversation.type}</Badge>
+                  </TableCell>
+                  <TableCell className="px-3 py-3 tabular-nums text-[var(--text-muted)]">
+                    {formatDateTime(conversation.updatedAt, i18n.language)}
+                  </TableCell>
+                  <TableCell className="max-w-64 truncate px-3 py-3 text-[var(--text-secondary)]">
+                    {conversation.lastMessage || t('chat.audit.noMessage')}
+                  </TableCell>
+                  <TableCell className="px-3 py-3 text-right">
+                    <Button variant="secondary" onClick={() => void openAudit(conversation)}>
+                      {t('chat.audit.viewAudit')}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
           <Pager
             page={result.pagination.page}
             totalPages={result.pagination.totalPages}
@@ -679,18 +690,21 @@ function ConversationAuditPanel() {
       )}
       {selected && (
         <Overlay title={t('chat.audit.modalTitle')} onClose={() => setSelected(null)}>
-          <div className="mb-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
-            <p className="font-semibold text-slate-800">{participantNames(selected)}</p>
-            <p className="mt-1 break-all">
+          <div className="mb-4 rounded-xl bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-secondary)]">
+            <p className="font-semibold text-[var(--text-primary)]">{participantNames(selected)}</p>
+            <p className="mt-1 break-all tabular-nums">
               {t('chat.audit.conversationId', { id: formatShortCode(selected.id, 'CHT') })}
             </p>
           </div>
           {auditLoading ? (
-            <p role="status" className="py-8 text-center text-sm text-slate-500">
+            <p role="status" className="py-8 text-center text-sm text-[var(--text-muted)]">
               {t('chat.audit.loadingLog')}
             </p>
           ) : auditError ? (
-            <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+            <div
+              role="alert"
+              className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+            >
               {auditError}
               <div className="mt-3">
                 <Button variant="secondary" onClick={() => void openAudit(selected)}>
@@ -703,22 +717,25 @@ function ConversationAuditPanel() {
           ) : (
             <div className="max-h-[55dvh] space-y-3 overflow-y-auto">
               {[...audit.messages].reverse().map((message) => (
-                <article key={message.id} className="rounded-xl border border-slate-200 p-3">
+                <article
+                  key={message.id}
+                  className="rounded-xl border border-[var(--border-default)] p-3"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {message.sender?.fullName || t('chat.audit.fallbackSender')}
                       </span>
-                      <span className="ml-2 text-xs text-slate-500">
+                      <span className="ml-2 text-xs text-[var(--text-muted)]">
                         {message.sender?.role || '—'}
                         {message.sender?.email ? ` · ${message.sender.email}` : ''}
                       </span>
                     </div>
-                    <time className="text-[10px] text-slate-400">
+                    <time className="text-[10px] tabular-nums text-[var(--text-muted)]">
                       {formatDateTime(message.createdAt, i18n.language)}
                     </time>
                   </div>
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[var(--text-secondary)]">
                     {message.body}
                   </p>
                   {message.attachments?.length > 0 && (
@@ -726,7 +743,7 @@ function ConversationAuditPanel() {
                       {message.attachments.map((url) => (
                         <li key={url}>
                           <a
-                            className="break-all text-xs text-primary underline"
+                            className="break-all text-xs text-[var(--color-primary)] underline"
                             href={url}
                             target="_blank"
                             rel="noreferrer"
@@ -753,23 +770,35 @@ export default function AdminChatPage() {
   return (
     <main className="space-y-5">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t('chat.title')}</h1>
-        <p className="mt-1 text-sm text-slate-500">{t('chat.subtitle')}</p>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          {t('chat.title')}
+        </h1>
+        <p className="mt-1 text-sm text-[var(--text-muted)]">{t('chat.subtitle')}</p>
       </header>
       <div role="tablist" aria-label={t('chat.tablistAria')} className="flex flex-wrap gap-2">
         <button
+          type="button"
           role="tab"
           aria-selected={tab === 'replies'}
           onClick={() => setTab('replies')}
-          className={`rounded-lg px-4 py-2.5 text-xs font-semibold ${tab === 'replies' ? 'bg-primary text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'}`}
+          className={`min-h-11 rounded-lg px-4 py-2.5 text-xs font-semibold transition-colors sm:min-h-10 ${
+            tab === 'replies'
+              ? 'bg-[var(--color-primary)] text-white'
+              : 'border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
+          }`}
         >
           {t('chat.tabs.replies')}
         </button>
         <button
+          type="button"
           role="tab"
           aria-selected={tab === 'audit'}
           onClick={() => setTab('audit')}
-          className={`rounded-lg px-4 py-2.5 text-xs font-semibold ${tab === 'audit' ? 'bg-primary text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'}`}
+          className={`min-h-11 rounded-lg px-4 py-2.5 text-xs font-semibold transition-colors sm:min-h-10 ${
+            tab === 'audit'
+              ? 'bg-[var(--color-primary)] text-white'
+              : 'border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
+          }`}
         >
           {t('chat.tabs.audit')}
         </button>

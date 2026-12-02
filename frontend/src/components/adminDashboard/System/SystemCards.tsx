@@ -23,24 +23,28 @@ export function SystemHealthBreakdown({ health }: { health?: HealthCheck }) {
     : undefined;
 
   return (
-    <Panel title={t('system.logistics.title')} subtitle={updatedLabel} icon={<Server size={19} />}>
-      <div className="space-y-3 rounded-lg bg-slate-50 p-3 text-xs">
+    <Panel
+      title={t('system.logistics.title')}
+      subtitle={updatedLabel}
+      icon={<Server size={19} aria-hidden="true" />}
+    >
+      <div className="space-y-3 rounded-lg bg-[var(--bg-elevated)] p-3 text-xs">
         <div className="flex justify-between gap-2">
-          <span className="text-slate-500">{t('system.services.database')}</span>
+          <span className="text-[var(--text-secondary)]">{t('system.services.database')}</span>
           <Badge tone={probeTone(health?.db.status)}>
             {formatProbeStatus(health?.db.status)}
             {health?.db.latencyMs !== undefined ? ` · ${health.db.latencyMs}ms` : ''}
           </Badge>
         </div>
         <div className="flex justify-between gap-2">
-          <span className="text-slate-500">{t('system.services.cache')}</span>
+          <span className="text-[var(--text-secondary)]">{t('system.services.cache')}</span>
           <Badge tone={probeTone(health?.redis.status)}>
             {formatProbeStatus(health?.redis.status)}
             {health?.redis.latencyMs !== undefined ? ` · ${health.redis.latencyMs}ms` : ''}
           </Badge>
         </div>
         <div className="flex justify-between gap-2">
-          <span className="text-slate-500">{t('system.services.liveMessaging')}</span>
+          <span className="text-[var(--text-secondary)]">{t('system.services.liveMessaging')}</span>
           <Badge tone={health ? 'green' : 'gray'}>
             {health
               ? t('system.connectedClients', { count: health.sockets.connectedClients })
@@ -65,16 +69,20 @@ export function SystemRuntimeCard({ health }: { health?: HealthCheck }) {
     : undefined;
 
   return (
-    <Panel title={t('system.events.title')} subtitle={updatedLabel} icon={<ScrollText size={19} />}>
-      <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs">
+    <Panel
+      title={t('system.events.title')}
+      subtitle={updatedLabel}
+      icon={<ScrollText size={19} aria-hidden="true" />}
+    >
+      <div className="space-y-2 rounded-lg bg-[var(--bg-elevated)] p-3 text-xs">
         <div className="flex justify-between gap-2">
-          <span className="text-slate-500">{t('system.uptime')}</span>
+          <span className="text-[var(--text-secondary)]">{t('system.uptime')}</span>
           <Badge tone={health ? 'green' : 'gray'}>
             {health ? `${Math.floor(health.uptimeSeconds)}s` : t('system.statusUnknown')}
           </Badge>
         </div>
         <div className="flex justify-between gap-2">
-          <span className="text-slate-500">{t('system.overallStatus')}</span>
+          <span className="text-[var(--text-secondary)]">{t('system.overallStatus')}</span>
           <Badge tone={probeTone(health?.status)}>{formatProbeStatus(health?.status)}</Badge>
         </div>
       </div>

@@ -6,9 +6,9 @@ import type {
   AdminAuctionItem,
   ReviewAuctionItemInput,
 } from '@/features/auction/services/auction.service';
+import { Input } from '../../ui/input';
+import { Textarea } from '../../ui/textarea';
 import { Button } from '../shared/AdminUI';
-
-const inputClass = 'mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm';
 
 export default function ReviewAuctionItemForm({
   item,
@@ -52,45 +52,49 @@ export default function ReviewAuctionItemForm({
   }
 
   return (
-    <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-      <p className="text-xs font-semibold text-slate-600">
+    <div className="mt-4 space-y-3 border-t border-[var(--border-default)] pt-4">
+      <p className="text-xs font-semibold text-[var(--text-secondary)]">
         {t('auctions.reviewForm.sellerProposal')}
       </p>
       <dl className="grid gap-3 text-xs sm:grid-cols-2">
         <div>
-          <dt className="text-slate-500">{t('auctions.reviewForm.startingPrice')}</dt>
-          <dd className="mt-1 font-medium">{money(item.proposedStartingPrice)}</dd>
+          <dt className="text-[var(--text-muted)]">{t('auctions.reviewForm.startingPrice')}</dt>
+          <dd className="mt-1 font-medium tabular-nums text-[var(--text-primary)]">
+            {money(item.proposedStartingPrice)}
+          </dd>
         </div>
         <div>
-          <dt className="text-slate-500">{t('auctions.reviewForm.reservePrice')}</dt>
-          <dd className="mt-1 font-medium">
+          <dt className="text-[var(--text-muted)]">{t('auctions.reviewForm.reservePrice')}</dt>
+          <dd className="mt-1 font-medium tabular-nums text-[var(--text-primary)]">
             {Number(item.proposedReservePrice) > 0
               ? money(item.proposedReservePrice!)
               : t('auctions.common.none')}
           </dd>
         </div>
         <div>
-          <dt className="text-slate-500">{t('auctions.reviewForm.bidIncrement')}</dt>
-          <dd className="mt-1 font-medium">{money(item.proposedBidIncrement)}</dd>
+          <dt className="text-[var(--text-muted)]">{t('auctions.reviewForm.bidIncrement')}</dt>
+          <dd className="mt-1 font-medium tabular-nums text-[var(--text-primary)]">
+            {money(item.proposedBidIncrement)}
+          </dd>
         </div>
         <div>
-          <dt className="text-slate-500">{t('auctions.reviewForm.lotNumber')}</dt>
-          <dd className="mt-1 font-medium">
+          <dt className="text-[var(--text-muted)]">{t('auctions.reviewForm.lotNumber')}</dt>
+          <dd className="mt-1 font-medium tabular-nums text-[var(--text-primary)]">
             {item.lotNumber ?? t('auctions.reviewForm.autoAssign')}
           </dd>
         </div>
       </dl>
       <form onSubmit={(event) => void submit(event, 'APPROVE')}>
         <fieldset disabled={busy} className="space-y-3 disabled:opacity-60">
-          <label className="block text-xs">
+          <label className="block text-xs text-[var(--text-primary)]">
             {t('auctions.reviewForm.lotNumber')}
-            <input
+            <Input
               name="lot"
               type="number"
               min="1"
               step="1"
               defaultValue={item.lotNumber ?? ''}
-              className={inputClass}
+              className="mt-1 tabular-nums"
             />
           </label>
           <div className="flex gap-3">
@@ -113,12 +117,12 @@ export default function ReviewAuctionItemForm({
       {rejecting && (
         <form
           onSubmit={(event) => void submit(event, 'REJECT')}
-          className="rounded-lg bg-red-50 p-3"
+          className="rounded-lg border border-rose-200 bg-rose-50 p-3 dark:border-rose-900/50 dark:bg-rose-950/40"
         >
           <fieldset disabled={busy} className="space-y-3 disabled:opacity-60">
-            <label className="block text-xs">
+            <label className="block text-xs text-[var(--text-primary)]">
               {t('auctions.reviewForm.rejectReasonLabel')}
-              <textarea autoFocus name="reason" required rows={3} className={inputClass} />
+              <Textarea autoFocus name="reason" required rows={3} className="mt-1" />
             </label>
             <div className="flex gap-3">
               <Button type="submit" variant="danger">
@@ -141,7 +145,7 @@ export default function ReviewAuctionItemForm({
         </form>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}

@@ -15,7 +15,7 @@ export default function SellerWithdrawalDetail({
   const { t } = useTranslation('seller');
   return (
     <Popup isOpen onClose={onClose} title={t('finance.withdrawalDetail.title')}>
-      <dl className="divide-y divide-slate-100 text-sm">
+      <dl className="divide-y divide-[var(--border-default)] text-sm tabular-nums">
         {[
           [t('finance.withdrawalDetail.requestId'), formatShortCode(item.id, 'WDR')],
           [t('finance.withdrawalDetail.amount'), financeMoney(item.amount)],
@@ -35,8 +35,8 @@ export default function SellerWithdrawalDetail({
           [t('finance.withdrawalDetail.rejectionReason'), item.rejectionReason || '—'],
         ].map(([label, value]) => (
           <div className="grid gap-1 py-3 sm:grid-cols-[140px_1fr]" key={label}>
-            <dt className="text-slate-500">{label}</dt>
-            <dd className="m-0 break-words font-medium text-slate-800">{value}</dd>
+            <dt className="text-[var(--text-muted)]">{label}</dt>
+            <dd className="m-0 break-words font-medium text-[var(--text-primary)]">{value}</dd>
           </div>
         ))}
       </dl>
