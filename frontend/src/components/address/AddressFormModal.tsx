@@ -1,7 +1,17 @@
-import { type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle } from 'lucide-react';
-import Popup from '../Popup';
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  FormField,
+  Input,
+} from '@/components/ui';
+import ConfirmDialog from '@/components/common/ConfirmDialog';
 import type { UserAddress } from '@/features/account/services/address';
 import AdministrativeAddressSelect from './AdministrativeAddressSelect';
 
@@ -15,6 +25,13 @@ export interface AddressFormData {
   isDefault: boolean;
 }
 
+interface AddressFieldErrors {
+  recipientName?: string;
+  phone?: string;
+  city?: string;
+  street?: string;
+}
+
 interface AddressFormModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -26,6 +43,8 @@ interface AddressFormModalProps {
   onSubmit: (e: FormEvent) => void;
 }
 
+const PHONE_REGEX = /^\+?\d{9,15}$/;
+
 export default function AddressFormModal({
   isOpen,
   onClose,
@@ -36,108 +55,268 @@ export default function AddressFormModal({
   saving,
   onSubmit,
 }: AddressFormModalProps) {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation(['common', 'commerce']);
+  const formId = useId();
+  const recipientId = `${formId}-recipient`;
+  const phoneId = `${formId}-phone`;
+  const cityId = `${formId}-city`;
+  const districtId = `${formId}-district`;
+  const wardId = `${formId}-ward`;
+  const streetId = `${formId}-street`;
+
+  const [fieldErrors, setFieldErrors] = useState<AddressFieldErrors>({});
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
+  const initialSnapshotRef = useRef<string>('');
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      initialSnapshotRef.current = JSON.stringify(form);
+      setFieldErrors({});
+      setShowDiscardConfirm(false);
+    }
+    if (!isOpen) {
+      setShowDiscardConfirm(false);
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen, form]);
+
+  const isDirty = isOpen && JSON.stringify(form) !== initialSnapshotRef.current;
+
+  useEffect(() => {
+    if (!isOpen || !isDirty) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [isOpen, isDirty]);
+
+  const focusFirstError = (errors: AddressFieldErrors) => {
+    let firstId: string | null = null;
+    if (errors.recipientName) firstId = recipientId;
+    else if (errors.phone) firstId = phoneId;
+    else if (errors.city) firstId = cityId;
+    else if (errors.street) firstId = streetId;
+    if (!firstId) return;
+    const node = document.getElementById(firstId);
+    if (node) {
+      node.focus();
+      node.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  const handleFormSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (saving) return;
+
+    const nextErrors: AddressFieldErrors = {};
+    if (!form.recipientName.trim()) {
+      nextErrors.recipientName = t('commerce:addressExtra.missingRecipientError');
+    }
+    if (!form.phone.trim() || !PHONE_REGEX.test(form.phone.trim())) {
+      nextErrors.phone = t('commerce:addressExtra.invalidPhoneError');
+    }
+    if (!form.city.trim()) {
+      nextErrors.city = t('commerce:addressExtra.missingCityError');
+    }
+    if (!form.street.trim()) {
+      nextErrors.street = t('commerce:addressExtra.missingStreetError');
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      focusFirstError(nextErrors);
+      return;
+    }
+
+    setFieldErrors({});
+    onSubmit(e);
+  };
+
+  const requestClose = () => {
+    if (saving) return;
+    if (isDirty) {
+      setShowDiscardConfirm(true);
+      return;
+    }
+    onClose();
+  };
+
+  let submitLabel = t('common:address.addAddress');
+  if (saving) {
+    submitLabel = t('common:address.saving');
+  } else if (editingAddress) {
+    submitLabel = t('common:address.saveChanges');
+  }
+
   return (
-    <Popup
-      isOpen={isOpen}
-      onClose={onClose}
-      title={editingAddress ? t('address.modalEditTitle') : t('address.modalAddTitle')}
-      size="md"
-    >
-      <form onSubmit={onSubmit} className="space-y-4 pt-2">
-        {formError && (
-          <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-600 flex items-center gap-2">
-            <AlertCircle size={15} className="shrink-0" />
-            <span>{formError}</span>
+    <>
+      <Dialog
+        open={isOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) requestClose();
+        }}
+        size="md"
+        closeOnEsc={!saving && !showDiscardConfirm}
+        closeOnOverlay={!saving && !showDiscardConfirm}
+        showCloseButton={!saving}
+        closeLabel={t('common:actions.close')}
+      >
+        <DialogHeader>
+          <DialogTitle>
+            {editingAddress
+              ? t('common:address.modalEditTitle')
+              : t('common:address.modalAddTitle')}
+          </DialogTitle>
+        </DialogHeader>
+
+        <form noValidate onSubmit={handleFormSubmit} className="flex flex-col overflow-hidden">
+          <div className="space-y-4 overflow-y-auto px-6 py-4">
+            {formError && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 rounded-xl border border-[var(--color-danger)]/40 bg-red-500/12 p-3 text-xs text-red-700 dark:text-red-300"
+              >
+                <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
+                <span>{formError}</span>
+              </div>
+            )}
+
+            <fieldset className="space-y-4 border-0 p-0 m-0">
+              <legend className="sr-only">{t('commerce:checkout.addressFieldsetLegend')}</legend>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField
+                  label={t('common:address.recipientNameLabel')}
+                  htmlFor={recipientId}
+                  required
+                  helperText={t('commerce:addressExtra.recipientNameHelper')}
+                  error={fieldErrors.recipientName}
+                >
+                  <Input
+                    id={recipientId}
+                    name="recipientName"
+                    type="text"
+                    autoComplete="name"
+                    value={form.recipientName}
+                    onChange={(e) => {
+                      const recipientName = e.target.value;
+                      setForm({ ...form, recipientName });
+                      if (fieldErrors.recipientName && recipientName.trim()) {
+                        setFieldErrors((prev) => ({ ...prev, recipientName: undefined }));
+                      }
+                    }}
+                    placeholder={t('common:address.recipientNamePlaceholder')}
+                    error={Boolean(fieldErrors.recipientName)}
+                    required
+                  />
+                </FormField>
+
+                <FormField
+                  label={t('common:address.phoneLabel')}
+                  htmlFor={phoneId}
+                  required
+                  helperText={t('commerce:addressExtra.phoneHelper')}
+                  error={fieldErrors.phone}
+                >
+                  <Input
+                    id={phoneId}
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    value={form.phone}
+                    onChange={(e) => {
+                      const phone = e.target.value;
+                      setForm({ ...form, phone });
+                      if (fieldErrors.phone && PHONE_REGEX.test(phone.trim())) {
+                        setFieldErrors((prev) => ({ ...prev, phone: undefined }));
+                      }
+                    }}
+                    placeholder={t('common:address.phonePlaceholder')}
+                    error={Boolean(fieldErrors.phone)}
+                    className="tabular-nums"
+                    required
+                  />
+                </FormField>
+              </div>
+
+              <AdministrativeAddressSelect
+                city={form.city}
+                district={form.district}
+                ward={form.ward}
+                ids={{ city: cityId, district: districtId, ward: wardId }}
+                errors={{ city: fieldErrors.city }}
+                onChange={({ city, district, ward }) => {
+                  setForm({ ...form, city, district, ward });
+                  if (fieldErrors.city && city.trim()) {
+                    setFieldErrors((prev) => ({ ...prev, city: undefined }));
+                  }
+                }}
+              />
+
+              <FormField
+                label={t('common:address.streetLabel')}
+                htmlFor={streetId}
+                required
+                helperText={t('commerce:addressExtra.streetHelper')}
+                error={fieldErrors.street}
+              >
+                <Input
+                  id={streetId}
+                  name="street"
+                  type="text"
+                  autoComplete="street-address"
+                  value={form.street}
+                  onChange={(e) => {
+                    const street = e.target.value;
+                    setForm({ ...form, street });
+                    if (fieldErrors.street && street.trim()) {
+                      setFieldErrors((prev) => ({ ...prev, street: undefined }));
+                    }
+                  }}
+                  placeholder={t('common:address.streetPlaceholder')}
+                  error={Boolean(fieldErrors.street)}
+                  required
+                />
+              </FormField>
+
+              <Checkbox
+                checked={form.isDefault}
+                onChange={(e) => setForm({ ...form, isDefault: e.target.checked })}
+                label={t('common:address.setDefaultCheckbox')}
+              />
+            </fieldset>
           </div>
-        )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              {t('address.recipientNameLabel')} <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={form.recipientName}
-              onChange={(e) => setForm({ ...form, recipientName: e.target.value })}
-              placeholder={t('address.recipientNamePlaceholder')}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              required
-            />
-          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={saving} onClick={requestClose}>
+              {t('common:address.cancel')}
+            </Button>
+            <Button type="submit" loading={saving} disabled={saving}>
+              {submitLabel}
+            </Button>
+          </DialogFooter>
+        </form>
+      </Dialog>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              {t('address.phoneLabel')} <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="tel"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder={t('address.phonePlaceholder')}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              required
-            />
-          </div>
-        </div>
-
-        <AdministrativeAddressSelect
-          city={form.city}
-          district={form.district}
-          ward={form.ward}
-          onChange={({ city, district, ward }) => setForm({ ...form, city, district, ward })}
-        />
-
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
-            {t('address.streetLabel')} <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            value={form.street}
-            onChange={(e) => setForm({ ...form, street: e.target.value })}
-            placeholder={t('address.streetPlaceholder')}
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            required
-          />
-        </div>
-
-        <div className="pt-2">
-          <label className="flex items-center gap-2.5 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={form.isDefault}
-              onChange={(e) => setForm({ ...form, isDefault: e.target.checked })}
-              className="h-4 w-4 rounded accent-blue-600 focus:ring-blue-400 cursor-pointer"
-            />
-            <span className="text-xs font-medium text-slate-700">
-              {t('address.setDefaultCheckbox')}
-            </span>
-          </label>
-        </div>
-
-        <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
-          >
-            {t('address.cancel')}
-          </button>
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm disabled:opacity-50 flex items-center gap-1.5"
-          >
-            {saving
-              ? t('address.saving')
-              : editingAddress
-                ? t('address.saveChanges')
-                : t('address.addAddress')}
-          </button>
-        </div>
-      </form>
-    </Popup>
+      <ConfirmDialog
+        open={showDiscardConfirm}
+        onOpenChange={setShowDiscardConfirm}
+        title={t('commerce:addressExtra.unsavedChangesTitle')}
+        description={t('commerce:addressExtra.unsavedChangesDesc')}
+        confirmLabel={t('commerce:addressExtra.discardAction')}
+        cancelLabel={t('commerce:addressExtra.keepEditingAction')}
+        variant="destructive"
+        onConfirm={() => {
+          setShowDiscardConfirm(false);
+          onClose();
+        }}
+      />
+    </>
   );
 }

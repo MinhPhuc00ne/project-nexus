@@ -5,7 +5,6 @@ import {
   ChevronRight,
   CreditCard,
   ExternalLink,
-  Loader2,
   Package,
   Truck,
   CheckCircle,
@@ -13,6 +12,9 @@ import {
   Clock,
   Banknote,
 } from 'lucide-react';
+import { Button, Card } from '@/components/ui';
+import SafeImage, { DEFAULT_IMAGE_FALLBACK } from '@/components/common/SafeImage';
+import { formatShortCode } from '@/lib/formatters';
 
 export type TabStatus =
   | 'ALL'
@@ -31,51 +33,51 @@ export const statusConfig: Record<
 > = {
   PENDING_PAYMENT: {
     label: 'Pending payment',
-    icon: <Clock size={11} />,
-    cls: 'bg-amber-50 text-amber-700 border-amber-200',
-    dot: 'bg-amber-400',
+    icon: <Clock size={11} aria-hidden="true" />,
+    cls: 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/30',
+    dot: 'bg-amber-500',
   },
   PAID: {
     label: 'Paid',
-    icon: <CheckCircle size={11} />,
-    cls: 'bg-sky-50 text-sky-700 border-sky-200',
-    dot: 'bg-sky-400',
+    icon: <CheckCircle size={11} aria-hidden="true" />,
+    cls: 'bg-sky-500/12 text-sky-800 dark:text-sky-300 border-sky-500/30',
+    dot: 'bg-sky-500',
   },
   PREPARING: {
     label: 'Preparing',
-    icon: <Package size={11} />,
-    cls: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-    dot: 'bg-indigo-400',
+    icon: <Package size={11} aria-hidden="true" />,
+    cls: 'bg-indigo-500/12 text-indigo-800 dark:text-indigo-300 border-indigo-500/30',
+    dot: 'bg-indigo-500',
   },
   SHIPPING: {
     label: 'Shipping',
-    icon: <Truck size={11} />,
-    cls: 'bg-blue-50 text-blue-700 border-blue-200',
+    icon: <Truck size={11} aria-hidden="true" />,
+    cls: 'bg-blue-500/12 text-blue-800 dark:text-blue-300 border-blue-500/30',
     dot: 'bg-blue-500',
   },
   DELIVERED: {
     label: 'Delivered',
-    icon: <CheckCircle size={11} />,
-    cls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    icon: <CheckCircle size={11} aria-hidden="true" />,
+    cls: 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/30',
     dot: 'bg-emerald-500',
   },
   CONFIRMED: {
     label: 'Completed',
-    icon: <CheckCircle size={11} />,
-    cls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    icon: <CheckCircle size={11} aria-hidden="true" />,
+    cls: 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/30',
     dot: 'bg-emerald-500',
   },
   COMPLETED: {
     label: 'Completed',
-    icon: <CheckCircle size={11} />,
-    cls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    icon: <CheckCircle size={11} aria-hidden="true" />,
+    cls: 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/30',
     dot: 'bg-emerald-500',
   },
   CANCELLED: {
     label: 'Cancelled',
-    icon: <XCircle size={11} />,
-    cls: 'bg-red-50 text-red-700 border-red-200',
-    dot: 'bg-red-400',
+    icon: <XCircle size={11} aria-hidden="true" />,
+    cls: 'bg-red-500/12 text-red-800 dark:text-red-300 border-red-500/30',
+    dot: 'bg-red-500',
   },
 };
 
@@ -114,18 +116,22 @@ export const OrderCard: React.FC<OrderCardProps> = ({
     order.status === 'COMPLETED'
       ? t('orders.card.completed')
       : t(`orders.status.${order.status}`, { defaultValue: s.label });
+  const displayCode = order.orderNumber || formatShortCode(order.id, 'ORD').replace(/^#/, '');
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden hover:shadow-md transition">
-      <div className="flex items-center justify-between px-4 py-2.5 bg-slate-50/60 border-b border-slate-100">
+    <Card className="overflow-hidden transition hover:border-[var(--border-strong)] hover:shadow-md">
+      <div className="flex items-center justify-between border-b border-[var(--border-default)] bg-[var(--bg-elevated)]/60 px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <span className={`h-2 w-2 rounded-full shrink-0 ${s.dot} animate-pulse`} />
-          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
+          <span
+            className={`size-2 shrink-0 rounded-full ${s.dot} animate-pulse motion-reduce:animate-none`}
+            aria-hidden="true"
+          />
+          <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
             {order.shopName}
           </span>
         </div>
         <span
-          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full border ${s.cls}`}
+          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold ${s.cls}`}
         >
           {s.icon}
           {statusLabel}
@@ -134,91 +140,93 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
       <Link
         to={`/buyer/orders/${order.id}`}
-        className="flex items-center gap-4 px-4 py-4 hover:bg-slate-50/50 transition group"
+        className="group flex items-center gap-4 px-4 py-4 transition hover:bg-[var(--bg-elevated)]/40"
       >
-        <div className="h-14 w-14 shrink-0 rounded-xl border border-slate-100 bg-slate-50 overflow-hidden flex items-center justify-center">
-          <img src={order.img} alt={order.product} className="h-full w-full object-contain" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-xs font-bold text-slate-900 line-clamp-2 group-hover:text-blue-600 transition">
+        <SafeImage
+          src={order.img}
+          fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+          alt={order.product}
+          aspectRatio="square"
+          loading="lazy"
+          containerClassName="size-14 shrink-0 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]"
+          className="h-full w-full object-contain p-0.5"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-2 text-xs font-bold text-[var(--text-primary)] transition group-hover:text-[var(--color-primary)]">
             {order.product}
           </p>
-          <p className="text-[11px] text-slate-400 mt-1">
+          <p className="mt-1 text-[11px] text-[var(--text-muted)] tabular-nums">
             {t('orders.card.orderCodeMeta', {
-              code: order.orderNumber,
+              code: displayCode,
               date: order.date,
               qty: order.qty,
             })}
           </p>
         </div>
-        <div className="text-right shrink-0 flex flex-col items-end gap-1">
-          <span className="text-sm font-extrabold text-[#f24e1e]">{order.price}</span>
-          <ChevronRight size={14} className="text-slate-400 group-hover:text-blue-600 transition" />
+        <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+          <span className="text-sm font-extrabold text-[var(--color-primary)] tabular-nums">
+            {order.price}
+          </span>
+          <ChevronRight
+            size={14}
+            className="text-[var(--text-muted)] transition group-hover:text-[var(--color-primary)]"
+            aria-hidden="true"
+          />
         </div>
       </Link>
 
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/40 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-elevated)]/40 px-4 py-2.5">
         {order.status === 'PENDING_PAYMENT' &&
           (order.isCod ? (
-            <span className="flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm">
-              <Banknote size={13} className="text-emerald-600" />
+            <span className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--color-success)]/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 sm:min-h-8">
+              <Banknote size={13} className="text-[var(--color-success)]" aria-hidden="true" />
               <span>{t('orders.card.codLabel')}</span>
             </span>
           ) : (
-            <button
+            <Button
               type="button"
+              size="sm"
+              loading={isPaying}
               disabled={isPaying}
               onClick={(e) => onPayNow(order.id, e)}
-              className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50"
+              className="font-bold"
             >
-              {isPaying ? (
-                <>
-                  <Loader2 size={12} className="animate-spin" />
-                  <span>{t('orders.card.openingPayos')}</span>
-                </>
-              ) : (
-                <>
-                  <CreditCard size={12} />
-                  <span>{t('orders.card.payWithPayos')}</span>
-                  <ExternalLink size={11} />
-                </>
-              )}
-            </button>
+              {!isPaying && <CreditCard size={12} aria-hidden="true" />}
+              <span>
+                {isPaying ? t('orders.card.openingPayos') : t('orders.card.payWithPayos')}
+              </span>
+              {!isPaying && <ExternalLink size={11} aria-hidden="true" />}
+            </Button>
           ))}
 
         {order.status === 'DELIVERED' && (
           <>
             <Link
               to={`/buyer/disputes?orderId=${order.id}`}
-              className="flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-amber-500/35 bg-amber-500/12 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-500/20 dark:text-amber-300 sm:min-h-8"
             >
               <span>{t('orders.card.disputeOrReturn')}</span>
             </Link>
-            <button
+            <Button
               type="button"
+              size="sm"
+              loading={isConfirming}
               disabled={isConfirming}
               onClick={(e) => onConfirmDelivery?.(order.id, e)}
-              className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+              className="bg-[var(--color-success)] font-bold text-white hover:opacity-90"
             >
-              {isConfirming ? (
-                <>
-                  <Loader2 size={12} className="animate-spin" />
-                  <span>{t('orders.card.confirming')}</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle size={12} />
-                  <span>{t('orders.card.confirmReceived')}</span>
-                </>
-              )}
-            </button>
+              {!isConfirming && <CheckCircle size={12} aria-hidden="true" />}
+              <span>
+                {isConfirming ? t('orders.card.confirming') : t('orders.card.confirmReceived')}
+              </span>
+            </Button>
           </>
         )}
 
         {order.status === 'CONFIRMED' && (
           <Link
             to={`/buyer/orders/${order.id}?review=1`}
-            className="flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-amber-500/35 bg-amber-500/12 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-500/20 dark:text-amber-300 sm:min-h-8"
           >
             <span>{t('orders.card.reviewProduct')}</span>
           </Link>
@@ -226,12 +234,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
         <Link
           to={`/buyer/orders/${order.id}`}
-          className="flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-100"
+          className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[var(--color-primary)]/35 bg-[var(--color-primary)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition hover:bg-[var(--color-primary)]/20 sm:min-h-8"
         >
-          {t('orders.card.viewDetails')} <ChevronRight size={11} />
+          <span>{t('orders.card.viewDetails')}</span>
+          <ChevronRight size={11} aria-hidden="true" />
         </Link>
       </div>
-    </div>
+    </Card>
   );
 };
 

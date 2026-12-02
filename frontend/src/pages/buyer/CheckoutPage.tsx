@@ -1,12 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShoppingBag, ArrowLeft, ChevronRight, Package } from 'lucide-react';
+import { Card, CardContent, EmptyState, Skeleton } from '@/components/ui';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { fetchCart, clearCart, type CartItem } from '@/features/cart/services/cart';
 import { getAddresses, createAddress, type UserAddress } from '@/features/account/services/address';
 import {
   checkoutApi,
+  getCheckoutQuoteApi,
   type PayosPaymentInfo,
   type BuyerOrder,
   type ShippingAddressInput,
@@ -18,6 +21,8 @@ import CheckoutAddressSection from '../../components/checkout/CheckoutAddressSec
 import CheckoutPaymentMethod from '../../components/checkout/CheckoutPaymentMethod';
 import CheckoutOrderSummary from '../../components/checkout/CheckoutOrderSummary';
 
+const FALLBACK_SHIPPING_FEE = 30000;
+
 export default function CheckoutPage() {
   const { t } = useTranslation(['commerce', 'common']);
   const navigate = useNavigate();
@@ -26,7 +31,6 @@ export default function CheckoutPage() {
   const [items, setItems] = useState<CartItem[]>([]);
   const [loadingCart, setLoadingCart] = useState(true);
 
-  // Address State
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [customAddress, setCustomAddress] = useState<ShippingAddressInput>({
@@ -38,17 +42,27 @@ export default function CheckoutPage() {
     street: '',
   });
 
-  // Payment Method State
   const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethodType>('PAYOS');
 
-  // Checkout State
+  const [shippingQuote, setShippingQuote] = useState<number | null>(null);
+  const [isCalculatingFee, setIsCalculatingFee] = useState(false);
+  const [shippingQuoteFailed, setShippingQuoteFailed] = useState(false);
+  const [quoteRetryNonce, setQuoteRetryNonce] = useState(0);
+  const quoteRequestSeqRef = useRef(0);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [checkoutDone, setCheckoutDone] = useState(false);
   const [payosPayment, setPayosPayment] = useState<PayosPaymentInfo | null>(null);
   const [createdOrders, setCreatedOrders] = useState<BuyerOrder[]>([]);
-  const showToast = (msg: string, variant: 'success' | 'error' = 'success') => {
-    toast[variant](msg);
-  };
+  const [successGrandTotal, setSuccessGrandTotal] = useState<number>(0);
+
+  const showToast = useCallback(
+    (msg: string, variant: 'success' | 'error' = 'success') => {
+      toast[variant](msg);
+    },
+    [toast],
+  );
 
   useEffect(() => {
     if (!getStoredToken()) {
@@ -97,8 +111,69 @@ export default function CheckoutPage() {
       }
     : customAddress;
 
+  useEffect(() => {
+    if (loadingCart || checkoutDone || items.length === 0 || !currentAddress.city.trim()) {
+      setShippingQuote(null);
+      setIsCalculatingFee(false);
+      setShippingQuoteFailed(false);
+      return;
+    }
+
+    const requestSeq = ++quoteRequestSeqRef.current;
+    setIsCalculatingFee(true);
+    setShippingQuoteFailed(false);
+
+    getCheckoutQuoteApi({
+      shippingAddress: {
+        recipientName: currentAddress.recipientName.trim() || 'Recipient',
+        phone: currentAddress.phone.trim() || '0901234567',
+        city: currentAddress.city.trim(),
+        district: currentAddress.district?.trim() || undefined,
+        ward: currentAddress.ward?.trim() || undefined,
+        street: currentAddress.street.trim() || 'Address',
+      },
+      itemIds: items.map((it) => String(it.id)),
+    })
+      .then((res) => {
+        if (quoteRequestSeqRef.current !== requestSeq) return;
+        if (typeof res?.totalShippingFee === 'number') {
+          setShippingQuote(res.totalShippingFee);
+          setShippingQuoteFailed(false);
+        } else {
+          setShippingQuote(null);
+          setShippingQuoteFailed(true);
+        }
+      })
+      .catch(() => {
+        if (quoteRequestSeqRef.current !== requestSeq) return;
+        setShippingQuote(null);
+        setShippingQuoteFailed(true);
+      })
+      .finally(() => {
+        if (quoteRequestSeqRef.current === requestSeq) {
+          setIsCalculatingFee(false);
+        }
+      });
+
+    return () => {
+      quoteRequestSeqRef.current += 1;
+    };
+  }, [
+    loadingCart,
+    checkoutDone,
+    items,
+    selectedAddressId,
+    currentAddress.city,
+    currentAddress.district,
+    currentAddress.ward,
+    currentAddress.street,
+    currentAddress.recipientName,
+    currentAddress.phone,
+    quoteRetryNonce,
+  ]);
+
   const rawSubtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-  const shippingFee = items.length > 0 ? 30000 : 0;
+  const shippingFee = items.length > 0 ? (shippingQuote ?? FALLBACK_SHIPPING_FEE) : 0;
   const grandTotal = rawSubtotal + shippingFee;
 
   const handleSaveNewAddress = async (addr: ShippingAddressInput) => {
@@ -120,23 +195,30 @@ export default function CheckoutPage() {
       showToast(t('commerce:checkoutExtra.addressSavedToast'));
     } catch (err) {
       showToast(
-        err instanceof Error ? err.message : t('commerce:checkoutExtra.addressSaveFailedToast'),
+        toUserErrorMessage(err, t('commerce:checkoutExtra.addressSaveFailedToast')),
         'error',
       );
     }
   };
 
   const handleCheckout = async () => {
-    if (
-      !currentAddress.recipientName.trim() ||
-      !currentAddress.phone.trim() ||
-      !currentAddress.street.trim()
-    ) {
-      showToast(t('commerce:checkoutExtra.addressIncompleteToast'));
+    if (submittingRef.current || isSubmitting || isCalculatingFee) {
       return;
     }
 
+    if (
+      !currentAddress.recipientName.trim() ||
+      !currentAddress.phone.trim() ||
+      !currentAddress.street.trim() ||
+      !currentAddress.city.trim()
+    ) {
+      showToast(t('commerce:checkoutExtra.addressIncompleteToast'), 'error');
+      return;
+    }
+
+    submittingRef.current = true;
     setIsSubmitting(true);
+    const lockedTotal = grandTotal;
     try {
       const res = await checkoutApi({
         shippingAddress: {
@@ -147,94 +229,128 @@ export default function CheckoutPage() {
           ward: currentAddress.ward ? currentAddress.ward.trim() : undefined,
           street: currentAddress.street.trim(),
         },
+        shippingFee,
         paymentMethod,
         itemIds: items.map((it) => String(it.id)),
       });
 
-      setCreatedOrders(Array.isArray(res?.orders) ? res.orders : []);
+      const orders = Array.isArray(res?.orders) ? res.orders : [];
+      const ordersSum = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
+      const finalAmount =
+        ordersSum > 0 ? ordersSum : Number(res?.payosPayment?.amount) || lockedTotal;
+
+      setCreatedOrders(orders);
       setPayosPayment(res?.payosPayment ?? null);
+      setSuccessGrandTotal(finalAmount);
       setCheckoutDone(true);
       await clearCart();
     } catch (err: unknown) {
       console.error('Checkout failed:', err);
-      const msg =
-        err instanceof Error ? err.message : t('commerce:checkoutExtra.checkoutFailedToast');
-      showToast(msg);
+      showToast(toUserErrorMessage(err, t('commerce:checkoutExtra.checkoutFailedToast')), 'error');
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
 
   if (loadingCart) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500 text-xs">
-        {t('commerce:checkout.loading')}
+      <div
+        className="min-h-screen bg-[var(--bg-canvas)] py-8"
+        role="status"
+        aria-busy="true"
+        aria-label={t('commerce:checkout.loading')}
+      >
+        <span className="sr-only">{t('commerce:checkout.loading')}</span>
+        <div className="mx-auto max-w-6xl space-y-6 px-4">
+          <Skeleton variant="text" className="h-4 w-56" />
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-7">
+              <Skeleton variant="card" className="h-40 rounded-xl" />
+              <Skeleton variant="card" className="h-52 rounded-xl" />
+            </div>
+            <div className="lg:col-span-5">
+              <Skeleton variant="card" className="h-80 rounded-xl" />
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 py-8">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="flex items-center gap-2 text-xs text-slate-500 mb-6">
-          <Link to="/" className="hover:text-blue-600 transition">
+    <div className="min-h-screen bg-[var(--bg-canvas)] py-8 text-[var(--text-primary)]">
+      <div className="mx-auto max-w-6xl px-4">
+        <nav
+          aria-label={t('commerce:checkout.breadcrumbAria')}
+          className="mb-6 flex items-center gap-2 text-xs text-[var(--text-muted)]"
+        >
+          <Link to="/" className="transition hover:text-[var(--color-primary)]">
             {t('common:nav.home')}
           </Link>
-          <ChevronRight size={13} />
-          <Link to="/cart" className="hover:text-blue-600 transition">
+          <ChevronRight size={13} aria-hidden="true" />
+          <Link to="/cart" className="transition hover:text-[var(--color-primary)]">
             {t('common:nav.cart')}
           </Link>
-          <ChevronRight size={13} />
-          <span className="font-semibold text-slate-800">{t('commerce:checkout.title')}</span>
-        </div>
+          <ChevronRight size={13} aria-hidden="true" />
+          <span className="font-semibold text-[var(--text-primary)]">
+            {t('commerce:checkout.title')}
+          </span>
+        </nav>
 
         {checkoutDone && (
-          <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <CheckoutSuccessCard
-              orders={createdOrders}
-              isCod={paymentMethod === 'COD'}
-              payosPayment={payosPayment}
-              grandTotal={grandTotal}
-              showToast={showToast}
-              primaryAction={
+          <Card className="mx-auto max-w-2xl">
+            <CardContent className="p-6 sm:p-8">
+              <CheckoutSuccessCard
+                orders={createdOrders}
+                isCod={paymentMethod === 'COD'}
+                payosPayment={payosPayment}
+                grandTotal={successGrandTotal || grandTotal}
+                showToast={showToast}
+                primaryAction={
+                  <Link
+                    to="/buyer/orders"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-6 py-2.5 text-xs font-bold text-white shadow transition hover:bg-[var(--color-primary-hover)] sm:min-h-10"
+                  >
+                    <ShoppingBag size={14} aria-hidden="true" />
+                    <span>{t('commerce:checkout.viewMyOrders')}</span>
+                  </Link>
+                }
+                secondaryAction={
+                  <Link
+                    to="/search"
+                    className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-6 py-2.5 text-xs font-bold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] sm:min-h-10"
+                  >
+                    {t('commerce:cart.continueShopping')}
+                  </Link>
+                }
+              />
+            </CardContent>
+          </Card>
+        )}
+
+        {!checkoutDone && items.length === 0 && (
+          <div className="mx-auto max-w-md">
+            <EmptyState
+              icon={<Package size={28} aria-hidden="true" />}
+              title={t('commerce:checkout.noItemsTitle')}
+              description={t('commerce:checkout.noItemsDesc')}
+              action={
                 <Link
-                  to="/buyer/orders"
-                  className="flex items-center gap-1.5 rounded-xl bg-slate-900 px-6 py-2.5 text-xs font-bold text-white shadow transition hover:bg-slate-800"
+                  to="/cart"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[var(--color-primary-hover)] sm:min-h-10"
                 >
-                  <ShoppingBag size={14} />
-                  <span>{t('commerce:checkout.viewMyOrders')}</span>
-                </Link>
-              }
-              secondaryAction={
-                <Link
-                  to="/search"
-                  className="rounded-xl bg-slate-100 px-6 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-200"
-                >
-                  {t('commerce:cart.continueShopping')}
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  <span>{t('commerce:checkout.backToCart')}</span>
                 </Link>
               }
             />
           </div>
         )}
-        {!checkoutDone && items.length === 0 && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-md mx-auto shadow-sm">
-            <Package size={40} className="text-slate-300 mx-auto mb-3" />
-            <h2 className="text-lg font-bold text-slate-800 mb-1">
-              {t('commerce:checkout.noItemsTitle')}
-            </h2>
-            <p className="text-xs text-slate-500 mb-6">{t('commerce:checkout.noItemsDesc')}</p>
-            <Link
-              to="/cart"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition"
-            >
-              <ArrowLeft size={14} />
-              <span>{t('commerce:checkout.backToCart')}</span>
-            </Link>
-          </div>
-        )}
+
         {!checkoutDone && items.length > 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-7 space-y-6">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-7">
               <CheckoutAddressSection
                 addresses={addresses}
                 selectedAddressId={selectedAddressId}
@@ -249,14 +365,17 @@ export default function CheckoutPage() {
                 onShowNotice={showToast}
               />
             </div>
-            <div className="lg:col-span-5 space-y-5">
+            <div className="space-y-5 lg:col-span-5">
               <CheckoutOrderSummary
                 items={items}
                 rawSubtotal={rawSubtotal}
                 shippingFee={shippingFee}
                 grandTotal={grandTotal}
                 isSubmitting={isSubmitting}
-                onCheckout={handleCheckout}
+                isCalculatingFee={isCalculatingFee}
+                shippingQuoteFailed={shippingQuoteFailed}
+                onRetryQuote={() => setQuoteRetryNonce((n) => n + 1)}
+                onCheckout={() => void handleCheckout()}
               />
             </div>
           </div>

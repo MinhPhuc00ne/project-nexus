@@ -4,7 +4,10 @@ import { OrderStatus } from '@nexus/contracts';
 import { getAdminShopOrders } from '@/features/admin/services/adminCommerce';
 import type { AdminShopOrderPage } from '@/features/admin/types/admin.types';
 import { getIntlLocale } from '../../../i18n/config';
-import { formatCurrency } from '../../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../../i18n/formatters';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
+import SafeImage from '../../common/SafeImage';
+import { Select } from '../../ui/select';
 import { Badge, Button } from '../shared/AdminUI';
 
 const orderStatuses = Object.values(OrderStatus);
@@ -45,7 +48,7 @@ export default function ShopOrdersPanel({ shopId }: { shopId: string }) {
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : t('stores.orders.loadErr'));
+          setError(toUserErrorMessage(cause, t('stores.orders.loadErr')));
         }
       })
       .finally(() => {
@@ -58,18 +61,21 @@ export default function ShopOrdersPanel({ shopId }: { shopId: string }) {
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">{t('stores.orders.title')}</h3>
-          <p className="mt-1 text-xs text-slate-500">{t('stores.orders.subtitle')}</p>
+          <h3 className="text-sm font-bold text-[var(--text-primary)]">
+            {t('stores.orders.title')}
+          </h3>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">{t('stores.orders.subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">
-          <select
+          <Select
             aria-label={t('stores.orders.statusAria')}
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as OrderStatus | '');
               setPage(1);
             }}
-            className="min-h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs"
+            containerClassName="w-auto min-w-40"
+            className="text-xs"
           >
             <option value="">{t('stores.orders.allStatuses')}</option>
             {orderStatuses.map((value) => (
@@ -77,7 +83,7 @@ export default function ShopOrdersPanel({ shopId }: { shopId: string }) {
                 {formatStatus(value)}
               </option>
             ))}
-          </select>
+          </Select>
           <Button
             variant="secondary"
             disabled={loading}
@@ -89,36 +95,44 @@ export default function ShopOrdersPanel({ shopId }: { shopId: string }) {
       </div>
 
       {loading ? (
-        <p role="status" className="py-6 text-center text-sm text-slate-500">
+        <p role="status" className="py-6 text-center text-sm text-[var(--text-muted)]">
           {t('stores.orders.loading')}
         </p>
       ) : error ? (
-        <div role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-lg bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+        >
           <p>{error}</p>
-          <button
-            type="button"
-            className="mt-2 font-semibold underline"
+          <Button
+            variant="secondary"
+            className="mt-2"
             onClick={() => setRevision((current) => current + 1)}
           >
             {t('stores.orders.retry')}
-          </button>
+          </Button>
         </div>
       ) : !result?.items.length ? (
-        <p className="rounded-lg border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">
+        <p className="rounded-lg border border-dashed border-[var(--border-default)] px-4 py-8 text-center text-sm text-[var(--text-muted)]">
           {t('stores.orders.empty')}
         </p>
       ) : (
         <>
           <ul className="space-y-3">
             {result.items.map((order) => (
-              <li key={order.id} className="rounded-xl border border-slate-200 p-4">
+              <li
+                key={order.id}
+                className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="break-all text-xs font-semibold text-slate-700">#{order.id}</p>
-                    <p className="mt-1 text-sm font-medium text-slate-900">
+                    <p className="break-all text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
+                      {formatShortCode(order.id, 'ORD')}
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
                       {order.buyer?.fullName || t('stores.orders.defaultBuyer')}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs tabular-nums text-[var(--text-muted)]">
                       {order.buyer?.email || t('stores.orders.noEmail')} ·{' '}
                       {new Date(order.createdAt).toLocaleString(locale)}
                     </p>
@@ -128,32 +142,40 @@ export default function ShopOrdersPanel({ shopId }: { shopId: string }) {
                   </Badge>
                 </div>
 
-                <ul className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                <ul className="mt-3 space-y-2 border-t border-[var(--border-default)] pt-3">
                   {order.items.map((item) => (
                     <li key={item.id} className="flex items-center gap-3 text-xs">
                       {item.thumbnail ? (
-                        <img src={item.thumbnail} alt="" className="size-10 rounded object-cover" />
+                        <SafeImage
+                          src={item.thumbnail}
+                          alt=""
+                          className="size-10 rounded object-cover"
+                        />
                       ) : (
-                        <span aria-hidden="true" className="size-10 rounded bg-slate-100" />
+                        <span
+                          aria-hidden="true"
+                          className="size-10 rounded bg-[var(--bg-elevated)]"
+                        />
                       )}
-                      <span className="min-w-0 flex-1 break-words">
-                        {item.title || t('stores.orders.defaultItem')} × {item.quantity}
+                      <span className="min-w-0 flex-1 break-words text-[var(--text-primary)]">
+                        {item.title || t('stores.orders.defaultItem')} ×{' '}
+                        <span className="tabular-nums">{item.quantity}</span>
                       </span>
-                      <span className="shrink-0 font-medium">
+                      <span className="shrink-0 font-medium tabular-nums text-[var(--text-primary)]">
                         {formatCurrency(item.totalPrice)}
                       </span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-3 text-xs">
-                  <span className="text-slate-500">
+                <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-[var(--border-default)] pt-3 text-xs">
+                  <span className="tabular-nums text-[var(--text-muted)]">
                     {order.shipment?.waybillCode
                       ? t('stores.orders.waybill', { code: order.shipment.waybillCode })
                       : formatAddress(order.shippingAddress) ||
                         t('stores.orders.itemsCount', { count: order.itemsCount })}
                   </span>
-                  <span className="font-bold text-slate-900">
+                  <span className="font-bold tabular-nums text-[var(--text-primary)]">
                     {formatCurrency(order.totalAmount)}
                   </span>
                 </div>
@@ -161,7 +183,7 @@ export default function ShopOrdersPanel({ shopId }: { shopId: string }) {
             ))}
           </ul>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
             <span>
               {t('stores.orders.pagination', {
                 total: result.total,

@@ -18,7 +18,11 @@ export function SellerButton({
     <button
       type="button"
       className={cn(
-        `inline-flex items-center justify-center gap-[7px] bg-[#315eea] border border-solid border-[#315eea] rounded-[7px] text-[#fff] py-[9px] px-3.5 text-[11px]! font-[550] whitespace-nowrap min-h-9 disabled:cursor-not-allowed disabled:opacity-50 [&:hover]:bg-[#244ed1] [&:hover]:[box-shadow:0_3px_9px_#315eea20] ${secondary ? 'bg-white border-[#dfe6f1] text-[#4d5f7e] [&:hover]:bg-[#f3f7ff] [&:hover]:text-[#315eea] [&:hover]:[box-shadow:none]' : ''} ${className}`,
+        'inline-flex min-h-11 items-center justify-center gap-[7px] rounded-[7px] border border-solid px-3.5 py-2 text-[11px]! font-[550] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9',
+        secondary
+          ? 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--color-primary)]'
+          : 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:border-[var(--color-primary-hover)] hover:bg-[var(--color-primary-hover)] hover:shadow-xs',
+        className,
       )}
       data-seller="button button-secondary"
       {...props}
@@ -39,7 +43,10 @@ export function SellerLink({
   return (
     <Link
       className={cn(
-        `inline-flex items-center justify-center gap-[7px] bg-[#315eea] border border-solid border-[#315eea] rounded-[7px] text-[#fff] py-[9px] px-3.5 text-[11px]! font-[550] whitespace-nowrap min-h-9 [&:hover]:bg-[#244ed1] [&:hover]:[box-shadow:0_3px_9px_#315eea20] ${secondary ? 'bg-white border-[#dfe6f1] text-[#4d5f7e] [&:hover]:bg-[#f3f7ff] [&:hover]:text-[#315eea] [&:hover]:[box-shadow:none]' : ''}`,
+        'inline-flex min-h-11 items-center justify-center gap-[7px] rounded-[7px] border border-solid px-3.5 py-2 text-[11px]! font-[550] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-9',
+        secondary
+          ? 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--color-primary)]'
+          : 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white hover:border-[var(--color-primary-hover)] hover:bg-[var(--color-primary-hover)] hover:shadow-xs',
       )}
       data-seller="button button-secondary"
       to={to}
@@ -56,16 +63,18 @@ export function Badge({
   tone?: 'blue' | 'green' | 'amber' | 'gray' | 'red';
 }) {
   const colors = {
-    blue: 'border-[#e1e9ff] bg-[#eff4ff] text-[#4167dc]',
-    green: 'border-[#d5f1e5] bg-[#ecfaf4] text-[#0c9978]',
-    amber: 'border-[#fbebc9] bg-[#fff8eb] text-[#bf8b26]',
-    gray: 'border-[#e8edf5] bg-[#f2f5fa] text-[#7c8ba4]',
-    red: 'border-[#f9dfe5] bg-[#fff0f2] text-[#ce596b]',
+    blue: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300',
+    green:
+      'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300',
+    amber:
+      'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300',
+    gray: 'border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
+    red: 'border-red-200 bg-red-50 text-red-700 dark:border-red-800/70 dark:bg-red-950/50 dark:text-red-300',
   };
   return (
     <span
       className={cn(
-        `inline-flex items-center gap-1 rounded-[5px] py-[3px] px-[7px] text-[9px] font-[550] leading-[1.4] border border-solid border-transparent w-[fit-content] ${colors[tone]}`,
+        `inline-flex w-fit items-center gap-1 rounded-[5px] border border-solid px-[7px] py-[3px] text-[9px] font-[550] leading-[1.4] tabular-nums ${colors[tone]}`,
       )}
       data-seller="badge"
     >
@@ -89,12 +98,12 @@ export function Panel({
   return (
     <section
       className={cn(
-        `[border:1px_solid_#e5ebf4] rounded-[12px] p-5.5 bg-white min-w-0 [&>[data-seller~=text-button]]:mt-4.5 [&>[data-seller~=button]]:mt-4.5 min-[1600px]:p-[25px] max-[1050px]:p-4.5 max-[540px]:p-[17px] ${className}`,
+        `min-w-0 rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5.5 text-[var(--text-primary)] [&>[data-seller~=text-button]]:mt-4.5 [&>[data-seller~=button]]:mt-4.5 min-[1600px]:p-[25px] max-[1050px]:p-4.5 max-[540px]:p-[17px] ${className}`,
       )}
       data-seller="panel"
     >
       <div
-        className="flex items-start justify-between gap-[15px] mb-5 [&_h2]:text-[13px] [&_h2]:font-[650] [&_h2]:tracking-[-0.15px] [&_h2]:m-0 [&_p]:text-[10px] [&_p]:text-[#8c9bb4] [&_p]:leading-[1.65] [&_p]:[margin:3px_0_0] [&>svg]:text-[#8fa0bc]! [&>svg]:shrink-0 max-[760px]:gap-2.5 max-[540px]:[&_h2]:text-[12px] max-[540px]:[&_p]:text-[9px] max-[540px]:[&>[data-seller~=text-button]]:text-[9px] max-[540px]:[&>[data-seller~=text-button]]:shrink-0"
+        className="mb-5 flex items-start justify-between gap-[15px] [&_h2]:m-0 [&_h2]:text-[13px] [&_h2]:font-[650] [&_h2]:tracking-[-0.15px] [&_h2]:text-[var(--text-primary)] [&_p]:[margin:3px_0_0] [&_p]:text-[10px] [&_p]:leading-[1.65] [&_p]:text-[var(--text-muted)] [&>svg]:shrink-0 [&>svg]:text-[var(--text-muted)]! max-[760px]:gap-2.5 max-[540px]:[&_h2]:text-[12px] max-[540px]:[&_p]:text-[9px] max-[540px]:[&>[data-seller~=text-button]]:shrink-0 max-[540px]:[&>[data-seller~=text-button]]:text-[9px]"
         data-seller="panel-heading"
       >
         <div>
@@ -120,7 +129,7 @@ export function PageHeading({
   return (
     <header className="space-y-3">
       <nav
-        className="flex flex-wrap items-center gap-2 text-[#8a9ebf] text-[10px] [&>a]:text-[#8a9ebf] [&>span]:text-[#627495]"
+        className="flex flex-wrap items-center gap-2 text-[10px] text-[var(--text-muted)] [&>a]:text-[var(--text-muted)] [&>a:hover]:text-[var(--color-primary)] [&>span]:text-[var(--text-secondary)]"
         data-seller="breadcrumb"
         aria-label={t('ui.breadcrumbAria')}
       >
@@ -129,14 +138,14 @@ export function PageHeading({
         <span>{title}</span>
       </nav>
       <div
-        className="flex items-center justify-between gap-5 [&_h1]:text-[23px] [&_h1]:font-bold [&_h1]:tracking-[-0.75px] [&_h1]:[margin:0_0_6px] [&_h1]:leading-[1.4] [&_p]:text-[11px] [&_p]:text-[#8e9db3] [&_p]:m-0 [&_p]:leading-[1.8] max-[1050px]:items-start max-[1050px]:flex-col max-[1050px]:gap-[13px] max-[1050px]:[&_h1]:text-[22px] max-[760px]:[&_h1]:text-[22px] max-[540px]:[&_h1]:text-[21px]"
+        className="flex items-center justify-between gap-5 [&_h1]:[margin:0_0_6px] [&_h1]:text-[23px] [&_h1]:leading-[1.4] [&_h1]:font-bold [&_h1]:tracking-[-0.75px] [&_h1]:text-[var(--text-primary)] [&_p]:m-0 [&_p]:text-[11px] [&_p]:leading-[1.8] [&_p]:text-[var(--text-muted)] max-[1050px]:flex-col max-[1050px]:items-start max-[1050px]:gap-[13px] max-[1050px]:[&_h1]:text-[22px] max-[760px]:[&_h1]:text-[22px] max-[540px]:[&_h1]:text-[21px]"
         data-seller="page-heading"
       >
         <div>
           <h1>{title}</h1>
           {description && <p>{description}</p>}
         </div>
-        <div className="flex items-center gap-[9px] flex-wrap" data-seller="actions">
+        <div className="flex flex-wrap items-center gap-[9px]" data-seller="actions">
           {actions}
         </div>
       </div>
@@ -145,18 +154,12 @@ export function PageHeading({
 }
 /**
  * Says where a panel's figures come from.
- *
- * This used to offer a "view sample data" button that swapped the panels for
- * invented figures — a revenue of 348,6M, three pending orders, two live lots.
- * The panels read the shop's own figures now, so there is nothing to swap to,
- * and a button that fills a dashboard with numbers nobody earned is worse than
- * an empty one.
  */
 export function ModuleNotice({ label }: { label: string }) {
   const { t } = useTranslation('seller');
   return (
     <div
-      className="flex items-center gap-2 text-[#8b98ad] text-[10px] py-0 px-0.5 my-[-6px] mx-0 [&>svg]:text-[#93a4be]! [&>svg]:shrink-0 max-[540px]:items-start max-[540px]:text-[9px] max-[540px]:gap-1.5 max-[540px]:flex-wrap max-[540px]:[&>span]:flex-1"
+      className="mx-0 my-[-6px] flex items-center gap-2 px-0.5 py-0 text-[10px] text-[var(--text-muted)] [&>svg]:shrink-0 [&>svg]:text-[var(--text-muted)]! max-[540px]:flex-wrap max-[540px]:items-start max-[540px]:gap-1.5 max-[540px]:text-[9px] max-[540px]:[&>span]:flex-1"
       data-seller="module-notice"
     >
       <DatabaseOutlined className="text-[16px]" aria-hidden="true" />
@@ -176,11 +179,11 @@ export function EmptyState({
   const { t } = useTranslation('seller');
   return (
     <div
-      className="text-center flex items-center justify-center flex-col min-h-[195px] py-[25px] px-4 gap-2 [&_h3]:text-[12px] [&_h3]:font-semibold [&_h3]:m-0 [&_p]:text-[10px] [&_p]:leading-[1.8] [&_p]:text-[#95a3b8] [&_p]:max-w-[310px] [&_p]:[margin:0_0_8px]"
+      className="flex min-h-[195px] flex-col items-center justify-center gap-2 px-4 py-[25px] text-center [&_h3]:m-0 [&_h3]:text-[12px] [&_h3]:font-semibold [&_h3]:text-[var(--text-primary)] [&_p]:[margin:0_0_8px] [&_p]:max-w-[310px] [&_p]:text-[10px] [&_p]:leading-[1.8] [&_p]:text-[var(--text-muted)]"
       data-seller="empty"
     >
       <div
-        className="grid [place-items:center] w-[59px] h-[59px] rounded-[18px] bg-[#f2f6ff] text-[#8aa7e5] mb-[5px] [border:1px_solid_#e8eefb]"
+        className="mb-[5px] grid h-[59px] w-[59px] place-items-center rounded-[18px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--color-primary)]"
         data-seller="empty-icon"
       >
         <InboxOutlined className="text-[28px]" aria-hidden="true" />
@@ -206,11 +209,11 @@ export function StatCard({
 }) {
   return (
     <div
-      className="min-w-0 [border:1px_solid_#e5ebf4] bg-white rounded-[11px] [padding:19px_18px_0] [&:nth-child(2)_[data-seller~=stat-top]_i]:bg-[#e9f8fb] [&:nth-child(2)_[data-seller~=stat-top]_i]:text-[#2b9ab3] [&:nth-child(3)_[data-seller~=stat-top]_i]:bg-[#fff8e8] [&:nth-child(3)_[data-seller~=stat-top]_i]:text-[#d4a23b] [&:nth-child(4)_[data-seller~=stat-top]_i]:bg-[#f1efff] [&:nth-child(4)_[data-seller~=stat-top]_i]:text-[#7b69d9] [&>strong]:block [&>strong]:text-[23px] [&>strong]:tracking-[-0.7px] [&>strong]:leading-[1.3] [&>strong]:mt-4 [&>strong]:[overflow-wrap:anywhere] [&>strong]:font-bold min-[1600px]:[&>strong]:text-[28px] max-[1250px]:[&>strong]:text-[20px] max-[1250px]:[padding:15px_13px_0] max-[760px]:[&>strong]:text-[23px] max-[540px]:[padding:13px_12px_0] max-[540px]:[&>strong]:text-[21px] max-[540px]:[&>strong]:mt-[11px]"
+      className="min-w-0 rounded-[11px] border border-[var(--border-default)] bg-[var(--bg-surface)] [padding:19px_18px_0] [&:nth-child(2)_[data-seller~=stat-top]_i]:bg-cyan-50 [&:nth-child(2)_[data-seller~=stat-top]_i]:text-cyan-700 dark:[&:nth-child(2)_[data-seller~=stat-top]_i]:bg-cyan-950/50 dark:[&:nth-child(2)_[data-seller~=stat-top]_i]:text-cyan-300 [&:nth-child(3)_[data-seller~=stat-top]_i]:bg-amber-50 [&:nth-child(3)_[data-seller~=stat-top]_i]:text-amber-700 dark:[&:nth-child(3)_[data-seller~=stat-top]_i]:bg-amber-950/50 dark:[&:nth-child(3)_[data-seller~=stat-top]_i]:text-amber-300 [&:nth-child(4)_[data-seller~=stat-top]_i]:bg-violet-50 [&:nth-child(4)_[data-seller~=stat-top]_i]:text-violet-700 dark:[&:nth-child(4)_[data-seller~=stat-top]_i]:bg-violet-950/50 dark:[&:nth-child(4)_[data-seller~=stat-top]_i]:text-violet-300 [&>strong]:mt-4 [&>strong]:block [&>strong]:text-[23px] [&>strong]:leading-[1.3] [&>strong]:font-bold [&>strong]:tracking-[-0.7px] [&>strong]:tabular-nums [&>strong]:text-[var(--text-primary)] [&>strong]:[overflow-wrap:anywhere] min-[1600px]:[&>strong]:text-[28px] max-[1250px]:[padding:15px_13px_0] max-[1250px]:[&>strong]:text-[20px] max-[760px]:[&>strong]:text-[23px] max-[540px]:[padding:13px_12px_0] max-[540px]:[&>strong]:mt-[11px] max-[540px]:[&>strong]:text-[21px]"
       data-seller="stat"
     >
       <div
-        className="flex items-center justify-between gap-1.5 text-[#7d8ba4] text-[11px] min-h-8.5 [&_i]:grid [&_i]:[place-items:center] [&_i]:bg-[#eef4ff] [&_i]:rounded-[8px] [&_i]:w-8 [&_i]:h-8 [&_i]:shrink-0 [&_i]:text-[#315eea] max-[540px]:text-[10px] max-[540px]:[&_i]:w-[27px] max-[540px]:[&_i]:h-[27px] max-[540px]:[&_i]:rounded-[7px] max-[540px]:[&_i>svg]:w-[17px]"
+        className="flex min-h-8.5 items-center justify-between gap-1.5 text-[11px] text-[var(--text-secondary)] [&_i]:grid [&_i]:h-8 [&_i]:w-8 [&_i]:shrink-0 [&_i]:place-items-center [&_i]:rounded-[8px] [&_i]:bg-blue-50 [&_i]:text-[var(--color-primary)] dark:[&_i]:bg-blue-950/50 max-[540px]:text-[10px] max-[540px]:[&_i]:h-[27px] max-[540px]:[&_i]:w-[27px] max-[540px]:[&_i]:rounded-[7px] max-[540px]:[&_i>svg]:w-[17px]"
         data-seller="stat-top"
       >
         <span>{label}</span>
@@ -218,14 +221,14 @@ export function StatCard({
       </div>
       <strong>{value}</strong>
       <div
-        className="text-[10px] text-[#8c99b0] [margin:7px_0_17px] min-h-4 [&>span]:flex [&>span]:items-center [&>span]:gap-[5px] max-[540px]:text-[9px] max-[540px]:mb-3"
+        className="[margin:7px_0_17px] min-h-4 text-[10px] tabular-nums text-[var(--text-muted)] [&>span]:flex [&>span]:items-center [&>span]:gap-[5px] max-[540px]:mb-3 max-[540px]:text-[9px]"
         data-seller="stat-detail"
       >
         {detail}
       </div>
       {note && (
         <div
-          className="[border-top:1px_solid_#eff2f7] py-[11px] px-0 text-[#8c9bb1] text-[9px] min-h-9.5 [&_a]:flex [&_a]:items-center [&_a]:justify-between [&_a]:text-[#7a8cab] max-[540px]:text-[8px] max-[540px]:py-[9px] max-[540px]:px-0"
+          className="min-h-9.5 border-t border-[var(--border-default)] px-0 py-[11px] text-[9px] text-[var(--text-muted)] [&_a]:flex [&_a]:items-center [&_a]:justify-between [&_a]:text-[var(--text-secondary)] [&_a:hover]:text-[var(--color-primary)] max-[540px]:px-0 max-[540px]:py-[9px] max-[540px]:text-[8px]"
           data-seller="stat-note"
         >
           {note}
@@ -247,7 +250,7 @@ export function PolicyCards() {
         [t('ui.policies.reputationTitle'), t('ui.policies.reputationBody')],
       ].map(([title, body]) => (
         <div
-          className="bg-white [border:1px_solid_#e5ebf4] rounded-[11px] p-[21px] [&>svg]:text-[#7291d7]! [&>svg]:mb-3 [&_h3]:text-[12px] [&_h3]:font-semibold [&_h3]:mb-[9px] [&_p]:text-[11px] [&_p]:text-[#8c9bb1] [&_p]:m-0 [&_p]:leading-[1.9] max-[1050px]:p-[17px] max-[760px]:[&_h3]:text-[11px] max-[760px]:[&_p]:text-[10px] max-[540px]:p-4.5 max-[540px]:grid max-[540px]:[grid-template-columns:24px_1fr] max-[540px]:gap-x-3 max-[540px]:[&>svg]:[grid-row:1/3] max-[540px]:[&>svg]:m-0 max-[540px]:[&_h3]:[margin:0_0_7px] max-[540px]:[&_h3]:text-[12px] max-[540px]:[&_p]:text-[10px]"
+          className="rounded-[11px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[21px] [&>svg]:mb-3 [&>svg]:text-[var(--color-primary)]! [&_h3]:mb-[9px] [&_h3]:text-[12px] [&_h3]:font-semibold [&_h3]:text-[var(--text-primary)] [&_p]:m-0 [&_p]:text-[11px] [&_p]:leading-[1.9] [&_p]:text-[var(--text-secondary)] max-[1050px]:p-[17px] max-[760px]:[&_h3]:text-[11px] max-[760px]:[&_p]:text-[10px] max-[540px]:grid max-[540px]:[grid-template-columns:24px_1fr] max-[540px]:gap-x-3 max-[540px]:p-4.5 max-[540px]:[&>svg]:[grid-row:1/3] max-[540px]:[&>svg]:m-0 max-[540px]:[&_h3]:[margin:0_0_7px] max-[540px]:[&_h3]:text-[12px] max-[540px]:[&_p]:text-[10px]"
           data-seller="policy"
           key={title}
         >

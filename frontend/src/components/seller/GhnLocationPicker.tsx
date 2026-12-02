@@ -38,10 +38,10 @@ export default function GhnLocationPicker({
   const wards = useProductResource(wardLoader);
   const error = provinces.error || districts.error || wards.error;
   const selectClass =
-    'mt-2 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-sm disabled:bg-slate-50';
+    'mt-2 min-h-11 w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] disabled:bg-[var(--bg-elevated)] disabled:text-[var(--text-muted)] sm:min-h-10';
   return (
-    <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4">
-      <legend className="px-2 font-semibold">{label}</legend>
+    <fieldset className="space-y-3 rounded-xl border border-[var(--border-default)] p-4">
+      <legend className="px-2 font-semibold text-[var(--text-primary)]">{label}</legend>
       <label className="block">
         {t('shipping.locationPicker.province')}
         <select
@@ -108,21 +108,21 @@ export default function GhnLocationPicker({
         </select>
       </label>
       {!error && !districts.loading && value.provinceId && !districts.data?.length && (
-        <p role="status" className="text-xs text-amber-700">
+        <p role="status" className="text-xs text-amber-700 dark:text-amber-400">
           {t('shipping.locationPicker.noDistricts')}
         </p>
       )}
       {!error && !wards.loading && value.districtId && !wards.data?.length && (
-        <p role="status" className="text-xs text-amber-700">
+        <p role="status" className="text-xs text-amber-700 dark:text-amber-400">
           {t('shipping.locationPicker.noWards')}
         </p>
       )}
       {(error || (!provinces.loading && !provinces.data?.length)) && (
-        <div role="alert" className="text-xs text-amber-700">
+        <div role="alert" className="text-xs text-amber-700 dark:text-amber-400">
           <p>{error || t('shipping.locationPicker.noProvinces')}</p>
           <button
             type="button"
-            className="mt-2 text-blue-700 underline"
+            className="mt-2 text-[var(--color-primary)] underline"
             onClick={() => {
               provinces.retry();
               districts.retry();

@@ -8,6 +8,7 @@ import type {
   SellerAuctionConsignment,
 } from '@/features/auction/services/auction.service';
 import { formatAuctionImage } from '@/features/auction/services/auction.service';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../common/SafeImage';
 import { canSubmitConsignment } from './sellerConsignmentHelpers';
 import { Badge, EmptyState, Panel, SellerLink } from './SellerUI';
 
@@ -128,21 +129,27 @@ export default function SellerAuctionItemsPanels({
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {displayItems.map((item) => (
-              <article key={item.id} className="flex gap-3 rounded-lg border border-slate-200 p-3">
-                <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-md bg-slate-50">
+              <article
+                key={item.id}
+                className="flex gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-3"
+              >
+                <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-md bg-[var(--bg-elevated)]">
                   {item.images?.[0] ? (
-                    <img
+                    <SafeImage
                       src={formatAuctionImage(item.images[0])}
+                      fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                       alt={item.title}
                       className="h-full w-full object-contain"
                     />
                   ) : (
-                    <ImageOff size={22} className="text-slate-300" aria-hidden="true" />
+                    <ImageOff size={22} className="text-[var(--text-muted)]" aria-hidden="true" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="truncate text-sm font-semibold text-slate-800">{item.title}</h3>
+                    <h3 className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                      {item.title}
+                    </h3>
                     <div className="flex shrink-0 items-center gap-1.5">
                       {item.isExtended && (
                         <Badge tone="amber">{t('auctions.itemsPanels.extendBadge')}</Badge>
@@ -154,20 +161,20 @@ export default function SellerAuctionItemsPanels({
                       )}
                     </div>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs tabular-nums text-[var(--text-muted)]">
                     {t('auctions.itemsPanels.pricingMeta', {
                       start: money(item.startingPrice),
                       increment: money(item.bidIncrement),
                     })}
                   </p>
                   {item.endTime && (
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs tabular-nums text-[var(--text-muted)]">
                       {t('auctions.itemsPanels.lotEndTime', {
                         date: new Date(item.endTime).toLocaleString(locale),
                       })}
                     </p>
                   )}
-                  <p className="mt-1 text-xs font-semibold text-slate-700">
+                  <p className="mt-1 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
                     {item.lotStatus === 'ACTIVE' || item.lotStatus === 'EXTENDED'
                       ? t('auctions.itemsPanels.lotActiveSummary', {
                           status: lotStatusLabel(item.lotStatus),
@@ -184,12 +191,12 @@ export default function SellerAuctionItemsPanels({
                           })}
                   </p>
                   {item.staffNote && (
-                    <p className="mt-2 rounded-md bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600">
+                    <p className="mt-2 rounded-md bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]">
                       {t('auctions.itemsPanels.staffNote', { note: item.staffNote })}
                     </p>
                   )}
                   {item.activeAward && (
-                    <div className="mt-2 space-y-1 rounded-md bg-amber-50 p-2.5 text-xs text-amber-900">
+                    <div className="mt-2 space-y-1 rounded-md border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
                       <p className="font-semibold">
                         {item.activeAward.tier === 'SECOND_CHANCE'
                           ? t('auctions.itemsPanels.secondChanceBuyer')
@@ -198,7 +205,7 @@ export default function SellerAuctionItemsPanels({
                         {item.activeAward.buyer?.fullName ??
                           t('auctions.itemsPanels.processingWinner')}
                       </p>
-                      <p>
+                      <p className="tabular-nums">
                         {t('auctions.itemsPanels.depositBreakdown', {
                           deposit: money(item.activeAward.depositAmount),
                           remaining: money(
@@ -212,7 +219,7 @@ export default function SellerAuctionItemsPanels({
                         })}
                       </p>
                       {item.activeAward.expiresAt && (
-                        <p>
+                        <p className="tabular-nums">
                           {t('auctions.itemsPanels.deadline24h', {
                             date: new Date(item.activeAward.expiresAt).toLocaleString(locale),
                             countdown: formatDeadlineCountdown(item.activeAward.expiresAt),
@@ -252,18 +259,18 @@ export default function SellerAuctionItemsPanels({
             {consignments.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-3"
               >
                 <div>
-                  <p className="text-sm font-semibold text-slate-800">{item.title}</p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">{item.title}</p>
+                  <p className="mt-1 text-xs tabular-nums text-[var(--text-muted)]">
                     {t('auctions.itemsPanels.proposedPriceAndTime', {
                       price: money(item.proposedStartingPrice),
                       date: new Date(item.createdAt).toLocaleString(locale),
                     })}
                   </p>
                   {item.rejectionReason && (
-                    <p className="mt-1 text-xs text-red-600">
+                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                       {t('auctions.itemsPanels.rejectionReason', { reason: item.rejectionReason })}
                     </p>
                   )}

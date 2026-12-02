@@ -1,4 +1,5 @@
 import i18n from '@/i18n';
+import { UserFacingError } from '@/lib/apiErrors';
 import { apiRequest } from '@/services/api';
 import { getSellerResource } from '@/services/sellerResources';
 import type {
@@ -38,7 +39,6 @@ export async function createSellerWithdrawal(body: CreateWithdrawal): Promise<Wi
     body,
     requireAuth: true,
   });
-  if (!result.success)
-    throw new Error(result.message || i18n.t('errors:services.withdrawSubmitFailed'));
+  if (!result.success) throw new UserFacingError(i18n.t('errors:services.withdrawSubmitFailed'));
   return result;
 }

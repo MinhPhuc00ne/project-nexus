@@ -1,4 +1,5 @@
 import i18n from '../../../i18n';
+import { UserFacingError } from '../../../lib/apiErrors';
 import {
   createBannerFromAuction,
   listBanners,
@@ -20,13 +21,13 @@ export async function promoteAuctionBanner(
   auction: AdminAuctionEntity,
 ): Promise<{ banner: Banner; created: boolean }> {
   const reason = auctionBannerReason(auction);
-  if (reason) throw new Error(reason);
+  if (reason) throw new UserFacingError(reason);
   // Recheck on confirmation: creation may already have generated a banner, or another tab may have promoted it.
   const banners = await listBanners();
   const existing = banners.find((banner) => banner.auctionId === auction.id);
   if (existing) return { banner: existing, created: false };
   if (banners.length >= BANNER_LIST_LIMIT)
-    throw new Error(i18n.t('admin:management.bannerListTooLarge'));
+    throw new UserFacingError(i18n.t('admin:management.bannerListTooLarge'));
   const banner = await createBannerFromAuction(auction.id);
   return { banner, created: true };
 }

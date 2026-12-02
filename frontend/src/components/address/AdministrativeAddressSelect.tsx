@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { FormField, Select } from '@/components/ui';
 import {
   getShippingProvinces,
   getShippingDistricts,
@@ -75,6 +76,18 @@ const FALLBACK_PROVINCES = [
   'Yên Bái',
 ];
 
+export interface AdministrativeAddressErrors {
+  city?: string;
+  district?: string;
+  ward?: string;
+}
+
+export interface AdministrativeAddressIds {
+  city?: string;
+  district?: string;
+  ward?: string;
+}
+
 export interface AdministrativeAddressSelectProps {
   city: string;
   district?: string;
@@ -83,6 +96,8 @@ export interface AdministrativeAddressSelectProps {
   disabled?: boolean;
   required?: boolean;
   size?: 'sm' | 'md';
+  errors?: AdministrativeAddressErrors;
+  ids?: AdministrativeAddressIds;
 }
 
 function isJunkAdministrativeName(name: string): boolean {
@@ -154,8 +169,15 @@ export default function AdministrativeAddressSelect({
   disabled = false,
   required = true,
   size = 'md',
+  errors,
+  ids,
 }: AdministrativeAddressSelectProps) {
   const { t } = useTranslation('common');
+  const baseId = useId();
+  const cityId = ids?.city ?? `${baseId}-city`;
+  const districtId = ids?.district ?? `${baseId}-district`;
+  const wardId = ids?.ward ?? `${baseId}-ward`;
+
   const [provinces, setProvinces] = useState<GhnProvince[]>([]);
   const [districts, setDistricts] = useState<GhnDistrict[]>([]);
   const [wards, setWards] = useState<GhnWard[]>([]);
@@ -167,7 +189,6 @@ export default function AdministrativeAddressSelect({
   const prevCityRef = useRef<string>(city);
   const prevDistrictRef = useRef<string>(district);
 
-  // 1. Load provinces/cities list
   useEffect(() => {
     let isMounted = true;
     setLoadingProvinces(true);
@@ -177,7 +198,6 @@ export default function AdministrativeAddressSelect({
         if (isMounted && Array.isArray(data) && data.length > 0) {
           setProvinces(cleanAndSortProvinces(data));
         } else if (isMounted) {
-          // Use fallback if API returns empty
           setProvinces(
             FALLBACK_PROVINCES.map((p, idx) => ({
               provinceId: idx + 1,
@@ -207,7 +227,6 @@ export default function AdministrativeAddressSelect({
     };
   }, []);
 
-  // 2. Resolve provinceId for current city and load districts list
   useEffect(() => {
     if (!city.trim() || provinces.length === 0) {
       setDistricts([]);
@@ -243,7 +262,6 @@ export default function AdministrativeAddressSelect({
     };
   }, [city, provinces]);
 
-  // 3. Resolve districtId for current district and load wards list
   useEffect(() => {
     if (!district.trim() || districts.length === 0) {
       setWards([]);
@@ -279,7 +297,6 @@ export default function AdministrativeAddressSelect({
     };
   }, [district, districts]);
 
-  // Handle Province / City change
   const handleCityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedCity = e.target.value;
     prevCityRef.current = selectedCity;
@@ -293,7 +310,6 @@ export default function AdministrativeAddressSelect({
     });
   };
 
-  // Handle District change
   const handleDistrictChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedDistrict = e.target.value;
     prevDistrictRef.current = selectedDistrict;
@@ -305,7 +321,6 @@ export default function AdministrativeAddressSelect({
     });
   };
 
-  // Handle Ward change
   const handleWardChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedWard = e.target.value;
     onChange({
@@ -315,30 +330,27 @@ export default function AdministrativeAddressSelect({
     });
   };
 
-  const selectClasses =
-    size === 'sm'
-      ? 'w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer'
-      : 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 appearance-none disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer';
-
-  const labelClasses =
-    size === 'sm'
-      ? 'block text-[11px] font-bold text-slate-700 mb-1'
-      : 'block text-xs font-bold text-slate-700 mb-1';
+  const selectSizeClass = size === 'sm' ? 'text-xs' : 'text-sm';
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      {/* 1. Province / City */}
-      <div>
-        <label className={labelClasses}>
-          {t('addressSelect.provinceLabel')} {required && <span className="text-red-500">*</span>}
-        </label>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <FormField
+        label={t('addressSelect.provinceLabel')}
+        htmlFor={cityId}
+        required={required}
+        error={errors?.city}
+      >
         <div className="relative">
-          <select
+          <Select
+            id={cityId}
+            name="city"
+            autoComplete="address-level1"
             value={city}
             onChange={handleCityChange}
             disabled={disabled || loadingProvinces}
             required={required}
-            className={selectClasses}
+            error={Boolean(errors?.city)}
+            className={selectSizeClass}
           >
             <option value="">
               {loadingProvinces
@@ -350,29 +362,33 @@ export default function AdministrativeAddressSelect({
                 {p.provinceName}
               </option>
             ))}
-          </select>
-          <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-            {loadingProvinces ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )}
-          </div>
+          </Select>
+          {loadingProvinces && (
+            <Loader2
+              className="pointer-events-none absolute right-8 top-1/2 size-3.5 -translate-y-1/2 animate-spin text-[var(--color-primary)] motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+          )}
         </div>
-      </div>
+      </FormField>
 
-      {/* 2. District */}
-      <div>
-        <label className={labelClasses}>
-          {t('addressSelect.districtLabel')} {required && <span className="text-red-500">*</span>}
-        </label>
+      <FormField
+        label={t('addressSelect.districtLabel')}
+        htmlFor={districtId}
+        required={required}
+        error={errors?.district}
+      >
         <div className="relative">
-          <select
+          <Select
+            id={districtId}
+            name="district"
+            autoComplete="address-level2"
             value={district}
             onChange={handleDistrictChange}
             disabled={disabled || !city || loadingDistricts}
             required={required}
-            className={selectClasses}
+            error={Boolean(errors?.district)}
+            className={selectSizeClass}
           >
             <option value="">
               {!city
@@ -386,29 +402,32 @@ export default function AdministrativeAddressSelect({
                 {d.districtName}
               </option>
             ))}
-          </select>
-          <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-            {loadingDistricts ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )}
-          </div>
+          </Select>
+          {loadingDistricts && (
+            <Loader2
+              className="pointer-events-none absolute right-8 top-1/2 size-3.5 -translate-y-1/2 animate-spin text-[var(--color-primary)] motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+          )}
         </div>
-      </div>
+      </FormField>
 
-      {/* 3. Ward */}
-      <div>
-        <label className={labelClasses}>
-          {t('addressSelect.wardLabel')} {required && <span className="text-red-500">*</span>}
-        </label>
+      <FormField
+        label={t('addressSelect.wardLabel')}
+        htmlFor={wardId}
+        required={required}
+        error={errors?.ward}
+      >
         <div className="relative">
-          <select
+          <Select
+            id={wardId}
+            name="ward"
             value={ward}
             onChange={handleWardChange}
             disabled={disabled || !district || loadingWards}
             required={required}
-            className={selectClasses}
+            error={Boolean(errors?.ward)}
+            className={selectSizeClass}
           >
             <option value="">
               {!district
@@ -422,16 +441,15 @@ export default function AdministrativeAddressSelect({
                 {w.wardName}
               </option>
             ))}
-          </select>
-          <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-            {loadingWards ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )}
-          </div>
+          </Select>
+          {loadingWards && (
+            <Loader2
+              className="pointer-events-none absolute right-8 top-1/2 size-3.5 -translate-y-1/2 animate-spin text-[var(--color-primary)] motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+          )}
         </div>
-      </div>
+      </FormField>
     </div>
   );
 }

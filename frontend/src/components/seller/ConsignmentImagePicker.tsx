@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type ReactElement } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../common/SafeImage';
 
 /**
  * Configuration for an image picker used by an auction consignment form.
@@ -57,15 +58,17 @@ export default function ConsignmentImagePicker({
 
   return (
     <>
-      <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-blue-200 bg-blue-50/60 px-5 py-7 text-center text-sm text-slate-600 hover:bg-blue-50">
-        <ImagePlus className="text-blue-600" size={28} aria-hidden="true" />
-        <span className="font-medium text-blue-700">{label}</span>
-        <span className="text-xs text-slate-500">{t('auctions.consignment.pickerHint')}</span>
+      <label className="flex min-h-28 cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-[var(--color-primary)]/40 bg-blue-50/60 px-5 py-7 text-center text-sm text-[var(--text-secondary)] transition-colors hover:bg-blue-50 dark:bg-blue-950/30 dark:hover:bg-blue-950/45">
+        <ImagePlus className="text-[var(--color-primary)]" size={28} aria-hidden="true" />
+        <span className="font-medium text-[var(--color-primary)]">{label}</span>
+        <span className="text-xs text-[var(--text-muted)]">
+          {t('auctions.consignment.pickerHint')}
+        </span>
         <input className="sr-only" type="file" accept="image/*" multiple onChange={selectFiles} />
       </label>
       {previews.length > 0 && (
         <div className="mt-4 space-y-2">
-          <p className="text-xs font-semibold text-slate-600">
+          <p className="text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
             {t('auctions.consignment.pickerSelectedCount', {
               count: previews.length,
               label: previewLabel,
@@ -76,15 +79,16 @@ export default function ConsignmentImagePicker({
             {previews.map((url, index) => (
               <div
                 key={url}
-                className="group relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-xs"
+                className="group relative aspect-square overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-xs"
               >
-                <img
+                <SafeImage
                   src={url}
+                  fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                   alt={`${previewLabel} ${index + 1}`}
                   className="h-full w-full object-cover transition-transform group-hover:scale-105"
                 />
                 {previewDescription && index === 0 && (
-                  <span className="absolute left-1.5 top-1.5 rounded-md bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-xs">
+                  <span className="absolute left-1.5 top-1.5 rounded-md bg-[var(--color-primary)] px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-xs">
                     {t('auctions.consignment.pickerMainBadge')}
                   </span>
                 )}
@@ -96,7 +100,7 @@ export default function ConsignmentImagePicker({
                     index: index + 1,
                   })}
                   title={t('auctions.consignment.pickerRemoveTitle')}
-                  className="absolute right-1.5 top-1.5 rounded-full bg-slate-900/70 p-1 text-white shadow-xs transition-colors hover:bg-red-600 cursor-pointer"
+                  className="absolute right-1.5 top-1.5 inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-slate-900/75 p-1 text-white shadow-xs transition-colors hover:bg-red-600"
                 >
                   <X size={13} aria-hidden="true" />
                 </button>

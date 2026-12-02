@@ -1,4 +1,5 @@
 import i18n from '@/i18n';
+import { UserFacingError } from '@/lib/apiErrors';
 import { apiRequest } from '@/services/api';
 import type {
   DirectDistanceRequest,
@@ -48,7 +49,7 @@ export function getShippingDistance(body: DirectDistanceRequest): Promise<Distan
 export function parseCoordinate(value: string, latitude: boolean): number {
   const number = Number(value);
   if (!value.trim() || !Number.isFinite(number) || Math.abs(number) > (latitude ? 90 : 180)) {
-    throw new Error(
+    throw new UserFacingError(
       latitude ? i18n.t('errors:services.latitudeRange') : i18n.t('errors:services.longitudeRange'),
     );
   }

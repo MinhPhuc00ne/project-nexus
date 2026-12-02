@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { getIntlLocale } from '../../../i18n/config';
 import { formatCurrency } from '../../../i18n/formatters';
 import Popup from '../../Popup';
+import { Checkbox } from '../../ui/checkbox';
+import { Textarea } from '../../ui/textarea';
 import { Button } from '../shared/AdminUI';
 import {
   canConfirmAwardAction,
@@ -56,58 +58,55 @@ export default function AuctionAwardActionDialog({
           onConfirm(String(new FormData(event.currentTarget).get('note') ?? ''));
         }}
       >
-        <div className="rounded-xl bg-slate-50 p-4 text-sm">
+        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-4 text-sm text-[var(--text-primary)]">
           <p className="font-semibold">
             {award.auctionItem?.lotNumber
               ? `${t('auctions.common.lotPrefix', { number: award.auctionItem.lotNumber })} · `
               : ''}
             {award.auctionItem?.title ?? t('auctions.awardsPanel.fallbackItemTitle')}
           </p>
-          <p className="mt-1">
+          <p className="mt-1 text-[var(--text-secondary)]">
             {t('auctions.awardDialog.buyer', { name: award.buyer?.fullName ?? '—' })}
           </p>
-          <p className="mt-1">
+          <p className="mt-1 tabular-nums text-[var(--text-secondary)]">
             {t('auctions.awardDialog.deposit', {
               amount: formatCurrency(Number(award.depositAmount), i18n.language),
             })}
           </p>
-          <p className="mt-1">
+          <p className="mt-1 tabular-nums text-[var(--text-secondary)]">
             {t('auctions.awardDialog.deadline', {
               time: new Date(award.expiresAt).toLocaleString(locale),
             })}
           </p>
         </div>
-        <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
           {paymentDefault
             ? t('auctions.awardDialog.warningDefault')
             : t('auctions.awardDialog.warningWithdraw')}
         </p>
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium text-[var(--text-primary)]">
           {t('auctions.awardDialog.noteLabel')}
-          <textarea
+          <Textarea
             name="note"
             maxLength={1000}
             rows={3}
             disabled={pending}
             placeholder={t('auctions.awardDialog.notePlaceholder')}
-            className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"
+            className="mt-2 font-normal"
           />
         </label>
-        <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" required disabled={pending} className="mt-1" />
-          {t('auctions.awardDialog.confirmCheckbox')}
-        </label>
+        <Checkbox required disabled={pending} label={t('auctions.awardDialog.confirmCheckbox')} />
         {!eligible && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
             {t('auctions.awardDialog.ineligible')}
           </p>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}
-        <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+        <div className="flex justify-end gap-3 border-t border-[var(--border-default)] pt-4">
           <Button type="button" variant="secondary" disabled={pending} onClick={onClose}>
             {t('auctions.common.cancel')}
           </Button>

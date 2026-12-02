@@ -1,6 +1,6 @@
 import axios from 'axios';
 import i18n from '@/i18n';
-import api, { API_BASE_URL, ApiRequestError, toApiRequestError } from '@/services/api';
+import api, { API_BASE_URL, toApiRequestError } from '@/services/api';
 export interface ChatbotAction {
   type: 'REQUEST_SUPPORT' | 'SELECT_ORDER' | 'LOGIN' | 'NAVIGATE';
   endpoint?: string;
@@ -28,10 +28,14 @@ export interface ChatbotCapabilities {
   topics: { id: string; title: string }[];
 }
 export async function getChatbotCapabilities(signal?: AbortSignal): Promise<ChatbotCapabilities> {
-  const response = await api.get<{ data: ChatbotCapabilities }>('/chat/bot/capabilities', {
-    signal,
-  });
-  return response.data.data;
+  try {
+    const response = await api.get<{ data: ChatbotCapabilities }>('/chat/bot/capabilities', {
+      signal,
+    });
+    return response.data.data;
+  } catch (error) {
+    throw toApiRequestError(error);
+  }
 }
 export interface ChatbotHistoryItem {
   role: 'user' | 'assistant';
@@ -63,13 +67,11 @@ export async function sendChatbotMessage(
     // Rate limiting is the one failure worth its own words: the chatbot is
     // metered per user, and "try again" is the right advice only for that.
     const rateLimited = axios.isAxiosError(error) && error.response?.status === 429;
-    const mapped = toApiRequestError(
+    throw toApiRequestError(
       error,
       rateLimited
         ? i18n.t('errors:services.chatbotRateLimit')
         : i18n.t('errors:services.chatbotConnectFailed'),
     );
-    if (mapped instanceof ApiRequestError) throw new Error(mapped.message);
-    throw mapped;
   }
 }

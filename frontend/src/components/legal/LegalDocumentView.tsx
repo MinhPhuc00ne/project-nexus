@@ -60,13 +60,17 @@ export default function LegalDocumentView({ docType, compact = false }: LegalDoc
 
   const scrollToSection = (index: number) => {
     const el = document.getElementById(`${sectionPrefix}-article-${index}`);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
   };
 
   return (
-    <article className="space-y-6 text-slate-800">
+    <article className="space-y-6 text-[var(--text-primary)]">
       {/* Official Document Masthead */}
-      <header className="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-900 via-[#15294f] to-[#1c3973] p-5 text-white shadow-sm sm:p-6">
+      <header className="rounded-xl border border-[var(--border-default)] bg-gradient-to-br from-slate-900 via-[#15294f] to-[#1c3973] p-5 text-white shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-wider text-amber-200 uppercase">
             <DocIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -110,24 +114,28 @@ export default function LegalDocumentView({ docType, compact = false }: LegalDoc
 
       {/* Executive Summary / Key Commitments */}
       <section aria-label={t('legalDocs.shared.summaryHeading')}>
-        <h2 className="mb-3 flex items-center gap-2 text-xs font-bold tracking-wider text-slate-500 uppercase">
-          <FileText className="h-4 w-4 text-blue-600" aria-hidden="true" />
+        <h2 className="mb-3 flex items-center gap-2 text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
+          <FileText className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
           {t('legalDocs.shared.summaryHeading')}
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {rawDoc.highlights.map((item) => (
             <div
               key={item.title}
-              className="rounded-lg border border-blue-100 bg-blue-50/55 p-3.5 transition-colors"
+              className="rounded-lg border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/8 p-3.5 transition-colors"
             >
               <div className="flex items-start gap-2">
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-blue-600"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]"
                   aria-hidden="true"
                 />
                 <div>
-                  <h3 className="text-xs font-bold text-slate-900 sm:text-[13px]">{item.title}</h3>
-                  <p className="mt-1 text-xs leading-5 text-slate-600">{item.description}</p>
+                  <h3 className="text-xs font-bold text-[var(--text-primary)] sm:text-[13px]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+                    {item.description}
+                  </p>
                 </div>
               </div>
             </div>
@@ -138,9 +146,9 @@ export default function LegalDocumentView({ docType, compact = false }: LegalDoc
       {/* Quick Navigation Pills */}
       <nav
         aria-label={t('legalDocs.shared.tocLabel')}
-        className="rounded-lg border border-slate-200 bg-slate-50 p-3.5"
+        className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3.5"
       >
-        <p className="mb-2 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+        <p className="mb-2 text-[11px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
           {t('legalDocs.shared.tocLabel')}
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -149,9 +157,12 @@ export default function LegalDocumentView({ docType, compact = false }: LegalDoc
               key={section.number}
               type="button"
               onClick={() => scrollToSection(idx)}
-              className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 text-left text-[11px] font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1 text-left text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/8 hover:text-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-8"
             >
-              <span className="font-bold text-blue-700">{section.number}:</span> {section.title}
+              <span>
+                <span className="font-bold text-[var(--color-primary)]">{section.number}:</span>{' '}
+                {section.title}
+              </span>
             </button>
           ))}
         </div>
@@ -163,23 +174,25 @@ export default function LegalDocumentView({ docType, compact = false }: LegalDoc
           <section
             key={section.number}
             id={`${sectionPrefix}-article-${idx}`}
-            className="scroll-mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-5"
+            className="scroll-mt-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-sm dark:shadow-none sm:p-5"
           >
-            <div className="flex flex-wrap items-baseline gap-2 border-b border-slate-100 pb-2.5">
-              <span className="rounded bg-slate-900 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase">
+            <div className="flex flex-wrap items-baseline gap-2 border-b border-[var(--border-default)] pb-2.5">
+              <span className="rounded bg-[var(--color-primary)] px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase">
                 {section.number}
               </span>
-              <h2 className="text-sm font-bold text-slate-900 sm:text-base">{section.title}</h2>
+              <h2 className="text-sm font-bold text-[var(--text-primary)] sm:text-base">
+                {section.title}
+              </h2>
             </div>
 
-            <div className="mt-3 space-y-2.5 text-xs leading-6 text-slate-700 sm:text-[13px]">
+            <div className="mt-3 space-y-2.5 text-xs leading-6 text-[var(--text-secondary)] sm:text-[13px]">
               {section.paragraphs.map((paragraph, pIdx) => (
                 <p key={`${section.number}-p-${pIdx}`}>{paragraph}</p>
               ))}
             </div>
 
             {section.bullets.length > 0 && (
-              <ul className="mt-3 space-y-2 border-l-2 border-blue-200 pl-3.5 text-xs leading-5 text-slate-700 sm:text-[13px]">
+              <ul className="mt-3 space-y-2 border-l-2 border-[var(--color-primary)]/35 pl-3.5 text-xs leading-5 text-[var(--text-secondary)] sm:text-[13px]">
                 {section.bullets.map((bullet, bIdx) => (
                   <li key={`${section.number}-b-${bIdx}`} className="relative">
                     {bullet}
@@ -192,30 +205,32 @@ export default function LegalDocumentView({ docType, compact = false }: LegalDoc
       </div>
 
       {/* Executive Sign-Off & Crimson Official Seal */}
-      <footer className="relative overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-red-50/30 p-5 sm:p-6">
+      <footer className="relative overflow-hidden rounded-xl border border-[var(--border-default)] bg-gradient-to-br from-[var(--bg-elevated)] via-[var(--bg-surface)] to-red-500/8 p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="max-w-md space-y-2 text-xs text-slate-600">
-            <p className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+          <div className="max-w-md space-y-2 text-xs text-[var(--text-secondary)]">
+            <p className="text-[11px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
               {t('legalDocs.shared.legalSupportLabel')}
             </p>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium text-slate-800">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium text-[var(--text-primary)]">
               <span className="inline-flex items-center gap-1.5">
-                <Mail className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+                <Mail className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
                 {t('legalDocs.shared.legalSupportEmail')}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Phone className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+                <Phone className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
                 {t('legalDocs.shared.legalSupportHotline')}
               </span>
             </div>
-            <p className="leading-5 text-slate-500">{t('legalDocs.shared.integrityNote')}</p>
+            <p className="leading-5 text-[var(--text-muted)]">
+              {t('legalDocs.shared.integrityNote')}
+            </p>
           </div>
 
-          <div className="relative flex min-w-[250px] flex-col items-center border-t border-slate-200 pt-4 text-center md:border-t-0 md:pt-0">
-            <p className="text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+          <div className="relative flex min-w-0 flex-col items-center border-t border-[var(--border-default)] pt-4 text-center sm:min-w-[250px] md:border-t-0 md:pt-0">
+            <p className="text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
               {t('legalDocs.shared.signatoryOrg')}
             </p>
-            <p className="mt-0.5 text-xs font-semibold text-slate-800">
+            <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)]">
               {t('legalDocs.shared.signatoryTitle')}
             </p>
 
@@ -223,7 +238,7 @@ export default function LegalDocumentView({ docType, compact = false }: LegalDoc
             <div className="relative mt-2 flex h-32 w-56 items-center justify-center">
               <svg
                 viewBox="0 0 220 70"
-                className="relative z-10 h-16 w-48 text-[#1c3973]"
+                className="relative z-10 h-16 w-48 text-[#1c3973] dark:text-blue-300"
                 aria-hidden="true"
               >
                 <path
@@ -255,10 +270,10 @@ export default function LegalDocumentView({ docType, compact = false }: LegalDoc
               </div>
             </div>
 
-            <p className="relative z-30 mt-1 text-sm font-extrabold tracking-wide text-slate-900">
+            <p className="relative z-30 mt-1 text-sm font-extrabold tracking-wide text-[var(--text-primary)]">
               {signatoryName}
             </p>
-            <p className="text-[11px] font-medium text-slate-500">
+            <p className="text-[11px] font-medium text-[var(--text-muted)]">
               {t('legalDocs.shared.effectiveLabel')}: {rawDoc.effectiveDate}
             </p>
           </div>

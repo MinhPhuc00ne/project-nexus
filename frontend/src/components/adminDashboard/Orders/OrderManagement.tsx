@@ -3,11 +3,14 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShoppingBag } from 'lucide-react';
 import Popup from '../../Popup';
+import { Select } from '../../ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
 import { Button, EmptyState, Panel, SearchInput } from '../shared/AdminUI';
 import { listAdminOrders } from '@/features/admin/services/admin';
 import type { AdminOrder, AdminOrderPage } from '@/features/admin/types/admin-order.types';
 import type { SellerOrderStatus } from '@/features/orders/types/order.types';
 import { ORDER_STATUS_KEYS, money, date, message, OrderBadge } from './orderPresentation';
+import { formatShortCode } from '../../../lib/formatters';
 import OrderDetail from './OrderDetail';
 import CancelOrder from './CancelOrder';
 
@@ -72,7 +75,10 @@ export default function OrderManagement() {
   return (
     <div className="space-y-5">
       {notice && (
-        <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
+        <p
+          role="status"
+          className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+        >
           {notice}
         </p>
       )}
@@ -98,9 +104,10 @@ export default function OrderManagement() {
               placeholder={t('orders.searchPlaceholder')}
             />
           </div>
-          <select
+          <Select
             aria-label={t('orders.statusAria')}
-            className="max-w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+            containerClassName="w-auto min-w-44 max-w-full"
+            className="text-xs"
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as SellerOrderStatus | '');
@@ -113,14 +120,14 @@ export default function OrderManagement() {
                 {t(`orders.orderStatuses.${value}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         {loading ? (
-          <p role="status" className="py-12 text-center text-sm text-slate-500">
+          <p role="status" className="py-12 text-center text-sm text-[var(--text-muted)]">
             {t('orders.loading')}
           </p>
         ) : error ? (
-          <div role="alert" className="space-y-3 text-sm text-red-600">
+          <div role="alert" className="space-y-3 text-sm text-rose-700 dark:text-rose-300">
             <p>{error}</p>
             <Button variant="secondary" onClick={() => setRefresh((value) => value + 1)}>
               {t('orders.retry')}
@@ -130,87 +137,92 @@ export default function OrderManagement() {
           result && (
             <>
               {result.items.length ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[760px] text-left text-xs">
-                    <thead className="bg-blue-50 text-slate-500">
-                      <tr>
-                        {[
-                          t('orders.cols.order'),
-                          t('orders.cols.parties'),
-                          t('orders.cols.total'),
-                          t('orders.cols.shipping'),
-                          t('orders.cols.status'),
-                          t('orders.cols.actions'),
-                        ].map((title) => (
-                          <th scope="col" key={title} className="p-3 font-semibold">
-                            {title}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {result.items.map((row) => (
-                        <tr key={row.id} className="align-top hover:bg-slate-50/70">
-                          <td className="p-3 leading-5">
-                            <p className="max-w-56 break-all font-semibold">{row.id}</p>
-                            <p>{t('orders.itemLines', { count: row._count.items })}</p>
-                            <span className="text-slate-400">{date(row.createdAt)}</span>
-                          </td>
-                          <td className="p-3 leading-5">
-                            <p>{row.buyer.fullName}</p>
-                            <p className="text-slate-400">{row.buyer.email}</p>
-                            <p className="mt-2">{row.seller.fullName}</p>
-                            <p className="text-slate-400">{row.seller.email}</p>
-                          </td>
-                          <td className="p-3 font-semibold">{money(row.totalAmount)}</td>
-                          <td className="p-3 leading-5">
-                            {row.shipment ? (
-                              <>
-                                <p>
-                                  {t(`orders.shipmentStatuses.${row.shipment.status}`, {
-                                    defaultValue: row.shipment.status,
-                                  })}
-                                </p>
-                                <p>{row.shipment.waybillCode || t('orders.noWaybillCode')}</p>
-                              </>
-                            ) : (
-                              t('orders.noWaybill')
-                            )}
-                          </td>
-                          <td className="p-3">
-                            <OrderBadge status={row.status} />
-                          </td>
-                          <td className="p-3">
-                            <div className="flex flex-wrap gap-2">
-                              <Button variant="secondary" onClick={() => selectOrder(row.id)}>
-                                {t('orders.detailsBtn')}
-                              </Button>
-                              {['PENDING_PAYMENT', 'PAID', 'PREPARING'].includes(row.status) &&
-                                !row.dispute &&
-                                (!row.afterSales ||
-                                  (row.afterSales.kind === 'CANCEL' &&
-                                    row.afterSales.status === 'REJECTED')) && (
-                                  <Button
-                                    variant="danger"
-                                    onClick={() => {
-                                      setNotice('');
-                                      setCancelOrder(row);
-                                    }}
-                                  >
-                                    {t('orders.cancelBtn')}
-                                  </Button>
-                                )}
-                            </div>
-                          </td>
-                        </tr>
+                <Table className="min-w-[760px] text-left text-xs">
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      {[
+                        t('orders.cols.order'),
+                        t('orders.cols.parties'),
+                        t('orders.cols.total'),
+                        t('orders.cols.shipping'),
+                        t('orders.cols.status'),
+                        t('orders.cols.actions'),
+                      ].map((title) => (
+                        <TableHead
+                          key={title}
+                          className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]"
+                        >
+                          {title}
+                        </TableHead>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {result.items.map((row) => (
+                      <TableRow key={row.id} className="align-top">
+                        <TableCell className="p-3 leading-5 tabular-nums">
+                          <p className="max-w-56 break-all font-semibold text-[var(--text-primary)]">
+                            {formatShortCode(row.id, 'ORD')}
+                          </p>
+                          <p>{t('orders.itemLines', { count: row._count.items })}</p>
+                          <span className="text-[var(--text-muted)]">{date(row.createdAt)}</span>
+                        </TableCell>
+                        <TableCell className="p-3 leading-5">
+                          <p className="text-[var(--text-primary)]">{row.buyer.fullName}</p>
+                          <p className="text-[var(--text-muted)]">{row.buyer.email}</p>
+                          <p className="mt-2 text-[var(--text-primary)]">{row.seller.fullName}</p>
+                          <p className="text-[var(--text-muted)]">{row.seller.email}</p>
+                        </TableCell>
+                        <TableCell className="p-3 font-semibold tabular-nums">
+                          {money(row.totalAmount)}
+                        </TableCell>
+                        <TableCell className="p-3 leading-5 tabular-nums">
+                          {row.shipment ? (
+                            <>
+                              <p>
+                                {t(`orders.shipmentStatuses.${row.shipment.status}`, {
+                                  defaultValue: row.shipment.status,
+                                })}
+                              </p>
+                              <p>{row.shipment.waybillCode || t('orders.noWaybillCode')}</p>
+                            </>
+                          ) : (
+                            t('orders.noWaybill')
+                          )}
+                        </TableCell>
+                        <TableCell className="p-3">
+                          <OrderBadge status={row.status} />
+                        </TableCell>
+                        <TableCell className="p-3">
+                          <div className="flex flex-wrap gap-2">
+                            <Button variant="secondary" onClick={() => selectOrder(row.id)}>
+                              {t('orders.detailsBtn')}
+                            </Button>
+                            {['PENDING_PAYMENT', 'PAID', 'PREPARING'].includes(row.status) &&
+                              !row.dispute &&
+                              (!row.afterSales ||
+                                (row.afterSales.kind === 'CANCEL' &&
+                                  row.afterSales.status === 'REJECTED')) && (
+                                <Button
+                                  variant="danger"
+                                  onClick={() => {
+                                    setNotice('');
+                                    setCancelOrder(row);
+                                  }}
+                                >
+                                  {t('orders.cancelBtn')}
+                                </Button>
+                              )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               ) : (
                 <EmptyState text={t('orders.empty')} />
               )}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
                 <span>
                   {t('orders.pagination', {
                     total: result.total,

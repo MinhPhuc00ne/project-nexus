@@ -214,7 +214,7 @@ api.interceptors.response.use(
 
         const newTokens = refreshResponse.data?.data;
         if (!newTokens?.accessToken) {
-          throw new Error('Refresh token invalid');
+          throw new ApiRequestError(i18n.t('errors:sessionExpired'), 401);
         }
 
         const currentUser = getStoredUser();
@@ -264,7 +264,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   // The interceptor attaches the token; this only decides whether to try at all.
   if (requireAuth && !getStoredToken()) {
-    throw new Error(i18n.t('errors:authRequired'));
+    throw new ApiRequestError(i18n.t('errors:authRequired'), 401);
   }
 
   return request<T>({

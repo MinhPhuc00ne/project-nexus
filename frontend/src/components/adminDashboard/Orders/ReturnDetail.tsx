@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Popup from '../../Popup';
+import { Checkbox } from '../../ui/checkbox';
+import { Input } from '../../ui/input';
+import { Select } from '../../ui/select';
+import { Textarea } from '../../ui/textarea';
 import { Badge, Button } from '../shared/AdminUI';
 import { DetailFields } from '../shared/CommerceUI';
 import { getAdminOrderById } from '@/features/admin/services/admin';
@@ -12,6 +16,7 @@ import {
   type ReturnAction,
   type ReturnStatus,
 } from '@/features/admin/types/admin-return.types';
+import { formatShortCode } from '../../../lib/formatters';
 import { date, message, money, OrderBadge } from './orderPresentation';
 
 type Action = 'approve' | 'reject' | 'waybill' | 'receive';
@@ -105,12 +110,12 @@ export default function ReturnDetail({
     >
       <div className="space-y-5">
         {loading && (
-          <p role="status" className="text-sm text-slate-500">
+          <p role="status" className="text-sm text-[var(--text-muted)]">
             {t('orders.returns.detail.loading')}
           </p>
         )}
         {error && (
-          <div role="alert" className="space-y-2 text-sm text-red-700">
+          <div role="alert" className="space-y-2 text-sm text-rose-700 dark:text-rose-300">
             <p>{error}</p>
             <Button variant="secondary" onClick={() => setRevision((value) => value + 1)}>
               {t('orders.returns.detail.retry')}
@@ -118,12 +123,15 @@ export default function ReturnDetail({
           </div>
         )}
         {notice && (
-          <p role="status" className="text-sm text-emerald-700">
+          <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">
             {notice}
           </p>
         )}
         {actionError && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+          >
             {actionError}
           </p>
         )}
@@ -131,7 +139,7 @@ export default function ReturnDetail({
           <>
             <DetailFields
               fields={[
-                [t('orders.returns.detail.fields.order'), data.order.id],
+                [t('orders.returns.detail.fields.order'), formatShortCode(data.order.id, 'ORD')],
                 [
                   t('orders.returns.detail.fields.source'),
                   data.returns.isAuction
@@ -188,22 +196,29 @@ export default function ReturnDetail({
               ]}
             />
             <section className="space-y-2">
-              <h3 className="text-sm font-semibold">{t('orders.returns.detail.itemsTitle')}</h3>
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                {t('orders.returns.detail.itemsTitle')}
+              </h3>
               {data.order.items.map((item) => (
-                <div key={item.id} className="rounded-lg border border-slate-200 p-3 text-sm">
-                  <p className="font-medium">
+                <div
+                  key={item.id}
+                  className="rounded-lg border border-[var(--border-default)] p-3 text-sm"
+                >
+                  <p className="font-medium text-[var(--text-primary)]">
                     {item.titleSnapshot ??
                       item.product?.title ??
                       t('orders.returns.detail.defaultItem')}
                   </p>
-                  <p className="mt-1 text-slate-500">
+                  <p className="mt-1 tabular-nums text-[var(--text-muted)]">
                     {item.quantity} × {money(item.unitPrice)}
                   </p>
                 </div>
               ))}
             </section>
             <section className="space-y-2">
-              <h3 className="text-sm font-semibold">{t('orders.returns.detail.evidenceTitle')}</h3>
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                {t('orders.returns.detail.evidenceTitle')}
+              </h3>
               {evidence.length ? (
                 <div className="flex flex-wrap gap-3">
                   {evidence.map((url, index) => (
@@ -212,22 +227,29 @@ export default function ReturnDetail({
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-sm text-blue-700 underline"
+                      className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/10 px-3 py-2 text-sm text-[var(--color-primary)] underline sm:min-h-10"
                     >
                       {t('orders.returns.detail.evidenceIndex', { index: index + 1 })}
                     </a>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-slate-500">{t('orders.returns.detail.noEvidence')}</p>
+                <p className="text-sm text-[var(--text-muted)]">
+                  {t('orders.returns.detail.noEvidence')}
+                </p>
               )}
             </section>
             <section className="space-y-2">
-              <h3 className="text-sm font-semibold">{t('orders.returns.detail.refundsTitle')}</h3>
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                {t('orders.returns.detail.refundsTitle')}
+              </h3>
               {data.returns.refunds.length ? (
                 data.returns.refunds.map((refund) => (
-                  <div key={refund.id} className="rounded-lg bg-slate-50 p-3 text-sm">
-                    <p>
+                  <div
+                    key={refund.id}
+                    className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3 text-sm"
+                  >
+                    <p className="tabular-nums text-[var(--text-primary)]">
                       {money(refund.amount)} ·{' '}
                       {refund.destination === 'WALLET'
                         ? t('orders.returns.detail.destWallet')
@@ -242,14 +264,16 @@ export default function ReturnDetail({
                           : refund.status}
                     </p>
                     {refund.externalReference && (
-                      <p className="mt-1 break-all text-xs text-slate-500">
+                      <p className="mt-1 break-all text-xs tabular-nums text-[var(--text-muted)]">
                         {t('orders.returns.detail.reconcileRef', { ref: refund.externalReference })}
                       </p>
                     )}
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-slate-500">{t('orders.returns.detail.noRefunds')}</p>
+                <p className="text-sm text-[var(--text-muted)]">
+                  {t('orders.returns.detail.noRefunds')}
+                </p>
               )}
             </section>
             <div className="flex flex-wrap gap-2">
@@ -271,7 +295,7 @@ export default function ReturnDetail({
             {action && (
               <form
                 key={action}
-                className="space-y-4 rounded-xl border border-blue-100 bg-blue-50/40 p-4"
+                className="space-y-4 rounded-xl border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/8 p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (blocked) return;
@@ -293,79 +317,80 @@ export default function ReturnDetail({
                   );
                 }}
               >
-                <h3 className="text-sm font-semibold">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                   {t(`orders.returns.detail.actions.${action}`)}
                 </h3>
                 {action === 'waybill' ? (
                   <>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-[var(--text-secondary)]">
                       {t('orders.returns.detail.waybillDesc')}
                     </p>
-                    <label className="block text-sm">
+                    <label className="block text-sm text-[var(--text-primary)]">
                       {t('orders.returns.detail.waybillLabel')}
-                      <input
+                      <Input
                         name="waybillCode"
                         required
                         maxLength={100}
                         disabled={blocked}
-                        className="mt-2 w-full rounded-lg border border-slate-200 bg-white p-3"
+                        className="mt-2 tabular-nums"
                       />
                     </label>
                   </>
                 ) : (
                   <>
                     {action === 'approve' && (
-                      <p className="text-sm text-slate-600">
+                      <p className="text-sm text-[var(--text-secondary)]">
                         {t('orders.returns.detail.approveDesc')}
                       </p>
                     )}
                     {action === 'reject' && (
-                      <p className="text-sm text-slate-600">
+                      <p className="text-sm text-[var(--text-secondary)]">
                         {t('orders.returns.detail.rejectDesc')}
                       </p>
                     )}
                     {action === 'receive' && (
                       <>
-                        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-200">
                           {t('orders.returns.detail.receiveWarn')}
                         </p>
-                        <label className="block text-sm">
+                        <label className="block text-sm text-[var(--text-primary)]">
                           {t('orders.returns.detail.inspectionLabel')}
-                          <select
+                          <Select
                             name="restock"
                             required
                             defaultValue=""
                             disabled={blocked}
-                            className="mt-2 w-full rounded-lg border border-slate-200 bg-white p-3"
+                            containerClassName="mt-2"
                           >
                             <option value="" disabled>
                               {t('orders.returns.detail.inspectionPlaceholder')}
                             </option>
                             <option value="true">{t('orders.returns.detail.restockTrue')}</option>
                             <option value="false">{t('orders.returns.detail.restockFalse')}</option>
-                          </select>
+                          </Select>
                         </label>
                       </>
                     )}
-                    <label className="block text-sm">
+                    <label className="block text-sm text-[var(--text-primary)]">
                       {action === 'receive'
                         ? t('orders.returns.detail.inspectionNotesLabel')
                         : t('orders.returns.detail.processReasonLabel')}
-                      <textarea
+                      <Textarea
                         name="reason"
                         required
                         maxLength={2000}
                         rows={3}
                         disabled={blocked}
-                        className="mt-2 w-full rounded-lg border border-slate-200 bg-white p-3"
+                        className="mt-2"
                       />
                     </label>
                   </>
                 )}
-                <label className="flex items-start gap-2 text-sm">
-                  <input type="checkbox" required disabled={blocked} className="mt-1" />
-                  {t('orders.returns.detail.confirmCheckbox')}
-                </label>
+                <Checkbox
+                  required
+                  disabled={blocked}
+                  label={t('orders.returns.detail.confirmCheckbox')}
+                />
                 <div className="flex gap-2">
                   <Button
                     type="submit"
@@ -390,7 +415,9 @@ export default function ReturnDetail({
           </>
         )}
         {!loading && !error && request?.kind !== 'RETURN' && (
-          <p className="text-sm text-slate-500">{t('orders.returns.detail.noReturnRequest')}</p>
+          <p className="text-sm text-[var(--text-muted)]">
+            {t('orders.returns.detail.noReturnRequest')}
+          </p>
         )}
       </div>
     </Popup>

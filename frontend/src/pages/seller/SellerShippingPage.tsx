@@ -3,6 +3,7 @@ import { ArrowLeft as ArrowLeftOutlined } from 'lucide-react';
 import { Calculator as CalculatorOutlined, MapPin as EnvironmentOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import { toUserErrorMessage, UserFacingError } from '../../lib/apiErrors';
 import { useToast } from '../../components/ToastNotification';
 import { useSellerSession } from '../../components/seller/SellerSession';
 import useProductResource from '../../components/productDetail/useProductResource';
@@ -25,7 +26,8 @@ import type {
   DistanceResult,
 } from '@/features/shipping/types/shipping.types';
 
-const inputClass = 'mt-2 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-sm';
+const inputClass =
+  'mt-2 min-h-11 w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20 disabled:bg-[var(--bg-elevated)] disabled:text-[var(--text-muted)] sm:min-h-10';
 export default function SellerShippingPage(): ReactElement {
   const user = useSellerSession();
   const { token } = useAuth();
@@ -72,10 +74,10 @@ function ShippingCalculator(): ReactElement {
     if (lock.current) return;
     invalidate();
     try {
-      if (!product) throw new Error(t('shipping.selectProductErr'));
+      if (!product) throw new UserFacingError(t('shipping.selectProductErr'));
       const qty = Number(quantity);
       if (!Number.isSafeInteger(qty) || qty < 1 || qty > 2147483647)
-        throw new Error(t('shipping.invalidQtyErr'));
+        throw new UserFacingError(t('shipping.invalidQtyErr'));
       const destLat = parseCoordinate(coords.destLat, true);
       const destLon = parseCoordinate(coords.destLon, false);
       const hasOrigin = Boolean(coords.originLat.trim() || coords.originLon.trim());
@@ -85,7 +87,7 @@ function ShippingCalculator(): ReactElement {
             originLon: parseCoordinate(coords.originLon, false),
           }
         : null;
-      if (mode === 'distance' && !origin) throw new Error(t('shipping.missingOriginErr'));
+      if (mode === 'distance' && !origin) throw new UserFacingError(t('shipping.missingOriginErr'));
       lock.current = true;
       setPending(true);
       if (mode === 'distance' && origin) {
@@ -121,7 +123,7 @@ function ShippingCalculator(): ReactElement {
       }
     } catch (cause) {
       if (active.current && token === getStoredToken()) {
-        const message = cause instanceof Error ? cause.message : t('shipping.calcFailed');
+        const message = toUserErrorMessage(cause, t('shipping.calcFailed'));
         setError(message);
         toast.error(message);
       }
@@ -142,7 +144,10 @@ function ShippingCalculator(): ReactElement {
         }
       />
       <Panel title={t('shipping.panelTitle')} subtitle={t('shipping.panelSubtitle')}>
-        <fieldset disabled={pending} className="space-y-5 text-sm disabled:opacity-70">
+        <fieldset
+          disabled={pending}
+          className="space-y-5 text-sm text-[var(--text-secondary)] disabled:opacity-70"
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
               {t('shipping.productLabel')}
@@ -181,9 +186,13 @@ function ShippingCalculator(): ReactElement {
             </label>
           </div>
           {(products.error || (!products.loading && !products.data?.length)) && (
-            <p role="alert" className="text-amber-700">
+            <p role="alert" className="text-amber-700 dark:text-amber-400">
               {products.error || t('shipping.noProducts')}{' '}
-              <button type="button" className="text-blue-700 underline" onClick={products.retry}>
+              <button
+                type="button"
+                className="text-[var(--color-primary)] underline"
+                onClick={products.retry}
+              >
                 {t('shipping.reload')}
               </button>
             </p>
@@ -206,7 +215,7 @@ function ShippingCalculator(): ReactElement {
               }}
             />
           </div>
-          <p className="text-xs text-slate-500">{t('shipping.ghnHint')}</p>
+          <p className="text-xs text-[var(--text-muted)]">{t('shipping.ghnHint')}</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {(
               [
@@ -233,7 +242,7 @@ function ShippingCalculator(): ReactElement {
               </label>
             ))}
           </div>
-          <p className="text-xs text-slate-500">{t('shipping.coordsHint')}</p>
+          <p className="text-xs text-[var(--text-muted)]">{t('shipping.coordsHint')}</p>
           <div className="flex flex-wrap gap-3">
             <SellerButton disabled={pending || !product} onClick={() => void calculate('quote')}>
               <CalculatorOutlined /> {pending ? t('shipping.calculating') : t('shipping.calcQuote')}
@@ -248,7 +257,10 @@ function ShippingCalculator(): ReactElement {
           </div>
         </fieldset>
         {error && (
-          <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+          >
             {error}
           </p>
         )}
@@ -262,7 +274,7 @@ function ShippingCalculator(): ReactElement {
             </SellerButton>
           }
         >
-          <div className="text-sm text-slate-600">
+          <div className="text-sm text-[var(--text-secondary)]">
             {services.loading ? (
               <p role="status">{t('shipping.lookingUp')}</p>
             ) : services.error ? (

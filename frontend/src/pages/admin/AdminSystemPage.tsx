@@ -22,26 +22,30 @@ export default function AdminSystemPage() {
 
   const statusTone =
     health?.status === 'ok' ? 'green' : health?.status === 'degraded' ? 'amber' : 'red';
+  const formatProbeStatus = (status?: string) =>
+    status
+      ? t(`system.probeStatuses.${status}`, { defaultValue: status })
+      : t('system.statusUnknown');
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-slate-700">/api/v1/health</span>
-          {health && <Badge tone={statusTone}>{health.status.toUpperCase()}</Badge>}
+          <span className="text-sm font-semibold text-[var(--text-secondary)]">
+            {t('system.pageTitle')}
+          </span>
+          {health && <Badge tone={statusTone}>{formatProbeStatus(health.status)}</Badge>}
         </div>
         <Button variant="secondary" onClick={() => void refetch()} disabled={isFetching}>
-          <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
-          {t('common.refresh', { defaultValue: 'Refresh' })}
+          <RefreshCw size={14} aria-hidden="true" className={isFetching ? 'animate-spin' : ''} />
+          {t('common.refresh')}
         </Button>
       </div>
 
       {isError && (
-        <Panel title={t('system.wsEngine')} icon={<Server size={18} />}>
-          <p className="text-sm text-rose-600">
-            {t('system.errorLoadingHealth', {
-              defaultValue: 'Unable to reach /api/v1/health.',
-            })}
+        <Panel title={t('system.wsEngine')} icon={<Server size={18} aria-hidden="true" />}>
+          <p className="text-sm text-rose-600 dark:text-rose-400">
+            {t('system.errorLoadingHealth')}
           </p>
         </Panel>
       )}
@@ -49,26 +53,30 @@ export default function AdminSystemPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
-            label: 'PostgreSQL',
+            label: t('system.services.database'),
             value: isLoading
               ? '...'
               : health
-                ? `${health.db.status.toUpperCase()} (${health.db.latencyMs ?? '-'} ms)`
+                ? `${formatProbeStatus(health.db.status)}${health.db.latencyMs !== undefined ? ` · ${health.db.latencyMs} ms` : ''}`
                 : '-',
             icon: Database,
           },
           {
-            label: 'Redis',
+            label: t('system.services.cache'),
             value: isLoading
               ? '...'
               : health
-                ? `${health.redis.status.toUpperCase()} (${health.redis.latencyMs ?? '-'} ms)`
+                ? `${formatProbeStatus(health.redis.status)}${health.redis.latencyMs !== undefined ? ` · ${health.redis.latencyMs} ms` : ''}`
                 : '-',
             icon: Server,
           },
           {
             label: t('system.wsEngine'),
-            value: isLoading ? '...' : health ? `${health.sockets.connectedClients} clients` : '-',
+            value: isLoading
+              ? '...'
+              : health
+                ? t('system.connectedClients', { count: health.sockets.connectedClients })
+                : '-',
             icon: Wifi,
           },
           {
@@ -77,8 +85,8 @@ export default function AdminSystemPage() {
             icon: Activity,
           },
         ].map(({ label, value, icon: Icon }) => (
-          <Panel key={label} title={label} icon={<Icon size={18} />}>
-            <p className="text-xl font-bold text-primary">{value}</p>
+          <Panel key={label} title={label} icon={<Icon size={18} aria-hidden="true" />}>
+            <p className="text-xl font-bold tabular-nums text-[var(--color-primary)]">{value}</p>
           </Panel>
         ))}
       </div>

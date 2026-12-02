@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Truck, QrCode, Clock, Banknote, CreditCard, CheckCircle2 } from 'lucide-react';
-import { formatCurrency } from '../../i18n/formatters';
+import { Badge } from '@/components/ui';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import {
   checkPaymentStatusApi,
   type BuyerOrder,
@@ -62,35 +63,35 @@ export const CheckoutSuccessCard: React.FC<CheckoutSuccessCardProps> = ({
   }, [targetOrderId, isCod, isPaid, payosPayment, showToast, onPaymentCompleted, t]);
 
   const orderCodes = orders
-    .map((o) => o.orderNumber)
+    .map((o) => o.orderNumber || formatShortCode(o.id, 'ORD').replace(/^#/, ''))
     .filter(Boolean)
     .join(', ');
 
   const renderIcon = () => {
     if (isPaid) {
       return (
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 shadow-inner">
-          <CheckCircle2 size={36} className="text-emerald-600" />
+        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-emerald-500/15 text-[var(--color-success)]">
+          <CheckCircle2 size={36} aria-hidden="true" />
         </div>
       );
     }
     if (isCod) {
       return (
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 shadow-inner">
-          <Truck size={34} />
+        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-emerald-500/15 text-[var(--color-success)]">
+          <Truck size={34} aria-hidden="true" />
         </div>
       );
     }
     if (payosPayment) {
       return (
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 shadow-inner">
-          <QrCode size={34} />
+        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-[var(--color-primary)]">
+          <QrCode size={34} aria-hidden="true" />
         </div>
       );
     }
     return (
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-600 shadow-inner">
-        <Clock size={34} />
+      <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-[var(--color-primary)]">
+        <Clock size={34} aria-hidden="true" />
       </div>
     );
   };
@@ -99,10 +100,10 @@ export const CheckoutSuccessCard: React.FC<CheckoutSuccessCardProps> = ({
     if (isPaid) {
       return (
         <div>
-          <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+          <h2 className="text-xl font-extrabold text-[var(--text-primary)] sm:text-2xl">
             {t('checkout.paidTitle')}
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--text-secondary)] tabular-nums">
             {orderCodes
               ? t('checkout.paidDescWithCode', { codes: orderCodes })
               : t('checkout.paidDescDefault')}
@@ -113,10 +114,10 @@ export const CheckoutSuccessCard: React.FC<CheckoutSuccessCardProps> = ({
     if (isCod) {
       return (
         <div>
-          <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+          <h2 className="text-xl font-extrabold text-[var(--text-primary)] sm:text-2xl">
             {t('checkout.codTitle')}
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--text-secondary)] tabular-nums">
             {orderCodes
               ? t('checkout.codDescWithCode', { codes: orderCodes })
               : t('checkout.codDescDefault')}
@@ -127,10 +128,10 @@ export const CheckoutSuccessCard: React.FC<CheckoutSuccessCardProps> = ({
     if (payosPayment) {
       return (
         <div>
-          <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+          <h2 className="text-xl font-extrabold text-[var(--text-primary)] sm:text-2xl">
             {t('checkout.qrCreatedTitle')}
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--text-secondary)] tabular-nums">
             {orderCodes
               ? t('checkout.qrCreatedDescWithCode', { codes: orderCodes })
               : t('checkout.qrCreatedDescDefault')}
@@ -140,10 +141,10 @@ export const CheckoutSuccessCard: React.FC<CheckoutSuccessCardProps> = ({
     }
     return (
       <div>
-        <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+        <h2 className="text-xl font-extrabold text-[var(--text-primary)] sm:text-2xl">
           {t('checkout.orderCreatedTitle')}
         </h2>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-[var(--text-secondary)] tabular-nums">
           {orderCodes
             ? t('checkout.orderCreatedDescWithCode', { codes: orderCodes })
             : t('checkout.orderCreatedDescDefault')}
@@ -153,63 +154,80 @@ export const CheckoutSuccessCard: React.FC<CheckoutSuccessCardProps> = ({
   };
 
   return (
-    <div className="space-y-6 text-center text-slate-800">
+    <div className="space-y-6 text-center text-[var(--text-primary)]">
       {renderIcon()}
       {renderHeader()}
 
       {isCod ? (
-        <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 text-left text-xs sm:p-5">
-          <div className="flex items-center justify-between border-b border-emerald-200/80 pb-3">
+        <div className="space-y-3 rounded-2xl border border-[var(--color-success)]/35 bg-emerald-500/10 p-4 text-left text-xs sm:p-5">
+          <div className="flex items-center justify-between border-b border-[var(--color-success)]/25 pb-3">
             <div className="flex items-center gap-2">
-              <Banknote className="text-emerald-700" size={20} />
-              <span className="font-bold text-emerald-950">{t('checkout.codAmountDue')}</span>
+              <Banknote className="text-[var(--color-success)]" size={20} aria-hidden="true" />
+              <span className="font-bold text-[var(--text-primary)]">
+                {t('checkout.codAmountDue')}
+              </span>
             </div>
-            <span className="text-base font-black text-[#f24e1e] sm:text-lg">
+            <span className="text-base font-black text-[var(--color-primary)] tabular-nums sm:text-lg">
               {formatCurrency(Number(grandTotal || 0))}
             </span>
           </div>
 
-          <div className="space-y-2 pt-1 text-[11px] leading-relaxed text-emerald-900">
+          <div className="space-y-2 pt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
             <div className="flex items-start gap-2">
-              <span className="font-bold text-emerald-700">•</span>
+              <span className="font-bold text-[var(--color-success)]" aria-hidden="true">
+                •
+              </span>
               <span>
-                <strong>{t('checkout.codBulletMethod')}</strong> {t('checkout.codBulletMethodDesc')}
+                <strong className="text-[var(--text-primary)]">
+                  {t('checkout.codBulletMethod')}
+                </strong>{' '}
+                {t('checkout.codBulletMethodDesc')}
               </span>
             </div>
             <div className="flex items-start gap-2">
-              <span className="font-bold text-emerald-700">•</span>
+              <span className="font-bold text-[var(--color-success)]" aria-hidden="true">
+                •
+              </span>
               <span>
-                <strong>{t('checkout.codBulletPrepare')}</strong>{' '}
+                <strong className="text-[var(--text-primary)]">
+                  {t('checkout.codBulletPrepare')}
+                </strong>{' '}
                 {t('checkout.codBulletPrepareDesc')}
               </span>
             </div>
             <div className="flex items-start gap-2">
-              <span className="font-bold text-emerald-700">•</span>
+              <span className="font-bold text-[var(--color-success)]" aria-hidden="true">
+                •
+              </span>
               <span>
-                <strong>{t('checkout.codBulletInspect')}</strong>{' '}
+                <strong className="text-[var(--text-primary)]">
+                  {t('checkout.codBulletInspect')}
+                </strong>{' '}
                 {t('checkout.codBulletInspectDesc')}
               </span>
             </div>
           </div>
         </div>
       ) : isPaid ? (
-        <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-left text-xs">
-          <div className="flex items-center justify-between border-b border-emerald-200/80 pb-3">
+        <div className="space-y-3 rounded-2xl border border-[var(--color-success)]/35 bg-emerald-500/10 p-5 text-left text-xs">
+          <div className="flex items-center justify-between border-b border-[var(--color-success)]/25 pb-3">
             <div className="flex items-center gap-2">
-              <CreditCard className="text-emerald-700" size={20} />
-              <span className="font-bold text-emerald-950">{t('checkout.payosMethod247')}</span>
+              <CreditCard className="text-[var(--color-success)]" size={20} aria-hidden="true" />
+              <span className="font-bold text-[var(--text-primary)]">
+                {t('checkout.payosMethod247')}
+              </span>
             </div>
-            <span className="rounded-full border border-emerald-300 bg-emerald-100 px-3 py-0.5 text-[11px] font-extrabold text-emerald-800">
+            <Badge variant="success" size="md">
               {t('checkout.paidBadge')}
-            </span>
+            </Badge>
           </div>
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-600">{t('checkout.amountPaid')}</span>
-            <span className="text-base font-black text-emerald-700">
+            <span className="text-[var(--text-secondary)]">{t('checkout.amountPaid')}</span>
+            <span className="text-base font-black text-[var(--color-success)] tabular-nums">
               {formatCurrency(Number(grandTotal || 0))}
             </span>
           </div>
-          <div className="space-y-1.5 pt-1 text-[11px] leading-relaxed text-emerald-900">
+          <div className="space-y-1.5 pt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
             <p>• {t('checkout.paidBulletEscrow')}</p>
             <p>• {t('checkout.paidBulletShipping')}</p>
           </div>
@@ -217,23 +235,25 @@ export const CheckoutSuccessCard: React.FC<CheckoutSuccessCardProps> = ({
       ) : payosPayment ? (
         <PayosQrModal payment={payosPayment} onCopySuccess={showToast} />
       ) : (
-        <div className="space-y-3 rounded-2xl border border-blue-200 bg-blue-50/70 p-5 text-left text-xs">
-          <div className="flex items-center justify-between border-b border-blue-200/80 pb-3">
+        <div className="space-y-3 rounded-2xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 p-5 text-left text-xs">
+          <div className="flex items-center justify-between border-b border-[var(--color-primary)]/20 pb-3">
             <div className="flex items-center gap-2">
-              <CreditCard className="text-blue-700" size={20} />
-              <span className="font-bold text-blue-950">{t('checkout.payosMethodLabel')}</span>
+              <CreditCard className="text-[var(--color-primary)]" size={20} aria-hidden="true" />
+              <span className="font-bold text-[var(--text-primary)]">
+                {t('checkout.payosMethodLabel')}
+              </span>
             </div>
-            <span className="rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+            <Badge variant="warning" size="md">
               {t('checkout.pendingPaymentBadge')}
-            </span>
+            </Badge>
           </div>
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-600">{t('checkout.orderTotalAmount')}</span>
-            <span className="text-base font-extrabold text-[#f24e1e]">
+            <span className="text-[var(--text-secondary)]">{t('checkout.orderTotalAmount')}</span>
+            <span className="text-base font-extrabold text-[var(--color-primary)] tabular-nums">
               {formatCurrency(Number(grandTotal || 0))}
             </span>
           </div>
-          <p className="pt-1 text-[11px] leading-relaxed text-blue-900">
+          <p className="pt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
             {t('checkout.pendingPaymentNote')}
           </p>
         </div>

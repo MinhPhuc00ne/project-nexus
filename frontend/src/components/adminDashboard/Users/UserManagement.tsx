@@ -7,7 +7,12 @@ import type {
   AdminUserRole,
   AdminUserStatus,
 } from '@/features/account/types/user.types';
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from '../../ui/dialog';
+import { Input } from '../../ui/input';
+import { Select } from '../../ui/select';
+import { Textarea } from '../../ui/textarea';
 import { Badge, Button, EmptyState, Panel, SearchInput } from '../shared/AdminUI';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import type { AdminTabProps } from '../shared/adminTypes';
 import { useAdminUsers } from './useAdminUsers';
 import UserAccountDetail from './UserAccountDetail';
@@ -45,7 +50,7 @@ export function StaffInvite({ actions }: AdminTabProps) {
       setEmail('');
       setPhoneNumber('');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('users.invite.sendErr'));
+      setError(toUserErrorMessage(cause, t('users.invite.sendErr')));
     } finally {
       inFlight.current = false;
       setPending(false);
@@ -56,56 +61,56 @@ export function StaffInvite({ actions }: AdminTabProps) {
     <Panel
       title={t('users.invite.title')}
       subtitle={t('users.invite.subtitle')}
-      icon={<UserPlus size={19} />}
+      icon={<UserPlus size={19} aria-hidden="true" />}
     >
-      <p className="mb-4 rounded-lg bg-blue-50 p-3 text-[11px] leading-relaxed text-slate-500">
+      <p className="mb-4 rounded-lg bg-[var(--color-primary)]/10 p-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">
         {t('users.invite.hint')}
       </p>
       <form onSubmit={submit} className="space-y-3">
-        <label className="block text-[11px] font-medium">
+        <label className="block text-[11px] font-medium text-[var(--text-primary)]">
           {t('users.invite.emailLabel')}
-          <input
+          <Input
             required
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder={t('users.invite.emailPlaceholder')}
-            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs outline-none focus:border-blue-400"
+            className="mt-1.5 bg-[var(--bg-elevated)] text-xs"
           />
         </label>
         <div className="grid gap-3">
-          <label className="text-[11px] font-medium">
+          <label className="text-[11px] font-medium text-[var(--text-primary)]">
             {t('users.invite.fullNameLabel')}
-            <input
+            <Input
               required
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder={t('users.invite.fullNamePlaceholder')}
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs outline-none focus:border-blue-400"
+              className="mt-1.5 bg-[var(--bg-elevated)] text-xs"
             />
           </label>
         </div>
-        <label className="block text-[11px] font-medium">
+        <label className="block text-[11px] font-medium text-[var(--text-primary)]">
           {t('users.invite.phoneLabel')}
-          <input
+          <Input
             type="tel"
             value={phoneNumber}
             onChange={(event) => setPhoneNumber(event.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs outline-none focus:border-blue-400"
+            className="mt-1.5 bg-[var(--bg-elevated)] text-xs"
           />
         </label>
         {error && (
-          <p role="alert" className="text-xs text-red-700">
+          <p role="alert" className="text-xs text-red-700 dark:text-red-300">
             {error}
           </p>
         )}
         <Button type="submit" disabled={pending} className="w-full">
-          <Mail size={16} />
+          <Mail size={16} aria-hidden="true" />
           {pending ? t('users.invite.sending') : t('users.invite.submit')}
         </Button>
       </form>
       {assignedEmail && (
-        <p role="status" className="mt-4 break-all text-xs text-primary">
+        <p role="status" className="mt-4 break-all text-xs text-[var(--color-primary)]">
           {t('users.invite.assignedPrefix')}
           <b>{assignedEmail}</b>
           {t('users.invite.assignedSuffix')}
@@ -129,7 +134,7 @@ export function UserSecurity({ actions, preview = false }: AdminTabProps & { pre
     <Panel
       title={t('users.security.title')}
       subtitle={t('users.security.subtitle')}
-      icon={<ShieldBan size={19} />}
+      icon={<ShieldBan size={19} aria-hidden="true" />}
       className={
         preview
           ? ''
@@ -146,8 +151,9 @@ export function UserSecurity({ actions, preview = false }: AdminTabProps & { pre
         </div>
         {!preview && (
           <>
-            <select
+            <Select
               aria-label={t('users.security.roleAria')}
+              containerClassName="w-auto min-w-36"
               value={query.role ?? ''}
               onChange={(event) =>
                 setQuery((current) => ({
@@ -156,7 +162,7 @@ export function UserSecurity({ actions, preview = false }: AdminTabProps & { pre
                   page: 1,
                 }))
               }
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs"
+              className="bg-[var(--bg-elevated)] text-xs"
             >
               <option value="">{t('users.security.allRoles')}</option>
               {ADMIN_USER_ROLES.map((value) => (
@@ -164,9 +170,10 @@ export function UserSecurity({ actions, preview = false }: AdminTabProps & { pre
                   {t(`roles.${value}`)}
                 </option>
               ))}
-            </select>
-            <select
+            </Select>
+            <Select
               aria-label={t('users.security.statusAria')}
+              containerClassName="w-auto min-w-36"
               value={query.status ?? 'ALL'}
               onChange={(event) =>
                 setQuery((current) => ({
@@ -175,22 +182,22 @@ export function UserSecurity({ actions, preview = false }: AdminTabProps & { pre
                   page: 1,
                 }))
               }
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+              className="bg-[var(--bg-elevated)] text-xs"
             >
               <option value="ALL">{t('users.security.allStatuses')}</option>
               <option value="ACTIVE">{t('users.security.activeStatus')}</option>
               <option value="LOCKED">{t('users.security.lockedStatus')}</option>
-            </select>
+            </Select>
           </>
         )}
       </div>
       {loading && (
-        <p role="status" className="py-8 text-center text-xs text-slate-500">
+        <p role="status" className="py-8 text-center text-xs text-[var(--text-muted)]">
           {t('users.security.loading')}
         </p>
       )}
       {error && (
-        <div role="alert" className="space-y-3 py-4 text-xs text-red-700">
+        <div role="alert" className="space-y-3 py-4 text-xs text-red-700 dark:text-red-300">
           <p>{error}</p>
           <Button variant="secondary" onClick={refresh}>
             {t('users.security.retry')}
@@ -211,14 +218,16 @@ export function UserSecurity({ actions, preview = false }: AdminTabProps & { pre
           {result?.items.map((user) => (
             <article
               key={user.id}
-              className="flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3"
+              className="flex flex-wrap items-center gap-3 rounded-xl bg-[var(--bg-elevated)] p-3"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-primary">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-xs font-bold text-[var(--color-primary)]">
                 {(user.fullName || user.email).charAt(0).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="break-words text-xs font-semibold">{user.fullName || user.email}</p>
+                  <p className="break-words text-xs font-semibold text-[var(--text-primary)]">
+                    {user.fullName || user.email}
+                  </p>
                   <Badge>{t(`roles.${user.role}`)}</Badge>
                   <Badge tone={user.isLocked ? 'red' : 'green'}>
                     {user.isLocked
@@ -226,8 +235,8 @@ export function UserSecurity({ actions, preview = false }: AdminTabProps & { pre
                       : t('users.security.activeBadge')}
                   </Badge>
                 </div>
-                <p className="mt-1 break-all text-xs text-slate-600">{user.email}</p>
-                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
+                <p className="mt-1 break-all text-xs text-[var(--text-secondary)]">{user.email}</p>
+                <p className="mt-1 text-[10px] leading-relaxed tabular-nums text-[var(--text-muted)]">
                   {user.phoneNumber || t('users.security.noPhone')} •{' '}
                   {user.isVerified ? t('users.security.verified') : t('users.security.unverified')}
                 </p>
@@ -249,7 +258,7 @@ export function UserSecurity({ actions, preview = false }: AdminTabProps & { pre
         </div>
       )}
       {!loading && !error && result && !preview && (
-        <div className="mt-4 flex shrink-0 flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="mt-4 flex shrink-0 flex-wrap items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
           <span>
             {t('users.security.pagination', {
               total: result.total,
@@ -331,7 +340,7 @@ function UserStatusDialog({
       );
       onSuccess(result.message);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('users.statusDialog.updateErr'));
+      setError(toUserErrorMessage(cause, t('users.statusDialog.updateErr')));
     } finally {
       inFlight.current = false;
       setPending(false);
@@ -339,47 +348,50 @@ function UserStatusDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape' && !inFlight.current) onClose();
-        }}
-      >
-        <h2 className="text-lg font-bold text-primary">{title}?</h2>
-        <p className="my-4 break-all text-sm text-slate-600">
-          {user.fullName} • {user.email}
-        </p>
-        <form onSubmit={submit} className="space-y-4">
-          <label className="block text-xs font-medium">
+    <Dialog
+      open
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && !inFlight.current) onClose();
+      }}
+      closeOnEsc={!pending}
+      closeOnOverlay={!pending}
+      showCloseButton={!pending}
+      size="md"
+    >
+      <DialogHeader>
+        <DialogTitle className="text-[var(--color-primary)]">{title}?</DialogTitle>
+      </DialogHeader>
+      <form onSubmit={submit}>
+        <div className="space-y-4 px-6 py-4">
+          <p className="break-all text-sm text-[var(--text-secondary)]">
+            {user.fullName} • {user.email}
+          </p>
+          <label className="block text-xs font-medium text-[var(--text-primary)]">
             {t('users.statusDialog.reasonLabel')}
-            <textarea
+            <Textarea
               autoFocus
               maxLength={500}
               disabled={pending}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              className="mt-2 min-h-24 w-full rounded-lg border border-slate-200 p-3 text-sm"
+              className="mt-2 min-h-24 text-sm"
             />
           </label>
           {error && (
-            <p role="alert" className="text-xs text-red-700">
+            <p role="alert" className="text-xs text-red-700 dark:text-red-300">
               {error}
             </p>
           )}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" disabled={pending} onClick={onClose}>
-              {t('users.statusDialog.cancel')}
-            </Button>
-            <Button type="submit" variant={user.isLocked ? 'primary' : 'danger'} disabled={pending}>
-              {pending ? t('users.statusDialog.processing') : title}
-            </Button>
-          </div>
-        </form>
-      </section>
-    </div>
+        </div>
+        <DialogFooter>
+          <Button type="button" variant="secondary" disabled={pending} onClick={onClose}>
+            {t('users.statusDialog.cancel')}
+          </Button>
+          <Button type="submit" variant={user.isLocked ? 'primary' : 'danger'} disabled={pending}>
+            {pending ? t('users.statusDialog.processing') : title}
+          </Button>
+        </DialogFooter>
+      </form>
+    </Dialog>
   );
 }

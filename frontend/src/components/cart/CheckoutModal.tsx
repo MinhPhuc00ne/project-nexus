@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import Popup from '../Popup';
+import { Button, Dialog, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import { clearCart, type CartItem } from '@/features/cart/services/cart';
 import { getStoredToken } from '@/features/auth/services/auth';
 import { getAddresses, createAddress, type UserAddress } from '@/features/account/services/address';
@@ -15,7 +16,6 @@ import {
   type CheckoutPaymentMethodType,
   DEFAULT_SHIPPING_ADDRESS,
 } from '@/features/orders/services/orders';
-import { Loader2 } from 'lucide-react';
 import CheckoutSuccessCard from '../checkout/CheckoutSuccessCard';
 import CheckoutAddressSection from '../checkout/CheckoutAddressSection';
 import CheckoutPaymentMethod from '../checkout/CheckoutPaymentMethod';
@@ -29,14 +29,6 @@ interface CheckoutModalProps {
   grandTotal?: number;
   onCheckoutSuccess?: () => void;
   showToast: (msg: string, variant?: 'success' | 'error') => void;
-}
-
-function getCheckoutErrorMessage(err: unknown, fallback: string): string {
-  const resMsg = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data
-    ?.message;
-  if (Array.isArray(resMsg)) return resMsg.join(', ');
-  if (typeof resMsg === 'string') return resMsg;
-  return fallback;
 }
 
 function getCheckoutModalTitle(
@@ -82,6 +74,7 @@ export default function CheckoutModal({
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
   const [isProcessingOrder, setIsProcessingOrder] = useState(false);
+  const processingRef = useRef(false);
   const [payosPayment, setPayosPayment] = useState<PayosPaymentInfo | null>(null);
   const [createdOrders, setCreatedOrders] = useState<BuyerOrder[]>([]);
   const [successGrandTotal, setSuccessGrandTotal] = useState<number>(0);
@@ -156,29 +149,38 @@ export default function CheckoutModal({
     currentAddress.city,
     currentAddress.district,
     currentAddress.ward,
-    selectedItems.length,
+    currentAddress.recipientName,
+    currentAddress.phone,
+    currentAddress.street,
+    selectedItems,
   ]);
 
   const handleSaveNewAddress = async (addr: ShippingAddressInput) => {
     setCustomAddress(addr);
-    showToast(t('checkout.addressSaved'));
-    createAddress({ ...addr, isDefault: true })
-      .then((created) => {
-        if (created) {
-          setAddresses((prev) => [created, ...prev]);
-          setSelectedAddressId(created.id);
-        }
-      })
-      .catch(() => {});
+    try {
+      const created = await createAddress({ ...addr, isDefault: true });
+      if (created) {
+        setAddresses((prev) => [created, ...prev]);
+        setSelectedAddressId(created.id);
+      }
+      showToast(t('checkout.addressSaved'));
+    } catch (err) {
+      showToast(toUserErrorMessage(err, t('checkoutExtra.addressSaveFailedToast')), 'error');
+    }
   };
 
   const handleConfirmCheckout = async () => {
+    if (processingRef.current || isProcessingOrder || isCalculatingFee) {
+      return;
+    }
+
     const { recipientName, phone, street, city, district, ward } = currentAddress;
     if (!recipientName.trim() || !phone.trim() || !street.trim()) {
       showToast(t('checkout.addressMissing'), 'error');
       return;
     }
 
+    processingRef.current = true;
     setIsProcessingOrder(true);
     const lockedTotal = computedGrandTotal;
     try {
@@ -209,13 +211,15 @@ export default function CheckoutModal({
       if (onCheckoutSuccess) onCheckoutSuccess();
     } catch (err: unknown) {
       console.error('Checkout failed:', err);
-      showToast(getCheckoutErrorMessage(err, t('checkout.failed')), 'error');
+      showToast(toUserErrorMessage(err, t('checkout.failed')), 'error');
     } finally {
+      processingRef.current = false;
       setIsProcessingOrder(false);
     }
   };
 
   const handleClose = () => {
+    if (isProcessingOrder) return;
     setCheckoutSuccess(false);
     setIsPaid(false);
     setSuccessGrandTotal(0);
@@ -227,13 +231,22 @@ export default function CheckoutModal({
   const submitButtonLabel = getCheckoutButtonLabel(isProcessingOrder, isCalculatingFee, t);
 
   return (
-    <Popup
-      isOpen={isOpen}
-      onClose={handleClose}
-      title={modalTitle}
+    <Dialog
+      open={isOpen}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) handleClose();
+      }}
       size={checkoutSuccess ? 'lg' : 'xl'}
+      closeOnEsc={!isProcessingOrder}
+      closeOnOverlay={!isProcessingOrder}
+      showCloseButton={!isProcessingOrder}
+      closeLabel={t('checkout.close')}
     >
-      <div className="space-y-6 text-slate-800">
+      <DialogHeader>
+        <DialogTitle>{modalTitle}</DialogTitle>
+      </DialogHeader>
+
+      <div className="space-y-5 overflow-y-auto px-6 py-5 text-[var(--text-primary)]">
         {checkoutSuccess ? (
           <CheckoutSuccessCard
             orders={createdOrders}
@@ -246,19 +259,15 @@ export default function CheckoutModal({
               <Link
                 to="/buyer/orders"
                 onClick={handleClose}
-                className="flex items-center gap-1.5 rounded-xl bg-slate-900 px-6 py-2.5 text-xs font-bold text-white shadow hover:bg-slate-800"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-6 py-2.5 text-xs font-bold text-white shadow transition hover:bg-[var(--color-primary-hover)] sm:min-h-10"
               >
                 {t('checkout.viewMyOrders')}
               </Link>
             }
             secondaryAction={
-              <button
-                type="button"
-                onClick={handleClose}
-                className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-6 py-2.5 text-xs font-bold text-white shadow hover:bg-blue-700"
-              >
+              <Button type="button" variant="outline" onClick={handleClose}>
                 {t('checkout.done')}
-              </button>
+              </Button>
             }
           />
         ) : (
@@ -285,31 +294,30 @@ export default function CheckoutModal({
               grandTotal={computedGrandTotal}
               isCalculatingFee={isCalculatingFee}
             />
-
-            <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={handleClose}
-                disabled={isProcessingOrder}
-                className="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
-              >
-                {t('checkout.cancel')}
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmCheckout}
-                disabled={isProcessingOrder || isCalculatingFee}
-                className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md transition flex items-center gap-2 disabled:opacity-50"
-              >
-                {(isProcessingOrder || isCalculatingFee) && (
-                  <Loader2 size={14} className="animate-spin" />
-                )}
-                <span>{submitButtonLabel}</span>
-              </button>
-            </div>
           </div>
         )}
       </div>
-    </Popup>
+
+      {!checkoutSuccess && (
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleClose}
+            disabled={isProcessingOrder}
+          >
+            {t('checkout.cancel')}
+          </Button>
+          <Button
+            type="button"
+            loading={isProcessingOrder || isCalculatingFee}
+            disabled={isProcessingOrder || isCalculatingFee}
+            onClick={() => void handleConfirmCheckout()}
+          >
+            {submitButtonLabel}
+          </Button>
+        </DialogFooter>
+      )}
+    </Dialog>
   );
 }

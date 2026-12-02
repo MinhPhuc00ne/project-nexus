@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import StaffMetricCards from './StaffMetricCards';
 import StaffTicketConversationView, {
   type SupportTicket,
@@ -119,7 +120,7 @@ export default function StaffTicketChatPanel({
         setListError('');
       } catch (error) {
         if (!cancelled) {
-          setListError(error instanceof Error ? error.message : t('inbox.loadConversationsErr'));
+          setListError(toUserErrorMessage(error, t('inbox.loadConversationsErr')));
         }
       }
     };
@@ -155,7 +156,9 @@ export default function StaffTicketChatPanel({
           if (Date.parse(message.createdAt) < currentLastMessageTime) return conversation;
           return {
             ...conversation,
-            lastMessage: message.body || (message.attachments.length ? '📎' : ''),
+            lastMessage:
+              message.body ||
+              (message.attachments.length ? t('inbox.conversation.attachmentPreview') : ''),
             lastMessageAt: message.createdAt,
             updatedAt: message.createdAt,
             unreadCount: conversation.unreadCount + (shouldCountUnread ? 1 : 0),
@@ -297,7 +300,7 @@ export default function StaffTicketChatPanel({
       notify(t('inbox.claimedToast'));
       refresh();
     } catch (error) {
-      setListError(error instanceof Error ? error.message : t('inbox.claimErr'));
+      setListError(toUserErrorMessage(error, t('inbox.claimErr')));
     } finally {
       setUpdatingStatus(false);
     }
@@ -317,7 +320,7 @@ export default function StaffTicketChatPanel({
       notify(t('inbox.resolvedToast'));
       refresh();
     } catch (error) {
-      setListError(error instanceof Error ? error.message : t('inbox.resolveErr'));
+      setListError(toUserErrorMessage(error, t('inbox.resolveErr')));
     } finally {
       setUpdatingStatus(false);
     }
@@ -334,7 +337,7 @@ export default function StaffTicketChatPanel({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <StaffMetricCards
             chattingCount={chattingCount}
             waitingCount={waitingCount}
@@ -348,14 +351,17 @@ export default function StaffTicketChatPanel({
             className="support-refresh-btn"
             title={t('inbox.refreshTitle')}
           >
-            <RefreshCw size={13} />
+            <RefreshCw size={13} aria-hidden="true" />
             <span>{t('inbox.refresh')}</span>
           </button>
         </div>
       </div>
 
       {(listError || room.error) && (
-        <p role="alert" className="mb-2 shrink-0 rounded-lg bg-red-50 p-2.5 text-xs text-red-700">
+        <p
+          role="alert"
+          className="mb-2 shrink-0 rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+        >
           {listError || room.error}
         </p>
       )}

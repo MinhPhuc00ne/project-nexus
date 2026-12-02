@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
 import { useSellerSession } from './SellerSession';
 import { useToast } from '../ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 
 interface SellerAction {
   pending: boolean;
@@ -38,7 +39,7 @@ export default function useSellerAction(): SellerAction {
       if (current()) onSuccess(result);
     } catch (cause) {
       if (current()) {
-        const message = cause instanceof Error ? cause.message : t('session.saveFailed');
+        const message = toUserErrorMessage(cause, t('session.saveFailed'));
         setError(message);
         toast.error(message);
       }

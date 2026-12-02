@@ -1,6 +1,8 @@
 import i18n from './index';
 import { getIntlLocale } from './config';
 
+export { formatShortCode, isUuid } from '../lib/formatters';
+
 /**
  * Formats a numeric amount in VND using the active or specified locale.
  *

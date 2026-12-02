@@ -50,4 +50,24 @@ describe('BuyerWithdrawalModal', () => {
     expect(bankInput.disabled).toBe(true);
     expect(bankInput.value).toBe('Vietcombank');
   });
+
+  it('renders as an accessible M1 dialog and disables submit while submitting', () => {
+    render(
+      <I18nextProvider i18n={i18n}>
+        <BuyerWithdrawalModal
+          balance={500000}
+          profile={mockProfile}
+          submitting
+          onClose={vi.fn()}
+          onSubmit={vi.fn()}
+        />
+      </I18nextProvider>,
+    );
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    const submitBtn = screen.getByRole('button', {
+      name: /submitting|đang gửi/i,
+    });
+    expect(submitBtn).toBeDisabled();
+  });
 });

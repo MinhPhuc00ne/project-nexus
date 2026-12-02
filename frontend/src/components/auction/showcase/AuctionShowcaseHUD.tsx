@@ -21,6 +21,7 @@ import { AuctionAudioEngine } from './AuctionAudioEngine';
 import { Museum3DCanvas } from './Museum3DCanvas';
 import { SellerGalleryFrame3D } from './SellerGalleryFrame3D';
 import { resolveShowcaseItemVisual } from './preset3dModels';
+import { SafeImage, DEFAULT_IMAGE_FALLBACK } from '../../common/SafeImage';
 import './AuctionShowcaseHUD.css';
 
 export interface AuctionShowcaseHUDProps {
@@ -29,7 +30,7 @@ export interface AuctionShowcaseHUDProps {
   items: AuctionConsignmentItem[];
   /**
    * 'live': Live broadcast when the session opens (no stop/skip/lot-switch buttons).
-   * 'admin-replay': Admin demo replay mode (includes lot switcher and local close button).
+   * 'admin-replay': Admin preview replay mode (includes lot switcher and local close button).
    */
   playbackMode?: 'live' | 'admin-replay';
   /**
@@ -90,20 +91,24 @@ const RealProductPhotoSpotlight: React.FC<{ title: string; images: string[] }> =
     <div className="flex h-full w-full flex-col items-center justify-center">
       <div className="relative aspect-[4/3] w-full max-w-[235px] overflow-hidden rounded-2xl border border-amber-400/50 bg-slate-950 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
         <div className="relative h-full w-full overflow-hidden rounded-xl bg-slate-900">
-          <img
+          <SafeImage
             key={currentUrl}
             src={currentUrl}
+            fallbackSrc={DEFAULT_IMAGE_FALLBACK}
             alt={t('showcase.realPhotoAlt', { title })}
             className="ken-burns-pan h-full w-full object-cover"
           />
           <div className="museum-frame-glass-glare pointer-events-none absolute inset-0" />
-          <span className="absolute right-2 bottom-2 rounded-md border border-amber-400/40 bg-slate-950/85 px-2 py-0.5 text-[10px] font-mono font-bold text-amber-200">
+          <span className="absolute right-2 bottom-2 rounded-md border border-amber-400/40 bg-slate-950/85 px-2 py-0.5 text-[10px] font-mono font-bold text-amber-200 tabular-nums">
             {t('showcase.realPhotoBadge', { current: photoIdx + 1, total: resolvedUrls.length })}
           </span>
         </div>
       </div>
       <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-slate-950/75 px-3 py-1 text-[10px] font-mono font-semibold tracking-wider text-cyan-200 backdrop-blur-md">
-        <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
+        <span
+          className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse motion-reduce:animate-none"
+          aria-hidden="true"
+        />
         <span>{t('showcase.realPhotoTag')}</span>
       </div>
     </div>
@@ -112,7 +117,7 @@ const RealProductPhotoSpotlight: React.FC<{ title: string; images: string[] }> =
 
 /**
  * 3D Cinematic Auction Session Intro Video (without external MP4 files).
- * Supports synchronized live playback (live) and admin demo replay mode (admin-replay).
+ * Supports synchronized live playback (live) and admin preview replay mode (admin-replay).
  */
 export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
   auctionTitle,
@@ -132,7 +137,7 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
     return formatI18nCurrency(num, i18n.language);
   };
 
-  const formatDateVi = (iso?: string | null): string | null => {
+  const formatShowcaseDate = (iso?: string | null): string | null => {
     if (!iso) return null;
     const parsed = new Date(iso);
     if (!Number.isFinite(parsed.getTime())) return null;
@@ -187,7 +192,7 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
         bidIncrement: 0,
       } as AuctionConsignmentItem,
     ];
-  }, [items, auctionTitle, auctionDescription]);
+  }, [items, auctionTitle, auctionDescription, t]);
 
   const resolvedLots = useMemo(
     () => showcaseLots.map((item) => ({ item, visual: resolveShowcaseItemVisual(item) })),
@@ -369,7 +374,7 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
   const resolvedBidIncrement = activeLot.bidIncrement ?? activeLot.proposedBidIncrement;
   const certNumber = activeLot.appraisalCertificateNumber?.trim() || null;
   const certAgency = activeLot.appraisalAgency?.trim() || null;
-  const certIssueDate = formatDateVi(activeLot.certificateIssueDate);
+  const certIssueDate = formatShowcaseDate(activeLot.certificateIssueDate);
   const certPreviewImg = activeLot.certificateImages?.[0]
     ? formatAuctionImage(activeLot.certificateImages[0])
     : null;
@@ -409,8 +414,11 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
           <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-[11px] font-bold tracking-wider text-amber-200 uppercase">
             <span
               className={`h-2 w-2 rounded-full ${
-                isAdminReplay ? 'bg-amber-400' : 'bg-rose-500 animate-ping'
+                isAdminReplay
+                  ? 'bg-amber-400'
+                  : 'bg-rose-500 animate-ping motion-reduce:animate-none'
               }`}
+              aria-hidden="true"
             />
             {isAdminReplay ? t('showcase.adminReplayBadge') : t('showcase.liveBroadcastBadge')}
           </span>
@@ -423,13 +431,14 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
           <button
             type="button"
             onClick={toggleMute}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/85 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-400/50 hover:text-white"
+            aria-label={isMuted ? t('showcase.unmuteTitle') : t('showcase.muteTitle')}
+            className="inline-flex min-h-11 sm:min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/85 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-400/50 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             title={isMuted ? t('showcase.unmuteTitle') : t('showcase.muteTitle')}
           >
             {isMuted ? (
-              <VolumeX className="h-3.5 w-3.5 text-rose-400" />
+              <VolumeX className="h-3.5 w-3.5 text-rose-400" aria-hidden="true" />
             ) : (
-              <Volume2 className="h-3.5 w-3.5 text-amber-400" />
+              <Volume2 className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
             )}
             <span className="hidden sm:inline">
               {isMuted ? t('showcase.muted') : t('showcase.sound')}
@@ -439,10 +448,10 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
           <button
             type="button"
             onClick={onCancel ?? onComplete}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-400/50 bg-amber-500/20 px-3.5 py-1.5 text-xs font-bold text-amber-100 transition hover:bg-amber-500/35 hover:scale-105 active:scale-95"
+            className="inline-flex min-h-11 sm:min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-amber-400/50 bg-amber-500/20 px-3.5 py-1.5 text-xs font-bold text-amber-100 transition hover:bg-amber-500/35 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             title={isAdminReplay ? t('showcase.closeReplayTitle') : t('showcase.skipToBidTitle')}
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{isAdminReplay ? t('showcase.closeReplay') : t('showcase.skipVideo')}</span>
           </button>
         </div>
@@ -593,7 +602,7 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
                         accentColor={activeVisual.preset.accentColor}
                         secondaryColor={activeVisual.preset.secondaryColor}
                         modelLabel={
-                          i18n.language === 'en'
+                          (i18n.resolvedLanguage ?? i18n.language).startsWith('en')
                             ? activeVisual.preset.englishLabel
                             : activeVisual.preset.label
                         }
@@ -642,7 +651,7 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
                     <p className="text-[10px] font-mono uppercase tracking-wider text-cyan-300">
                       {t('showcase.startingPrice')}
                     </p>
-                    <p className="mt-1 text-lg font-black text-white sm:text-xl">
+                    <p className="mt-1 text-lg font-black text-white sm:text-xl tabular-nums">
                       {formatCurrency(resolvedStartingPrice)}
                     </p>
                   </div>
@@ -650,7 +659,7 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
                     <p className="text-[10px] font-mono uppercase tracking-wider text-amber-300">
                       {t('showcase.minIncrement')}
                     </p>
-                    <p className="mt-1 text-lg font-black text-amber-300 sm:text-xl">
+                    <p className="mt-1 text-lg font-black text-amber-300 sm:text-xl tabular-nums">
                       {Number(resolvedBidIncrement ?? 0) > 0
                         ? `+${formatCurrency(resolvedBidIncrement)}`
                         : t('showcase.byRules')}
@@ -686,10 +695,13 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
                   </div>
                   {certPreviewImg && (
                     <div className="shrink-0 overflow-hidden rounded-lg border border-emerald-400/40 bg-slate-950 p-0.5">
-                      <img
+                      <SafeImage
                         src={certPreviewImg}
+                        fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                         alt={t('showcase.certAlt', { name: certNumber || activeLot.title })}
-                        className="h-14 w-14 rounded object-cover"
+                        aspectRatio="square"
+                        containerClassName="h-14 w-14 rounded"
+                        className="h-full w-full rounded object-cover"
                       />
                     </div>
                   )}
@@ -711,7 +723,10 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
           <section className="w-full max-w-3xl space-y-6 text-center">
             <div className="relative mx-auto flex h-24 w-24 items-center justify-center rounded-full border-2 border-amber-400 bg-amber-500/20 text-amber-300 shadow-[0_0_60px_rgba(245,158,11,0.55)]">
               <span className="climax-shockwave" />
-              <Gavel className="relative z-10 h-10 w-10 animate-bounce" />
+              <Gavel
+                className="relative z-10 h-10 w-10 animate-bounce motion-reduce:animate-none"
+                aria-hidden="true"
+              />
             </div>
 
             {climaxStep === 1 && (
@@ -741,7 +756,7 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
                 <p className="text-xs font-mono uppercase tracking-[0.38em] text-amber-300">
                   {t('showcase.broadcast.roomOpen')}
                 </p>
-                <div className="text-6xl font-black text-amber-400 drop-shadow-[0_0_40px_rgba(251,191,36,0.85)] sm:text-8xl">
+                <div className="text-6xl font-black text-amber-400 drop-shadow-[0_0_40px_rgba(251,191,36,0.85)] sm:text-8xl tabular-nums">
                   {climaxCountdown === 'START' ? t('showcase.climaxStart') : climaxCountdown}
                 </div>
                 <p className="text-sm text-slate-300">
@@ -774,7 +789,7 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
                 <button
                   type="button"
                   onClick={() => handleAdminJump('hall')}
-                  className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                  className={`min-h-11 sm:min-h-8 cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
                     phase === 'hall'
                       ? 'bg-amber-400 text-slate-950'
                       : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
@@ -791,7 +806,7 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
                       type="button"
                       onClick={() => handleAdminJump('lot', idx)}
                       title={item.title}
-                      className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                      className={`min-h-11 sm:min-h-8 cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold transition tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
                         isCurrent
                           ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shadow-md'
                           : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
@@ -805,7 +820,7 @@ export const AuctionShowcaseHUD: React.FC<AuctionShowcaseHUDProps> = ({
                 <button
                   type="button"
                   onClick={() => handleAdminJump('climax')}
-                  className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                  className={`min-h-11 sm:min-h-8 cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
                     phase === 'climax'
                       ? 'bg-emerald-400 text-slate-950'
                       : 'bg-slate-900 text-slate-300 hover:bg-slate-800'

@@ -1,18 +1,17 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Lock as LockOutlined } from 'lucide-react';
-import { Save as SaveOutlined, User as UserOutlined } from 'lucide-react';
+import { Lock as LockOutlined, Save as SaveOutlined, User as UserOutlined } from 'lucide-react';
 import { Role } from '@nexus/contracts';
 import { useLocation } from 'react-router-dom';
+import { Button, Card, FormField, Input } from '@/components/ui';
+import SafeImage, { DEFAULT_IMAGE_FALLBACK } from '@/components/common/SafeImage';
 import { useAuth } from '../../contexts/AuthContext';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { updateMyProfile, type ProfileChanges } from '@/features/account/services/profile';
 import type { UserProfile } from '@/features/account/types/user.types';
 import AvatarPicker from './AvatarPicker';
 import ChangePasswordModal from './ChangePasswordModal';
 import { useToast } from '../ToastNotification';
-
-const inputClass =
-  'mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500';
 
 type ProfileForm = Required<ProfileChanges>;
 
@@ -21,6 +20,7 @@ export default function ProfileEditor({ profile }: { profile: UserProfile }) {
   const { refreshProfile, setProfile } = useAuth();
   const location = useLocation();
   const toast = useToast();
+  const baseId = useId();
   const initial = (): ProfileForm => ({
     fullName: profile.fullName,
     phoneNumber: profile.phoneNumber || '',
@@ -45,7 +45,7 @@ export default function ProfileEditor({ profile }: { profile: UserProfile }) {
 
   async function save(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    if (!canEdit || locked.current) return;
+    if (!canEdit || locked.current || pending) return;
     const normalizedForm: ProfileForm = {
       fullName: form.fullName.trim(),
       phoneNumber: form.phoneNumber.trim(),
@@ -84,7 +84,7 @@ export default function ProfileEditor({ profile }: { profile: UserProfile }) {
       await refreshProfile();
       toast.success(t('profileEditor.updateSuccess'));
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : t('profileEditor.updateFailed');
+      const message = toUserErrorMessage(cause, t('profileEditor.updateFailed'));
       setError(message);
       toast.error(message);
     } finally {
@@ -95,113 +95,135 @@ export default function ProfileEditor({ profile }: { profile: UserProfile }) {
   }
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-      <div className="mb-6 flex items-center gap-4 border-b border-slate-200 pb-5">
-        <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg border border-blue-200 bg-blue-50 text-2xl text-blue-600 shrink-0">
-          {profile.avatarUrl ? (
-            <img
-              src={profile.avatarUrl}
-              alt={t('profileEditor.avatarAlt')}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <UserOutlined />
-          )}
-        </div>
+    <Card className="p-5 sm:p-6">
+      <div className="mb-6 flex items-center gap-4 border-b border-[var(--border-default)] pb-5">
+        {profile.avatarUrl ? (
+          <SafeImage
+            src={profile.avatarUrl}
+            fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+            alt={t('profileEditor.avatarAlt')}
+            aspectRatio="square"
+            containerClassName="size-14 shrink-0 rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10"
+            className="object-cover"
+          />
+        ) : (
+          <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 text-2xl text-[var(--color-primary)]">
+            <UserOutlined aria-hidden="true" />
+          </div>
+        )}
         <div className="min-w-0">
-          <h2 className="text-base font-bold text-slate-900 truncate">{profile.fullName}</h2>
-          <p className="mt-1 text-xs text-slate-500">
-            <span className="font-semibold text-blue-700">{roleLabel}</span> · {profile.email}
+          <h2 className="truncate text-base font-bold text-[var(--text-primary)]">
+            {profile.fullName}
+          </h2>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <span className="font-semibold text-[var(--color-primary)]">{roleLabel}</span> ·{' '}
+            {profile.email}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-400">{t('profileEditor.avatarNote')}</p>
+          <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+            {t('profileEditor.avatarNote')}
+          </p>
         </div>
       </div>
+
       {!canEdit && (
-        <p className="mb-5 rounded-md bg-blue-50 border border-blue-200 p-3.5 text-xs text-blue-800">
+        <p className="mb-5 rounded-md border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/10 p-3.5 text-xs text-[var(--text-primary)]">
           {t('profileEditor.readOnlyNotice')}
         </p>
       )}
-      <form onSubmit={(event) => void save(event)} className="space-y-5">
+
+      <form onSubmit={(event) => void save(event)} className="space-y-5" aria-busy={pending}>
         <fieldset disabled={pending || !canEdit} className="grid gap-4 sm:grid-cols-2">
-          <label className="text-xs font-semibold text-slate-700">
-            {t('profileEditor.fullNameLabel')}
-            <input
+          <FormField
+            label={t('profileEditor.fullNameLabel')}
+            htmlFor={`${baseId}-full-name`}
+            required
+          >
+            <Input
+              id={`${baseId}-full-name`}
               required
               maxLength={100}
               value={form.fullName}
               onChange={(event) => setForm({ ...form, fullName: event.target.value })}
-              className={inputClass}
               autoComplete="name"
             />
-          </label>
-          <label className="text-xs font-semibold text-slate-700">
-            {t('profileEditor.phoneLabel')}
-            <input
+          </FormField>
+
+          <FormField label={t('profileEditor.phoneLabel')} htmlFor={`${baseId}-phone`}>
+            <Input
+              id={`${baseId}-phone`}
               type="tel"
               maxLength={16}
               value={form.phoneNumber}
               onChange={(event) => setForm({ ...form, phoneNumber: event.target.value })}
-              className={inputClass}
               autoComplete="tel"
+              className="tabular-nums"
             />
-          </label>
+          </FormField>
+
           <AvatarPicker savedUrl={form.avatarUrl} file={avatarFile} onChange={setAvatarFile} />
         </fieldset>
-        <label className="block text-xs font-semibold text-slate-700">
-          {t('profileEditor.emailLabel')}
-          <input
+
+        <FormField
+          label={t('profileEditor.emailLabel')}
+          htmlFor={`${baseId}-email`}
+          helperText={t('profileEditor.emailNote')}
+        >
+          <Input
+            id={`${baseId}-email`}
             value={profile.email}
             readOnly
-            className={`${inputClass} bg-slate-50 text-slate-500`}
+            className="bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
           />
-          <span className="mt-1.5 block text-[11px] font-normal text-slate-500">
-            {t('profileEditor.emailNote')}
-          </span>
-        </label>
+        </FormField>
+
         {seller && (
-          <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-4">
-            <p className="mb-2.5 text-xs font-semibold text-[#1c3973]">
-              <LockOutlined className="mr-1.5" />
-              {t('profileEditor.verifyPasswordPrompt')}
+          <div className="rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/10 p-4">
+            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+              <LockOutlined size={14} className="text-[var(--color-primary)]" aria-hidden="true" />
+              <span>{t('profileEditor.verifyPasswordPrompt')}</span>
             </p>
-            <label className="block text-xs font-semibold text-slate-700">
-              {t('profileEditor.currentPasswordLabel')}
-              <input
+            <FormField
+              label={t('profileEditor.currentPasswordLabel')}
+              htmlFor={`${baseId}-current-password`}
+              required
+            >
+              <Input
+                id={`${baseId}-current-password`}
                 type="password"
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 autoComplete="current-password"
                 disabled={pending}
-                className={inputClass}
               />
-            </label>
+            </FormField>
           </div>
         )}
+
         {error && (
           <p
             role="alert"
-            className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+            className="rounded-md border border-[var(--color-danger)]/35 bg-red-500/12 p-3 text-xs text-red-700 dark:text-red-300"
           >
             {error}
           </p>
         )}
+
         {canEdit && (
           <div className="flex flex-wrap gap-2.5 pt-1">
-            <button
-              type="submit"
-              disabled={pending}
-              className="rounded-md bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 transition cursor-pointer"
-            >
-              <SaveOutlined className="mr-1.5" />
-              {pending
-                ? t('profileEditor.savingAndVerifying')
-                : seller
-                  ? t('profileEditor.verifyAndSave')
-                  : t('profileEditor.saveChanges')}
-            </button>
-            <button
+            <Button type="submit" loading={pending} disabled={pending}>
+              {!pending && <SaveOutlined size={14} aria-hidden="true" />}
+              <span>
+                {pending
+                  ? t('profileEditor.savingAndVerifying')
+                  : seller
+                    ? t('profileEditor.verifyAndSave')
+                    : t('profileEditor.saveChanges')}
+              </span>
+            </Button>
+            <Button
               type="button"
+              variant="outline"
               disabled={pending}
               onClick={() => {
                 setForm(initial());
@@ -209,32 +231,39 @@ export default function ProfileEditor({ profile }: { profile: UserProfile }) {
                 setPassword('');
                 setError('');
               }}
-              className="rounded-md border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
             >
               {t('profileEditor.cancelChanges')}
-            </button>
+            </Button>
           </div>
         )}
       </form>
+
       {canEdit && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-default)] pt-5">
           <div>
-            <h3 className="text-xs font-bold text-slate-900">{t('profileEditor.securityTitle')}</h3>
-            <p className="mt-0.5 text-xs text-slate-500">{t('profileEditor.securityDesc')}</p>
+            <h3 className="text-xs font-bold text-[var(--text-primary)]">
+              {t('profileEditor.securityTitle')}
+            </h3>
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              {t('profileEditor.securityDesc')}
+            </p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="outline"
             disabled={pending}
             onClick={() => setShowChangePassword(true)}
-            className="rounded-md border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50 transition cursor-pointer"
+            className="border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15"
           >
-            <LockOutlined className="mr-1.5" /> {t('profileEditor.changePassword')}
-          </button>
+            <LockOutlined size={14} aria-hidden="true" />
+            <span>{t('profileEditor.changePassword')}</span>
+          </Button>
         </div>
       )}
+
       {canEdit && showChangePassword && (
         <ChangePasswordModal userId={profile.id} onClose={() => setShowChangePassword(false)} />
       )}
-    </section>
+    </Card>
   );
 }

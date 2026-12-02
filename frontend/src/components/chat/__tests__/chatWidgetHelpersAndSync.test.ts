@@ -1,7 +1,9 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getChatConversations, getChatUnreadCount } from '@/features/chat/services/chat';
 import { createChatConnection } from '@/features/chat/services/chatSocket';
+import type { ChatConversation, ChatMessage } from '@/features/chat/types/chat.types';
+import i18n from '../../../i18n';
 import {
   MAX_SEEN_CHAT_MESSAGE_IDS,
   rememberChatMessageId,
@@ -19,8 +21,9 @@ vi.mock('@/features/chat/services/chatSocket', () => ({
 }));
 
 describe('chatWidget helpers & useChatUnreadSync', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage('en');
   });
 
   it('caps unread badge at 99+ and deduplicates seen message IDs', () => {
@@ -99,5 +102,88 @@ describe('chatWidget helpers & useChatUnreadSync', () => {
 
     unmount();
     expect(disconnectMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses translated attachmentPlaceholder instead of raw emoji when incoming message has only attachments', async () => {
+    const handlers = new Map<string, (...args: unknown[]) => void>();
+
+    vi.mocked(createChatConnection).mockReturnValue({
+      socket: {
+        on: (name: string, handler: (...args: unknown[]) => void) => handlers.set(name, handler),
+        off: (name: string) => handlers.delete(name),
+      },
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      joinConversation: vi.fn(),
+    } as never);
+
+    vi.mocked(getChatConversations).mockResolvedValue({
+      items: [],
+      pagination: { total: 0, page: 1, limit: 100, totalPages: 1 },
+    });
+    vi.mocked(getChatUnreadCount).mockResolvedValue(0);
+
+    const activeChatStateRef = { current: { isVisible: false } };
+    const isPanelOpenRef = { current: false };
+    const setUnread = vi.fn();
+    let conversationsState: ChatConversation[] = [
+      {
+        id: 'conv-attach',
+        type: 'BUYER_SELLER',
+        title: null,
+        contextId: null,
+        contextType: null,
+        lastMessage: 'Hello',
+        lastMessageAt: '2026-12-01T09:00:00Z',
+        unreadCount: 0,
+        status: 'OPEN',
+        createdAt: '2026-12-01T08:00:00Z',
+        updatedAt: '2026-12-01T09:00:00Z',
+        partner: {
+          id: 'seller-1',
+          fullName: 'Seller One',
+          email: 's@nexus.test',
+          avatarUrl: null,
+          role: 'SELLER',
+        },
+      },
+    ];
+    const setConversations = vi.fn(
+      (updater: ChatConversation[] | ((prev: ChatConversation[]) => ChatConversation[])) => {
+        conversationsState = typeof updater === 'function' ? updater(conversationsState) : updater;
+      },
+    );
+    const setRevision = vi.fn();
+
+    renderHook(() =>
+      useChatUnreadSync({
+        userId: 'user-1',
+        activeChatStateRef,
+        isPanelOpenRef,
+        setUnread,
+        setConversations,
+        setRevision,
+      }),
+    );
+
+    const incoming: ChatMessage = {
+      id: 'msg-attach-1',
+      conversationId: 'conv-attach',
+      senderId: 'seller-1',
+      senderAvatar: null,
+      body: '',
+      attachments: ['https://cdn.nexus.test/photo.webp'],
+      isRead: false,
+      readAt: null,
+      createdAt: '2026-12-01T10:00:00Z',
+      isMe: false,
+    };
+
+    act(() => {
+      handlers.get('new_message')?.(incoming);
+    });
+
+    expect(conversationsState[0]?.lastMessage).toBe(i18n.t('common:chat.attachmentPlaceholder'));
+    expect(conversationsState[0]?.lastMessage).not.toBe('📎');
   });
 });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import type { TFunction } from 'i18next';
@@ -15,7 +15,20 @@ import {
 } from 'lucide-react';
 import { WS_AUCTION_EVENTS } from '@nexus/contracts';
 import { AuctionShowcaseHUD } from '../../components/auction/showcase/AuctionShowcaseHUD';
+import {
+  Button,
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  FormField,
+  Skeleton,
+  Textarea,
+} from '../../components/ui';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import type {
   AdminAuctionAward,
   AdminAuctionComplaint,
@@ -89,6 +102,9 @@ export default function StaffAuctionSupportPanel() {
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
   const [actionId, setActionId] = useState<string | null>(null);
   const [noteSavedId, setNoteSavedId] = useState<string | null>(null);
+  const [rejectTarget, setRejectTarget] = useState<AdminAuctionItem | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectError, setRejectError] = useState('');
   const mountedRef = useRef(false);
   const selectedDetailsIdRef = useRef<string | null>(null);
   const detailsRequestRef = useRef(0);
@@ -119,7 +135,7 @@ export default function StaffAuctionSupportPanel() {
         }
       } catch (cause: unknown) {
         if (mountedRef.current && lifecycleGenerationRef.current === generation) {
-          setError(cause instanceof Error ? cause.message : t('auctionSupport.loadIntroErr'));
+          setError(toUserErrorMessage(cause, t('auctionSupport.loadIntroErr')));
         }
       } finally {
         if (introRequestsRef.current.get(auctionId) === generation) {
@@ -149,7 +165,7 @@ export default function StaffAuctionSupportPanel() {
       await Promise.all(liveSessions.map((session) => loadIntro(session.id)));
     } catch (cause: unknown) {
       if (mountedRef.current && lifecycleGenerationRef.current === generation) {
-        setError(cause instanceof Error ? cause.message : t('auctionSupport.loadOverviewErr'));
+        setError(toUserErrorMessage(cause, t('auctionSupport.loadOverviewErr')));
       }
     } finally {
       if (mountedRef.current && lifecycleGenerationRef.current === generation) {
@@ -207,9 +223,7 @@ export default function StaffAuctionSupportPanel() {
         }));
       } catch (cause: unknown) {
         if (mountedRef.current && detailsRequestRef.current === requestId) {
-          setDetailsError(
-            cause instanceof Error ? cause.message : t('auctionSupport.loadDetailsErr'),
-          );
+          setDetailsError(toUserErrorMessage(cause, t('auctionSupport.loadDetailsErr')));
         }
       } finally {
         if (mountedRef.current && detailsRequestRef.current === requestId)
@@ -273,7 +287,7 @@ export default function StaffAuctionSupportPanel() {
       }
     } catch (cause: unknown) {
       if (mountedRef.current && selectedDetailsIdRef.current === auctionId) {
-        setDetailsError(cause instanceof Error ? cause.message : t('auctionSupport.saveNoteErr'));
+        setDetailsError(toUserErrorMessage(cause, t('auctionSupport.saveNoteErr')));
       }
     } finally {
       if (mountedRef.current) setSavingNoteId(null);
@@ -290,7 +304,7 @@ export default function StaffAuctionSupportPanel() {
       await refreshOverview();
       if (selectedDetailsIdRef.current === auction.id) await loadSessionDetails(auction.id);
     } catch (cause: unknown) {
-      setError(cause instanceof Error ? cause.message : t('auctionSupport.actionError'));
+      setError(toUserErrorMessage(cause, t('auctionSupport.actionError')));
     } finally {
       setActionId(null);
     }
@@ -304,7 +318,7 @@ export default function StaffAuctionSupportPanel() {
       await adminEndAuctionLotApi(auctionId, itemId);
       await Promise.all([refreshOverview(), loadSessionDetails(auctionId)]);
     } catch (cause: unknown) {
-      setDetailsError(cause instanceof Error ? cause.message : t('auctionSupport.actionError'));
+      setDetailsError(toUserErrorMessage(cause, t('auctionSupport.actionError')));
     } finally {
       setActionId(null);
     }
@@ -313,22 +327,48 @@ export default function StaffAuctionSupportPanel() {
   const reviewConsignment = async (item: AdminAuctionItem, action: 'APPROVE' | 'REJECT') => {
     const auctionId = selectedDetailsIdRef.current;
     if (!auctionId || actionId) return;
-    const rejectionReason =
-      action === 'REJECT'
-        ? window.prompt(t('auctionSupport.rejectReasonPrompt'))?.trim()
-        : undefined;
-    if (action === 'REJECT' && !rejectionReason) return;
+    if (action === 'REJECT') {
+      setRejectTarget(item);
+      setRejectReason('');
+      setRejectError('');
+      return;
+    }
     setActionId(item.id);
     setDetailsError('');
     try {
-      await reviewAuctionItemApi(
-        item.id,
-        action === 'APPROVE' ? { action } : { action, rejectionReason: rejectionReason! },
-      );
+      await reviewAuctionItemApi(item.id, { action: 'APPROVE' });
       await loadSessionDetails(auctionId);
       await refreshOverview();
     } catch (cause: unknown) {
-      setDetailsError(cause instanceof Error ? cause.message : t('auctionSupport.actionError'));
+      setDetailsError(toUserErrorMessage(cause, t('auctionSupport.actionError')));
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  const submitRejectConsignment = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const auctionId = selectedDetailsIdRef.current;
+    const trimmed = rejectReason.trim();
+    if (!rejectTarget || !auctionId || actionId) return;
+    if (!trimmed) {
+      setRejectError(t('auctionSupport.rejectReasonPrompt'));
+      return;
+    }
+    setActionId(rejectTarget.id);
+    setRejectError('');
+    setDetailsError('');
+    try {
+      await reviewAuctionItemApi(rejectTarget.id, {
+        action: 'REJECT',
+        rejectionReason: trimmed,
+      });
+      setRejectTarget(null);
+      setRejectReason('');
+      await loadSessionDetails(auctionId);
+      await refreshOverview();
+    } catch (cause: unknown) {
+      setRejectError(toUserErrorMessage(cause, t('auctionSupport.actionError')));
     } finally {
       setActionId(null);
     }
@@ -343,59 +383,68 @@ export default function StaffAuctionSupportPanel() {
     return leftLive - rightLive || left.startTime.localeCompare(right.startTime);
   });
 
+  const isRejectBusy = Boolean(rejectTarget && actionId === rejectTarget.id);
+
   return (
     <section className="mt-5 space-y-4" aria-label={t('auctionSupport.sectionAria')}>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-sm">
         <div>
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Gavel size={18} className="text-blue-600" />
+          <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+            <Gavel size={18} className="text-[var(--color-primary)]" aria-hidden="true" />
             {t('auctionSupport.headerTitle')}
           </div>
-          <p className="mt-1 text-sm text-slate-500">{t('auctionSupport.headerDesc')}</p>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            {t('auctionSupport.headerDesc')}
+          </p>
         </div>
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="sm"
           onClick={() => void refreshOverview()}
           disabled={refreshing}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="font-semibold"
         >
           {refreshing ? (
-            <LoaderCircle size={16} className="animate-spin" />
+            <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
           ) : (
-            <RefreshCw size={16} />
+            <RefreshCw size={16} aria-hidden="true" />
           )}
           {t('auctionSupport.refresh')}
-        </button>
+        </Button>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
+          className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
         >
-          <AlertCircle size={18} className="mt-0.5 shrink-0" />
+          <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h2 className="font-bold text-slate-900">{t('auctionSupport.listTitle')}</h2>
-          <span className="text-xs text-slate-500">
+      <div className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm">
+        <div className="flex items-center justify-between border-b border-[var(--border-default)] px-5 py-4">
+          <h2 className="font-bold text-[var(--text-primary)]">{t('auctionSupport.listTitle')}</h2>
+          <span className="text-xs tabular-nums text-[var(--text-muted)]">
             {t('auctionSupport.count', { count: auctions.length })}
           </span>
         </div>
 
         {loading ? (
-          <div role="status" className="flex items-center gap-2 px-5 py-10 text-sm text-slate-500">
-            <LoaderCircle size={17} className="animate-spin" /> {t('auctionSupport.loading')}
+          <div className="space-y-3 p-5" role="status" aria-label={t('auctionSupport.loading')}>
+            <Skeleton variant="rectangular" className="h-20" />
+            <Skeleton variant="rectangular" className="h-20" />
           </div>
         ) : sortedAuctions.length === 0 ? (
-          <div className="px-5 py-10 text-center text-sm text-slate-500">
-            {t('auctionSupport.empty')}
+          <div className="p-5">
+            <EmptyState
+              icon={<Gavel size={24} aria-hidden="true" />}
+              title={t('auctionSupport.empty')}
+            />
           </div>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-[var(--border-default)]">
             {sortedAuctions.map((auction) => {
               const isLive = LIVE_STATUSES.has(auction.status);
               const isLoadingIntro = introLoadingId === auction.id;
@@ -407,22 +456,24 @@ export default function StaffAuctionSupportPanel() {
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-semibold text-slate-800">{auction.title}</p>
+                      <p className="font-semibold text-[var(--text-primary)]">{auction.title}</p>
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold ${
-                          isLive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
+                          isLive
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                         }`}
                       >
-                        {isLive && <Radio size={12} />}
+                        {isLive && <Radio size={12} aria-hidden="true" />}
                         {getStatusLabel(auction.status, t)}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs tabular-nums text-[var(--text-secondary)]">
                       {t('auctionSupport.startsAt', {
                         date: formatSessionTime(auction.startTime, t, locale),
                       })}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">
                       {t(
                         auction.isConsignmentLocked
                           ? 'auctionSupport.registrationLocked'
@@ -432,54 +483,60 @@ export default function StaffAuctionSupportPanel() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {auction.status === 'SCHEDULED' && !auction.isConsignmentLocked && (
-                      <button
+                      <Button
                         type="button"
+                        variant="outline"
+                        size="sm"
                         disabled={actionId === auction.id}
                         onClick={() => void runSessionAction(auction, 'lock')}
-                        className="inline-flex items-center gap-1 rounded-lg border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-60"
+                        className="border-amber-200 text-amber-800 hover:bg-amber-50 dark:border-amber-900/60 dark:text-amber-300 dark:hover:bg-amber-950/40"
                       >
                         {actionId === auction.id ? (
-                          <LoaderCircle size={13} className="animate-spin" />
+                          <LoaderCircle size={13} className="animate-spin" aria-hidden="true" />
                         ) : (
-                          <LockKeyhole size={13} />
+                          <LockKeyhole size={13} aria-hidden="true" />
                         )}
                         {t('auctionSupport.lockConsignment')}
-                      </button>
+                      </Button>
                     )}
                     {auction.status === 'SCHEDULED' && auction.isConsignmentLocked && (
-                      <button
+                      <Button
                         type="button"
+                        size="sm"
                         disabled={actionId === auction.id}
                         onClick={() => void runSessionAction(auction, 'start')}
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                        className="bg-emerald-600 text-white hover:bg-emerald-700"
                       >
                         {actionId === auction.id ? (
-                          <LoaderCircle size={13} className="animate-spin" />
+                          <LoaderCircle size={13} className="animate-spin" aria-hidden="true" />
                         ) : (
-                          <Play size={13} />
+                          <Play size={13} aria-hidden="true" />
                         )}
                         {t('auctionSupport.startSession')}
-                      </button>
+                      </Button>
                     )}
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => toggleSessionDetails(auction.id)}
                       disabled={detailsLoadingId === auction.id}
                       aria-expanded={selectedDetailsId === auction.id}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
                     >
                       {selectedDetailsId === auction.id ? (
-                        <ChevronUp size={14} />
+                        <ChevronUp size={14} aria-hidden="true" />
                       ) : (
-                        <ChevronDown size={14} />
+                        <ChevronDown size={14} aria-hidden="true" />
                       )}
                       {t('auctionSupport.detailsBtn')}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => void loadIntro(auction.id)}
                       disabled={!isLive || isLoadingIntro}
-                      className="rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400"
+                      className="border-[var(--color-primary)]/40 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
                       title={
                         isLive ? t('auctionSupport.liveTitle') : t('auctionSupport.notLiveTitle')
                       }
@@ -487,7 +544,7 @@ export default function StaffAuctionSupportPanel() {
                       {isLoadingIntro
                         ? t('auctionSupport.loadingBtn')
                         : t('auctionSupport.watchIntroBtn')}
-                    </button>
+                    </Button>
                   </div>
                 </li>
               );
@@ -521,6 +578,72 @@ export default function StaffAuctionSupportPanel() {
           endLot={endLot}
         />
       )}
+
+      <Dialog
+        open={Boolean(rejectTarget)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isRejectBusy) {
+            setRejectTarget(null);
+            setRejectError('');
+          }
+        }}
+        size="sm"
+        closeOnEsc={!isRejectBusy}
+        closeOnOverlay={!isRejectBusy}
+        showCloseButton={!isRejectBusy}
+        closeLabel={t('header.closeAria')}
+      >
+        <DialogHeader>
+          <DialogTitle>{t('auctionSupport.rejectModalTitle')}</DialogTitle>
+          <DialogDescription>
+            {rejectTarget ? t('auctionSupport.rejectModalDesc', { title: rejectTarget.title }) : ''}
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={(event) => void submitRejectConsignment(event)}>
+          <div className="space-y-3 px-6 py-4">
+            <FormField
+              label={t('auctionSupport.rejectReasonLabel')}
+              required
+              error={rejectError || undefined}
+            >
+              <Textarea
+                required
+                rows={4}
+                maxLength={1000}
+                value={rejectReason}
+                onChange={(event) => {
+                  setRejectReason(event.target.value);
+                  if (rejectError) setRejectError('');
+                }}
+                placeholder={t('auctionSupport.rejectReasonPlaceholder')}
+              />
+            </FormField>
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isRejectBusy}
+              onClick={() => {
+                setRejectTarget(null);
+                setRejectError('');
+              }}
+            >
+              {t('auctionSupport.cancel')}
+            </Button>
+            <Button
+              type="submit"
+              variant="destructive"
+              loading={isRejectBusy}
+              disabled={!rejectReason.trim()}
+            >
+              {t('auctionSupport.rejectConfirm')}
+            </Button>
+          </DialogFooter>
+        </form>
+      </Dialog>
+
       {activeIntro && (
         <AuctionShowcaseHUD
           auctionTitle={activeIntro.title}

@@ -10,6 +10,7 @@ import {
   Package,
 } from 'lucide-react';
 import type { ChatConversation } from '@/features/chat/types/chat.types';
+import { Badge, Button, FormField, Input, Textarea } from '../ui';
 import ChatAvatar from './ChatAvatar';
 
 const categoryConfigs = [
@@ -87,93 +88,119 @@ export default function SupportMenu({
   }
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50 p-5 sm:p-6">
+    <div className="min-h-0 flex-1 overflow-y-auto bg-[var(--bg-canvas)] p-5 text-[var(--text-primary)] sm:p-6">
       {!category ? (
         <>
           <div className="mb-5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
               {t('chat.supportMenu.badge')}
             </span>
-            <h3 className="mt-1 text-xl font-bold text-slate-900">
+            <h3 className="mt-1 text-xl font-bold text-[var(--text-primary)]">
               {t('chat.supportMenu.heading')}
             </h3>
-            <p className="mt-2 text-sm text-slate-500">{t('chat.supportMenu.subheading')}</p>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">
+              {t('chat.supportMenu.subheading')}
+            </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {categories.map(({ id, title, description: detail, icon: Icon }) => (
               <button
                 key={id}
+                type="button"
                 onClick={() => setSelected(id)}
-                className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-blue-400 hover:shadow-sm focus-visible:outline-blue-500"
+                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 text-left transition-colors hover:border-[var(--color-primary)] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
               >
-                <span className="rounded-xl bg-blue-50 p-2.5 text-blue-600">
-                  <Icon size={22} />
+                <span className="rounded-xl bg-[var(--color-primary)]/12 p-2.5 text-[var(--color-primary)]">
+                  <Icon size={22} aria-hidden="true" />
                 </span>
                 <span className="flex-1">
-                  <span className="block font-semibold text-slate-800">{title}</span>
-                  <span className="mt-1 block text-xs leading-5 text-slate-500">{detail}</span>
+                  <span className="block font-semibold text-[var(--text-primary)]">{title}</span>
+                  <span className="mt-1 block text-xs leading-5 text-[var(--text-secondary)]">
+                    {detail}
+                  </span>
                 </span>
-                <ChevronRight size={16} className="mt-1 text-slate-400" />
+                <ChevronRight
+                  size={16}
+                  className="mt-1 shrink-0 text-[var(--text-muted)]"
+                  aria-hidden="true"
+                />
               </button>
             ))}
           </div>
         </>
       ) : (
         <>
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setSelected(null)}
-            className="mb-4 flex items-center gap-2 text-sm text-blue-600"
+            className="mb-4 px-2 text-sm text-[var(--color-primary)]"
           >
-            <ArrowLeft size={16} /> {t('chat.supportMenu.backToTopics')}
-          </button>
-          <h3 className="text-xl font-bold text-slate-900">{category.title}</h3>
-          <p className="mb-5 mt-1 text-sm text-slate-500">{category.description}</p>
-          <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
-            <label className="block text-sm font-medium">
-              {t('chat.supportMenu.orderIdLabel')}{' '}
-              <span className="font-normal text-slate-400">{t('chat.supportMenu.optional')}</span>
-              <span className="mt-2 flex items-center gap-2 rounded-lg border border-slate-200 px-3">
-                <Package size={16} className="text-slate-400" />
-                <input
-                  value={orderId}
-                  onChange={(e) => setOrderId(e.target.value)}
-                  maxLength={80}
-                  placeholder={t('chat.supportMenu.orderIdPlaceholder')}
-                  className="w-full bg-transparent py-2.5 font-normal outline-none"
-                />
-              </span>
-            </label>
-            <label className="block text-sm font-medium">
-              {t('chat.supportMenu.descriptionLabel')}
-              <textarea
+            <ArrowLeft size={16} aria-hidden="true" /> {t('chat.supportMenu.backToTopics')}
+          </Button>
+          <h3 className="text-xl font-bold text-[var(--text-primary)]">{category.title}</h3>
+          <p className="mb-5 mt-1 text-sm text-[var(--text-secondary)]">{category.description}</p>
+          <div className="space-y-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+            <FormField
+              label={
+                <>
+                  {t('chat.supportMenu.orderIdLabel')}{' '}
+                  <span className="font-normal text-[var(--text-muted)]">
+                    {t('chat.supportMenu.optional')}
+                  </span>
+                </>
+              }
+              htmlFor="support-order-id"
+            >
+              <Input
+                id="support-order-id"
+                leftIcon={<Package size={16} />}
+                value={orderId}
+                onChange={(e) => setOrderId(e.target.value)}
+                maxLength={80}
+                placeholder={t('chat.supportMenu.orderIdPlaceholder')}
+              />
+            </FormField>
+
+            <FormField
+              label={t('chat.supportMenu.descriptionLabel')}
+              htmlFor="support-description"
+              required
+            >
+              <Textarea
+                id="support-description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 maxLength={800}
                 rows={4}
                 placeholder={t('chat.supportMenu.descriptionPlaceholder')}
-                className="mt-2 w-full resize-y rounded-lg border border-slate-200 p-3 font-normal outline-blue-500"
               />
-            </label>
-            <p className="text-right text-xs text-slate-400">{description.length}/800</p>
+            </FormField>
+
+            <p className="text-right text-xs text-[var(--text-muted)] tabular-nums">
+              {description.length}/800
+            </p>
             <p
               role="status"
-              className="rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-800"
+              className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm leading-6 text-amber-800 dark:text-amber-300"
             >
               {t('chat.supportMenu.notice')}
             </p>
-            <button
+            <Button
               type="button"
+              loading={sending}
               disabled={!description.trim() || sending}
               onClick={() => void submitSupportMessage()}
-              className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+              className="w-full"
             >
               {sending ? t('chat.supportMenu.sending') : t('chat.supportMenu.submit')}
-            </button>
+            </Button>
           </div>
         </>
       )}
       <div className="mt-6">
-        <h4 className="mb-3 text-sm font-semibold text-slate-800">
+        <h4 className="mb-3 text-sm font-semibold text-[var(--text-primary)]">
           {t('chat.supportMenu.yourSupportChats')}
         </h4>
         {staffChats.length ? (
@@ -181,27 +208,34 @@ export default function SupportMenu({
             {staffChats.map((c) => (
               <button
                 key={c.id}
+                type="button"
                 onClick={() => onOpenConversation(c)}
-                className="flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left hover:border-blue-400"
+                className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3 text-left transition-colors hover:border-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
               >
                 <ChatAvatar src={c.partner.avatarUrl} name={c.partner.fullName} size={36} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold">{c.partner.fullName}</span>
-                  <span className="block truncate text-xs text-slate-500">
+                  <span className="block truncate text-sm font-semibold text-[var(--text-primary)]">
+                    {c.partner.fullName}
+                  </span>
+                  <span className="block truncate text-xs text-[var(--text-muted)]">
                     {c.lastMessage || t('chat.supportMenu.continueWithStaff')}
                   </span>
                 </span>
                 {c.unreadCount > 0 && (
-                  <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs text-white">
+                  <Badge variant="primary" size="sm" className="tabular-nums">
                     {c.unreadCount}
-                  </span>
+                  </Badge>
                 )}
-                <ChevronRight size={16} />
+                <ChevronRight
+                  size={16}
+                  className="shrink-0 text-[var(--text-muted)]"
+                  aria-hidden="true"
+                />
               </button>
             ))}
           </div>
         ) : (
-          <p className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-500">
+          <p className="rounded-xl border border-dashed border-[var(--border-default)] p-4 text-sm text-[var(--text-muted)]">
             {t('chat.supportMenu.noSupportChats')}
           </p>
         )}

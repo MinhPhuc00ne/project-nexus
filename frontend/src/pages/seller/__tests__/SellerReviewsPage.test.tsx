@@ -167,7 +167,7 @@ describe('SellerReviewsPage', () => {
       expect(screen.getByText('Nguyễn Văn A')).toBeInTheDocument();
     });
 
-    const toggleButtons = screen.getAllByRole('button', { name: 'Phản hồi & Trao đổi' });
+    const toggleButtons = screen.getAllByRole('button', { name: 'Phản hồi và Trao đổi' });
     fireEvent.click(toggleButtons[0]);
 
     await waitFor(() => {
@@ -175,7 +175,7 @@ describe('SellerReviewsPage', () => {
     });
 
     // Oversized image (> 5MB) should trigger validation error
-    const fileInput = screen.getByLabelText('Đính kèm ảnh/video');
+    const fileInput = screen.getByLabelText('Đính kèm ảnh hoặc video');
     const oversizedFile = new File([new Uint8Array(6 * 1024 * 1024)], 'big.png', {
       type: 'image/png',
     });

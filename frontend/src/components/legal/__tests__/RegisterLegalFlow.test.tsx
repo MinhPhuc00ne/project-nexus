@@ -14,7 +14,7 @@ describe('Legal documents and Register agreement flow', () => {
   it('renders Terms and Privacy with Director Jos Nguyễn and the red seal in Vietnamese', () => {
     const { rerender } = render(<LegalDocumentView docType="terms" />);
     expect(
-      screen.getByRole('heading', { name: 'Điều khoản sử dụng & Quy chế hoạt động sàn' }),
+      screen.getByRole('heading', { name: 'Điều khoản sử dụng và Quy chế hoạt động sàn' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Jos Nguyễn')).toBeInTheDocument();
     expect(screen.getByText('ĐÃ BAN HÀNH')).toBeInTheDocument();
@@ -22,7 +22,7 @@ describe('Legal documents and Register agreement flow', () => {
 
     rerender(<LegalDocumentView docType="privacy" />);
     expect(
-      screen.getByRole('heading', { name: 'Chính sách Bảo vệ Dữ liệu Cá nhân & Quyền riêng tư' }),
+      screen.getByRole('heading', { name: 'Chính sách Bảo vệ Dữ liệu Cá nhân và Quyền riêng tư' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Jos Nguyễn')).toBeInTheDocument();
     expect(screen.getAllByText('NX-2026/CS-BM').length).toBeGreaterThan(0);
@@ -37,7 +37,7 @@ describe('Legal documents and Register agreement flow', () => {
     );
 
     expect(
-      screen.getByRole('heading', { name: 'Terms of Use & Platform Operating Rules' }),
+      screen.getByRole('heading', { name: 'Terms of Use and Platform Operating Rules' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Jos Nguyen')).toBeInTheDocument();
     expect(screen.getByText('PROMULGATED')).toBeInTheDocument();
@@ -48,23 +48,27 @@ describe('Legal documents and Register agreement flow', () => {
   });
 
   it('opens legal modal from RegisterForm, switches tabs, and checks agreement on accept', () => {
-    render(<RegisterForm />);
+    render(
+      <MemoryRouter>
+        <RegisterForm />
+      </MemoryRouter>,
+    );
 
     const checkbox = screen.getByRole('checkbox');
     expect(checkbox).not.toBeChecked();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Điều khoản sử dụng & Quy chế sàn' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Điều khoản sử dụng và Quy chế sàn' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Điều khoản sử dụng & Quy chế hoạt động sàn' }),
+      screen.getByRole('heading', { name: 'Điều khoản sử dụng và Quy chế hoạt động sàn' }),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Chính sách bảo mật' }));
     expect(
-      screen.getByRole('heading', { name: 'Chính sách Bảo vệ Dữ liệu Cá nhân & Quyền riêng tư' }),
+      screen.getByRole('heading', { name: 'Chính sách Bảo vệ Dữ liệu Cá nhân và Quyền riêng tư' }),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tôi đã đọc & Đồng ý' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tôi đã đọc và Đồng ý' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(checkbox).toBeChecked();
   });

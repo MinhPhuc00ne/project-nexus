@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { formatCurrency } from '../../i18n/formatters';
-import { Heart, Share2, CheckCircle2, AlertCircle, Layers } from 'lucide-react';
+import { Heart, Share2, AlertCircle, Layers, Gavel, RefreshCw, WifiOff } from 'lucide-react';
 import { BidStatus, AuctionStatus } from '@nexus/contracts';
 import type {
   AuctionViewerMode,
@@ -31,16 +31,46 @@ import {
   type AuctionBidItem,
 } from '@/features/auction/services/auction.service';
 import { getStoredToken } from '@/features/auth/services/auth';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../components/ToastNotification';
+import { SafeImage, DEFAULT_IMAGE_FALLBACK } from '../../components/common/SafeImage';
+import { Badge, Button, EmptyState, Skeleton } from '../../components/ui';
+
+type SocketConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
+
+function computeAuctionTimeLeft(auction: AuctionEntity): number {
+  const isTimeOver = Boolean(auction.endTime && new Date(auction.endTime).getTime() <= Date.now());
+  const isEnded =
+    auction.status === 'ENDED' ||
+    auction.status === 'SETTLED' ||
+    auction.status === 'CANCELLED' ||
+    (isTimeOver && auction.status !== 'SCHEDULED');
+  const isLiveSession = !isEnded && (auction.status === 'ACTIVE' || auction.status === 'EXTENDED');
+  const isScheduled =
+    !isLiveSession &&
+    !isEnded &&
+    (auction.status === 'SCHEDULED' ||
+      (auction.startTime ? new Date(auction.startTime).getTime() > Date.now() : false));
+  const targetDateStr = isScheduled ? auction.startTime : auction.endTime;
+  if (!targetDateStr) return 0;
+  const targetMs = new Date(targetDateStr).getTime();
+  if (!Number.isFinite(targetMs)) return 0;
+  return Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+}
 
 /**
- * Live auction room page for guests and buyers with real-time WebSocket bidding,
+ * Live auction room page for guests and buyers with real-time bidding,
  * 3D showcase playback, and lot-level bid terminal synchronization.
  */
 export const AuctionPage: React.FC = () => {
   const { t, i18n } = useTranslation('auction');
   const { user } = useAuth();
+  const toast = useToast();
   const userRef = useRef(user);
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+
   const { id } = useParams<{ id: string }>();
   const [activeAuction, setActiveAuction] = useState<AuctionEntity | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -59,42 +89,52 @@ export const AuctionPage: React.FC = () => {
 
   const [currentPrice, setCurrentPrice] = useState(0);
   const [leadingBidder, setLeadingBidder] = useState(() => t('page.noBidsYet'));
-  const [bidSuccessToast, setBidSuccessToast] = useState<string | null>(null);
-  const [bidErrorToast, setBidErrorToast] = useState<string | null>(null);
+  const [connectionStatus, setConnectionStatus] = useState<SocketConnectionStatus>('connected');
+  const wasDisconnectedRef = useRef(false);
   const [eligibility, setEligibility] = useState<BuyerEligibilityResponse | null>(null);
   const [similarList, setSimilarList] = useState<SimilarWatch[]>([]);
 
   const [rotationAngle, setRotationAngle] = useState(0);
+  const selectedLotIdRef = useRef<string | undefined>(undefined);
+  const selectedLotIndexRef = useRef<number>(0);
 
   useEffect(() => {
     userRef.current = user;
   }, [user]);
 
+  useEffect(() => {
+    selectedLotIndexRef.current = selectedLotIndex;
+    selectedLotIdRef.current =
+      activeAuction?.items?.[selectedLotIndex]?.id ?? activeAuction?.items?.[0]?.id;
+  }, [activeAuction, selectedLotIndex]);
+
   const resolveLeadingBidderLabel = useCallback(
     (lot: AuctionConsignmentItem | undefined, auction: AuctionEntity | null): string => {
       const currentUser = userRef.current;
+      const lotBids = getLotBidHistory(auction, lot);
       const hasLotBids = Boolean(
-        (lot && Number(lot.totalBidsCount) > 0) || (lot && Number(lot.currentHighestBid) > 0),
+        (lot && Number(lot.totalBidsCount) > 0) ||
+        (lot && Number(lot.currentHighestBid) > 0) ||
+        lotBids.length > 0,
       );
-      if (lot && lot.currentHighestBidderId && hasLotBids) {
-        if (currentUser?.id && lot.currentHighestBidderId === currentUser.id) {
+      const explicitLeaderId = lot
+        ? lot.currentHighestBidderId?.trim() || undefined
+        : auction?.currentHighestBidderId?.trim() || undefined;
+
+      if (explicitLeaderId && hasLotBids) {
+        if (currentUser?.id && explicitLeaderId === currentUser.id) {
           return `${currentUser.fullName || t('page.youLabel')} ${t('page.youSuffix')}`;
         }
-        const matchedBid = getLotBidHistory(auction, lot).find(
-          (b) =>
-            b.bidder?.id === lot.currentHighestBidderId ||
-            Number(b.bidAmount) === Number(lot.currentHighestBid),
-        );
+        const matchedBid =
+          lotBids.find((b) => b.bidder?.id === explicitLeaderId) ??
+          lotBids.find(
+            (b) => !b.bidder?.id && lot && Number(b.bidAmount) === Number(lot.currentHighestBid),
+          );
         if (matchedBid?.bidder?.fullName) {
-          const isMe =
-            (currentUser?.id && matchedBid.bidder.id === currentUser.id) ||
-            (currentUser?.fullName && matchedBid.bidder.fullName === currentUser.fullName);
-          return isMe
-            ? `${matchedBid.bidder.fullName} ${t('page.youSuffix')}`
-            : matchedBid.bidder.fullName;
+          return matchedBid.bidder.fullName;
         }
+        return t('page.anonymousBidder');
       }
-      const lotBids = getLotBidHistory(auction, lot);
       if (lotBids.length > 0) {
         const topBid = lotBids[0];
         const isMe =
@@ -120,7 +160,9 @@ export const AuctionPage: React.FC = () => {
     if (!activeAuction) return;
     const lot = activeAuction.items?.[selectedLotIndex] || activeAuction.items?.[0];
     setLeadingBidder(resolveLeadingBidderLabel(lot, activeAuction));
-    if (lot) setCurrentPrice(Number(lot.currentHighestBid) || 0);
+    if (lot) {
+      setCurrentPrice(Number(lot.currentHighestBid) || 0);
+    }
   }, [user, activeAuction, selectedLotIndex, resolveLeadingBidderLabel]);
 
   const tRef = useRef(t);
@@ -132,10 +174,25 @@ export const AuctionPage: React.FC = () => {
 
   useEffect(() => {
     let socketClient: ReturnType<typeof createAuctionSocket> | null = null;
+    let cleanupSocketListeners: (() => void) | undefined;
     let isMounted = true;
 
     async function loadAuction(): Promise<void> {
       setIsLoading(true);
+      setSelectedLotIndex(0);
+      selectedLotIndexRef.current = 0;
+      selectedLotIdRef.current = undefined;
+      setSelectedThumb(0);
+      setViewerMode('photo');
+      setActiveTab('certs');
+      setEligibility(null);
+      setShow3DShowcase(false);
+      setShowCinematicIntro(false);
+      setVideoPlaybackTime(0);
+      setIsLiked(false);
+      setRotationAngle(0);
+      setConnectionStatus('connected');
+      wasDisconnectedRef.current = false;
       try {
         let auctionData: AuctionEntity | null = null;
         if (id) {
@@ -157,6 +214,7 @@ export const AuctionPage: React.FC = () => {
 
         if (auctionData) {
           setActiveAuction(auctionData);
+          selectedLotIdRef.current = auctionData.items?.[0]?.id;
           if (auctionData.videoUrl && auctionData.videoUrl.trim().length > 0) {
             setShowCinematicIntro(true);
           } else {
@@ -175,27 +233,7 @@ export const AuctionPage: React.FC = () => {
             : 0;
           setCurrentPrice(price);
           setLeadingBidder(resolveLeadingBidderLabelRef.current(firstLot, auctionData));
-          const isTimeOver = Boolean(
-            auctionData.endTime && new Date(auctionData.endTime).getTime() <= Date.now(),
-          );
-          const isEnded =
-            auctionData.status === 'ENDED' ||
-            auctionData.status === 'SETTLED' ||
-            auctionData.status === 'CANCELLED' ||
-            isTimeOver;
-          const isLiveSession =
-            !isEnded && (auctionData.status === 'ACTIVE' || auctionData.status === 'EXTENDED');
-          const isScheduled =
-            !isLiveSession &&
-            !isEnded &&
-            (auctionData.status === 'SCHEDULED' ||
-              new Date(auctionData.startTime).getTime() > Date.now());
-          const targetDateStr = isScheduled ? auctionData.startTime : auctionData.endTime;
-          const remaining = Math.max(
-            0,
-            Math.floor((new Date(targetDateStr).getTime() - Date.now()) / 1000),
-          );
-          setTimeLeft(remaining);
+          setTimeLeft(computeAuctionTimeLeft(auctionData));
 
           if (getStoredToken()) {
             checkBuyerEligibilityApi(auctionData.id)
@@ -219,6 +257,71 @@ export const AuctionPage: React.FC = () => {
           if (!isMounted) return;
           socketClient = createAuctionSocket(auctionData.id);
 
+          const rawSocket = socketClient.socket as
+            | {
+                on?: (event: string, cb: (...args: unknown[]) => void) => void;
+                off?: (event: string, cb: (...args: unknown[]) => void) => void;
+                io?: {
+                  on?: (event: string, cb: (...args: unknown[]) => void) => void;
+                  off?: (event: string, cb: (...args: unknown[]) => void) => void;
+                };
+              }
+            | undefined;
+
+          const handleConnect = () => {
+            if (!isMounted) return;
+            setConnectionStatus('connected');
+            if (wasDisconnectedRef.current) {
+              wasDisconnectedRef.current = false;
+              void getAuctionDetailApi(auctionData.id)
+                .then((fresh) => {
+                  if (isMounted && fresh) {
+                    setActiveAuction(fresh);
+                    setTimeLeft(computeAuctionTimeLeft(fresh));
+                  }
+                })
+                .catch(() => {});
+            }
+          };
+
+          const handleDisconnect = (reason?: unknown) => {
+            if (!isMounted || reason === 'io client disconnect') return;
+            wasDisconnectedRef.current = true;
+            setConnectionStatus(
+              reason === 'io server disconnect' ? 'disconnected' : 'reconnecting',
+            );
+          };
+
+          const handleConnectError = () => {
+            if (!isMounted) return;
+            wasDisconnectedRef.current = true;
+            setConnectionStatus('reconnecting');
+          };
+
+          const handleReconnectAttempt = () => {
+            if (isMounted) setConnectionStatus('reconnecting');
+          };
+
+          const handleReconnectFailed = () => {
+            if (isMounted) setConnectionStatus('disconnected');
+          };
+
+          rawSocket?.on?.('connect', handleConnect);
+          rawSocket?.on?.('disconnect', handleDisconnect);
+          rawSocket?.on?.('connect_error', handleConnectError);
+          rawSocket?.io?.on?.('reconnect_attempt', handleReconnectAttempt);
+          rawSocket?.io?.on?.('reconnect', handleConnect);
+          rawSocket?.io?.on?.('reconnect_failed', handleReconnectFailed);
+
+          cleanupSocketListeners = () => {
+            rawSocket?.off?.('connect', handleConnect);
+            rawSocket?.off?.('disconnect', handleDisconnect);
+            rawSocket?.off?.('connect_error', handleConnectError);
+            rawSocket?.io?.off?.('reconnect_attempt', handleReconnectAttempt);
+            rawSocket?.io?.off?.('reconnect', handleConnect);
+            rawSocket?.io?.off?.('reconnect_failed', handleReconnectFailed);
+          };
+
           socketClient.onAuctionStarted((payload) => {
             if (!isMounted) return;
             if (payload.auctionId === auctionData.id) {
@@ -234,17 +337,16 @@ export const AuctionPage: React.FC = () => {
                     }
                   : prev,
               );
-              setBidSuccessToast(
+              toastRef.current.success(
                 tRef.current('page.auctionStartedToast', { title: payload.title }),
               );
               if (auctionData.endTime) {
-                const remaining = Math.max(
+                const rem = Math.max(
                   0,
                   Math.floor((new Date(auctionData.endTime).getTime() - Date.now()) / 1000),
                 );
-                setTimeLeft(remaining);
+                setTimeLeft(rem);
               }
-              setTimeout(() => setBidSuccessToast(null), 5000);
 
               if (payload.items && payload.items.length > 0) {
                 setPlaybackMode('live');
@@ -259,20 +361,30 @@ export const AuctionPage: React.FC = () => {
           socketClient.onBidPlaced((payload) => {
             if (!isMounted) return;
             const validBid = Number(payload.bidAmount) || 0;
-            setCurrentPrice(validBid);
-            const currentUser = userRef.current;
-            const isMe =
-              (currentUser?.id && payload.bidderId === currentUser.id) ||
-              (currentUser?.fullName && payload.bidderName === currentUser.fullName);
-            setLeadingBidder(
-              isMe ? `${payload.bidderName} ${tRef.current('page.youSuffix')}` : payload.bidderName,
-            );
+            const activeLotId = selectedLotIdRef.current;
+            const matchesActiveLot =
+              !payload.auctionItemId || !activeLotId || payload.auctionItemId === activeLotId;
+
+            if (matchesActiveLot) {
+              setCurrentPrice(validBid);
+              const currentUser = userRef.current;
+              const isMe =
+                (currentUser?.id && payload.bidderId === currentUser.id) ||
+                (currentUser?.fullName && payload.bidderName === currentUser.fullName);
+              setLeadingBidder(
+                isMe
+                  ? `${payload.bidderName} ${tRef.current('page.youSuffix')}`
+                  : payload.bidderName,
+              );
+            }
 
             setActiveAuction((prev) => {
               if (!prev) return null;
+              const fallbackLot = prev.items?.[selectedLotIndexRef.current] ?? prev.items?.[0];
+              const targetLotId = payload.auctionItemId ?? fallbackLot?.id;
               const newBid: AuctionBidItem = {
                 id: payload.bidId,
-                auctionItemId: payload.auctionItemId,
+                auctionItemId: targetLotId,
                 bidAmount: validBid,
                 status: BidStatus.ACCEPTED,
                 placedAt: payload.placedAt || new Date().toISOString(),
@@ -282,26 +394,48 @@ export const AuctionPage: React.FC = () => {
                 },
               };
               const updatedBids = upsertBidList(prev.bids, newBid);
-              const accurateCount = payload.totalBidsCount ?? updatedBids.length;
 
-              const updatedItems = prev.items?.map((item) => {
-                if (item.id === payload.auctionItemId) {
+              const updatedItems = prev.items?.map((item, idx) => {
+                const isTargetItem = payload.auctionItemId
+                  ? item.id === payload.auctionItemId
+                  : targetLotId
+                    ? item.id === targetLotId
+                    : idx === 0;
+                if (isTargetItem) {
+                  const updatedItemBids = upsertBidList(item.bids, newBid);
+                  const lotBidsCount = getLotBidHistory(
+                    { ...prev, bids: updatedBids },
+                    { ...item, bids: updatedItemBids },
+                  ).length;
+                  const isExistingBid =
+                    item.bids?.some((b) => b.id === newBid.id) ||
+                    prev.bids?.some((b) => b.id === newBid.id && b.auctionItemId === item.id);
+                  const incrementedCount =
+                    Number(item.totalBidsCount ?? 0) + (isExistingBid ? 0 : 1);
+                  const nextLotTotalBidsCount =
+                    payload.totalBidsCount ?? Math.max(incrementedCount, lotBidsCount);
                   return {
                     ...item,
-                    bids: upsertBidList(item.bids, newBid),
+                    bids: updatedItemBids,
                     currentHighestBid: validBid,
                     currentHighestBidderId: payload.bidderId,
-                    totalBidsCount: accurateCount,
+                    totalBidsCount: nextLotTotalBidsCount,
                   };
                 }
                 return item;
               });
 
+              const sessionCount = payload.totalBidsCount ?? updatedBids.length;
+
               return {
                 ...prev,
-                currentHighestBid: validBid,
-                currentHighestBidderId: payload.bidderId,
-                totalBidsCount: accurateCount,
+                ...(matchesActiveLot
+                  ? {
+                      currentHighestBid: validBid,
+                      currentHighestBidderId: payload.bidderId,
+                      totalBidsCount: sessionCount,
+                    }
+                  : {}),
                 bids: updatedBids,
                 items: updatedItems || prev.items,
               };
@@ -320,10 +454,9 @@ export const AuctionPage: React.FC = () => {
                 isExtended: true,
               };
             });
-            setBidSuccessToast(
+            toastRef.current.success(
               tRef.current('page.antiSnipingExtendedToast', { seconds: payload.extendedBySeconds }),
             );
-            setTimeout(() => setBidSuccessToast(null), 4000);
           });
         } else {
           setActiveAuction(null);
@@ -364,7 +497,7 @@ export const AuctionPage: React.FC = () => {
                   : tRef.current('page.priceLabelStart'),
                 price: formatCurrency(currentBid, languageRef.current),
                 usdPrice: (() => {
-                  if (currentBid <= 0) return '(≈ $0 USD)';
+                  if (currentBid <= 0) return '≈ $0 USD';
                   const rawUsd = currentBid / 24000;
                   const formatted =
                     rawUsd < 10
@@ -380,7 +513,7 @@ export const AuctionPage: React.FC = () => {
                         : new Intl.NumberFormat('en-US', {
                             maximumFractionDigits: 0,
                           }).format(Math.round(rawUsd));
-                  return `(≈ $${formatted} USD)`;
+                  return `≈ $${formatted} USD`;
                 })(),
                 statusLabel: isLive
                   ? tRef.current('page.statusLabelLive')
@@ -414,6 +547,7 @@ export const AuctionPage: React.FC = () => {
 
     return () => {
       isMounted = false;
+      cleanupSocketListeners?.();
       socketClient?.disconnect();
     };
   }, [id, upsertBidList]);
@@ -437,8 +571,10 @@ export const AuctionPage: React.FC = () => {
   const handleSelectLot = useCallback(
     (idx: number): void => {
       setSelectedLotIndex(idx);
+      selectedLotIndexRef.current = idx;
       setSelectedThumb(0);
       const targetLot = activeAuction?.items?.[idx];
+      selectedLotIdRef.current = targetLot?.id;
       const hasLotBids = Boolean(
         (targetLot && Number(targetLot.totalBidsCount) > 0) ||
         (targetLot && Number(targetLot.currentHighestBid) > 0),
@@ -448,6 +584,8 @@ export const AuctionPage: React.FC = () => {
     },
     [activeAuction, resolveLeadingBidderLabel],
   );
+
+  const currentLot = activeAuction?.items?.[selectedLotIndex] || activeAuction?.items?.[0];
 
   const handleBidSuccess = async (amount: number): Promise<void> => {
     if (!activeAuction?.id) return;
@@ -478,16 +616,27 @@ export const AuctionPage: React.FC = () => {
       setActiveAuction((prev) => {
         if (!prev) return null;
         const updatedBids = upsertBidList(prev.bids, myNewBid);
-        const accurateCount = res.totalBidsCount ?? updatedBids.length;
+        const sessionCount = res.totalBidsCount ?? updatedBids.length;
 
         const updatedItems = prev.items?.map((item, idx) => {
           if (item.id === currentLot?.id || (!currentLot?.id && idx === 0)) {
+            const updatedItemBids = upsertBidList(item.bids, myNewBid);
+            const lotBidsCount = getLotBidHistory(
+              { ...prev, bids: updatedBids },
+              { ...item, bids: updatedItemBids },
+            ).length;
+            const isExistingBid =
+              item.bids?.some((b) => b.id === myNewBid.id) ||
+              prev.bids?.some((b) => b.id === myNewBid.id && b.auctionItemId === item.id);
+            const incrementedCount = Number(item.totalBidsCount ?? 0) + (isExistingBid ? 0 : 1);
+            const nextLotTotalBidsCount =
+              res.totalBidsCount ?? Math.max(incrementedCount, lotBidsCount);
             return {
               ...item,
-              bids: upsertBidList(item.bids, myNewBid),
+              bids: updatedItemBids,
               currentHighestBid: newPrice,
               currentHighestBidderId: currentUser?.id || 'current-user',
-              totalBidsCount: accurateCount,
+              totalBidsCount: nextLotTotalBidsCount,
             };
           }
           return item;
@@ -503,7 +652,7 @@ export const AuctionPage: React.FC = () => {
           ...prev,
           currentHighestBid: newPrice,
           currentHighestBidderId: currentUser?.id || 'current-user',
-          totalBidsCount: accurateCount,
+          totalBidsCount: sessionCount,
           bids: updatedBids,
           items: updatedItems || prev.items,
           endTime: isoEndTime,
@@ -511,16 +660,10 @@ export const AuctionPage: React.FC = () => {
         };
       });
 
-      setBidSuccessToast(t('page.bidSuccessToast', { amount: formatVND(newPrice) }));
-      setTimeout(() => setBidSuccessToast(null), 4500);
+      toast.success(t('page.bidSuccessToast', { amount: formatVND(newPrice) }));
     } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-            t('page.bidFailedToast');
-      setBidErrorToast(message);
-      setTimeout(() => setBidErrorToast(null), 5000);
+      toast.error(toUserErrorMessage(err, t('page.bidFailedToast')));
+      throw err;
     }
   };
 
@@ -528,36 +671,81 @@ export const AuctionPage: React.FC = () => {
     setLikedSimilar((prev) => ({ ...prev, [targetId]: !prev[targetId] }));
   };
 
+  const handleShareRoom = async (): Promise<void> => {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard unavailable');
+      }
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success(t('page.linkCopied'));
+    } catch {
+      toast.error(t('page.linkCopyFailed'));
+    }
+  };
+
   if (isLoading) {
     return (
-      <div className="min-h-[70vh] bg-slate-50 flex flex-col items-center justify-center p-8 gap-4">
-        <div className="w-12 h-12 rounded-full border-4 border-slate-200 border-t-rose-500 animate-spin" />
-        <p className="text-sm font-semibold text-slate-600">{t('page.loadingRoom')}</p>
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t('page.loadingAria')}
+        className="min-h-[70vh] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+      >
+        <span className="sr-only">{t('page.loadingRoom')}</span>
+        <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Skeleton variant="text" className="w-64 h-5" />
+            <div className="flex items-center gap-2">
+              <Skeleton variant="rectangular" className="w-24 h-10 rounded-lg" />
+              <Skeleton variant="rectangular" className="w-24 h-10 rounded-lg" />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-8">
+            <div className="space-y-4">
+              <Skeleton variant="card" className="aspect-square h-auto rounded-3xl" />
+              <div className="grid grid-cols-5 gap-2.5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Skeleton
+                    key={i}
+                    variant="rectangular"
+                    className="aspect-square h-auto rounded-xl"
+                  />
+                ))}
+              </div>
+            </div>
+            <div className="space-y-4">
+              <Skeleton variant="text" lines={2} />
+              <Skeleton variant="rectangular" className="h-24 rounded-xl" />
+              <Skeleton variant="card" className="h-72 rounded-2xl" />
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (!activeAuction) {
     return (
-      <div className="min-h-[70vh] bg-slate-50 flex items-center justify-center p-8">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm">
-          <div className="w-14 h-14 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center mx-auto mb-4 font-bold text-xl">
-            🔨
-          </div>
-          <h2 className="text-lg font-extrabold text-slate-900">{t('page.emptyTitle')}</h2>
-          <p className="text-xs text-slate-500 mt-2 mb-6 leading-relaxed">{t('page.emptyDesc')}</p>
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center px-5 py-2.5 bg-blue-600 text-white font-bold text-xs rounded-xl shadow-sm hover:bg-blue-700 transition"
-          >
-            {t('page.backHome')}
-          </Link>
+      <div className="min-h-[70vh] bg-[var(--bg-canvas)] flex items-center justify-center p-6">
+        <div className="max-w-md w-full">
+          <EmptyState
+            icon={<Gavel className="size-7 text-[var(--color-primary)]" aria-hidden="true" />}
+            title={t('page.emptyTitle')}
+            description={t('page.emptyDesc')}
+            action={
+              <Link
+                to="/"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+              >
+                {t('page.backHome')}
+              </Link>
+            }
+          />
         </div>
       </div>
     );
   }
 
-  const currentLot = activeAuction.items?.[selectedLotIndex] || activeAuction.items?.[0];
   const lotImages = (currentLot?.images || [])
     .filter((u) => Boolean(u && typeof u === 'string' && u.trim().length > 0))
     .map((u) => formatAuctionImage(u));
@@ -601,22 +789,44 @@ export const AuctionPage: React.FC = () => {
   const hasBanner = Boolean(activeAuction.imageUrl && activeAuction.imageUrl.trim().length > 0);
   const hasVideo = Boolean(activeAuction.videoUrl && activeAuction.videoUrl.trim().length > 0);
 
+  const currentLotBids = getLotBidHistory(activeAuction, currentLot);
+  const isCurrentUserBidMatch = (bidderId?: string | null, bidderName?: string | null) =>
+    Boolean(
+      user &&
+      ((user.id && bidderId === user.id) ||
+        bidderId === 'current-user' ||
+        (user.fullName && bidderName === user.fullName)),
+    );
+
+  const hasLotBidActivity = Boolean(
+    (currentLot && Number(currentLot.totalBidsCount) > 0) ||
+    (currentLot && Number(currentLot.currentHighestBid) > 0) ||
+    currentLotBids.length > 0 ||
+    currentPrice > 0,
+  );
+
+  const topLotBid = currentLotBids[0];
+  const explicitLeaderId = currentLot
+    ? currentLot.currentHighestBidderId?.trim() || undefined
+    : activeAuction.currentHighestBidderId?.trim() || undefined;
+  const isCurrentUserLeading = Boolean(
+    user &&
+    hasLotBidActivity &&
+    (explicitLeaderId
+      ? Boolean(user.id && explicitLeaderId === user.id)
+      : Boolean(
+          topLotBid && isCurrentUserBidMatch(topLotBid.bidder?.id, topLotBid.bidder?.fullName),
+        )),
+  );
+
+  const hasCurrentUserBid = Boolean(
+    isCurrentUserLeading ||
+    (user &&
+      currentLotBids.some((bid) => isCurrentUserBidMatch(bid.bidder?.id, bid.bidder?.fullName))),
+  );
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {bidSuccessToast && (
-        <div className="fixed top-20 right-6 z-[2500] flex items-center gap-3 bg-emerald-600 text-white px-5 py-3.5 rounded-xl shadow-2xl animate-bounce">
-          <CheckCircle2 className="w-5 h-5 text-white" />
-          <span className="text-sm font-semibold">{bidSuccessToast}</span>
-        </div>
-      )}
-
-      {bidErrorToast && (
-        <div className="fixed top-20 right-6 z-[2500] flex items-center gap-3 bg-rose-600 text-white px-5 py-3.5 rounded-xl shadow-2xl animate-bounce">
-          <AlertCircle className="w-5 h-5 text-white" />
-          <span className="text-sm font-semibold">{bidErrorToast}</span>
-        </div>
-      )}
-
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {show3DShowcase && activeAuction && (
         <AuctionShowcaseHUD
           auctionTitle={activeAuction.title}
@@ -637,67 +847,128 @@ export const AuctionPage: React.FC = () => {
         selectedLotIndex={selectedLotIndex}
         onSelectLot={handleSelectLot}
         initialTime={videoPlaybackTime}
-        onTimeSync={(t) => setVideoPlaybackTime(t)}
+        onTimeSync={(val) => setVideoPlaybackTime(val)}
       />
 
       <main className="max-w-7xl mx-auto px-4 py-5 pb-14">
-        <div className="flex items-center justify-between mb-5 text-[13px] text-slate-500">
-          <nav className="flex items-center gap-2 flex-wrap" aria-label={t('page.breadcrumbAria')}>
-            <Link to="/" className="text-slate-500 hover:text-rose-500 transition">
+        {connectionStatus !== 'connected' && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium ${
+              connectionStatus === 'reconnecting'
+                ? 'border-amber-500/35 bg-amber-500/12 text-amber-800 dark:text-amber-300'
+                : 'border-[var(--color-danger)]/40 bg-red-500/12 text-red-700 dark:text-red-300'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              {connectionStatus === 'reconnecting' ? (
+                <RefreshCw
+                  className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+              ) : (
+                <WifiOff className="size-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>
+                {connectionStatus === 'reconnecting'
+                  ? t('page.reconnectingBanner')
+                  : t('page.disconnectedBanner')}
+              </span>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => window.location.reload()}
+            >
+              {t('page.refreshConnection')}
+            </Button>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 text-[13px] text-[var(--text-secondary)]">
+          <nav
+            className="flex items-center gap-2 flex-wrap min-w-0"
+            aria-label={t('page.breadcrumbAria')}
+          >
+            <Link
+              to="/"
+              className="text-[var(--text-secondary)] hover:text-[var(--color-primary)] transition"
+            >
               {t('page.breadcrumbHome')}
             </Link>
-            <span className="text-slate-300">/</span>
-            <Link to="/auction" className="text-slate-500 hover:text-rose-500 transition">
+            <span className="text-[var(--text-muted)]" aria-hidden="true">
+              /
+            </span>
+            <Link
+              to="/auction"
+              className="text-[var(--text-secondary)] hover:text-[var(--color-primary)] transition"
+            >
               {t('page.breadcrumbAuctions')}
             </Link>
-            <span className="text-slate-300">/</span>
-            <span className="text-slate-900 font-semibold truncate max-w-xs sm:max-w-md">
+            <span className="text-[var(--text-muted)]" aria-hidden="true">
+              /
+            </span>
+            <span className="text-[var(--text-primary)] font-semibold truncate max-w-[200px] sm:max-w-md">
               {currentLot?.title || activeAuction.title}
             </span>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <button
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
               type="button"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer transition hover:border-slate-300 ${
-                isLiked ? 'text-red-500 border-red-200 bg-red-50' : ''
-              }`}
+              variant="outline"
+              size="sm"
+              aria-pressed={isLiked}
+              aria-label={isLiked ? t('page.favoriteActiveAria') : t('page.favoriteAria')}
+              className={
+                isLiked
+                  ? 'border-[var(--color-danger)]/40 bg-red-500/10 text-[var(--color-danger)]'
+                  : ''
+              }
               onClick={() => setIsLiked(!isLiked)}
             >
-              <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-red-500' : ''}`} />
+              <Heart
+                className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`}
+                aria-hidden="true"
+              />
               <span>{isLiked ? t('page.saved') : t('page.favorite')}</span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer transition hover:border-slate-300"
+              variant="outline"
+              size="sm"
+              aria-label={t('page.shareAria')}
               onClick={() => {
-                void navigator.clipboard?.writeText(window.location.href);
-                alert(t('page.linkCopied'));
+                void handleShareRoom();
               }}
             >
-              <Share2 className="w-3.5 h-3.5" />
+              <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t('page.share')}</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         {activeAuction.items && activeAuction.items.length > 1 && (
-          <div className="mb-6 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+          <div className="mb-6 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl p-4 shadow-xs">
             <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-                  <Layers size={17} />
+                <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)]/12 text-[var(--color-primary)] flex items-center justify-center font-bold">
+                  <Layers size={17} aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 m-0">
+                  <h3 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] m-0">
                     {t('page.lotsTitle', { count: activeAuction.items.length })}
                   </h3>
-                  <p className="text-[11px] text-slate-500 m-0">{t('page.lotsSubtitle')}</p>
+                  <p className="text-[11px] text-[var(--text-secondary)] m-0">
+                    {t('page.lotsSubtitle')}
+                  </p>
                 </div>
               </div>
-              <span className="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">
+              <Badge variant="primary" className="tabular-nums">
                 {t('page.viewingLot', { number: currentLot?.lotNumber ?? selectedLotIndex + 1 })}
-              </span>
+              </Badge>
             </div>
 
             <div className="flex items-center gap-3 overflow-x-auto pb-1 pt-1">
@@ -705,42 +976,43 @@ export const AuctionPage: React.FC = () => {
                 const isSelected = selectedLotIndex === idx;
                 const thumb = lot.images?.[0]
                   ? formatAuctionImage(lot.images[0])
-                  : 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=400&q=80';
+                  : DEFAULT_IMAGE_FALLBACK;
                 return (
                   <button
                     key={lot.id || idx}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => handleSelectLot(idx)}
-                    className={`flex items-center gap-3 p-2.5 px-3.5 rounded-xl border text-left cursor-pointer transition shrink-0 max-w-xs ${
+                    className={`flex min-h-11 items-center gap-3 p-2.5 px-3.5 rounded-xl border text-left cursor-pointer transition shrink-0 max-w-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] ${
                       isSelected
-                        ? 'border-blue-600 bg-blue-50/70 shadow-sm ring-2 ring-blue-600/30'
-                        : 'border-slate-200 hover:border-slate-300 bg-white'
+                        ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10 shadow-sm ring-2 ring-[var(--color-primary)]/25'
+                        : 'border-[var(--border-default)] hover:border-[var(--border-strong)] bg-[var(--bg-surface)]'
                     }`}
                   >
-                    <img
+                    <SafeImage
                       src={thumb}
+                      fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                       alt={lot.title}
-                      className="w-12 h-12 rounded-lg object-cover bg-slate-100 shrink-0 border border-slate-100"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=400&q=80';
-                      }}
+                      loading="lazy"
+                      aspectRatio="square"
+                      containerClassName="w-12 h-12 rounded-lg shrink-0 border border-[var(--border-default)]"
+                      className="w-full h-full object-cover"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                        <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-secondary)] tabular-nums">
                           {t('page.lotBadge', { number: lot.lotNumber ?? idx + 1 })}
                         </span>
                         {lot.threeModelKey && (
-                          <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-sky-100 text-sky-700">
+                          <Badge variant="primary" size="sm" className="px-1.5 py-0 text-[9px]">
                             3D
-                          </span>
+                          </Badge>
                         )}
                       </div>
-                      <p className="text-xs font-bold text-slate-900 truncate mt-1 max-w-[150px]">
+                      <p className="text-xs font-bold text-[var(--text-primary)] truncate mt-1 max-w-[150px] m-0">
                         {lot.title}
                       </p>
-                      <p className="text-[11px] font-extrabold text-blue-600 mt-0.5">
+                      <p className="text-[11px] font-extrabold text-[var(--color-primary)] mt-0.5 m-0 tabular-nums">
                         {lot.startingPrice
                           ? formatCurrency(Number(lot.startingPrice), i18n.language)
                           : t('page.awaitingValuation')}
@@ -755,13 +1027,14 @@ export const AuctionPage: React.FC = () => {
 
         {/* NOTICE WHEN SESSION HAS NO CONSIGNED LOTS YET */}
         {(!activeAuction.items || activeAuction.items.length === 0) && !activeAuction.product && (
-          <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-amber-900 flex items-center gap-3.5 shadow-xs">
-            <AlertCircle className="w-5 h-5 shrink-0 text-amber-600" />
+          <div className="mb-6 rounded-2xl border border-amber-500/35 bg-amber-500/12 p-4 text-amber-800 dark:text-amber-300 flex items-center gap-3.5 shadow-xs">
+            <AlertCircle
+              className="w-5 h-5 shrink-0 text-[var(--color-warning)]"
+              aria-hidden="true"
+            />
             <div className="text-xs">
-              <p className="font-bold text-amber-900 text-sm">
-                {t('page.awaitingConsignmentTitle')}
-              </p>
-              <p className="text-amber-700 mt-0.5">
+              <p className="font-bold text-sm m-0">{t('page.awaitingConsignmentTitle')}</p>
+              <p className="opacity-90 mt-0.5 m-0">
                 <Trans
                   ns="auction"
                   i18nKey="page.awaitingConsignmentDesc"
@@ -786,7 +1059,7 @@ export const AuctionPage: React.FC = () => {
             setRotationAngle={setRotationAngle}
             thumbnails={dynamicThumbnails}
             videoTime={videoPlaybackTime}
-            onTimeUpdate={(t) => setVideoPlaybackTime(t)}
+            onTimeUpdate={(val) => setVideoPlaybackTime(val)}
             onOpenCinematic={() => setShowCinematicIntro(true)}
             hasItems={hasItems}
             hasBanner={hasBanner}
@@ -811,6 +1084,8 @@ export const AuctionPage: React.FC = () => {
               eligibility?.requiredScore ?? activeAuction.minBuyerReputation ?? 40
             }
             hasItems={hasItems}
+            isCurrentUserLeading={isCurrentUserLeading}
+            hasCurrentUserBid={hasCurrentUserBid}
           />
         </div>
 

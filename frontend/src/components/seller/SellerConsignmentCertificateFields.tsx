@@ -34,7 +34,7 @@ export default function SellerConsignmentCertificateFields({
       title={t('auctions.consignment.certTitle')}
       subtitle={t('auctions.consignment.certSubtitle')}
     >
-      <div className="grid gap-4 md:grid-cols-2 [&_label]:space-y-1.5 [&_label]:text-sm [&_label]:font-medium [&_label]:text-slate-700 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-slate-200 [&_input]:bg-white [&_input]:px-3 [&_input]:py-2.5 [&_input]:text-sm">
+      <div className="grid gap-4 md:grid-cols-2 [&_label]:space-y-1.5 [&_label]:text-sm [&_label]:font-medium [&_label]:text-[var(--text-secondary)] [&_input]:min-h-11 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-[var(--border-default)] [&_input]:bg-[var(--bg-surface)] [&_input]:px-3 [&_input]:py-2.5 [&_input]:text-sm [&_input]:text-[var(--text-primary)] sm:[&_input]:min-h-10">
         <label>
           {t('auctions.consignment.certNumberLabel')}
           <input

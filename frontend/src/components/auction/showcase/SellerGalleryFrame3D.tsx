@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image as ImageIcon, Layers } from 'lucide-react';
 import { formatAuctionImage } from '@/features/auction/services/auction.service';
+import { SafeImage, DEFAULT_IMAGE_FALLBACK } from '../../common/SafeImage';
 
 interface SellerGalleryFrame3DProps {
   title: string;
@@ -9,9 +10,6 @@ interface SellerGalleryFrame3DProps {
   lotNumber?: number | null;
   images: string[];
 }
-
-const FALLBACK_GALLERY_IMG =
-  'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=1000&q=80';
 
 /**
  * 3D Exhibition Gallery Frame:
@@ -25,9 +23,10 @@ export const SellerGalleryFrame3D: React.FC<SellerGalleryFrame3DProps> = ({
   images,
 }) => {
   const { t } = useTranslation('auction');
-  const resolvedImages = (images.length > 0 ? images : [FALLBACK_GALLERY_IMG]).map(
-    (url) => formatAuctionImage(url) || FALLBACK_GALLERY_IMG,
-  );
+  const resolvedImages =
+    images.length > 0
+      ? images.map((url) => formatAuctionImage(url) || DEFAULT_IMAGE_FALLBACK)
+      : [DEFAULT_IMAGE_FALLBACK];
   const [activeImgIdx, setActiveImgIdx] = useState(0);
 
   useEffect(() => {
@@ -52,13 +51,11 @@ export const SellerGalleryFrame3D: React.FC<SellerGalleryFrame3DProps> = ({
         {/* Left side wing image (if seller provided >= 2 images) */}
         {leftPreview && (
           <div className="museum-frame-wing museum-frame-wing-left hidden sm:block">
-            <img
+            <SafeImage
               src={leftPreview}
+              fallbackSrc={DEFAULT_IMAGE_FALLBACK}
               alt={t('showcase.frameWingLeftAlt', { title })}
               className="w-full h-full object-cover"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = FALLBACK_GALLERY_IMG;
-              }}
             />
           </div>
         )}
@@ -67,14 +64,12 @@ export const SellerGalleryFrame3D: React.FC<SellerGalleryFrame3DProps> = ({
         <div className="museum-frame-center relative z-10 w-[250px] sm:w-[290px] h-[250px] sm:h-[280px] rounded-xl p-3 bg-gradient-to-br from-amber-300 via-yellow-600 to-amber-900 shadow-[0_28px_70px_rgba(0,0,0,0.85)]">
           {/* Inner museum velvet mat border */}
           <div className="relative w-full h-full rounded-lg bg-slate-950 p-2.5 border border-amber-200/40 shadow-inner overflow-hidden">
-            <img
+            <SafeImage
               key={activeUrl}
               src={activeUrl}
+              fallbackSrc={DEFAULT_IMAGE_FALLBACK}
               alt={title}
-              className="ken-burns-pan w-full h-full object-cover rounded transition-opacity duration-700"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = FALLBACK_GALLERY_IMG;
-              }}
+              className="ken-burns-pan w-full h-full object-cover rounded transition-opacity duration-700 motion-reduce:transition-none"
             />
 
             {/* Glass reflection shimmer sweeping across the frame */}
@@ -84,8 +79,8 @@ export const SellerGalleryFrame3D: React.FC<SellerGalleryFrame3DProps> = ({
             <div className="hud-scanline pointer-events-none" />
 
             {/* Image corner badge */}
-            <div className="absolute bottom-2 right-2 z-20 flex items-center gap-1 rounded-md bg-slate-950/85 px-2 py-0.5 text-[10px] font-mono text-amber-200 border border-amber-400/30">
-              <ImageIcon className="w-3 h-3 text-amber-400" />
+            <div className="absolute bottom-2 right-2 z-20 flex items-center gap-1 rounded-md bg-slate-950/85 px-2 py-0.5 text-[10px] font-mono text-amber-200 border border-amber-400/30 tabular-nums">
+              <ImageIcon className="w-3 h-3 text-amber-400" aria-hidden="true" />
               <span>
                 {t('showcase.framePhotoBadge', {
                   current: activeImgIdx + 1,
@@ -99,7 +94,7 @@ export const SellerGalleryFrame3D: React.FC<SellerGalleryFrame3DProps> = ({
           <div className="mx-auto -mt-1 w-4/5 rounded-b-md border border-amber-400/50 bg-gradient-to-r from-amber-950 via-amber-800 to-amber-950 px-3 py-1 text-center shadow-lg">
             <p className="truncate text-[10px] font-bold tracking-widest text-amber-100 uppercase">
               {lotNumber ? t('showcase.frameLotPrefix', { number: lotNumber }) : ''}
-              {sellerName || 'SELLER ARCHIVE'}
+              {sellerName || t('showcase.defaultSellerArchive')}
             </p>
           </div>
         </div>
@@ -107,20 +102,18 @@ export const SellerGalleryFrame3D: React.FC<SellerGalleryFrame3DProps> = ({
         {/* Right side wing image (if seller provided >= 3 images) */}
         {rightPreview && (
           <div className="museum-frame-wing museum-frame-wing-right hidden sm:block">
-            <img
+            <SafeImage
               src={rightPreview}
+              fallbackSrc={DEFAULT_IMAGE_FALLBACK}
               alt={t('showcase.frameWingRightAlt', { title })}
               className="w-full h-full object-cover"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = FALLBACK_GALLERY_IMG;
-              }}
             />
           </div>
         )}
       </div>
 
-      <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-slate-950/80 px-3.5 py-1 text-[11px] font-mono font-semibold tracking-wider text-amber-200 shadow-lg backdrop-blur-md">
-        <Layers className="w-3.5 h-3.5 text-amber-400" />
+      <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-slate-950/80 px-3.5 py-1 text-[11px] font-mono font-semibold tracking-wider text-amber-200 shadow-lg backdrop-blur-md tabular-nums">
+        <Layers className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
         <span>{t('showcase.frameFooterTag', { count: resolvedImages.length })}</span>
       </div>
     </div>

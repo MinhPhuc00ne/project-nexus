@@ -1,5 +1,5 @@
 import i18n from '@/i18n';
-import api from '@/services/api';
+import api, { ApiRequestError } from '@/services/api';
 import { isAxiosError } from 'axios';
 import { getApiErrorMessage } from '@/lib/apiErrors';
 
@@ -38,8 +38,9 @@ async function bannerRequest<T>(request: () => Promise<{ data: BannerResponse<T>
     return payload as T;
   } catch (error) {
     if (isAxiosError(error)) {
-      throw new Error(
+      throw new ApiRequestError(
         error.response ? getApiErrorMessage(error.response.data) : i18n.t('errors:network'),
+        error.response?.status ?? 0,
       );
     }
     throw error;
@@ -56,13 +57,18 @@ export async function listBanners(publicOnly = false): Promise<Banner[]> {
 }
 
 function normalizeBannerImageUrl(value: string): string {
-  const url = new URL(value.trim());
-  // The upload API's local fallback uses localhost, which banner validation rejects.
-  if (url.hostname === 'localhost' && url.protocol === 'http:') {
-    url.hostname = '127.0.0.1';
-    return url.href;
+  const trimmed = value.trim();
+  try {
+    const url = new URL(trimmed);
+    // The upload API's local fallback uses localhost, which banner validation rejects.
+    if (url.hostname === 'localhost' && url.protocol === 'http:') {
+      url.hostname = '127.0.0.1';
+      return url.href;
+    }
+    return trimmed;
+  } catch {
+    throw new ApiRequestError(i18n.t('errors:services.invalidBannerImageUrl'), 400);
   }
-  return value.trim();
 }
 
 export function saveBanner(body: BannerInput, id?: string): Promise<Banner> {
@@ -99,17 +105,17 @@ export async function saveBannerOrder(ordered: Banner[]): Promise<Banner[]> {
 
 export async function uploadBannerImage(file: File): Promise<string> {
   if (!/\.(jpe?g|png|webp|gif|svg)$/i.test(file.name)) {
-    throw new Error(i18n.t('errors:services.invalidImageFormatBanner'));
+    throw new ApiRequestError(i18n.t('errors:services.invalidImageFormatBanner'), 400);
   }
   if (file.size > 25 * 1024 * 1024) {
-    throw new Error(i18n.t('errors:services.imageTooLarge25'));
+    throw new ApiRequestError(i18n.t('errors:services.imageTooLarge25'), 400);
   }
   const body = new FormData();
   body.append('file', file);
   const result = await bannerRequest(() =>
     api.post<BannerResponse<{ url: string }>>('/media/upload', body),
   );
-  if (!result?.url) throw new Error(i18n.t('errors:services.invalidBannerUrl'));
+  if (!result?.url) throw new ApiRequestError(i18n.t('errors:services.invalidBannerUrl'), 502);
   return normalizeBannerImageUrl(result.url);
 }
 

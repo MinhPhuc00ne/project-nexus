@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import { getIntlLocale } from '../../i18n/config';
 import {
   Package,
@@ -11,10 +11,12 @@ import {
   Clock,
   CreditCard,
   ShieldCheck,
-  Loader2,
   ExternalLink,
   Banknote,
+  AlertCircle,
 } from 'lucide-react';
+import { Button, Card, CardContent, EmptyState, Skeleton } from '@/components/ui';
+import ConfirmDialog from '@/components/common/ConfirmDialog';
 import {
   getBuyerOrderDetailApi,
   payOrderApi,
@@ -27,62 +29,63 @@ import OrderAddressCard from '../../components/orders/OrderAddressCard';
 import OrderItemsSummary from '../../components/orders/OrderItemsSummary';
 import OrderReviewModal from '../../components/orders/OrderReviewModal';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 
 const statusMap = {
   PENDING_PAYMENT: {
     labelKey: 'orderDetailPage.status.pendingPayment',
-    color: 'text-amber-800',
-    bg: 'bg-amber-50',
-    border: 'border-amber-200',
+    color: 'text-amber-800 dark:text-amber-300',
+    bg: 'bg-amber-500/12',
+    border: 'border-amber-500/30',
     icon: Clock,
   },
   PAID: {
     labelKey: 'orderDetailPage.status.paid',
-    color: 'text-emerald-800',
-    bg: 'bg-emerald-50',
-    border: 'border-emerald-200',
+    color: 'text-emerald-800 dark:text-emerald-300',
+    bg: 'bg-emerald-500/12',
+    border: 'border-emerald-500/30',
     icon: CheckCircle,
   },
   PREPARING: {
     labelKey: 'orderDetailPage.status.preparing',
-    color: 'text-blue-800',
-    bg: 'bg-blue-50',
-    border: 'border-blue-200',
+    color: 'text-blue-800 dark:text-blue-300',
+    bg: 'bg-blue-500/12',
+    border: 'border-blue-500/30',
     icon: Package,
   },
   SHIPPING: {
     labelKey: 'orderDetailPage.status.shipping',
-    color: 'text-indigo-800',
-    bg: 'bg-indigo-50',
-    border: 'border-indigo-200',
+    color: 'text-indigo-800 dark:text-indigo-300',
+    bg: 'bg-indigo-500/12',
+    border: 'border-indigo-500/30',
     icon: Truck,
   },
   DELIVERED: {
     labelKey: 'orderDetailPage.status.delivered',
-    color: 'text-emerald-800',
-    bg: 'bg-emerald-50',
-    border: 'border-emerald-200',
+    color: 'text-emerald-800 dark:text-emerald-300',
+    bg: 'bg-emerald-500/12',
+    border: 'border-emerald-500/30',
     icon: CheckCircle,
   },
   CONFIRMED: {
     labelKey: 'orderDetailPage.status.completed',
-    color: 'text-teal-800',
-    bg: 'bg-teal-50',
-    border: 'border-teal-200',
+    color: 'text-teal-800 dark:text-teal-300',
+    bg: 'bg-teal-500/12',
+    border: 'border-teal-500/30',
     icon: CheckCircle,
   },
   COMPLETED: {
     labelKey: 'orderDetailPage.status.completed',
-    color: 'text-teal-800',
-    bg: 'bg-teal-50',
-    border: 'border-teal-200',
+    color: 'text-teal-800 dark:text-teal-300',
+    bg: 'bg-teal-500/12',
+    border: 'border-teal-500/30',
     icon: CheckCircle,
   },
   CANCELLED: {
     labelKey: 'orderDetailPage.status.cancelled',
-    color: 'text-rose-800',
-    bg: 'bg-rose-50',
-    border: 'border-rose-200',
+    color: 'text-red-800 dark:text-red-300',
+    bg: 'bg-red-500/12',
+    border: 'border-red-500/30',
     icon: Clock,
   },
 } as const;
@@ -96,7 +99,9 @@ export default function BuyerOrderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isPaying, setIsPaying] = useState(false);
+  const payingRef = useRef(false);
   const [isConfirming, setIsConfirming] = useState(false);
+  const [showConfirmDeliveryDialog, setShowConfirmDeliveryDialog] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(() => searchParams.get('review') === '1');
 
   useEffect(() => {
@@ -111,8 +116,7 @@ export default function BuyerOrderDetailPage() {
       const data = await getBuyerOrderDetailApi(id);
       setOrder(data);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : t('orderDetailPage.loadError');
-      setError(msg);
+      setError(toUserErrorMessage(err, t('orderDetailPage.loadError')));
     } finally {
       setLoading(false);
     }
@@ -123,7 +127,8 @@ export default function BuyerOrderDetailPage() {
   }, [fetchOrderDetail]);
 
   const handlePayNow = async () => {
-    if (!order) return;
+    if (!order || payingRef.current || isPaying) return;
+    payingRef.current = true;
     setIsPaying(true);
     try {
       const paymentInfo = await payOrderApi(order.id, 'PAYOS');
@@ -131,25 +136,24 @@ export default function BuyerOrderDetailPage() {
         window.open(paymentInfo.checkoutUrl, '_blank');
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('orderDetailPage.paymentLinkError'));
+      toast.error(toUserErrorMessage(err, t('orderDetailPage.paymentLinkError')));
     } finally {
+      payingRef.current = false;
       setIsPaying(false);
     }
   };
 
   const handleConfirmDelivery = async () => {
-    if (!order) return;
-    if (!window.confirm(t('orderDetailPage.confirmDeliveryPrompt'))) {
-      return;
-    }
+    if (!order || isConfirming) return;
     setIsConfirming(true);
     try {
       await confirmDeliveryOrderApi(order.id);
       toast.success(t('ordersPage.confirmDeliverySuccess'));
+      setShowConfirmDeliveryDialog(false);
       await fetchOrderDetail();
     } catch (err: unknown) {
       console.error('Failed to confirm delivery:', err);
-      toast.error(err instanceof Error ? err.message : t('orderDetailPage.confirmDeliveryError'));
+      toast.error(toUserErrorMessage(err, t('orderDetailPage.confirmDeliveryError')));
     } finally {
       setIsConfirming(false);
     }
@@ -167,52 +171,78 @@ export default function BuyerOrderDetailPage() {
 
   if (loading) {
     return (
-      <div className="py-20 flex flex-col items-center justify-center text-slate-400 text-xs">
-        <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-2" />
-        <span>{t('orderDetailPage.loading')}</span>
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t('orderDetailPage.loading')}
+        className="space-y-6"
+      >
+        <span className="sr-only">{t('orderDetailPage.loading')}</span>
+        <div className="space-y-2">
+          <Skeleton variant="text" className="h-4 w-32" />
+          <Skeleton variant="text" className="h-7 w-64" />
+          <Skeleton variant="text" className="h-3.5 w-48" />
+        </div>
+        <Skeleton variant="card" className="h-32 rounded-xl" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <Skeleton variant="card" className="h-72 rounded-xl lg:col-span-8" />
+          <div className="space-y-6 lg:col-span-4">
+            <Skeleton variant="card" className="h-44 rounded-xl" />
+            <Skeleton variant="card" className="h-44 rounded-xl" />
+          </div>
+        </div>
       </div>
     );
   }
 
   if (error || !order) {
     return (
-      <div className="py-16 text-center max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-8 shadow-sm">
-        <p className="text-sm font-semibold text-rose-600 mb-4">
-          {error || t('orderDetailPage.notFound')}
-        </p>
-        <Link
-          to="/buyer/orders"
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition"
-        >
-          <ChevronLeft size={14} /> {t('orderDetailPage.backToOrders')}
-        </Link>
+      <div className="mx-auto max-w-md py-8">
+        <EmptyState
+          icon={<AlertCircle size={28} className="text-[var(--color-danger)]" aria-hidden="true" />}
+          title={error || t('orderDetailPage.notFound')}
+          action={
+            <Link
+              to="/buyer/orders"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-4 py-2 text-xs font-bold text-white transition hover:bg-[var(--color-primary-hover)] sm:min-h-10"
+            >
+              <ChevronLeft size={14} aria-hidden="true" />
+              <span>{t('orderDetailPage.backToOrders')}</span>
+            </Link>
+          }
+        />
       </div>
     );
   }
 
+  const displayOrderNumber =
+    order.orderNumber || formatShortCode(order.id, 'ORD').replace(/^#/, '');
+
   return (
-    <div className="space-y-6 text-slate-800">
-      {/* Top Bar Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-6 text-[var(--text-primary)]">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <Link
             to="/buyer/orders"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-blue-600 transition mb-2"
+            className="mb-2 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[var(--text-secondary)] transition hover:text-[var(--color-primary)] sm:min-h-8"
           >
-            <ChevronLeft size={14} /> {t('orderDetailPage.backToOrders')}
+            <ChevronLeft size={14} aria-hidden="true" />
+            <span>{t('orderDetailPage.backToOrders')}</span>
           </Link>
-          <h1 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <h1 className="flex flex-wrap items-center gap-2 text-lg font-extrabold text-[var(--text-primary)] tabular-nums">
             <span>
-              {t('orderDetailPage.title', { number: order.orderNumber || order.id?.slice(0, 8) })}
+              {t('orderDetailPage.title', {
+                number: displayOrderNumber,
+              })}
             </span>
             <span
-              className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${statusConfig.color} ${statusConfig.bg} ${statusConfig.border}`}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusConfig.color} ${statusConfig.bg} ${statusConfig.border}`}
             >
-              <StatusIcon size={12} />
+              <StatusIcon size={12} aria-hidden="true" />
               {t(statusConfig.labelKey)}
             </span>
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="mt-0.5 text-xs text-[var(--text-muted)] tabular-nums">
             {t('orderDetailPage.orderedAt', {
               date: new Date(order.createdAt).toLocaleString(getIntlLocale(i18n.language)),
             })}
@@ -221,94 +251,85 @@ export default function BuyerOrderDetailPage() {
 
         {order.status === 'PENDING_PAYMENT' &&
           (isCod ? (
-            <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700 shadow-sm">
-              <Banknote size={15} className="text-emerald-600" />
+            <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--color-success)]/35 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-800 shadow-sm dark:text-emerald-300">
+              <Banknote size={15} className="text-[var(--color-success)]" aria-hidden="true" />
               <span>{t('orderDetailPage.codLabel')}</span>
             </div>
           ) : (
-            <button
+            <Button
               type="button"
+              loading={isPaying}
               disabled={isPaying}
-              onClick={handlePayNow}
-              className="flex shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-blue-700 disabled:opacity-50"
+              onClick={() => void handlePayNow()}
+              className="shrink-0 font-bold"
             >
-              {isPaying ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" />
-                  <span>{t('orderDetailPage.connectingPayos')}</span>
-                </>
-              ) : (
-                <>
-                  <CreditCard size={14} />
-                  <span>{t('orderDetailPage.payWithPayos')}</span>
-                  <ExternalLink size={12} />
-                </>
-              )}
-            </button>
+              {!isPaying && <CreditCard size={14} aria-hidden="true" />}
+              <span>
+                {isPaying
+                  ? t('orderDetailPage.connectingPayos')
+                  : t('orderDetailPage.payWithPayos')}
+              </span>
+              {!isPaying && <ExternalLink size={12} aria-hidden="true" />}
+            </Button>
           ))}
       </div>
 
-      {/* Action Banner for Delivered / Completed */}
       {order.status === 'DELIVERED' && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-emerald-300 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 shadow-sm">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--color-success)]/40 bg-emerald-500/10 p-4 shadow-sm sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 shrink-0 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-              <CheckCircle size={22} />
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-success)] text-white shadow-sm">
+              <CheckCircle size={22} aria-hidden="true" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-emerald-950">
+              <h4 className="text-sm font-bold text-[var(--text-primary)]">
                 {t('orderDetailPage.deliveredBannerTitle')}
               </h4>
-              <p className="text-xs text-emerald-700 mt-0.5">
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                 {t('orderDetailPage.deliveredBannerDesc')}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Link
               to={`/buyer/disputes?orderId=${order.id}`}
-              className="px-4 py-2 rounded-xl text-xs font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition shadow-sm"
+              className="inline-flex min-h-11 items-center rounded-xl border border-amber-500/35 bg-amber-500/12 px-4 py-2 text-xs font-bold text-amber-800 shadow-sm transition hover:bg-amber-500/20 dark:text-amber-300 sm:min-h-10"
             >
               {t('orderDetailPage.disputeOrReturn')}
             </Link>
-            <button
+            <Button
               type="button"
+              loading={isConfirming}
               disabled={isConfirming}
-              onClick={handleConfirmDelivery}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm disabled:opacity-50"
+              onClick={() => setShowConfirmDeliveryDialog(true)}
+              className="bg-[var(--color-success)] font-bold text-white hover:opacity-90"
             >
-              {isConfirming ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" />
-                  <span>{t('orderDetailPage.processing')}</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle size={14} />
-                  <span>{t('orderDetailPage.confirmReceived')}</span>
-                </>
-              )}
-            </button>
+              {!isConfirming && <CheckCircle size={14} aria-hidden="true" />}
+              <span>
+                {isConfirming
+                  ? t('orderDetailPage.processing')
+                  : t('orderDetailPage.confirmReceived')}
+              </span>
+            </Button>
           </div>
         </div>
       )}
 
       {order.status === 'CONFIRMED' && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-blue-200 bg-blue-50/60 p-4 shadow-sm">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--color-primary)]/35 bg-[var(--color-primary)]/10 p-4 shadow-sm sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 shrink-0 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
-              <CheckCircle size={22} />
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)] text-white shadow-sm">
+              <CheckCircle size={22} aria-hidden="true" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-blue-950">
+              <h4 className="text-sm font-bold text-[var(--text-primary)]">
                 {t('orderDetailPage.completedBannerTitle')}
               </h4>
-              <p className="text-xs text-blue-700 mt-0.5">
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                 {t('orderDetailPage.completedBannerDesc')}
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
             onClick={() => {
               setShowReviewModal(true);
@@ -318,30 +339,27 @@ export default function BuyerOrderDetailPage() {
                 return next;
               });
             }}
-            className="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm cursor-pointer"
+            className="shrink-0 font-bold"
           >
             {t('orderDetailPage.rateProducts')}
-          </button>
+          </Button>
         </div>
       )}
 
-      {order && (
-        <OrderReviewModal
-          isOpen={showReviewModal}
-          onClose={() => {
-            setShowReviewModal(false);
-            setSearchParams((current) => {
-              const next = new URLSearchParams(current);
-              next.delete('review');
-              return next;
-            });
-          }}
-          order={order}
-          onSuccess={() => void fetchOrderDetail()}
-        />
-      )}
+      <OrderReviewModal
+        isOpen={showReviewModal}
+        onClose={() => {
+          setShowReviewModal(false);
+          setSearchParams((current) => {
+            const next = new URLSearchParams(current);
+            next.delete('review');
+            return next;
+          });
+        }}
+        order={order}
+        onSuccess={() => void fetchOrderDetail()}
+      />
 
-      {/* Order Timeline */}
       <OrderTimeline
         status={order.status}
         createdAt={order.createdAt}
@@ -349,92 +367,118 @@ export default function BuyerOrderDetailPage() {
         isCod={isCod}
       />
 
-      {/* Main Details (2 Columns) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Items Summary */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <OrderItemsSummary order={order} />
         </div>
 
-        {/* Right: Address & Payment Info */}
-        <div className="lg:col-span-4 space-y-6">
+        <div className="space-y-6 lg:col-span-4">
           <OrderAddressCard address={currentAddress} />
 
-          {/* Payment Method Card */}
-          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+          <Card>
+            <CardContent className="space-y-3 p-5">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                {isCod ? (
+                  <Banknote size={16} className="text-[var(--color-success)]" aria-hidden="true" />
+                ) : (
+                  <CreditCard
+                    size={16}
+                    className="text-[var(--color-primary)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span>{t('orderDetailPage.paymentMethodTitle')}</span>
+              </h3>
               {isCod ? (
-                <Banknote size={16} className="text-emerald-600" />
-              ) : (
-                <CreditCard size={16} className="text-blue-600" />
-              )}
-              <span>{t('orderDetailPage.paymentMethodTitle')}</span>
-            </h3>
-            {isCod ? (
-              <div className="space-y-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3 text-xs">
-                <div className="flex justify-between font-bold text-slate-800">
-                  <span>{t('orderDetailPage.methodLabel')}</span>
-                  <span className="font-extrabold text-emerald-700">
-                    {t('orderDetailPage.codLabel')}
-                  </span>
-                </div>
-                {['DELIVERED', 'CONFIRMED', 'COMPLETED'].includes(order.status) ? (
-                  <div className="flex justify-between text-[11px] text-slate-500">
-                    <span>{t('orderDetailPage.statusLabel')}</span>
-                    <span className="font-semibold text-emerald-700">
-                      {t('orderDetailPage.paidCash', {
-                        amount: formatCurrency(Number(order.totalAmount), i18n.language),
-                      })}
+                <div className="space-y-1.5 rounded-xl border border-[var(--color-success)]/35 bg-emerald-500/10 p-3 text-xs">
+                  <div className="flex justify-between font-bold text-[var(--text-primary)]">
+                    <span>{t('orderDetailPage.methodLabel')}</span>
+                    <span className="font-extrabold text-[var(--color-success)]">
+                      {t('orderDetailPage.codLabel')}
                     </span>
                   </div>
-                ) : (
-                  <>
-                    <div className="flex justify-between text-[11px] text-slate-500">
-                      <span>{t('orderDetailPage.codAmountDue')}</span>
-                      <span className="font-extrabold text-[#f24e1e]">
-                        {formatCurrency(Number(order.totalAmount), i18n.language)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-[11px] text-slate-500">
+                  {['DELIVERED', 'CONFIRMED', 'COMPLETED'].includes(order.status) ? (
+                    <div className="flex justify-between text-[11px] text-[var(--text-secondary)]">
                       <span>{t('orderDetailPage.statusLabel')}</span>
-                      <span className="font-semibold text-amber-700">
-                        {t('orderDetailPage.awaitingDeliveryPayment')}
+                      <span className="font-semibold text-[var(--color-success)] tabular-nums">
+                        {t('orderDetailPage.paidCash', {
+                          amount: formatCurrency(Number(order.totalAmount), i18n.language),
+                        })}
                       </span>
                     </div>
-                  </>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-1 rounded-xl bg-slate-50 p-3 text-xs">
-                <div className="flex justify-between font-bold text-slate-800">
-                  <span>{t('orderDetailPage.methodLabel')}</span>
-                  <span className="text-blue-600">{t('orderDetailPage.payosMethod')}</span>
+                  ) : (
+                    <>
+                      <div className="flex justify-between text-[11px] text-[var(--text-secondary)]">
+                        <span>{t('orderDetailPage.codAmountDue')}</span>
+                        <span className="font-extrabold text-[var(--color-primary)] tabular-nums">
+                          {formatCurrency(Number(order.totalAmount), i18n.language)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-[11px] text-[var(--text-secondary)]">
+                        <span>{t('orderDetailPage.statusLabel')}</span>
+                        <span className="font-semibold text-[var(--color-warning)]">
+                          {t('orderDetailPage.awaitingDeliveryPayment')}
+                        </span>
+                      </div>
+                    </>
+                  )}
                 </div>
-                <div className="flex justify-between text-[11px] text-slate-500">
-                  <span>{t('orderDetailPage.statusLabel')}</span>
-                  <span className="font-semibold text-slate-700">
-                    {order.status !== 'PENDING_PAYMENT'
-                      ? t('orderDetailPage.paidPayos')
-                      : t('orderDetailPage.status.pendingPayment')}
-                  </span>
+              ) : (
+                <div className="space-y-1 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3 text-xs">
+                  <div className="flex justify-between font-bold text-[var(--text-primary)]">
+                    <span>{t('orderDetailPage.methodLabel')}</span>
+                    <span className="text-[var(--color-primary)]">
+                      {t('orderDetailPage.payosMethod')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-[11px] text-[var(--text-secondary)]">
+                    <span>{t('orderDetailPage.statusLabel')}</span>
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {order.status !== 'PENDING_PAYMENT'
+                        ? t('orderDetailPage.paidPayos')
+                        : t('orderDetailPage.status.pendingPayment')}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {isCod ? (
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/70 p-2.5 text-[11px] text-emerald-900">
-                <Truck size={16} className="mt-0.5 shrink-0 text-emerald-600" />
-                <span>{t('orderDetailPage.codInspectionNote')}</span>
-              </div>
-            ) : (
-              <div className="flex items-start gap-2 rounded-xl border border-indigo-100/70 bg-indigo-50/70 p-2.5 text-[11px] text-indigo-700">
-                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-indigo-600" />
-                <span>{t('orderDetailPage.escrowProtectionNote')}</span>
-              </div>
-            )}
-          </div>
+              {isCod ? (
+                <div className="flex items-start gap-2 rounded-xl border border-[var(--color-success)]/35 bg-emerald-500/10 p-2.5 text-[11px] text-emerald-800 dark:text-emerald-300">
+                  <Truck
+                    size={16}
+                    className="mt-0.5 shrink-0 text-[var(--color-success)]"
+                    aria-hidden="true"
+                  />
+                  <span>{t('orderDetailPage.codInspectionNote')}</span>
+                </div>
+              ) : (
+                <div className="flex items-start gap-2 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 p-2.5 text-[11px] text-[var(--text-secondary)]">
+                  <ShieldCheck
+                    size={16}
+                    className="mt-0.5 shrink-0 text-[var(--color-primary)]"
+                    aria-hidden="true"
+                  />
+                  <span>{t('orderDetailPage.escrowProtectionNote')}</span>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={showConfirmDeliveryDialog}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isConfirming) {
+            setShowConfirmDeliveryDialog(false);
+          }
+        }}
+        title={t('orderDetailPage.confirmDeliveryTitle')}
+        description={t('orderDetailPage.confirmDeliveryPrompt')}
+        confirmLabel={t('orderDetailPage.confirmDeliveryAction')}
+        loading={isConfirming}
+        onConfirm={handleConfirmDelivery}
+      />
     </div>
   );
 }

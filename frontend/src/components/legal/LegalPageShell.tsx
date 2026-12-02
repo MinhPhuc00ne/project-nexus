@@ -22,20 +22,20 @@ export default function LegalPageShell({ docType }: LegalPageShellProps) {
       : t('legalDocs.shared.switchToPrivacy');
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-8 sm:py-10">
+    <main className="min-h-screen bg-[var(--bg-canvas)] px-4 py-8 text-[var(--text-primary)] sm:px-8 sm:py-10">
       <div className="mx-auto w-full max-w-4xl space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
             <Link
               to={ROUTES.HOME}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-9"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               {t('legalDocs.shared.backToHome')}
             </Link>
             <Link
               to={ROUTES.REGISTER}
-              className="inline-flex items-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-blue-700 transition-colors hover:bg-blue-100"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-3 py-1.5 text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-9"
             >
               {t('legalDocs.shared.backToRegister')}
             </Link>
@@ -43,9 +43,9 @@ export default function LegalPageShell({ docType }: LegalPageShellProps) {
 
           <Link
             to={otherRoute}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:text-blue-700"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-primary)]/50 hover:text-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-9"
           >
-            <OtherIcon className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+            <OtherIcon className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
             {switchLabel}
           </Link>
         </div>
