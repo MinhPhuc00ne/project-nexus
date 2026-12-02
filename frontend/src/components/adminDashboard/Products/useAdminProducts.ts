@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../contexts/AuthContext';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { listAdminProducts, listAdminTrendingProducts } from '@/features/admin/services/admin';
 import type { AdminTrendingProduct } from '@/features/admin/types/admin-product.types';
 import type {
@@ -70,9 +71,7 @@ export function useAdminProducts() {
       })
       .catch((cause) => {
         if (!controller.signal.aborted)
-          setTrendingError(
-            cause instanceof Error ? cause.message : t('products.trending.loadError'),
-          );
+          setTrendingError(toUserErrorMessage(cause, t('products.trending.loadError')));
       })
       .finally(() => {
         if (!controller.signal.aborted) setTrendingLoading(false);
@@ -112,8 +111,7 @@ export function useAdminProducts() {
         setResult(value);
       })
       .catch((cause) => {
-        if (!controller.signal.aborted)
-          setError(cause instanceof Error ? cause.message : t('products.loadErr'));
+        if (!controller.signal.aborted) setError(toUserErrorMessage(cause, t('products.loadErr')));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);

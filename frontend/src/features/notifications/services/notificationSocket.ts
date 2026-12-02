@@ -1,5 +1,6 @@
 import { io, type Socket } from 'socket.io-client';
 import i18n from '@/i18n';
+import { UserFacingError } from '@/lib/apiErrors';
 import { API_BASE_URL } from '@/services/api';
 import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
 import { leaseSocket } from '@/services/socketPool';
@@ -51,7 +52,7 @@ export interface NotificationSocketConnection {
  */
 export function createNotificationConnection(): NotificationSocketConnection {
   if (!getStoredToken())
-    throw new Error(i18n.t('errors:services.notificationsRealtimeAuthRequired'));
+    throw new UserFacingError(i18n.t('errors:services.notificationsRealtimeAuthRequired'));
 
   const userId = getStoredUser()?.id;
   return leaseSocket<NotificationSocket>(`notifications:${userId ?? 'anonymous'}`, () => {

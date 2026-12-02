@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useForm } from 'react-hook-form';
+import { useForm, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LoginSchema, type LoginInput } from '@nexus/contracts';
 import { login, startGoogleLogin } from '@/features/auth/services/auth';
@@ -12,10 +12,15 @@ import {
 } from '@/features/auth/services/authNotice';
 import { ROUTES } from '../../routes/paths';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 import ForgotPasswordModal from './ForgotPasswordModal';
 import AuthHeroSection from './AuthHeroSection';
-import { ArrowLeft, Lock, Eye, EyeOff, Gift, Shield, User } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Lock, Eye, EyeOff, Gift, Shield, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FormField } from '@/components/ui/form-field';
+import { Input } from '@/components/ui/input';
+
+const LOGIN_FIELD_ORDER: Array<keyof LoginInput> = ['email', 'password'];
 
 const Login: React.FC = () => {
   const { t } = useTranslation('auth');
@@ -37,6 +42,7 @@ const Login: React.FC = () => {
     handleSubmit,
     getValues,
     setValue,
+    setFocus,
     formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(LoginSchema),
@@ -53,6 +59,7 @@ const Login: React.FC = () => {
         : '',
   );
   const [failed, setFailed] = useState(false);
+  const [validationAttempted, setValidationAttempted] = useState(false);
   const requestInFlight = useRef(false);
 
   const [showForgotModal, setShowForgotModal] = useState(false);
@@ -79,10 +86,37 @@ const Login: React.FC = () => {
       );
     }
   }, [searchParams, location.pathname, location.hash, location.state, navigate]);
+  function resolveFieldError(
+    field: keyof LoginInput,
+    fieldErrors: FieldErrors<LoginInput>,
+  ): string | undefined {
+    const fieldError = fieldErrors[field];
+    if (!fieldError) return undefined;
+    if (field === 'email') {
+      return t('login.validation.emailInvalid');
+    }
+    return fieldError.type === 'too_small' && (getValues('password') ?? '').trim().length > 0
+      ? t('login.validation.passwordMin')
+      : t('login.validation.passwordRequired');
+  }
+
+  function handleInvalid(fieldErrors: FieldErrors<LoginInput>): void {
+    setValidationAttempted(true);
+    const firstInvalid = LOGIN_FIELD_ORDER.find((field) => Boolean(fieldErrors[field]));
+    if (!firstInvalid) return;
+    setFocus(firstInvalid);
+    const target = document.getElementById(firstInvalid);
+    if (target && typeof target.scrollIntoView === 'function') {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
   async function handleLogin(values: LoginInput): Promise<void> {
     if (requestInFlight.current) return;
     requestInFlight.current = true;
     setPending(true);
+    setValidationAttempted(false);
     setFeedback('');
     setFailed(false);
     try {
@@ -111,7 +145,7 @@ const Login: React.FC = () => {
       navigate(target, { replace: true });
     } catch (error: unknown) {
       setFailed(true);
-      const msg = error instanceof Error ? error.message : t('login.failedDefault');
+      const msg = toUserErrorMessage(error, t('login.failedDefault'));
       setFeedback(msg);
       toast.error(msg);
     } finally {
@@ -120,147 +154,175 @@ const Login: React.FC = () => {
     }
   }
 
+  const emailError = resolveFieldError('email', errors);
+  const passwordError = resolveFieldError('password', errors);
+  const summaryMessages = LOGIN_FIELD_ORDER.map((field) => resolveFieldError(field, errors)).filter(
+    (msg): msg is string => Boolean(msg),
+  );
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 [font-family:var(--font-sans,_system-ui,_-apple-system,_sans-serif)]">
-      <main className="[flex:1] [max-width:80rem] w-full [margin:0_auto] [padding:2.5rem_1.5rem] max-[480px]:[padding:1.5rem_1rem]">
-        <div className="grid [grid-template-columns:repeat(12,_minmax(0,_1fr))] gap-12 items-center max-[1024px]:[grid-template-columns:minmax(0,_1fr)] max-[1024px]:gap-10">
+    <div className="w-full text-[var(--text-primary)]">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
           <AuthHeroSection />
 
-          <div className="[grid-column:span_5_/_span_5] flex items-center max-[1024px]:[grid-column:1_/_-1] max-[1024px]:min-w-0">
-            <div className="bg-white w-full rounded-2xl [box-shadow:0_20px_25px_-5px_rgba(226,_232,_240,_0.8),_0_8px_10px_-6px_rgba(226,_232,_240,_0.8)] [border:1px_solid_#f1f5f9] [padding:2.25rem_2rem] relative overflow-hidden max-[480px]:[padding:1.75rem_1.25rem]">
-              <div className="absolute top-0 left-0 w-full h-1 [background:linear-gradient(to_right,_#2563eb,_#06b6d4,_#3b82f6)]"></div>
+          <div className="order-1 flex min-w-0 items-center lg:order-2 lg:col-span-5">
+            <div className="relative w-full overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-lg sm:p-9">
+              <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-[var(--color-primary)] via-cyan-500 to-[var(--color-primary-hover)]" />
 
               <div className="mb-6">
-                <h2 className="[font-size:1.75rem] font-extrabold text-slate-900 [letter-spacing:-0.025em]">
+                <h2 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-[1.75rem]">
                   {t('login.title')}
                 </h2>
+                <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{t('login.subtitle')}</p>
               </div>
 
               <form
+                noValidate
                 onSubmit={(e) => {
-                  void handleSubmit(handleLogin)(e);
+                  void handleSubmit(handleLogin, handleInvalid)(e);
                 }}
                 className="flex flex-col gap-4"
                 aria-busy={pending}
               >
-                <div className="flex flex-col">
-                  <label className="text-xs font-semibold text-slate-700 mb-1.5">
-                    {t('login.emailLabel')}
-                  </label>
-                  <div className="relative">
-                    <div className="absolute [inset-block:0] left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 [&_svg]:w-4 [&_svg]:h-4">
-                      <User />
+                {validationAttempted && summaryMessages.length > 0 && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-[var(--color-danger)]"
+                  >
+                    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <div className="space-y-1">
+                      <p className="font-semibold">{t('login.errorSummaryTitle')}</p>
+                      <ul className="list-disc space-y-0.5 pl-4">
+                        {summaryMessages.map((msg) => (
+                          <li key={msg}>{msg}</li>
+                        ))}
+                      </ul>
                     </div>
-                    <input
-                      id="email"
-                      type="email"
-                      autoComplete="username"
-                      disabled={pending}
-                      className="block w-full [padding:0.625rem_0.875rem_0.625rem_2.5rem] [background-color:rgba(248,_250,_252,_0.5)] [border:1px_solid_#e2e8f0] rounded-xl text-sm text-slate-800 [outline:none] [transition:all_0.15s_ease] [&::placeholder]:text-slate-400 focus:bg-white focus:border-blue-600 focus:[box-shadow:0_0_0_3px_rgba(37,_99,_235,_0.15)]"
-                      placeholder={t('login.emailPlaceholder')}
-                      {...register('email', {
-                        onChange: () => {
-                          setFeedback('');
-                          setFailed(false);
-                        },
-                      })}
-                    />
                   </div>
-                  {errors.email && (
-                    <p className="mt-1 text-xs text-rose-600">{errors.email.message}</p>
-                  )}
-                </div>
+                )}
 
-                <div className="flex flex-col">
-                  <div className="flex justify-between items-center mb-1.5">
-                    <label
-                      htmlFor="password"
-                      className="text-xs font-semibold text-slate-700 mb-1.5"
-                    >
-                      {t('login.passwordLabel')}
-                    </label>
-                    <button
-                      type="button"
-                      className="text-xs font-semibold text-blue-600 no-underline hover:underline bg-transparent border-0 cursor-pointer text-indigo-600 hover:text-indigo-800"
-                      onClick={() => setShowForgotModal(true)}
-                    >
-                      {t('login.forgotPassword')}
-                    </button>
-                  </div>
-                  <div className="relative">
-                    <div className="absolute [inset-block:0] left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 [&_svg]:w-4 [&_svg]:h-4">
-                      <Lock />
-                    </div>
-                    <input
-                      id="password"
-                      type={showPassword ? 'text' : 'password'}
-                      className="block w-full [padding:0.625rem_0.875rem_0.625rem_2.5rem] [background-color:rgba(248,_250,_252,_0.5)] [border:1px_solid_#e2e8f0] rounded-xl text-sm text-slate-800 [outline:none] [transition:all_0.15s_ease] [&::placeholder]:text-slate-400 focus:bg-white focus:border-blue-600 focus:[box-shadow:0_0_0_3px_rgba(37,_99,_235,_0.15)]"
-                      placeholder={t('login.passwordPlaceholder')}
-                      autoComplete="current-password"
-                      disabled={pending}
-                      {...register('password', {
-                        onChange: () => {
-                          setFeedback('');
-                          setFailed(false);
-                        },
-                      })}
-                    />
-                    <button
-                      type="button"
-                      className="absolute [inset-block:0] right-0 pr-3.5 flex items-center [background:none] [border:none] cursor-pointer text-slate-400 [transition:color_0.15s_ease] hover:text-slate-600 [&_svg]:w-4 [&_svg]:h-4"
-                      onClick={() => setShowPassword(!showPassword)}
-                    >
-                      {showPassword ? <EyeOff /> : <Eye />}
-                    </button>
-                  </div>
-                  {errors.password && (
-                    <p className="mt-1 text-xs text-rose-600">{errors.password.message}</p>
-                  )}
-                </div>
+                <FormField
+                  label={t('login.emailLabel')}
+                  htmlFor="email"
+                  required
+                  error={emailError}
+                >
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="username"
+                    disabled={pending}
+                    leftIcon={<User className="size-4" aria-hidden="true" />}
+                    placeholder={t('login.emailPlaceholder')}
+                    {...register('email', {
+                      onChange: () => {
+                        setFeedback('');
+                        setFailed(false);
+                      },
+                    })}
+                  />
+                </FormField>
 
-                <div className="flex items-center justify-between pt-1">
-                  <div className="flex items-center gap-1 text-slate-400 text-xs">
-                    <Shield className="w-3.5 h-3.5 text-emerald-600" />
+                <FormField
+                  label={t('login.passwordLabel')}
+                  htmlFor="password"
+                  required
+                  error={passwordError}
+                >
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    disabled={pending}
+                    className="pr-12"
+                    leftIcon={<Lock className="size-4" aria-hidden="true" />}
+                    placeholder={t('login.passwordPlaceholder')}
+                    rightAddon={
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={
+                          showPassword ? t('login.hidePassword') : t('login.showPassword')
+                        }
+                        aria-pressed={showPassword}
+                        aria-controls="password"
+                        disabled={pending}
+                        className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:opacity-50 sm:min-h-8 sm:min-w-8"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="size-4" aria-hidden="true" />
+                        ) : (
+                          <Eye className="size-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    }
+                    {...register('password', {
+                      onChange: () => {
+                        setFeedback('');
+                        setFailed(false);
+                      },
+                    })}
+                  />
+                </FormField>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                    <Shield className="size-3.5 text-[var(--color-success)]" aria-hidden="true" />
                     <span>{t('login.sslNotice')}</span>
                   </div>
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-primary)] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-0"
+                    onClick={() => setShowForgotModal(true)}
+                  >
+                    {t('login.forgotPassword')}
+                  </button>
                 </div>
 
                 {feedback && (
                   <p
-                    className={`[padding:10px_12px] [border-radius:8px] [background:#eff6ff] text-blue-700 text-[13px] ${failed ? '[background:#fef2f2] [color:#b91c1c]' : ''}`}
+                    className={`rounded-lg border px-3 py-2.5 text-sm ${
+                      failed
+                        ? 'border-red-500/30 bg-red-500/10 text-[var(--color-danger)]'
+                        : 'border-[var(--color-primary)]/25 bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
+                    }`}
                     role={failed ? 'alert' : 'status'}
                     aria-live="polite"
                   >
                     {feedback}
                   </p>
                 )}
+
                 <Button
                   id="login-submit-button"
                   type="submit"
-                  className="w-full mt-2 h-11 bg-[#2f54eb] hover:bg-[#2040c7] text-white text-sm font-bold rounded-xl shadow-[0_10px_15px_-3px_rgba(47,84,235,0.25)] flex justify-center items-center gap-2 transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+                  size="lg"
+                  loading={pending}
                   disabled={pending}
+                  className="mt-2 w-full rounded-xl font-bold shadow-md"
                 >
-                  {pending ? t('login.submitting') : t('login.submit')}{' '}
-                  <ArrowLeft className="w-4 h-4 rotate-180" />
+                  {pending ? t('login.submitting') : t('login.submit')}
+                  {!pending && <ArrowLeft className="size-4 rotate-180" aria-hidden="true" />}
                 </Button>
               </form>
 
-              <div className="mt-6 relative">
-                <div className="absolute [inset:0] flex items-center [&_hr]:w-full [&_hr]:[border-top:1px_solid_#f1f5f9]">
-                  <hr />
+              <div className="relative mt-6">
+                <div className="absolute inset-0 flex items-center">
+                  <hr className="w-full border-t border-[var(--border-default)]" />
                 </div>
                 <div className="relative flex justify-center text-[11px]">
-                  <span className="[padding:0_0.75rem] bg-white text-slate-400 font-medium [letter-spacing:0.05em]">
+                  <span className="bg-[var(--bg-surface)] px-3 font-medium tracking-wider text-[var(--text-muted)]">
                     {t('login.orContinueWith')}
                   </span>
                 </div>
               </div>
 
-              <div className="mt-5 flex justify-center items-center w-full gap-3">
+              <div className="mt-5 flex w-full items-center justify-center gap-3">
                 <Button
                   type="button"
                   variant="outline"
-                  className="flex justify-center items-center gap-[0.65rem] w-[300px] min-h-[46px] px-6 py-3.5 bg-white border border-slate-200 rounded-2xl text-base font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+                  className="min-h-11 w-full max-w-[320px] gap-2.5 rounded-xl text-sm font-semibold sm:text-base"
                   onClick={startGoogleLogin}
                   disabled={pending}
                 >
@@ -287,20 +349,18 @@ const Login: React.FC = () => {
               </div>
 
               <div className="mt-6 text-center text-xs">
-                <span className="text-slate-500">{t('login.noAccount')}</span>
+                <span className="text-[var(--text-secondary)]">{t('login.noAccount')}</span>
                 <Link
                   to={ROUTES.REGISTER}
-                  className="font-bold [color:#2f54eb] no-underline ml-1 hover:underline"
+                  className="ml-1 inline-flex min-h-11 items-center font-bold text-[var(--color-primary)] hover:underline sm:min-h-0"
                 >
                   {t('login.registerLink')}
                 </Link>
               </div>
 
-              <div className="mt-5 [background-color:#fffbeb] [border:1px_solid_#fef3c7] rounded-xl [padding:0.625rem_0.75rem] flex items-center justify-center gap-2">
-                <Gift className="w-4 h-4 text-amber-500 [flex-shrink:0]" />
-                <span className="text-xs font-semibold [color:#92400e]">
-                  {t('login.voucherBanner')}
-                </span>
+              <div className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-amber-800 dark:text-amber-300">
+                <Gift className="size-4 shrink-0 text-amber-500" aria-hidden="true" />
+                <span className="text-xs font-semibold">{t('login.voucherBanner')}</span>
               </div>
             </div>
           </div>

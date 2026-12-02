@@ -147,7 +147,10 @@ describe('ProductCategoryDialog', () => {
     expect(attempts).toBe(0);
 
     fireEvent.submit(document.querySelector('form')!);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Backend rejected assignment');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      i18n.t('admin:management.updateCategoryError'),
+    );
+    expect(screen.queryByText('Backend rejected assignment')).not.toBeInTheDocument();
     expect(onSaved).not.toHaveBeenCalled();
 
     fireEvent.submit(document.querySelector('form')!);

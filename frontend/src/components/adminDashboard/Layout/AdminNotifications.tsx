@@ -39,7 +39,7 @@ export default function AdminNotifications({
       >
         <BellOutlined className="text-[19px]" aria-hidden="true" />
         {state.unreadCount !== null && state.unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-blue-600 px-1 text-center text-[9px] leading-4 text-white">
+          <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-[var(--color-primary)] px-1 text-center text-[9px] leading-4 tabular-nums text-white">
             {state.unreadCount > 99 ? '99+' : state.unreadCount}
           </span>
         )}
@@ -49,27 +49,32 @@ export default function AdminNotifications({
           id="admin-notifications"
           aria-label={t('notifications.panelAria')}
           aria-busy={busy}
-          className="absolute right-0 top-[calc(100%+16px)] z-[60] w-[360px] max-w-[calc(100vw-28px)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+          className="absolute right-0 top-[calc(100%+16px)] z-[60] w-[360px] max-w-[calc(100vw-28px)] overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xl"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 p-4">
-            <strong className="text-sm">{t('notifications.title')}</strong>
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--border-default)] p-4">
+            <strong className="text-sm text-[var(--text-primary)]">
+              {t('notifications.title')}
+            </strong>
             <button
               type="button"
               aria-label={t('notifications.refreshAria')}
               onClick={state.refresh}
               disabled={busy}
-              className="rounded p-1 text-blue-600 hover:bg-blue-50 disabled:opacity-50"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1 text-[var(--color-primary)] transition-colors hover:bg-[var(--bg-elevated)] disabled:opacity-50 sm:min-h-8 sm:min-w-8"
             >
-              <ReloadOutlined />
+              <ReloadOutlined size={16} aria-hidden="true" />
             </button>
           </div>
-          <p className="border-b border-slate-100 px-4 py-3 text-xs leading-6 text-slate-500">
+          <p className="border-b border-[var(--border-default)] px-4 py-3 text-xs leading-6 text-[var(--text-muted)]">
             {state.connected
               ? t('notifications.connectedHint')
               : t('notifications.disconnectedHint')}
           </p>
           {state.error && (
-            <div role="alert" className="m-3 rounded-lg bg-red-50 p-3 text-xs text-red-700">
+            <div
+              role="alert"
+              className="m-3 rounded-lg bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300"
+            >
               <p>{state.error}</p>
               <button
                 type="button"
@@ -82,25 +87,27 @@ export default function AdminNotifications({
             </div>
           )}
           {state.loading && (
-            <p role="status" className="p-5 text-center text-xs text-slate-500">
+            <p role="status" className="p-5 text-center text-xs text-[var(--text-muted)]">
               {t('notifications.loading')}
             </p>
           )}
           {!state.loading && state.data && (
             <>
-              <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs text-slate-500">
+              <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs tabular-nums text-[var(--text-muted)]">
                 <span>{t('notifications.totalCount', { count: state.data.total })}</span>
                 <button
                   type="button"
                   onClick={() => void state.markRead()}
                   disabled={busy || !state.unreadCount}
-                  className="text-blue-600 hover:underline disabled:text-slate-400 disabled:no-underline"
+                  className="min-h-11 text-[var(--color-primary)] hover:underline disabled:text-[var(--text-muted)] disabled:no-underline sm:min-h-8"
                 >
                   {t('notifications.markAllRead')}
                 </button>
               </div>
               {state.data.items.length === 0 ? (
-                <p className="p-5 text-center text-xs text-slate-500">{t('notifications.empty')}</p>
+                <p className="p-5 text-center text-xs text-[var(--text-muted)]">
+                  {t('notifications.empty')}
+                </p>
               ) : (
                 <ul className="m-0 max-h-[360px] list-none overflow-y-auto p-0">
                   {state.data.items.map((item) => {
@@ -108,25 +115,27 @@ export default function AdminNotifications({
                     return (
                       <li
                         key={item.id}
-                        className={`border-t border-slate-100 p-4 ${item.isRead ? 'bg-white' : 'bg-blue-50/70'}`}
+                        className={`border-t border-[var(--border-default)] p-4 ${
+                          item.isRead ? 'bg-[var(--bg-surface)]' : 'bg-[var(--color-primary)]/8'
+                        }`}
                       >
                         <div className="flex items-start gap-2">
                           {!item.isRead && (
                             <span
-                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600"
+                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-primary)]"
                               aria-label={t('management.unread')}
                             />
                           )}
                           <div className="min-w-0 flex-1 space-y-2">
-                            <p className="break-words text-xs font-semibold text-slate-800">
+                            <p className="break-words text-xs font-semibold text-[var(--text-primary)]">
                               {item.title}
                             </p>
-                            <p className="whitespace-pre-wrap break-words text-xs text-slate-600">
+                            <p className="whitespace-pre-wrap break-words text-xs text-[var(--text-secondary)]">
                               {item.content}
                             </p>
                             <time
                               dateTime={item.createdAt}
-                              className="block text-[10px] text-slate-400"
+                              className="block text-[10px] tabular-nums text-[var(--text-muted)]"
                             >
                               {new Date(item.createdAt).toLocaleString(locale)}
                             </time>
@@ -137,7 +146,7 @@ export default function AdminNotifications({
                                   if (!item.isRead) void state.markRead(item.id);
                                   onToggle();
                                 }}
-                                className="block text-xs font-medium text-blue-600 hover:underline"
+                                className="block text-xs font-medium text-[var(--color-primary)] hover:underline"
                               >
                                 {t('management.viewDetails')}
                               </Link>
@@ -147,9 +156,10 @@ export default function AdminNotifications({
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void state.markRead(item.id)}
-                                className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline disabled:opacity-50"
+                                className="inline-flex min-h-11 items-center gap-1 text-xs text-[var(--color-primary)] hover:underline disabled:opacity-50 sm:min-h-8"
                               >
-                                <CheckOutlined /> {t('management.markRead')}
+                                <CheckOutlined size={14} aria-hidden="true" />{' '}
+                                {t('management.markRead')}
                               </button>
                             )}
                           </div>
@@ -162,24 +172,24 @@ export default function AdminNotifications({
               {state.data.totalPages > 1 && (
                 <nav
                   aria-label={t('notifications.paginationAria')}
-                  className="flex items-center justify-between border-t border-slate-100 p-3 text-xs"
+                  className="flex items-center justify-between border-t border-[var(--border-default)] p-3 text-xs tabular-nums"
                 >
                   <button
                     type="button"
                     disabled={busy || state.page <= 1}
                     onClick={() => state.changePage(state.page - 1)}
-                    className="text-blue-600 disabled:text-slate-400"
+                    className="min-h-11 text-[var(--color-primary)] disabled:text-[var(--text-muted)] sm:min-h-8"
                   >
                     {t('notifications.prev')}
                   </button>
-                  <span>
+                  <span className="text-[var(--text-secondary)]">
                     {state.page} / {state.data.totalPages}
                   </span>
                   <button
                     type="button"
                     disabled={busy || state.page >= state.data.totalPages}
                     onClick={() => state.changePage(state.page + 1)}
-                    className="text-blue-600 disabled:text-slate-400"
+                    className="min-h-11 text-[var(--color-primary)] disabled:text-[var(--text-muted)] sm:min-h-8"
                   >
                     {t('notifications.next')}
                   </button>

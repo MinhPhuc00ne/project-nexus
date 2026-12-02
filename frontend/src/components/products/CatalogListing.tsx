@@ -8,10 +8,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Truck,
-  ArrowUpDown,
   SlidersHorizontal,
   Flame,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Select } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../common/SafeImage';
 import { getProductsPage, type CatalogQuery } from '@/features/catalog/services/products.service';
 import useProductResource from '../productDetail/useProductResource';
 import type { ProductDetail } from '@/features/catalog/types/product.types';
@@ -26,8 +30,11 @@ export interface CatalogListingProps {
   inStock?: 'true' | 'false';
   trendingOnly?: boolean;
   minPurchaseCount?: number;
+  page?: number;
+  onPageChange?: (page: number) => void;
   initialSortBy?: NonNullable<CatalogQuery['sortBy']>;
   onSortChange?: (sortBy: NonNullable<CatalogQuery['sortBy']>) => void;
+  onResetFilters?: () => void;
   preview?: boolean;
   onOpenMobileFilter?: () => void;
   activeFilterCount?: number;
@@ -50,24 +57,42 @@ export default function CatalogListing({
   inStock,
   trendingOnly,
   minPurchaseCount,
+  page: controlledPage,
+  onPageChange,
   initialSortBy = 'newest',
   onSortChange,
+  onResetFilters,
   preview = false,
   onOpenMobileFilter,
   activeFilterCount = 0,
 }: CatalogListingProps) {
   const { t } = useTranslation('guest');
-  const [page, setPage] = useState(1);
+  const [localPage, setLocalPage] = useState(1);
+  const page = controlledPage ?? localPage;
   const [sortBy, setSortBy] = useState<NonNullable<CatalogQuery['sortBy']>>(initialSortBy);
   const limit = preview ? 8 : 12;
+
+  const updatePage = useCallback(
+    (nextPage: number) => {
+      if (onPageChange) {
+        onPageChange(nextPage);
+      } else {
+        setLocalPage(nextPage);
+      }
+    },
+    [onPageChange],
+  );
 
   useEffect(() => {
     setSortBy(initialSortBy);
   }, [initialSortBy]);
 
   useEffect(() => {
-    setPage(1);
+    if (controlledPage === undefined) {
+      setLocalPage(1);
+    }
   }, [
+    controlledPage,
     search,
     categoryId,
     city,
@@ -81,8 +106,15 @@ export default function CatalogListing({
 
   const handleSortSelect = (nextSort: NonNullable<CatalogQuery['sortBy']>) => {
     setSortBy(nextSort);
-    setPage(1);
+    if (controlledPage === undefined) {
+      setLocalPage(1);
+    }
     onSortChange?.(nextSort);
+  };
+
+  const scrollToListingTop = () => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 180, behavior: reduced ? 'auto' : 'smooth' });
   };
 
   const load = useCallback(
@@ -122,90 +154,82 @@ export default function CatalogListing({
 
   return (
     <div className="space-y-4">
-      {/* Shopee-style Horizontal Sort Bar */}
+      {/* Horizontal Sort Bar */}
       {!preview && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50/80 p-2.5 sm:p-3 border border-slate-200/90 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-2.5 shadow-2xs sm:p-3">
           <div className="flex flex-wrap items-center gap-2">
             {/* Mobile Filter Trigger Button */}
             {onOpenMobileFilter && (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={onOpenMobileFilter}
-                className="lg:hidden flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 border border-slate-300 shadow-2xs hover:bg-slate-50 cursor-pointer"
+                className="lg:hidden"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-blue-600" />
+                <SlidersHorizontal
+                  className="size-3.5 text-[var(--color-primary)]"
+                  aria-hidden="true"
+                />
                 <span>{t('catalog.filtersButton')}</span>
                 {activeFilterCount > 0 && (
-                  <span className="ml-1 rounded-full bg-blue-600 px-1.5 py-0.2 text-[10px] font-bold text-white">
+                  <span className="ml-1 rounded-full bg-[var(--color-primary)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">
                     {activeFilterCount}
                   </span>
                 )}
-              </button>
+              </Button>
             )}
 
-            <span className="hidden sm:inline-block text-xs font-bold text-slate-500 uppercase tracking-wide mr-1">
+            <span className="mr-1 hidden text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)] sm:inline-block">
               {t('catalog.sortByLabel')}
             </span>
 
             {SORT_OPTIONS.map((opt) => {
               const isActive = sortBy === opt.key;
-              let btnStyle = 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200';
-              if (isActive) {
-                btnStyle = opt.isTrending
-                  ? 'bg-orange-600 text-white shadow-xs font-bold'
-                  : 'bg-blue-600 text-white shadow-xs font-bold';
-              }
               return (
-                <button
+                <Button
                   key={opt.key}
                   type="button"
+                  size="sm"
+                  variant={isActive ? 'default' : 'outline'}
                   onClick={() => handleSortSelect(opt.key)}
-                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${btnStyle}`}
+                  className={
+                    isActive && opt.isTrending
+                      ? 'bg-orange-600 text-white hover:bg-orange-700'
+                      : undefined
+                  }
                 >
-                  {opt.isTrending && <Flame className="h-3.5 w-3.5" />}
+                  {opt.isTrending && <Flame className="size-3.5" aria-hidden="true" />}
                   {t(opt.labelKey)}
-                </button>
+                </Button>
               );
             })}
 
             {/* Price Sorting Selector */}
-            <div className="relative inline-flex items-center">
-              <select
-                value={sortBy === 'price_asc' || sortBy === 'price_desc' ? sortBy : ''}
-                onChange={(e) => {
-                  if (e.target.value) {
-                    handleSortSelect(e.target.value as NonNullable<CatalogQuery['sortBy']>);
-                  }
-                }}
-                className={`appearance-none rounded-lg pl-3 pr-7 py-1.5 text-xs font-semibold transition cursor-pointer border ${
-                  sortBy === 'price_asc' || sortBy === 'price_desc'
-                    ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-xs'
-                    : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200'
-                }`}
-              >
-                <option value="" disabled className="bg-white text-slate-700">
-                  {t('catalog.pricePlaceholder')}
-                </option>
-                <option value="price_asc" className="bg-white text-slate-700">
-                  {t('catalog.priceAsc')}
-                </option>
-                <option value="price_desc" className="bg-white text-slate-700">
-                  {t('catalog.priceDesc')}
-                </option>
-              </select>
-              <ArrowUpDown
-                className={`pointer-events-none absolute right-2 h-3.5 w-3.5 ${
-                  sortBy === 'price_asc' || sortBy === 'price_desc'
-                    ? 'text-white'
-                    : 'text-slate-400'
-                }`}
-              />
-            </div>
+            <Select
+              aria-label={t('catalog.pricePlaceholder')}
+              value={sortBy === 'price_asc' || sortBy === 'price_desc' ? sortBy : ''}
+              onChange={(e) => {
+                if (e.target.value) {
+                  handleSortSelect(e.target.value as NonNullable<CatalogQuery['sortBy']>);
+                }
+              }}
+              containerClassName="w-auto min-w-[168px]"
+              className="h-9 text-xs font-semibold sm:min-h-8"
+              placeholder={t('catalog.pricePlaceholder')}
+              options={[
+                { value: 'price_asc', label: t('catalog.priceAsc') },
+                { value: 'price_desc', label: t('catalog.priceDesc') },
+              ]}
+            />
           </div>
 
           {/* Right Side: Total Count and Mini Pager */}
           <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-500 font-medium hidden sm:inline" role="status">
+            <span
+              className="hidden text-xs font-medium tabular-nums text-[var(--text-secondary)] sm:inline"
+              role="status"
+            >
               {loading
                 ? t('catalog.searching')
                 : data
@@ -213,40 +237,49 @@ export default function CatalogListing({
                   : ''}
             </span>
 
-            {/* Shopee-style Mini Pager (1/17 < >) */}
-            <div className="flex items-center gap-1 bg-white rounded-lg border border-slate-200 p-0.5 shadow-2xs">
-              <span className="px-2 text-xs font-semibold text-slate-600">
-                <span className="text-blue-600">{page}</span>/{totalPages}
+            {/* Mini Pager */}
+            <div className="flex items-center gap-0.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-0.5 shadow-2xs">
+              <span className="px-2 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
+                <span className="text-[var(--color-primary)]">{page}</span>/{totalPages}
               </span>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 disabled={page <= 1 || loading}
-                onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                className="rounded p-1 text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer"
-                title={t('catalog.prevPageTitle')}
+                onClick={() => updatePage(Math.max(1, page - 1))}
+                aria-label={t('catalog.prevPageTitle')}
+                className="min-h-11 min-w-11 sm:size-7 sm:min-h-7 sm:min-w-7"
               >
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </button>
-              <button
+                <ChevronLeft className="size-3.5" aria-hidden="true" />
+              </Button>
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 disabled={page >= totalPages || loading}
-                onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-                className="rounded p-1 text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer"
-                title={t('catalog.nextPageTitle')}
+                onClick={() => updatePage(Math.min(totalPages, page + 1))}
+                aria-label={t('catalog.nextPageTitle')}
+                className="min-h-11 min-w-11 sm:size-7 sm:min-w-7 sm:min-h-7"
               >
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
+                <ChevronRight className="size-3.5" aria-hidden="true" />
+              </Button>
             </div>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="icon"
               onClick={retry}
               disabled={loading}
-              className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-blue-600 hover:bg-blue-50 disabled:opacity-50 transition cursor-pointer"
-              title={t('catalog.refreshTitle')}
+              aria-label={t('catalog.refreshTitle')}
+              className="hidden sm:inline-flex sm:size-8"
             >
-              <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
-            </button>
+              <RefreshCw
+                className={`size-3.5 text-[var(--color-primary)] ${loading ? 'animate-spin motion-reduce:animate-none' : ''}`}
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </div>
       )}
@@ -255,28 +288,55 @@ export default function CatalogListing({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 flex items-center justify-between"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-[var(--color-danger)]"
         >
           <p>{error}</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="rounded-lg bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
-          >
+          <Button type="button" variant="destructive" size="sm" onClick={retry}>
             {t('catalog.retry')}
-          </button>
+          </Button>
+        </div>
+      )}
+
+      {/* Loading Skeleton Grid */}
+      {loading && !error && (
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: limit }).map((_, idx) => (
+            <div
+              key={idx}
+              className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3"
+            >
+              <Skeleton className="aspect-square w-full rounded-xl" />
+              <div className="mt-3 space-y-2">
+                <Skeleton variant="text" className="h-3 w-1/3" />
+                <Skeleton variant="text" lines={2} />
+                <Skeleton variant="text" className="h-5 w-1/2" />
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
       {/* Empty State */}
       {!loading && !error && data?.items.length === 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-12 text-center space-y-3">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-500">
-            <Store className="h-7 w-7" />
-          </div>
-          <h3 className="text-base font-bold text-slate-800">{t('catalog.emptyTitle')}</h3>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">{t('catalog.emptyDesc')}</p>
-        </div>
+        <EmptyState
+          icon={<Store className="size-6" strokeWidth={1.75} aria-hidden="true" />}
+          title={t('catalog.emptyTitle')}
+          description={t('catalog.emptyDesc')}
+          action={
+            onResetFilters ? (
+              <Button type="button" onClick={onResetFilters}>
+                {t('catalog.clearFiltersCta')}
+              </Button>
+            ) : (
+              <Link
+                to="/search"
+                className="inline-flex h-10 min-h-11 items-center justify-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-10"
+              >
+                {t('catalog.browseAllCta')}
+              </Link>
+            )
+          }
+        />
       )}
 
       {/* Product Grid */}
@@ -292,19 +352,20 @@ export default function CatalogListing({
           {!preview && totalPages > 1 && (
             <nav
               aria-label={t('catalog.paginationAria')}
-              className="flex items-center justify-center gap-2 pt-8"
+              className="flex flex-wrap items-center justify-center gap-2 pt-8"
             >
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 disabled={page <= 1}
                 onClick={() => {
-                  setPage((current) => current - 1);
-                  window.scrollTo({ top: 180, behavior: 'smooth' });
+                  updatePage(Math.max(1, page - 1));
+                  scrollToListingTop();
                 }}
-                className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-40 transition shadow-2xs cursor-pointer"
               >
-                <ChevronLeft className="h-4 w-4" /> {t('catalog.prevPage')}
-              </button>
+                <ChevronLeft className="size-4" aria-hidden="true" /> {t('catalog.prevPage')}
+              </Button>
 
               <div className="flex items-center gap-1">
                 {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
@@ -314,36 +375,36 @@ export default function CatalogListing({
                   }
                   const isCurrent = page === pageNum;
                   return (
-                    <button
+                    <Button
                       key={pageNum}
                       type="button"
+                      size="icon"
+                      variant={isCurrent ? 'default' : 'outline'}
+                      aria-current={isCurrent ? 'page' : undefined}
                       onClick={() => {
-                        setPage(pageNum);
-                        window.scrollTo({ top: 180, behavior: 'smooth' });
+                        updatePage(pageNum);
+                        scrollToListingTop();
                       }}
-                      className={`h-8 w-8 rounded-lg text-xs font-bold transition cursor-pointer ${
-                        isCurrent
-                          ? 'bg-blue-600 text-white shadow-xs'
-                          : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-                      }`}
+                      className="min-h-11 min-w-11 tabular-nums sm:size-8 sm:min-h-8 sm:min-w-8"
                     >
                       {pageNum}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 disabled={page >= totalPages}
                 onClick={() => {
-                  setPage((current) => current + 1);
-                  window.scrollTo({ top: 180, behavior: 'smooth' });
+                  updatePage(Math.min(totalPages, page + 1));
+                  scrollToListingTop();
                 }}
-                className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-40 transition shadow-2xs cursor-pointer"
               >
-                {t('catalog.nextPage')} <ChevronRight className="h-4 w-4" />
-              </button>
+                {t('catalog.nextPage')} <ChevronRight className="size-4" aria-hidden="true" />
+              </Button>
             </nav>
           )}
         </>
@@ -354,42 +415,38 @@ export default function CatalogListing({
 
 function CatalogProductCard({ product }: { product: ProductDetail }) {
   const { t } = useTranslation('guest');
-  // A product nobody has reviewed has no rating. This used to read 5.0, so the
-  // catalogue gave every unreviewed product a perfect score next to a label
-  // saying it had no reviews.
   const hasRating = typeof product.rating === 'number' && product.rating > 0;
 
   return (
     <Link
       to={`/product/${encodeURIComponent(product.id)}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-200 hover:-translate-y-1 hover:border-blue-400 hover:shadow-xl focus-visible:outline-blue-500"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-primary)] hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] motion-reduce:transition-none motion-reduce:hover:transform-none"
     >
       {/* Product Image and Overlay Badges */}
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-slate-50">
-        {product.images[0] ? (
-          <img
-            src={product.images[0]}
-            alt={product.name}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <span className="text-xs text-slate-400">{t('catalog.noImage')}</span>
-        )}
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-[var(--bg-elevated)]">
+        <SafeImage
+          src={product.images[0] || DEFAULT_IMAGE_FALLBACK}
+          alt={product.name}
+          loading="lazy"
+          aspectRatio="square"
+          fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+          containerClassName="h-full w-full"
+          className="transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+        />
 
         {/* Top-Left Mall / Favorite Badge */}
-        <div className="absolute top-2 left-2 flex flex-col gap-1 items-start">
+        <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
           <span className="rounded-md bg-gradient-to-r from-red-600 to-rose-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-xs">
-            NEXUS MALL
+            {t('catalog.mallBadge')}
           </span>
           {product.isTrending && (
             <span className="inline-flex items-center gap-1 rounded-md bg-gradient-to-r from-orange-500 to-amber-500 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-xs">
-              <Flame className="h-2.5 w-2.5" />
+              <Flame className="size-2.5" aria-hidden="true" />
               {t('catalog.trendingBadge')}
             </span>
           )}
           {product.is3d && (
-            <span className="rounded-md bg-blue-600/90 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-bold uppercase text-white shadow-xs">
+            <span className="rounded-md bg-[var(--color-primary)]/90 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white shadow-xs backdrop-blur-xs">
               {t('catalog.verifiedBadge')}
             </span>
           )}
@@ -397,7 +454,7 @@ function CatalogProductCard({ product }: { product: ProductDetail }) {
 
         {/* Top-Right Discount Ribbon */}
         {product.discount && product.discount > 0 ? (
-          <div className="absolute top-0 right-0 bg-amber-400 text-amber-950 px-2 py-1 text-[10px] font-extrabold uppercase shadow-xs rounded-bl-lg">
+          <div className="absolute right-0 top-0 rounded-bl-lg bg-amber-400 px-2 py-1 text-[10px] font-extrabold uppercase tabular-nums text-amber-950 shadow-xs">
             -{product.discount}%
           </div>
         ) : null}
@@ -405,34 +462,38 @@ function CatalogProductCard({ product }: { product: ProductDetail }) {
 
       {/* Product Information */}
       <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-3.5">
-        <p className="truncate text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+        <p className="truncate text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
           {product.categoryName || product.brand}
         </p>
 
-        <h3 className="line-clamp-2 text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-blue-600 transition min-h-[2.5rem]">
+        <h3 className="line-clamp-2 min-h-[2.5rem] text-xs font-semibold text-[var(--text-primary)] transition group-hover:text-[var(--color-primary)] sm:text-sm">
           {product.name}
         </h3>
 
         {/* Rating and Sales */}
-        <div className="flex items-center gap-1.5 text-[11px]">
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
           {hasRating && (
             <>
-              <div className="flex items-center gap-0.5 text-amber-500 font-bold">
-                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+              <div className="flex items-center gap-0.5 font-bold text-amber-500">
+                <Star className="size-3 fill-amber-400 text-amber-400" aria-hidden="true" />
                 <span>{product.rating!.toFixed(1)}</span>
               </div>
-              <span className="text-slate-300">•</span>
+              <span className="text-[var(--border-strong)]" aria-hidden="true">
+                •
+              </span>
             </>
           )}
-          <span className="text-slate-500 text-[10px]">
+          <span className="text-[10px] text-[var(--text-secondary)]">
             {product.reviewsCount
               ? t('catalog.reviewsCount', { count: product.reviewsCount })
               : t('catalog.noReviewsYet')}
           </span>
           {product.soldCount !== undefined && product.soldCount > 0 && (
             <>
-              <span className="text-slate-300">•</span>
-              <span className="text-slate-500 text-[10px] font-medium">
+              <span className="text-[var(--border-strong)]" aria-hidden="true">
+                •
+              </span>
+              <span className="text-[10px] font-medium text-[var(--text-secondary)]">
                 {t('catalog.soldCount', { count: product.soldCount })}
               </span>
             </>
@@ -440,24 +501,24 @@ function CatalogProductCard({ product }: { product: ProductDetail }) {
         </div>
 
         {/* Price Row */}
-        <div className="mt-auto pt-2 flex items-baseline gap-2 flex-wrap">
-          <p className="text-base sm:text-lg font-extrabold text-red-600 tracking-tight">
+        <div className="mt-auto flex flex-wrap items-baseline gap-2 pt-2">
+          <p className="text-base font-extrabold tracking-tight tabular-nums text-[var(--color-danger)] sm:text-lg">
             {product.formattedPrice}
           </p>
           {product.formattedOldPrice && (
-            <span className="text-[11px] text-slate-400 line-through">
+            <span className="text-[11px] tabular-nums text-[var(--text-muted)] line-through">
               {product.formattedOldPrice}
             </span>
           )}
         </div>
 
         {/* Bottom Logistics and Location Meta */}
-        <div className="flex items-center justify-between text-[11px] pt-2 border-t border-slate-100 text-slate-500">
-          <div className="flex items-center gap-1 text-emerald-600 font-medium text-[10px]">
-            <Truck className="h-3 w-3" />
+        <div className="flex items-center justify-between border-t border-[var(--border-default)] pt-2 text-[11px] text-[var(--text-secondary)]">
+          <div className="flex items-center gap-1 text-[10px] font-medium text-[var(--color-success)]">
+            <Truck className="size-3" aria-hidden="true" />
             <span>{t('catalog.freeShip')}</span>
           </div>
-          <span className="truncate max-w-[90px] text-[10px] text-slate-400">
+          <span className="max-w-[90px] truncate text-[10px] text-[var(--text-muted)]">
             {product.shop.name}
           </span>
         </div>

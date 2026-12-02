@@ -5,8 +5,11 @@ import { bannerLink, type BannerInput } from '@/features/catalog/services/banner
 import { uploadBannerImage } from '@/features/catalog/services/banners.service';
 import { Button } from '../shared/AdminUI';
 import Popup from '../../Popup';
+import SafeImage from '../../common/SafeImage';
+import { Checkbox } from '../../ui/checkbox';
 import { Input } from '../../ui/input';
 import { minEndDateTime } from '../../../utils/date-time';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 
 const localDate = (value: string | null) => {
   if (!value) return '';
@@ -52,7 +55,7 @@ export default function BannerForm({
       update({ imageUrl });
       setFileName(file.name);
     } catch (error) {
-      setUploadError(error instanceof Error ? error.message : t('banners.form.uploadErr'));
+      setUploadError(toUserErrorMessage(error, t('banners.form.uploadErr')));
     } finally {
       setUploading(false);
     }
@@ -89,7 +92,7 @@ export default function BannerForm({
       closeOnEsc={!saving && !uploading}
       showCloseButton={!saving && !uploading}
     >
-      <p className="mb-5 text-xs text-slate-500">{t('management.bannerImageHint')}</p>
+      <p className="mb-5 text-xs text-[var(--text-muted)]">{t('management.bannerImageHint')}</p>
       <form
         onSubmit={(event) => {
           if (uploading || uploadError || !value.imageUrl) {
@@ -101,7 +104,7 @@ export default function BannerForm({
       >
         <fieldset disabled={saving || uploading} className="grid min-w-0 gap-5 lg:grid-cols-2">
           <div className="space-y-4">
-            <label className="block space-y-2 text-xs font-semibold">
+            <label className="block space-y-2 text-xs font-semibold text-[var(--text-primary)]">
               {t('banners.form.titleLabel')}
               <Input
                 required
@@ -111,7 +114,7 @@ export default function BannerForm({
                 onChange={(event) => update({ title: event.target.value })}
               />
             </label>
-            <label className="block space-y-2 text-xs font-semibold">
+            <label className="block space-y-2 text-xs font-semibold text-[var(--text-primary)]">
               {t('banners.form.targetUrlLabel')}
               <Input
                 type="url"
@@ -122,11 +125,12 @@ export default function BannerForm({
               />
             </label>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block space-y-2 text-xs font-semibold">
+              <label className="block space-y-2 text-xs font-semibold text-[var(--text-primary)]">
                 {t('banners.form.startsAtLabel')}
                 <Input
                   type="datetime-local"
                   value={localDate(value.startsAt)}
+                  className="tabular-nums"
                   onChange={(event) => {
                     const startsAt = event.target.value
                       ? new Date(event.target.value).toISOString()
@@ -142,12 +146,13 @@ export default function BannerForm({
                   }}
                 />
               </label>
-              <label className="block space-y-2 text-xs font-semibold">
+              <label className="block space-y-2 text-xs font-semibold text-[var(--text-primary)]">
                 {t('banners.form.endsAtLabel')}
                 <Input
                   type="datetime-local"
                   value={localDate(value.endsAt)}
                   min={minEndDateTime(value.startsAt)}
+                  className="tabular-nums"
                   onChange={(event) =>
                     update({
                       endsAt: event.target.value
@@ -158,8 +163,8 @@ export default function BannerForm({
                 />
               </label>
             </div>
-            <p className="text-xs text-slate-500">{t('banners.form.scheduleHint')}</p>
-            <label className="block space-y-2 text-xs font-semibold">
+            <p className="text-xs text-[var(--text-muted)]">{t('banners.form.scheduleHint')}</p>
+            <label className="block space-y-2 text-xs font-semibold text-[var(--text-primary)]">
               {t('banners.form.priorityLabel')}
               <Input
                 required
@@ -168,20 +173,20 @@ export default function BannerForm({
                 max={1000}
                 step={1}
                 value={value.priority}
+                className="tabular-nums"
                 onChange={(event) => update({ priority: event.target.valueAsNumber })}
               />
             </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={value.isActive}
-                onChange={(event) => update({ isActive: event.target.checked })}
-              />{' '}
-              {t('banners.form.activeLabel')}
-            </label>
+            <Checkbox
+              checked={value.isActive}
+              onChange={(event) => update({ isActive: event.target.checked })}
+              label={t('banners.form.activeLabel')}
+            />
           </div>
           <div className="min-w-0">
-            <p className="mb-3 text-xs font-semibold">{t('banners.form.imageSectionTitle')}</p>
+            <p className="mb-3 text-xs font-semibold text-[var(--text-primary)]">
+              {t('banners.form.imageSectionTitle')}
+            </p>
             <input
               ref={fileInputRef}
               type="file"
@@ -194,16 +199,16 @@ export default function BannerForm({
                 if (file) void selectImage(file);
               }}
             />
-            <div className="flex aspect-[3/1] w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+            <div className="flex aspect-[3/1] w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]">
               {bannerLink(value.imageUrl) && !previewFailed ? (
-                <img
+                <SafeImage
                   src={value.imageUrl}
                   alt={value.title || t('banners.form.imageAltFallback')}
                   className="h-full w-full object-contain"
                   onError={() => setPreviewFailed(true)}
                 />
               ) : (
-                <p className="text-xs text-slate-500">{t('banners.form.noImage')}</p>
+                <p className="text-xs text-[var(--text-muted)]">{t('banners.form.noImage')}</p>
               )}
             </div>
             <div className="mt-3">
@@ -217,28 +222,30 @@ export default function BannerForm({
                 {getUploadLabel()}
               </Button>
             </div>
-            <p className="mt-3 text-xs text-slate-500">{t('banners.form.imageHint')}</p>
+            <p className="mt-3 text-xs text-[var(--text-muted)]">{t('banners.form.imageHint')}</p>
             {uploading && (
-              <p role="status" className="mt-2 text-sm text-slate-500">
+              <p role="status" className="mt-2 text-sm text-[var(--text-muted)]">
                 {t('banners.form.uploading')}
               </p>
             )}
             {fileName && !uploading && (
-              <p className="mt-2 break-words text-xs text-slate-500">
+              <p className="mt-2 break-words text-xs text-[var(--text-muted)]">
                 {t('banners.form.uploadedFile', { name: fileName })}
               </p>
             )}
             {previewFailed && (
-              <p className="mt-2 text-xs text-slate-500">{t('banners.form.previewErr')}</p>
+              <p className="mt-2 text-xs text-[var(--text-muted)]">
+                {t('banners.form.previewErr')}
+              </p>
             )}
             {uploadError && (
-              <p role="alert" className="mt-2 text-sm text-rose-600">
+              <p role="alert" className="mt-2 text-sm text-rose-600 dark:text-rose-400">
                 {uploadError}
               </p>
             )}
           </div>
           {formError && (
-            <p role="alert" className="text-sm text-rose-600 lg:col-span-2">
+            <p role="alert" className="text-sm text-rose-600 dark:text-rose-400 lg:col-span-2">
               {formError}
             </p>
           )}

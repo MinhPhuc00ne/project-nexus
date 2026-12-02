@@ -1,8 +1,19 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ShoppingBag, ArrowRight, ChevronRight, Loader2 } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  Loader2,
+  ShoppingBag,
+} from 'lucide-react';
+import { Button, buttonVariants, EmptyState, Skeleton } from '@/components/ui';
+import BuyerPageHeader from '@/components/buyer/BuyerPageHeader';
+import ConfirmDialog from '@/components/common/ConfirmDialog';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   getCartItems,
   fetchCart,
@@ -29,11 +40,15 @@ export default function CartPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const [items, setItems] = useState<CartItem[]>(() => getCartItems());
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadRevision, setLoadRevision] = useState(0);
   const [appliedVoucher, setAppliedVoucher] = useState<{ code: string; discount: number } | null>(
     null,
   );
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+  const [pendingRemoveItem, setPendingRemoveItem] = useState<CartItem | null>(null);
+  const [removingItem, setRemovingItem] = useState(false);
   const [deliveryAddress, setDeliveryAddress] = useState<DeliveryAddress | null>(null);
   const [shippingQuote, setShippingQuote] = useState<number | null>(null);
   const [isQuotingShipping, setIsQuotingShipping] = useState(false);
@@ -47,11 +62,13 @@ export default function CartPage() {
 
     const loadData = async () => {
       setLoading(true);
+      setLoadFailed(false);
       try {
-        const fetched = await fetchCart();
+        const fetched = await fetchCart({ force: loadRevision > 0 });
         if (isMounted) setItems(fetched);
       } catch (err) {
         console.error('Failed to load cart:', err);
+        if (isMounted) setLoadFailed(true);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -63,7 +80,7 @@ export default function CartPage() {
       window.removeEventListener('nexus:cart-change', handleCartSync);
       window.removeEventListener('storage', handleCartSync);
     };
-  }, []);
+  }, [loadRevision]);
 
   useEffect(() => {
     if (!getStoredToken()) return;
@@ -137,73 +154,153 @@ export default function CartPage() {
   }, [deliveryAddress, isFreeShipping, selectedItems]);
 
   const handleUpdateQty = async (id: string | number, qty: number) => {
+    if (qty <= 0) {
+      const target = items.find((item) => String(item.id) === String(id)) ?? null;
+      if (target) {
+        setPendingRemoveItem(target);
+      }
+      return;
+    }
     try {
       await updateCartQty(id, qty);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('commerce:cart.updateFailed'), 'error');
+      showToast(toUserErrorMessage(err, t('commerce:cart.updateFailed')), 'error');
     }
   };
 
-  const handleRemove = async (id: string | number) => {
+  const handleRequestRemove = (id: string | number) => {
+    const target = items.find((item) => String(item.id) === String(id)) ?? null;
+    if (target) {
+      setPendingRemoveItem(target);
+    }
+  };
+
+  const handleConfirmRemove = async () => {
+    if (!pendingRemoveItem || removingItem) return;
+    setRemovingItem(true);
     try {
-      await removeFromCart(id);
+      await removeFromCart(pendingRemoveItem.id);
       showToast(t('commerce:cart.removedToast'));
+      setPendingRemoveItem(null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('commerce:cart.removeFailed'), 'error');
+      showToast(toUserErrorMessage(err, t('commerce:cart.removeFailed')), 'error');
+    } finally {
+      setRemovingItem(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
-      <div className="max-w-[1280px] mx-auto px-4">
-        <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-          <nav className="flex items-center gap-2 text-xs text-slate-500">
-            <Link to="/" className="hover:text-indigo-600 transition">
+    <main className="min-h-screen bg-[var(--bg-canvas)] py-6 text-[var(--text-primary)] sm:py-8">
+      <div className="storefront-container space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav
+            aria-label={t('commerce:checkout.cartBreadcrumbAria')}
+            className="flex items-center gap-2 text-xs text-[var(--text-muted)]"
+          >
+            <Link to="/" className="transition hover:text-[var(--color-primary)]">
               {t('common:nav.home')}
             </Link>
-            <ChevronRight size={13} />
-            <span className="font-semibold text-slate-800">{t('commerce:cart.title')}</span>
+            <ChevronRight size={13} aria-hidden="true" />
+            <span className="font-semibold text-[var(--text-primary)]">
+              {t('commerce:cart.title')}
+            </span>
           </nav>
-          <button
-            type="button"
-            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 transition shadow-sm cursor-pointer"
-          >
-            <ArrowLeft size={14} />
-            {t('commerce:cart.continueShopping')}
-          </button>
+          <Link to="/search" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>{t('commerce:cart.continueShopping')}</span>
+          </Link>
         </div>
 
-        <h1 className="text-2xl font-extrabold text-slate-900 mb-6 flex items-center gap-3">
-          <ShoppingBag className="text-[#f24e1e]" size={28} />
-          {t('commerce:cart.heading', { count: totalQuantity })}
-          {loading && <Loader2 size={18} className="animate-spin text-slate-400 ml-2" />}
-        </h1>
+        <BuyerPageHeader
+          title={t('commerce:cart.heading', { count: totalQuantity })}
+          description={t('commerce:cart.pageDescription')}
+          icon={<ShoppingBag size={22} />}
+          actions={
+            loading &&
+            items.length > 0 && (
+              <span
+                role="status"
+                className="flex items-center gap-2 text-sm text-[var(--text-muted)]"
+              >
+                <Loader2
+                  size={16}
+                  className="animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+                {t('commerce:cart.loading')}
+              </span>
+            )
+          }
+        />
+
+        {loadFailed && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-danger)]/40 bg-red-500/12 p-4 text-sm text-red-700 dark:text-red-300"
+          >
+            <span className="flex items-center gap-2">
+              <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
+              {t('commerce:cart.loadFailed')}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setLoadRevision((current) => current + 1)}
+            >
+              {t('common:actions.retry')}
+            </Button>
+          </div>
+        )}
 
         {items.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm max-w-xl mx-auto my-8">
-            <div className="w-20 h-20 bg-orange-50 text-[#f24e1e] rounded-full flex items-center justify-center mx-auto mb-4">
-              <ShoppingBag size={36} />
-            </div>
-            <h2 className="text-xl font-bold text-slate-800 mb-2">{t('commerce:cart.empty')}</h2>
-            <p className="text-sm text-slate-500 mb-6">{t('commerce:cart.emptyDesc')}</p>
-            <Link
-              to="/search"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#f24e1e] hover:bg-[#d63b0e] text-white font-bold text-sm transition shadow-md"
+          loading ? (
+            <div
+              role="status"
+              aria-busy="true"
+              aria-label={t('commerce:cart.loading')}
+              className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
             >
-              {t('commerce:cart.continueShopping')}
-              <ArrowRight size={16} />
-            </Link>
-          </div>
+              <span className="sr-only">{t('commerce:cart.loading')}</span>
+              <div className="space-y-4">
+                <Skeleton variant="rectangular" className="h-12 rounded-xl" />
+                <Skeleton variant="card" className="h-32 rounded-xl" />
+                <Skeleton variant="card" className="h-32 rounded-xl" />
+              </div>
+              <div className="space-y-4">
+                <Skeleton variant="card" className="h-28 rounded-xl" />
+                <Skeleton variant="card" className="h-64 rounded-xl" />
+              </div>
+            </div>
+          ) : (
+            !loadFailed && (
+              <div className="mx-auto my-8 max-w-xl">
+                <EmptyState
+                  icon={<ShoppingBag size={28} aria-hidden="true" />}
+                  title={t('commerce:cart.empty')}
+                  description={t('commerce:cart.emptyDesc')}
+                  action={
+                    <Link
+                      to="/search"
+                      className={buttonVariants({ size: 'lg', className: 'gap-2 font-bold' })}
+                    >
+                      <span>{t('commerce:cart.browseProducts')}</span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  }
+                />
+              </div>
+            )
+          )
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
             <CartItemList
               items={items}
               isAllSelected={isAllSelected}
               onToggleSelectAll={toggleSelectAll}
               onToggleSelectItem={toggleSelectItem}
               onUpdateQty={handleUpdateQty}
-              onRemoveItem={handleRemove}
+              onRemoveItem={handleRequestRemove}
             />
 
             <CartOrderSummary
@@ -256,6 +353,23 @@ export default function CartPage() {
         grandTotal={effectiveShippingFee === null ? grandTotal + 30000 : grandTotal}
         showToast={showToast}
       />
-    </div>
+
+      <ConfirmDialog
+        open={Boolean(pendingRemoveItem)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !removingItem) {
+            setPendingRemoveItem(null);
+          }
+        }}
+        title={t('commerce:cart.confirmRemoveTitle')}
+        description={t('commerce:cart.confirmRemoveDesc', {
+          name: pendingRemoveItem?.name ?? '',
+        })}
+        confirmLabel={t('commerce:cart.confirmRemoveAction')}
+        variant="destructive"
+        loading={removingItem}
+        onConfirm={handleConfirmRemove}
+      />
+    </main>
   );
 }

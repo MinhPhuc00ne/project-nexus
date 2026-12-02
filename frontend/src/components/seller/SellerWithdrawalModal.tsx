@@ -4,6 +4,7 @@ import { ShieldCheck as SafetyCertificateOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Popup from '../Popup';
 import { useToast } from '../ToastNotification';
+import { UserFacingError } from '../../lib/apiErrors';
 import { createSellerWithdrawal } from '@/features/wallet/services/sellerFinance';
 import { SellerButton } from './SellerUI';
 import { useSellerSession } from './SellerSession';
@@ -57,16 +58,17 @@ export default function SellerWithdrawalModal({
     event.preventDefault();
     void action.run(
       async () => {
-        if (suspended) throw new Error(t('finance.withdrawalModal.suspendedErr'));
+        if (suspended) throw new UserFacingError(t('finance.withdrawalModal.suspendedErr'));
         const amount = Number(form.amount);
         if (!Number.isSafeInteger(amount) || amount < 50000)
-          throw new Error(t('finance.withdrawalModal.minAmountErr'));
-        if (amount > balance) throw new Error(t('finance.withdrawalModal.exceedBalanceErr'));
+          throw new UserFacingError(t('finance.withdrawalModal.minAmountErr'));
+        if (amount > balance)
+          throw new UserFacingError(t('finance.withdrawalModal.exceedBalanceErr'));
         const bankName = form.bankName.trim();
         const accountNumber = form.accountNumber.trim();
         const accountHolderName = form.accountHolderName.trim().toUpperCase();
         if (!bankName || !accountNumber || !accountHolderName)
-          throw new Error(t('finance.withdrawalModal.missingBankErr'));
+          throw new UserFacingError(t('finance.withdrawalModal.missingBankErr'));
         return createSellerWithdrawal({
           amount,
           bankName,
@@ -91,15 +93,20 @@ export default function SellerWithdrawalModal({
       showCloseButton={!action.pending}
       title={
         <span className="flex items-center gap-2">
-          <BankOutlined className="text-blue-600" /> {t('finance.withdrawalModal.title')}
+          <BankOutlined className="text-[var(--color-primary)]" />{' '}
+          {t('finance.withdrawalModal.title')}
         </span>
       }
       size="md"
     >
       <form onSubmit={submit} className="space-y-5">
-        <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
-          <p className="text-xs text-blue-600">{t('finance.withdrawalModal.availableBalance')}</p>
-          <strong className="mt-1 block text-2xl text-blue-800">{financeMoney(balance)}</strong>
+        <div className="rounded-xl border border-blue-200 bg-blue-50/80 p-4 dark:border-blue-900/60 dark:bg-blue-950/40">
+          <p className="text-xs text-[var(--color-primary)]">
+            {t('finance.withdrawalModal.availableBalance')}
+          </p>
+          <strong className="mt-1 block text-2xl tabular-nums text-[var(--text-primary)]">
+            {financeMoney(balance)}
+          </strong>
         </div>
         <fieldset disabled={action.pending || suspended} className="space-y-4 disabled:opacity-70">
           <label className={sellerLabelClass}>
@@ -169,16 +176,19 @@ export default function SellerWithdrawalModal({
             />
           </label>
         </fieldset>
-        <p className="flex gap-2 rounded-lg bg-slate-50 p-3 text-xs leading-6 text-slate-500">
-          <SafetyCertificateOutlined className="mt-1 text-blue-600" />
+        <p className="flex gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3 text-xs leading-6 text-[var(--text-secondary)]">
+          <SafetyCertificateOutlined className="mt-1 shrink-0 text-[var(--color-primary)]" />
           {t('finance.withdrawalModal.escrowNotice')}
         </p>
         {(action.error || suspended) && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+          >
             {action.error || t('finance.withdrawalModal.suspendedShort')}
           </p>
         )}
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+        <div className="flex justify-end gap-2 border-t border-[var(--border-default)] pt-4">
           <SellerButton secondary onClick={close} disabled={action.pending}>
             {t('finance.withdrawalModal.cancel')}
           </SellerButton>

@@ -5,7 +5,9 @@ import { useCategoryDragScroll } from '../Categories/useCategoryDragScroll';
 import { bannerLink, bannerStatus, type Banner } from '@/features/catalog/services/banners';
 import { getIntlLocale } from '../../../i18n/config';
 import { Badge, Button, EmptyState, Panel } from '../shared/AdminUI';
+import SafeImage from '../../common/SafeImage';
 import { Input } from '../../ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
 
 interface BannerListProps {
   banners: Banner[];
@@ -64,16 +66,17 @@ export default function BannerList({
         </div>
       }
     >
-      <label className="mb-5 flex max-w-sm items-center gap-2">
-        <Search size={16} className="text-slate-400" />
+      <div className="mb-5 max-w-sm">
         <Input
+          leftIcon={<Search size={16} aria-hidden="true" />}
+          className="bg-[var(--bg-elevated)] text-xs"
           aria-label={t('banners.searchAria')}
           placeholder={t('banners.searchPlaceholder')}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-      </label>
-      <p className="mb-4 text-xs text-slate-500" role="status">
+      </div>
+      <p className="mb-4 text-xs text-[var(--text-muted)]" role="status">
         {saving
           ? t('banners.saving')
           : search.trim()
@@ -81,35 +84,45 @@ export default function BannerList({
             : t('banners.dragHint')}
       </p>
       {loading ? (
-        <p role="status" className="py-10 text-center text-sm text-slate-500">
+        <p role="status" className="py-10 text-center text-sm text-[var(--text-muted)]">
           {t('banners.loading')}
         </p>
       ) : error ? (
-        <p role="alert" className="py-6 text-sm text-rose-600">
+        <p role="alert" className="py-6 text-sm text-rose-600 dark:text-rose-400">
           {error}
         </p>
       ) : filteredBanners.length === 0 ? (
         <EmptyState text={search ? t('banners.emptySearch') : t('banners.emptyAll')} />
       ) : (
-        <div ref={containerRef} className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-xs">
-            <thead className="border-b border-slate-200 text-slate-500">
-              <tr>
-                <th className="w-12 p-3">
+        <div ref={containerRef}>
+          <Table className="min-w-[760px] text-left text-xs">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="h-auto w-12 p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]">
                   <span className="sr-only">{t('banners.cols.sort')}</span>
-                </th>
-                <th className="p-3">{t('banners.cols.banner')}</th>
-                <th className="p-3">{t('banners.cols.schedule')}</th>
-                <th className="p-3">{t('banners.cols.priority')}</th>
-                <th className="p-3">{t('banners.cols.status')}</th>
-                <th className="p-3">{t('banners.cols.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+                <TableHead className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]">
+                  {t('banners.cols.banner')}
+                </TableHead>
+                <TableHead className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]">
+                  {t('banners.cols.schedule')}
+                </TableHead>
+                <TableHead className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]">
+                  {t('banners.cols.priority')}
+                </TableHead>
+                <TableHead className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]">
+                  {t('banners.cols.status')}
+                </TableHead>
+                <TableHead className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]">
+                  {t('banners.cols.actions')}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filteredBanners.map((banner) => {
                 const status = bannerStatus(banner);
                 return (
-                  <tr
+                  <TableRow
                     key={banner.id}
                     onDragOver={(event) => {
                       if (!canReorder || !draggedId || draggedId === banner.id) return;
@@ -129,9 +142,9 @@ export default function BannerList({
                       setDropId(null);
                       if (canReorder && sourceId) void onReorder(sourceId, banner.id);
                     }}
-                    className={`border-b border-slate-100 align-top ${draggedId === banner.id ? 'opacity-50' : ''} ${dropId === banner.id ? 'bg-blue-50 ring-2 ring-inset ring-blue-400' : ''}`}
+                    className={`align-top ${draggedId === banner.id ? 'opacity-50' : ''} ${dropId === banner.id ? 'bg-[var(--color-primary)]/10 ring-2 ring-inset ring-[var(--color-primary)]' : ''}`}
                   >
-                    <td className="p-3">
+                    <TableCell className="p-3">
                       <Button
                         type="button"
                         variant="secondary"
@@ -156,31 +169,33 @@ export default function BannerList({
                       >
                         <GripVertical size={16} aria-hidden="true" />
                       </Button>
-                    </td>
-                    <td className="p-3">
-                      <img
+                    </TableCell>
+                    <TableCell className="p-3">
+                      <SafeImage
                         src={banner.imageUrl}
                         alt={banner.title}
-                        className="mb-2 aspect-[3/1] w-40 rounded-lg bg-slate-100 object-contain"
+                        className="mb-2 aspect-[3/1] w-40 rounded-lg bg-[var(--bg-elevated)] object-contain"
                       />
-                      <p className="max-w-60 break-words font-semibold">{banner.title}</p>
+                      <p className="max-w-60 break-words font-semibold text-[var(--text-primary)]">
+                        {banner.title}
+                      </p>
                       {bannerLink(banner.targetUrl) && (
                         <a
                           href={bannerLink(banner.targetUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-1 inline-block text-blue-600 underline"
+                          className="mt-1 inline-flex min-h-11 items-center text-[var(--color-primary)] underline sm:min-h-8"
                         >
                           {t('banners.openTargetLink')}
                         </a>
                       )}
-                    </td>
-                    <td className="space-y-2 p-3">
+                    </TableCell>
+                    <TableCell className="space-y-2 p-3 tabular-nums text-[var(--text-secondary)]">
                       <p>{t('banners.fromDate', { date: displayDate(banner.startsAt) })}</p>
                       <p>{t('banners.toDate', { date: displayDate(banner.endsAt) })}</p>
-                    </td>
-                    <td className="p-3">{banner.priority}</td>
-                    <td className="p-3">
+                    </TableCell>
+                    <TableCell className="p-3 tabular-nums">{banner.priority}</TableCell>
+                    <TableCell className="p-3">
                       <Badge
                         tone={
                           status === 'active' ? 'green' : status === 'scheduled' ? 'amber' : 'gray'
@@ -188,8 +203,8 @@ export default function BannerList({
                       >
                         {t(`banners.statuses.${status}`, { defaultValue: status })}
                       </Badge>
-                    </td>
-                    <td className="p-3">
+                    </TableCell>
+                    <TableCell className="p-3">
                       <div className="flex gap-2">
                         <Button
                           variant="secondary"
@@ -207,12 +222,12 @@ export default function BannerList({
                           {banner.isActive ? t('banners.disableBtn') : t('banners.enableBtn')}
                         </Button>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </Panel>

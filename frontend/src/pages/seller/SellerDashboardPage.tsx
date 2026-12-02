@@ -30,12 +30,12 @@ export default function SellerDashboardPage({ home = false }: { home?: boolean }
       data-seller="page-stack"
     >
       <div
-        className="flex justify-between items-center gap-4.5 mb-0.5 [&_h1]:text-[26px] [&_h1]:tracking-[-0.9px] [&_h1]:[margin:5px_0_4px] [&_h1]:leading-[1.4] [&_h1]:font-bold [&_p]:text-[12px] [&_p]:text-[#8b98b0] [&_p]:m-0 max-[1050px]:[&_h1]:text-[23px] max-[760px]:[&_h1]:text-[23px] max-[760px]:items-start max-[540px]:[&_h1]:text-[21px] max-[540px]:[&_h1]:max-w-[260px] max-[540px]:[&_p]:text-[10px]"
+        className="mb-0.5 flex items-center justify-between gap-4.5 [&_h1]:[margin:5px_0_4px] [&_h1]:text-[26px] [&_h1]:leading-[1.4] [&_h1]:font-bold [&_h1]:tracking-[-0.9px] [&_h1]:text-[var(--text-primary)] [&_p]:m-0 [&_p]:text-[12px] [&_p]:text-[var(--text-muted)] max-[1050px]:[&_h1]:text-[23px] max-[760px]:items-start max-[760px]:[&_h1]:text-[23px] max-[540px]:[&_h1]:max-w-[260px] max-[540px]:[&_h1]:text-[21px] max-[540px]:[&_p]:text-[10px]"
         data-seller="overview-intro"
       >
         <div>
           <span
-            className="text-[9px] tracking-[1.7px] text-[#315eea] font-bold max-[540px]:text-[8px]"
+            className="text-[9px] font-bold tracking-[1.7px] text-[var(--color-primary)] max-[540px]:text-[8px]"
             data-seller="eyebrow"
           >
             {t('dashboard.eyebrow')}
@@ -44,7 +44,7 @@ export default function SellerDashboardPage({ home = false }: { home?: boolean }
           <p>{home ? t('dashboard.homeSubtitle') : t('dashboard.overviewSubtitle')}</p>
         </div>
         <span
-          className="flex items-center gap-2 bg-white [border:1px_solid_#e5ebf4] rounded-[8px] py-2 px-3 text-[#7889a6] text-[11px] whitespace-nowrap max-[760px]:text-[9px] max-[760px]:p-[7px] max-[540px]:hidden"
+          className="flex items-center gap-2 whitespace-nowrap rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-[11px] tabular-nums text-[var(--text-secondary)] max-[760px]:p-[7px] max-[760px]:text-[9px] max-[540px]:hidden"
           data-seller="date"
         >
           <CalendarOutlined className="text-[15px]" aria-hidden="true" />
@@ -54,7 +54,7 @@ export default function SellerDashboardPage({ home = false }: { home?: boolean }
       <StoreIdentity />
       {home && (
         <div
-          className="grid [grid-template-columns:repeat(4,_minmax(0,_1fr))] gap-[13px] [&>a]:flex [&>a]:items-center [&>a]:gap-3 [&>a]:bg-white [&>a]:[border:1px_solid_#e5ebf4] [&>a]:rounded-[10px] [&>a]:py-4 [&>a]:px-3.5 [&>a]:[transition:box-shadow_0.2s,_transform_0.2s] [&>a]:text-inherit [&>a:hover]:[box-shadow:0_5px_15px_#315eea0d] [&>a:hover]:[transform:translateY(-2px)] [&>a:hover]:[border-color:#c8d7fd] [&_i]:grid [&_i]:[place-items:center] [&_i]:bg-[#eef4ff] [&_i]:rounded-[9px] [&_i]:w-9.5 [&_i]:h-9.5 [&_i]:shrink-0 [&_i]:text-[#315eea] [&_strong]:text-[11px] [&_strong]:block [&_strong]:font-semibold [&_small]:text-[9px] [&_small]:text-[#8a9ab4] [&>a>svg]:ml-auto [&>a>svg]:text-[#8da6d3]! [&>a>svg]:shrink-0 max-[1250px]:gap-2.5 max-[1250px]:[&>a]:py-[13px] max-[1250px]:[&>a]:px-2.5 max-[1250px]:[&>a]:gap-[9px] max-[1250px]:[&_i]:w-[31px] max-[1250px]:[&_i]:h-8.5 max-[1250px]:[&_small]:text-[8px] max-[1250px]:[&>a>svg]:hidden max-[1050px]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] max-[540px]:[&>a]:p-3 max-[540px]:[&>a]:gap-[9px] max-[540px]:[&_strong]:text-[10px] max-[540px]:[&_small]:text-[8px] max-[540px]:[&_i]:w-[29px] max-[540px]:[&_i]:h-8 max-[540px]:[&_svg]:w-4.5 max-[540px]:gap-[9px]"
+          className="grid [grid-template-columns:repeat(4,_minmax(0,_1fr))] gap-[13px] [&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:gap-3 [&>a]:rounded-[10px] [&>a]:border [&>a]:border-[var(--border-default)] [&>a]:bg-[var(--bg-surface)] [&>a]:px-3.5 [&>a]:py-4 [&>a]:text-inherit [&>a]:transition-[box-shadow,transform,border-color] [&>a:hover]:-translate-y-0.5 [&>a:hover]:border-[var(--color-primary)]/40 [&>a:hover]:shadow-sm [&_i]:grid [&_i]:h-9.5 [&_i]:w-9.5 [&_i]:shrink-0 [&_i]:place-items-center [&_i]:rounded-[9px] [&_i]:bg-blue-50 [&_i]:text-[var(--color-primary)] dark:[&_i]:bg-blue-950/50 [&_strong]:block [&_strong]:text-[11px] [&_strong]:font-semibold [&_strong]:text-[var(--text-primary)] [&_small]:text-[9px] [&_small]:text-[var(--text-muted)] [&>a>svg]:ml-auto [&>a>svg]:shrink-0 [&>a>svg]:text-[var(--text-muted)]! max-[1250px]:gap-2.5 max-[1250px]:[&>a]:gap-[9px] max-[1250px]:[&>a]:px-2.5 max-[1250px]:[&>a]:py-[13px] max-[1250px]:[&_i]:h-8.5 max-[1250px]:[&_i]:w-[31px] max-[1250px]:[&_small]:text-[8px] max-[1250px]:[&>a>svg]:hidden max-[1050px]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] max-[540px]:gap-[9px] max-[540px]:[&>a]:gap-[9px] max-[540px]:[&>a]:p-3 [&_strong]:max-[540px]:text-[10px] [&_small]:max-[540px]:text-[8px] max-[540px]:[&_i]:h-8 max-[540px]:[&_i]:w-[29px] max-[540px]:[&_svg]:w-4.5"
           data-seller="quick-links"
         >
           {[
@@ -121,7 +121,7 @@ export default function SellerDashboardPage({ home = false }: { home?: boolean }
           action={<SafetyCertificateOutlined className="text-[19px]" aria-hidden="true" />}
         >
           <div
-            className="flex flex-col gap-3.5 [&>div]:flex [&>div]:items-start [&>div]:gap-2.5 [&>div]:p-[13px] [&>div]:[border:1px_solid_#ecf1f9] [&>div]:rounded-[9px] [&>div]:bg-[#f9fbff] [&_svg]:w-4.5 [&_svg]:shrink-0 [&_svg]:text-[#7295e4]! [&_svg]:mt-[1px] [&_strong]:text-[11px] [&_strong]:font-[550] [&_p]:text-[10px] [&_p]:text-[#91a0b8] [&_p]:[margin:4px_0_0] [&_p]:leading-[1.8]"
+            className="flex flex-col gap-3.5 [&>div]:flex [&>div]:items-start [&>div]:gap-2.5 [&>div]:rounded-[9px] [&>div]:border [&>div]:border-[var(--border-default)] [&>div]:bg-[var(--bg-elevated)] [&>div]:p-[13px] [&_svg]:mt-[1px] [&_svg]:w-4.5 [&_svg]:shrink-0 [&_svg]:text-[var(--color-primary)]! [&_strong]:text-[11px] [&_strong]:font-[550] [&_strong]:text-[var(--text-primary)] [&_p]:[margin:4px_0_0] [&_p]:text-[10px] [&_p]:leading-[1.8] [&_p]:text-[var(--text-secondary)]"
             data-seller="checklist"
           >
             <div>
@@ -147,7 +147,7 @@ export default function SellerDashboardPage({ home = false }: { home?: boolean }
             </div>
           </div>
           <Link
-            className="inline-flex items-center gap-1.5 p-0 [border:0] bg-transparent text-[#315eea] text-[10px] font-[550]"
+            className="inline-flex min-h-11 items-center gap-1.5 border-0 bg-transparent p-0 text-[10px] font-[550] text-[var(--color-primary)] hover:underline sm:min-h-8"
             data-seller="text-button"
             to="/seller/settings"
           >
@@ -158,7 +158,7 @@ export default function SellerDashboardPage({ home = false }: { home?: boolean }
       </div>
       {!home && <PolicyCards />}
       <div
-        className="flex items-center gap-2 text-[#9aa7bd] text-[10px] py-[5px] px-0 [&>svg]:shrink-0 [&>[data-seller~=button]]:ml-auto max-[760px]:items-start max-[760px]:flex-wrap max-[760px]:leading-[1.8] max-[760px]:[&>span]:flex-1 max-[760px]:[&>[data-seller~=button]]:ml-[23px] max-[540px]:[&_[data-seller~=button]]:text-[9px]!"
+        className="flex items-center gap-2 px-0 py-[5px] text-[10px] text-[var(--text-muted)] [&>svg]:shrink-0 [&>[data-seller~=button]]:ml-auto max-[760px]:flex-wrap max-[760px]:items-start max-[760px]:leading-[1.8] max-[760px]:[&>span]:flex-1 max-[760px]:[&>[data-seller~=button]]:ml-[23px] max-[540px]:[&_[data-seller~=button]]:text-[9px]!"
         data-seller="bottom-note"
       >
         <SafetyCertificateOutlined className="text-[15px]" aria-hidden="true" />

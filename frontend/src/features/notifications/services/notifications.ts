@@ -1,4 +1,5 @@
 import i18n from '@/i18n';
+import { UserFacingError } from '@/lib/apiErrors';
 import { apiRequest } from '@/services/api';
 import { getStoredToken } from '@/features/auth/services/auth';
 import type {
@@ -20,7 +21,8 @@ export function getAdminNotificationSummary(): Promise<AdminNotificationSummary>
 
 function getNotificationResource<T>(path: string): Promise<T> {
   const token = getStoredToken();
-  if (!token) return Promise.reject(new Error(i18n.t('errors:services.notificationsAuthRequired')));
+  if (!token)
+    return Promise.reject(new UserFacingError(i18n.t('errors:services.notificationsAuthRequired')));
   const key = JSON.stringify([token, path]);
   const existing = pending.get(key);
   if (existing) return existing as Promise<T>;
@@ -48,8 +50,7 @@ export async function markNotificationRead(id: string): Promise<ReadNotification
     `/notifications/${encodeURIComponent(id)}/read`,
     { method: 'PATCH', requireAuth: true },
   );
-  if (!result?.success)
-    throw new Error(result?.message || i18n.t('errors:services.notificationMarkFailed'));
+  if (!result?.success) throw new UserFacingError(i18n.t('errors:services.notificationMarkFailed'));
   return result;
 }
 
@@ -59,7 +60,7 @@ export async function markAllNotificationsRead(): Promise<ReadAllNotificationsRe
     requireAuth: true,
   });
   if (!result?.success)
-    throw new Error(result?.message || i18n.t('errors:services.notificationsMarkAllFailed'));
+    throw new UserFacingError(i18n.t('errors:services.notificationsMarkAllFailed'));
   return result;
 }
 
@@ -76,6 +77,6 @@ export async function saveNotificationPreferences(
     requireAuth: true,
   });
   if (!result.success)
-    throw new Error(result.message || i18n.t('errors:services.notificationPrefsSaveFailed'));
+    throw new UserFacingError(i18n.t('errors:services.notificationPrefsSaveFailed'));
   return result;
 }

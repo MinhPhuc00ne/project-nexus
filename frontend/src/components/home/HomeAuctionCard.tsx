@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getIntlLocale } from '../../i18n/config';
 import { formatCurrency } from '../../i18n/formatters';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../common/SafeImage';
 import type { HomeProduct } from './home.types';
 import {
   formatAuctionImage,
@@ -73,58 +74,46 @@ export function HomeAuctionCard({ product, auction }: HomeAuctionCardProps) {
     auction?.totalBidsCount ?? (auction?.bids?.length || (product?.sold ? product.sold : 0));
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-2 transition-[transform,box-shadow,border-color] duration-[180ms] ease-in-out hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgb(28_57_115_/_10%)] motion-reduce:transition-none motion-reduce:hover:transform-none">
+    <div className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-2 transition-[transform,box-shadow,border-color] duration-[180ms] ease-in-out hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-md motion-reduce:transition-none motion-reduce:hover:transform-none">
       <Link
         to={targetUrl}
-        className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-slate-100 block"
+        aria-label={t('home.auctionCard.viewDetailAria', { title })}
+        className="relative block aspect-video overflow-hidden rounded-lg bg-[var(--bg-muted)]"
       >
-        {image ? (
-          <img
-            src={image}
-            alt={title}
-            className="h-full w-full rounded-lg object-cover hover:scale-105 transition duration-300"
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src =
-                'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80';
-            }}
-          />
-        ) : (
-          <span className="text-xs text-slate-400">{t('home.auctionCard.noImage')}</span>
-        )}
+        <SafeImage
+          src={image || DEFAULT_IMAGE_FALLBACK}
+          alt={title}
+          loading="lazy"
+          aspectRatio="16/9"
+          fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+          containerClassName="h-full w-full rounded-lg"
+          className="transition duration-300 hover:scale-105 motion-reduce:transition-none"
+        />
         <span
           className={`absolute left-2 top-2 rounded px-2 py-1 text-[10px] font-bold text-white shadow-xs ${
-            isUpcoming ? 'bg-amber-500' : 'bg-sky-500'
+            isUpcoming ? 'bg-amber-500' : 'bg-[var(--color-primary)]'
           }`}
         >
           {isUpcoming ? t('home.auctionCard.upcoming') : t('home.auctionCard.live')}
         </span>
-        <button
-          type="button"
-          aria-label={t('home.auctionCard.viewDetailAria', { title })}
-          className="absolute bottom-2 right-2 rounded-md border border-white/70 bg-slate-900/70 px-2.5 py-1.5 text-[10px] font-semibold text-white transition hover:bg-slate-900 cursor-pointer"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            window.location.href = targetUrl;
-          }}
-        >
+        <span className="absolute bottom-2 right-2 rounded-md border border-white/60 bg-slate-900/75 px-2.5 py-1 text-[10px] font-semibold text-white">
           {t('home.auctionCard.details')}
-        </button>
+        </span>
       </Link>
 
       <div className="p-2">
-        <Link to={targetUrl}>
-          <h3 className="text-xs font-bold text-slate-700 hover:text-[#f24e1e] transition line-clamp-1">
+        <Link to={targetUrl} className="inline-flex min-h-11 items-center sm:min-h-0">
+          <h3 className="line-clamp-1 text-xs font-bold text-[var(--text-primary)] transition hover:text-[var(--color-primary)]">
             {title}
           </h3>
         </Link>
 
         <div className="mt-2 flex items-center justify-between">
-          <span className="text-xs font-extrabold text-sky-500">
+          <span className="text-xs font-extrabold tabular-nums text-[var(--color-primary)]">
             {currentPrice ? formatCurrency(currentPrice) : '--'}
           </span>
 
-          <span className="text-[10px] text-slate-400">
+          <span className="text-[10px] tabular-nums text-[var(--text-muted)]">
             {isUpcoming
               ? t('home.auctionCard.opensOn', {
                   date: new Date(auction!.startTime).toLocaleDateString(

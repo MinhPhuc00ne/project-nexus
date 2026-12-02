@@ -1,4 +1,5 @@
 import i18n from '@/i18n';
+import { UserFacingError } from '@/lib/apiErrors';
 import { apiRequest } from '@/services/api';
 import type {
   ShopDetail,
@@ -11,10 +12,10 @@ import { getSellerResource } from '@/services/sellerResources';
 export async function uploadShopAvatarFile(file: File): Promise<string> {
   const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
   if (!validTypes.includes(file.type)) {
-    throw new Error(i18n.t('errors:services.shopAvatarFormat'));
+    throw new UserFacingError(i18n.t('errors:services.shopAvatarFormat'));
   }
   if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
-    throw new Error(i18n.t('errors:services.shopAvatarSize'));
+    throw new UserFacingError(i18n.t('errors:services.shopAvatarSize'));
   }
   const formData = new FormData();
   formData.append('file', file);
@@ -24,14 +25,15 @@ export async function uploadShopAvatarFile(file: File): Promise<string> {
     isFormData: true,
     requireAuth: true,
   });
-  if (!uploaded?.url) throw new Error(i18n.t('errors:services.invalidImageUrl'));
+  if (!uploaded?.url) throw new UserFacingError(i18n.t('errors:services.invalidImageUrl'));
   return uploaded.url;
 }
 
 const pending = new Map<string, Promise<ShopDetail>>();
 
 export function getShopDetail(sellerId: string, page = 1, limit = 1): Promise<ShopDetail> {
-  if (!sellerId.trim()) return Promise.reject(new Error(i18n.t('errors:services.missingShopId')));
+  if (!sellerId.trim())
+    return Promise.reject(new UserFacingError(i18n.t('errors:services.missingShopId')));
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   const path = `/catalog/shops/${encodeURIComponent(sellerId)}?${params}`;
   const existing = pending.get(path);
@@ -55,7 +57,6 @@ export async function updateSellerShopProfile(
     body,
     requireAuth: true,
   });
-  if (!result.success)
-    throw new Error(result.message || i18n.t('errors:services.shopUpdateFailed'));
+  if (!result.success) throw new UserFacingError(i18n.t('errors:services.shopUpdateFailed'));
   return result;
 }

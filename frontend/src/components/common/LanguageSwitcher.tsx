@@ -1,5 +1,6 @@
 import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 import { SUPPORTED_LANGUAGES, normalizeLanguage, type SupportedLanguage } from '../../i18n/config';
 
 export interface LanguageSwitcherProps {
@@ -34,9 +35,12 @@ export default function LanguageSwitcher({
         aria-label={t('language.switchAria')}
         title={t('language.switchAria')}
         data-testid="language-switcher"
-        className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 ${className}`.trim()}
+        className={cn(
+          'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-9 sm:min-w-9',
+          className,
+        )}
       >
-        <Languages className="size-3.5 text-slate-500" aria-hidden="true" />
+        <Languages className="size-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
         <span>
           {compact
             ? activeLang.toUpperCase()
@@ -48,15 +52,18 @@ export default function LanguageSwitcher({
 
   return (
     <label
-      className={`inline-flex items-center gap-1.5 text-xs text-slate-700 ${className}`.trim()}
+      className={cn(
+        'inline-flex min-h-11 items-center gap-1.5 text-xs text-[var(--text-primary)] sm:min-h-9',
+        className,
+      )}
     >
-      <Languages className="size-3.5 text-slate-500" aria-hidden="true" />
+      <Languages className="size-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
       <select
         aria-label={t('language.switchAria')}
         value={activeLang}
         onChange={(event) => handleChange(normalizeLanguage(event.target.value))}
         data-testid="language-switcher"
-        className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+        className="min-h-11 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-1 text-xs font-semibold text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-9"
       >
         {SUPPORTED_LANGUAGES.map((lang) => (
           <option key={lang.code} value={lang.code}>

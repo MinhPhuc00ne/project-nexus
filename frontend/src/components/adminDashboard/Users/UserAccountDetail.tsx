@@ -5,6 +5,8 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { getUserById } from '@/features/admin/services/admin';
 import type { AdminUserDetail } from '@/features/account/types/user.types';
 import { getIntlLocale } from '../../../i18n/config';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
+import { formatShortCode } from '../../../lib/formatters';
 import Popup from '../../Popup';
 import { Badge, Button } from '../shared/AdminUI';
 import ShopDetail from '../Stores/ShopDetail';
@@ -30,8 +32,8 @@ function DetailField({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="mt-1 break-words text-sm font-medium text-slate-800">
+      <dt className="text-xs text-[var(--text-muted)]">{label}</dt>
+      <dd className="mt-1 break-words text-sm font-medium tabular-nums text-[var(--text-primary)]">
         {children === null || children === undefined || children === '' ? emptyLabel : children}
       </dd>
     </div>
@@ -66,7 +68,7 @@ export default function UserAccountDetail({
       })
       .catch((cause) => {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : t('users.detail.loadErr'));
+          setError(toUserErrorMessage(cause, t('users.detail.loadErr')));
         }
       })
       .finally(() => {
@@ -94,14 +96,17 @@ export default function UserAccountDetail({
       {loading && (
         <div
           role="status"
-          className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500"
+          className="flex items-center justify-center gap-2 py-16 text-sm text-[var(--text-muted)]"
         >
           <LoaderCircle size={20} className="animate-spin" aria-hidden="true" />
           {t('users.detail.loading')}
         </div>
       )}
       {!loading && error && (
-        <div role="alert" className="space-y-4 rounded-xl bg-rose-50 p-5 text-sm text-rose-700">
+        <div
+          role="alert"
+          className="space-y-4 rounded-xl bg-rose-50 p-5 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+        >
           <p>{error}</p>
           <Button
             type="button"
@@ -114,15 +119,15 @@ export default function UserAccountDetail({
       )}
       {!loading && !error && user && (
         <div className="space-y-6">
-          <div className="flex items-start gap-4 rounded-xl bg-slate-50 p-4">
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-primary">
+          <div className="flex items-start gap-4 rounded-xl bg-[var(--bg-elevated)] p-4">
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-xl font-bold text-[var(--color-primary)]">
               {(user.fullName || user.email).charAt(0).toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
-              <h3 className="break-words text-lg font-bold text-slate-900">
+              <h3 className="break-words text-lg font-bold text-[var(--text-primary)]">
                 {user.fullName || user.email}
               </h3>
-              <p className="mt-1 break-all text-sm text-slate-500">{user.email}</p>
+              <p className="mt-1 break-all text-sm text-[var(--text-secondary)]">{user.email}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Badge>{t(`roles.${user.role}`)}</Badge>
                 <Badge tone={user.isLocked ? 'red' : 'green'}>
@@ -136,12 +141,12 @@ export default function UserAccountDetail({
           </div>
 
           <section aria-label={t('users.detail.infoTitle')}>
-            <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
+            <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
               <UserRound size={17} aria-hidden="true" /> {t('users.detail.infoTitle')}
             </h3>
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <DetailField label={t('users.detail.idLabel')} emptyLabel={emptyValue}>
-                {user.id}
+                {formatShortCode(user.id, 'USR')}
               </DetailField>
               <DetailField label={t('users.detail.phoneLabel')} emptyLabel={emptyValue}>
                 {user.phoneNumber}
@@ -172,13 +177,13 @@ export default function UserAccountDetail({
 
           <section
             aria-label={t('users.detail.walletTitle')}
-            className="border-t border-slate-100 pt-5"
+            className="border-t border-[var(--border-default)] pt-5"
           >
-            <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
+            <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
               <Wallet size={17} aria-hidden="true" /> {t('users.detail.walletTitle')}
             </h3>
             {user.wallet ? (
-              <dl className="grid gap-4 rounded-xl bg-blue-50/60 p-4 sm:grid-cols-2">
+              <dl className="grid gap-4 rounded-xl bg-[var(--color-primary)]/8 p-4 sm:grid-cols-2">
                 <DetailField label={t('users.detail.balanceLabel')} emptyLabel={emptyValue}>
                   {formatMoney(user.wallet.balance, user.wallet.currency, locale)}
                 </DetailField>
@@ -187,15 +192,15 @@ export default function UserAccountDetail({
                 </DetailField>
               </dl>
             ) : (
-              <p className="text-sm text-slate-500">{t('users.detail.noWallet')}</p>
+              <p className="text-sm text-[var(--text-muted)]">{t('users.detail.noWallet')}</p>
             )}
           </section>
 
           <section
             aria-label={t('users.detail.activityTitle')}
-            className="border-t border-slate-100 pt-5"
+            className="border-t border-[var(--border-default)] pt-5"
           >
-            <h3 className="mb-4 text-sm font-bold text-slate-900">
+            <h3 className="mb-4 text-sm font-bold text-[var(--text-primary)]">
               {t('users.detail.activityTitle')}
             </h3>
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -208,9 +213,9 @@ export default function UserAccountDetail({
                   [t('users.detail.statDisputes'), user.stats.disputesOpened],
                 ] as const
               ).map(([label, value]) => (
-                <div key={label} className="rounded-xl border border-slate-200 p-3">
-                  <dt className="text-xs text-slate-500">{label}</dt>
-                  <dd className="mt-1 text-xl font-bold text-primary">
+                <div key={label} className="rounded-xl border border-[var(--border-default)] p-3">
+                  <dt className="text-xs text-[var(--text-muted)]">{label}</dt>
+                  <dd className="mt-1 text-xl font-bold tabular-nums text-[var(--color-primary)]">
                     {value.toLocaleString(locale)}
                   </dd>
                 </div>
@@ -224,29 +229,32 @@ export default function UserAccountDetail({
 
           <section
             aria-label={t('users.detail.addressesTitle', { count: user.addresses.length })}
-            className="border-t border-slate-100 pt-5"
+            className="border-t border-[var(--border-default)] pt-5"
           >
-            <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
+            <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
               <MapPin size={17} aria-hidden="true" />{' '}
               {t('users.detail.addressesTitle', { count: user.addresses.length })}
             </h3>
             {user.addresses.length ? (
               <ul className="space-y-3">
                 {user.addresses.map((address, index) => (
-                  <li key={address.id} className="rounded-xl border border-slate-200 p-4 text-sm">
+                  <li
+                    key={address.id}
+                    className="rounded-xl border border-[var(--border-default)] p-4 text-sm"
+                  >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {t('users.detail.addressIndex', { index: index + 1 })}
                       </span>
                       {address.isDefault && (
                         <Badge tone="green">{t('users.detail.defaultBadge')}</Badge>
                       )}
                     </div>
-                    <p className="mt-2 break-words text-slate-600">
+                    <p className="mt-2 break-words text-[var(--text-secondary)]">
                       {t('users.detail.recipientLabel', { name: address.recipientName })}
                     </p>
-                    <p className="mt-1 text-slate-500">{address.phone}</p>
-                    <p className="mt-2 break-words text-slate-600">
+                    <p className="mt-1 tabular-nums text-[var(--text-muted)]">{address.phone}</p>
+                    <p className="mt-2 break-words text-[var(--text-secondary)]">
                       {[
                         address.street,
                         address.ward,
@@ -261,7 +269,7 @@ export default function UserAccountDetail({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-slate-500">{t('users.detail.noAddresses')}</p>
+              <p className="text-sm text-[var(--text-muted)]">{t('users.detail.noAddresses')}</p>
             )}
           </section>
         </div>

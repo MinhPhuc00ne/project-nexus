@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import ChatAvatar from '../../components/chat/ChatAvatar';
+import { formatShortCode } from '@/lib/formatters';
 import { Gavel, Inbox, Search, ShieldCheck, Truck, X } from 'lucide-react';
 import type { SupportTicket, TicketStatus } from './StaffTicketConversationView';
 
@@ -40,16 +41,18 @@ export default function StaffTicketQueueSidebar({
   const resolvedCount = tickets?.filter((t) => t.status === 'resolved').length ?? 0;
 
   return (
-    <div className="support-queue-panel flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+    <div className="support-queue-panel flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xs">
       {/* Top Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
+      <div className="flex items-center justify-between border-b border-[var(--border-default)] px-3.5 py-2.5">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-            <Inbox size={15} />
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-primary)]/12 text-[var(--color-primary)]">
+            <Inbox size={15} aria-hidden="true" />
           </div>
-          <h2 className="m-0 text-[13px] font-bold text-slate-800">{t('inbox.queue.title')}</h2>
+          <h2 className="m-0 text-[13px] font-bold text-[var(--text-primary)]">
+            {t('inbox.queue.title')}
+          </h2>
         </div>
-        <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+        <span className="inline-flex items-center rounded-full bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-bold tabular-nums text-[var(--text-secondary)]">
           {tickets === null ? '–' : t('inbox.queue.ticketCount', { count: tickets.length })}
         </span>
       </div>
@@ -57,16 +60,16 @@ export default function StaffTicketQueueSidebar({
       {/* Filter Segmented Control */}
       <div className="px-3 pt-2 pb-1.5">
         <div
-          className="flex items-center gap-1 rounded-lg bg-slate-100/90 p-1"
+          className="flex items-center gap-1 rounded-lg bg-[var(--bg-elevated)] p-1"
           role="group"
           aria-label={t('inbox.queue.filterAria')}
         >
           <button
             type="button"
-            className={`flex-1 rounded-md py-1 px-1 text-center text-[10.5px] font-medium transition-all cursor-pointer ${
+            className={`min-h-11 flex-1 cursor-pointer rounded-md px-1 py-1 text-center text-[10.5px] font-medium tabular-nums transition-all sm:min-h-8 ${
               activeFilter === 'all'
-                ? 'bg-white text-blue-600 shadow-xs font-semibold'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-[var(--bg-surface)] font-semibold text-[var(--color-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
             onClick={() => onFilterChange('all')}
           >
@@ -75,10 +78,10 @@ export default function StaffTicketQueueSidebar({
           </button>
           <button
             type="button"
-            className={`flex-1 rounded-md py-1 px-1 text-center text-[10.5px] font-medium transition-all cursor-pointer ${
+            className={`min-h-11 flex-1 cursor-pointer rounded-md px-1 py-1 text-center text-[10.5px] font-medium tabular-nums transition-all sm:min-h-8 ${
               activeFilter === 'chatting'
-                ? 'bg-white text-blue-600 shadow-xs font-semibold'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-[var(--bg-surface)] font-semibold text-[var(--color-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
             onClick={() => onFilterChange('chatting')}
           >
@@ -87,10 +90,10 @@ export default function StaffTicketQueueSidebar({
           </button>
           <button
             type="button"
-            className={`flex-1 rounded-md py-1 px-1 text-center text-[10.5px] font-medium transition-all cursor-pointer ${
+            className={`min-h-11 flex-1 cursor-pointer rounded-md px-1 py-1 text-center text-[10.5px] font-medium tabular-nums transition-all sm:min-h-8 ${
               activeFilter === 'waiting'
-                ? 'bg-white text-amber-600 shadow-xs font-semibold'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-[var(--bg-surface)] font-semibold text-amber-600 shadow-xs dark:text-amber-300'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
             onClick={() => onFilterChange('waiting')}
           >
@@ -99,10 +102,10 @@ export default function StaffTicketQueueSidebar({
           </button>
           <button
             type="button"
-            className={`flex-1 rounded-md py-1 px-1 text-center text-[10.5px] font-medium transition-all cursor-pointer ${
+            className={`min-h-11 flex-1 cursor-pointer rounded-md px-1 py-1 text-center text-[10.5px] font-medium tabular-nums transition-all sm:min-h-8 ${
               activeFilter === 'resolved'
-                ? 'bg-white text-emerald-600 shadow-xs font-semibold'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-[var(--bg-surface)] font-semibold text-emerald-600 shadow-xs dark:text-emerald-300'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
             onClick={() => onFilterChange('resolved')}
           >
@@ -115,22 +118,26 @@ export default function StaffTicketQueueSidebar({
       {/* Search Input */}
       <div className="px-3 pb-2 pt-0.5">
         <div className="relative flex items-center">
-          <Search size={13} className="absolute left-2.5 text-slate-400" />
+          <Search
+            size={13}
+            className="pointer-events-none absolute left-2.5 text-[var(--text-muted)]"
+            aria-hidden="true"
+          />
           <input
             value={searchText}
             onChange={(event) => onSearchChange(event.target.value)}
             aria-label={t('inbox.queue.searchAria')}
             placeholder={t('inbox.queue.searchPlaceholder')}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50/80 py-1.5 pl-8 pr-7 text-[11px] text-slate-800 placeholder-slate-400 outline-none transition-all focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15"
+            className="min-h-11 w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)]/70 py-1.5 pl-8 pr-8 text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-all focus:border-[var(--color-primary)] focus:bg-[var(--bg-surface)] focus:ring-2 focus:ring-[var(--color-primary)]/15 sm:min-h-9"
           />
           {searchText && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-1.5 inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] sm:min-h-7 sm:min-w-7"
               aria-label={t('inbox.queue.clearSearchAria')}
             >
-              <X size={12} />
+              <X size={12} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -146,16 +153,16 @@ export default function StaffTicketQueueSidebar({
                 key={ticket.id}
                 type="button"
                 aria-pressed={isSelected}
-                className={`support-queue-item group relative block w-full rounded-xl p-2.5 text-left transition-all cursor-pointer ${
+                className={`support-queue-item group relative block w-full rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
                   isSelected
-                    ? 'is-selected border-blue-200 bg-blue-50/70 shadow-xs'
-                    : 'border-transparent bg-white hover:border-slate-200 hover:bg-slate-50/80'
-                } border`}
+                    ? 'is-selected border-[var(--color-primary)]/40 bg-[var(--color-primary)]/10 shadow-xs'
+                    : 'border-transparent bg-[var(--bg-surface)] hover:border-[var(--border-default)] hover:bg-[var(--bg-elevated)]/70'
+                }`}
                 onClick={() => onSelectTicket(ticket.id)}
               >
                 {/* Active Indicator Bar */}
                 {isSelected && (
-                  <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-md bg-blue-600" />
+                  <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-md bg-[var(--color-primary)]" />
                 )}
 
                 {/* Top Row: Avatar + Name + Role + Time */}
@@ -163,29 +170,29 @@ export default function StaffTicketQueueSidebar({
                   <div className="relative shrink-0">
                     <ChatAvatar src={ticket.avatarUrl} name={ticket.customer} size={34} />
                     {ticket.status === 'chatting' && (
-                      <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-blue-500" />
+                      <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-surface)] bg-[var(--color-primary)]" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
-                      <b className="truncate text-[12px] font-semibold text-slate-900">
+                      <b className="truncate text-[12px] font-semibold text-[var(--text-primary)]">
                         {ticket.customer}
                       </b>
-                      <small className="shrink-0 text-[10px] font-medium text-slate-400">
+                      <small className="shrink-0 text-[10px] font-medium tabular-nums text-[var(--text-muted)]">
                         {ticket.time}
                       </small>
                     </div>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="font-mono text-[9.5px] text-slate-400" title={ticket.id}>
-                        #{ticket.id.slice(0, 8)}
+                      <span className="font-mono text-[9.5px] tabular-nums text-[var(--text-muted)]">
+                        {formatShortCode(ticket.id, 'TKT')}
                       </span>
                       <span
                         className={`rounded px-1.5 py-0.2 text-[8.5px] font-bold ${
                           ticket.role === 'VIP GOLD'
-                            ? 'bg-amber-100 text-amber-800'
+                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
                             : ticket.role === 'SELLER VERIFIED' || ticket.role === 'SELLER'
-                              ? 'bg-blue-100 text-blue-800'
-                              : 'bg-slate-100 text-slate-600'
+                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
+                              : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                         }`}
                       >
                         {formatQueueRole(ticket.role)}
@@ -195,25 +202,38 @@ export default function StaffTicketQueueSidebar({
                 </div>
 
                 {/* Message Preview */}
-                <p className="mt-1.5 text-[11px] text-slate-600 line-clamp-1 font-normal">
+                <p className="mt-1.5 line-clamp-1 text-[11px] font-normal text-[var(--text-secondary)]">
                   {ticket.preview || t('inbox.queue.noMessagesYet')}
                 </p>
 
                 {/* Bottom Row: Category + Status */}
                 <div className="mt-2 flex items-center justify-between gap-2 text-[10px]">
-                  <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-slate-600 font-medium">
+                  <span className="inline-flex items-center gap-1 rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-medium text-[var(--text-secondary)]">
                     {ticket.category === 'Auction 3D' ? (
                       <>
-                        <Gavel size={11} className="text-purple-600" />{' '}
+                        <Gavel
+                          size={11}
+                          className="text-purple-600 dark:text-purple-400"
+                          aria-hidden="true"
+                        />{' '}
                         {t('inbox.queue.catAuction')}
                       </>
                     ) : ticket.category === 'Shipping' ? (
                       <>
-                        <Truck size={11} className="text-sky-600" /> {t('inbox.queue.catShipping')}
+                        <Truck
+                          size={11}
+                          className="text-sky-600 dark:text-sky-400"
+                          aria-hidden="true"
+                        />{' '}
+                        {t('inbox.queue.catShipping')}
                       </>
                     ) : (
                       <>
-                        <ShieldCheck size={11} className="text-blue-600" />{' '}
+                        <ShieldCheck
+                          size={11}
+                          className="text-[var(--color-primary)]"
+                          aria-hidden="true"
+                        />{' '}
                         {ticket.category === 'General'
                           ? t('inbox.queue.catGeneral')
                           : t('inbox.queue.catEscrow')}
@@ -224,10 +244,10 @@ export default function StaffTicketQueueSidebar({
                   <span
                     className={`inline-flex items-center gap-1 text-[9.5px] font-semibold ${
                       ticket.status === 'chatting'
-                        ? 'text-blue-600'
+                        ? 'text-[var(--color-primary)]'
                         : ticket.status === 'resolved'
-                          ? 'text-emerald-600'
-                          : 'text-amber-600'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-amber-600 dark:text-amber-400'
                     }`}
                   >
                     {ticket.status === 'chatting'
@@ -241,14 +261,14 @@ export default function StaffTicketQueueSidebar({
             );
           })
         ) : (
-          <div className="flex flex-col items-center justify-center py-10 px-4 text-center text-slate-400">
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-              <Inbox size={20} />
+          <div className="flex flex-col items-center justify-center py-10 px-4 text-center text-[var(--text-muted)]">
+            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-[var(--text-muted)]">
+              <Inbox size={20} aria-hidden="true" />
             </div>
-            <p className="text-[12px] font-semibold text-slate-700">
+            <p className="text-[12px] font-semibold text-[var(--text-primary)]">
               {tickets === null ? t('inbox.queue.loadingTitle') : t('inbox.queue.emptyTitle')}
             </p>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] text-[var(--text-muted)]">
               {tickets === null ? t('inbox.queue.loadingDesc') : t('inbox.queue.emptyDesc')}
             </span>
           </div>

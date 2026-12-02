@@ -11,7 +11,6 @@ export interface AuthUser {
 export interface AuthMessage {
   message: string;
   email?: string;
-  devOtpCode?: string;
 }
 
 export interface LoginResponse extends AuthMessage {

@@ -10,6 +10,7 @@ import {
 import { getAdminAuctionsApi } from '@/features/auction/services/auction.service';
 import { getAdminNotificationSummary } from '@/features/notifications/services/notifications';
 import { apiRequest } from '../../../services/api';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import type { AdminNotificationSummary } from '@/features/notifications/types/notification.types';
 import type { AdminOverviewAnalytics } from '@/features/admin/types/admin-analytics.types';
 import type { SystemSettings } from '@/features/admin/types/admin-settings.types';
@@ -52,7 +53,7 @@ export default function useOverviewData() {
         if (active)
           setErrors((current) => [
             ...current,
-            `${label}: ${cause instanceof Error ? cause.message : t('overview.loadErrFallback')}`,
+            `${label}: ${toUserErrorMessage(cause, t('overview.loadErrFallback'))}`,
           ]);
       }
     }

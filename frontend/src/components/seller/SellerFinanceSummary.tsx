@@ -52,21 +52,21 @@ export default function SellerFinanceSummary({ data }: { data: SellerRevenue }):
             <div className="space-y-5">
               {months.map((item) => (
                 <div key={item.month}>
-                  <div className="mb-2 flex flex-wrap justify-between gap-2 text-xs">
-                    <span className="text-slate-500">
+                  <div className="mb-2 flex flex-wrap justify-between gap-2 text-xs tabular-nums">
+                    <span className="text-[var(--text-muted)]">
                       {item.month} · {item.ordersCount} {t('finance.summary.ordersSuffix')}
                     </span>
-                    <strong className="font-semibold text-blue-700">
+                    <strong className="font-semibold text-[var(--color-primary)]">
                       {financeMoney(item.gross)}
                     </strong>
                   </div>
                   <div
-                    className="h-3 overflow-hidden rounded-full bg-blue-50"
+                    className="h-3 overflow-hidden rounded-full bg-[var(--bg-elevated)]"
                     role="img"
                     aria-label={`${item.month}: ${financeMoney(item.gross)}`}
                   >
                     <div
-                      className="h-full rounded-full bg-blue-600"
+                      className="h-full rounded-full bg-[var(--color-primary)]"
                       style={{ width: `${Math.max(0, (item.gross / maxGross) * 100)}%` }}
                     />
                   </div>
@@ -84,7 +84,7 @@ export default function SellerFinanceSummary({ data }: { data: SellerRevenue }):
           title={t('finance.summary.reconcileTitle')}
           subtitle={t('finance.summary.reconcileSubtitle')}
         >
-          <dl className="divide-y divide-slate-100 text-xs">
+          <dl className="divide-y divide-[var(--border-default)] text-xs tabular-nums">
             {[
               [t('finance.summary.completedOrders'), String(metrics.completedOrdersCount)],
               [t('finance.summary.pendingOrders'), String(metrics.pendingOrdersCount)],
@@ -97,8 +97,8 @@ export default function SellerFinanceSummary({ data }: { data: SellerRevenue }):
               [t('finance.summary.estimatedFee'), financeMoney(metrics.estimatedPlatformFee)],
             ].map(([label, value]) => (
               <div key={label} className="flex justify-between gap-4 py-3">
-                <dt className="text-slate-500">{label}</dt>
-                <dd className="m-0 text-right font-semibold text-slate-800">{value}</dd>
+                <dt className="text-[var(--text-muted)]">{label}</dt>
+                <dd className="m-0 text-right font-semibold text-[var(--text-primary)]">{value}</dd>
               </div>
             ))}
           </dl>

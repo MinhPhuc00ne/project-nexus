@@ -14,7 +14,13 @@ import type {
 } from '@/features/admin/types/admin.types';
 import Popup from '../../Popup';
 import { useToast } from '../../ToastNotification';
+import { Input } from '../../ui/input';
+import { Select } from '../../ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
+import { Textarea } from '../../ui/textarea';
 import { Badge, Button, EmptyState, Panel, SearchInput } from '../shared/AdminUI';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
+import { formatShortCode } from '../../../lib/formatters';
 import ShopDetail from './ShopDetail';
 
 export default function SellerStoreManagement() {
@@ -58,8 +64,7 @@ export default function SellerStoreManagement() {
         setResult(value);
       })
       .catch((cause) => {
-        if (!controller.signal.aborted)
-          setError(cause instanceof Error ? cause.message : t('stores.loadErr'));
+        if (!controller.signal.aborted) setError(toUserErrorMessage(cause, t('stores.loadErr')));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -86,7 +91,7 @@ export default function SellerStoreManagement() {
             placeholder={t('stores.searchPlaceholder')}
           />
         </div>
-        <select
+        <Select
           aria-label={t('stores.statusAria')}
           value={query.status ?? ''}
           onChange={(event) =>
@@ -96,19 +101,23 @@ export default function SellerStoreManagement() {
               status: (event.target.value || undefined) as AdminShop['status'] | undefined,
             }))
           }
-          className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs"
+          containerClassName="w-auto min-w-40"
+          className="text-xs"
         >
           <option value="">{t('stores.allStatuses')}</option>
           <option value="ACTIVE">{t('stores.statusActive')}</option>
           <option value="SUSPENDED">{t('stores.statusSuspended')}</option>
-        </select>
+        </Select>
       </div>
       {loading ? (
-        <p role="status" className="py-10 text-center text-sm text-slate-500">
+        <p role="status" className="py-10 text-center text-sm text-[var(--text-muted)]">
           {t('stores.loading')}
         </p>
       ) : error ? (
-        <div role="alert" className="space-y-3 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="space-y-3 rounded-lg bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+        >
           <p>{error}</p>
           <Button variant="secondary" onClick={refresh}>
             {t('stores.retry')}
@@ -118,86 +127,89 @@ export default function SellerStoreManagement() {
         result && (
           <>
             {result.items.length ? (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[900px] text-left text-xs">
-                  <thead className="bg-blue-50 text-slate-500">
-                    <tr>
-                      {[
-                        t('stores.cols.store'),
-                        t('stores.cols.owner'),
-                        t('stores.cols.address'),
-                        t('stores.cols.products'),
-                        t('stores.cols.status'),
-                        t('stores.cols.actions'),
-                      ].map((title) => (
-                        <th key={title} scope="col" className="p-3 font-semibold">
-                          {title}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {result.items.map((shop) => (
-                      <tr key={shop.id} className="align-top hover:bg-slate-50/70">
-                        <td className="max-w-60 break-words p-3">
-                          <p className="font-semibold">{shop.storeName}</p>
-                          <p className="mt-1 break-all text-[10px] text-slate-400">{shop.id}</p>
-                        </td>
-                        <td className="max-w-56 break-words p-3">
-                          <p>{shop.sellerFullName}</p>
-                          <p className="mt-1 break-all text-slate-500">{shop.sellerEmail}</p>
-                          <p className="mt-1 text-slate-500">
-                            {shop.sellerPhone || t('stores.noPhone')}
-                          </p>
-                        </td>
-                        <td className="max-w-60 break-words p-3">
-                          {shop.address
-                            ? shop.address.formattedAddress ||
-                              [
-                                shop.address.street,
-                                shop.address.ward,
-                                shop.address.district,
-                                shop.address.city,
-                              ]
-                                .filter(Boolean)
-                                .join(', ')
-                            : t('stores.noAddress')}
-                        </td>
-                        <td className="p-3">{shop.totalProducts}</td>
-                        <td className="p-3">
-                          <Badge tone={shop.isSellerActive ? 'green' : 'red'}>
-                            {shop.isSellerActive
-                              ? t('stores.statusActive')
-                              : t('stores.statusSuspended')}
-                          </Badge>
-                        </td>
-                        <td className="p-3">
-                          <div className="flex flex-wrap gap-2">
-                            <Button variant="secondary" onClick={() => setDetailId(shop.id)}>
-                              {t('stores.viewDetails')}
-                            </Button>
-                            <Button variant="danger" onClick={() => setWarningTarget(shop)}>
-                              {t('stores.warnBtn')}
-                            </Button>
-                            <Button
-                              variant={shop.isSellerActive ? 'danger' : 'primary'}
-                              onClick={() => setTarget(shop)}
-                            >
-                              {shop.isSellerActive
-                                ? t('stores.suspendBtn')
-                                : t('stores.restoreBtn')}
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
+              <Table className="min-w-[900px] text-left text-xs">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    {[
+                      t('stores.cols.store'),
+                      t('stores.cols.owner'),
+                      t('stores.cols.address'),
+                      t('stores.cols.products'),
+                      t('stores.cols.status'),
+                      t('stores.cols.actions'),
+                    ].map((title) => (
+                      <TableHead
+                        key={title}
+                        className="h-auto p-3 text-xs font-semibold normal-case tracking-normal text-[var(--text-secondary)]"
+                      >
+                        {title}
+                      </TableHead>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {result.items.map((shop) => (
+                    <TableRow key={shop.id} className="align-top">
+                      <TableCell className="max-w-60 break-words p-3">
+                        <p className="font-semibold text-[var(--text-primary)]">{shop.storeName}</p>
+                        <p className="mt-1 break-all text-[10px] tabular-nums text-[var(--text-muted)]">
+                          {formatShortCode(shop.id, 'SHP')}
+                        </p>
+                      </TableCell>
+                      <TableCell className="max-w-56 break-words p-3">
+                        <p className="text-[var(--text-primary)]">{shop.sellerFullName}</p>
+                        <p className="mt-1 break-all text-[var(--text-muted)]">
+                          {shop.sellerEmail}
+                        </p>
+                        <p className="mt-1 tabular-nums text-[var(--text-muted)]">
+                          {shop.sellerPhone || t('stores.noPhone')}
+                        </p>
+                      </TableCell>
+                      <TableCell className="max-w-60 break-words p-3">
+                        {shop.address
+                          ? shop.address.formattedAddress ||
+                            [
+                              shop.address.street,
+                              shop.address.ward,
+                              shop.address.district,
+                              shop.address.city,
+                            ]
+                              .filter(Boolean)
+                              .join(', ')
+                          : t('stores.noAddress')}
+                      </TableCell>
+                      <TableCell className="p-3 tabular-nums">{shop.totalProducts}</TableCell>
+                      <TableCell className="p-3">
+                        <Badge tone={shop.isSellerActive ? 'green' : 'red'}>
+                          {shop.isSellerActive
+                            ? t('stores.statusActive')
+                            : t('stores.statusSuspended')}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="p-3">
+                        <div className="flex flex-wrap gap-2">
+                          <Button variant="secondary" onClick={() => setDetailId(shop.id)}>
+                            {t('stores.viewDetails')}
+                          </Button>
+                          <Button variant="danger" onClick={() => setWarningTarget(shop)}>
+                            {t('stores.warnBtn')}
+                          </Button>
+                          <Button
+                            variant={shop.isSellerActive ? 'danger' : 'primary'}
+                            onClick={() => setTarget(shop)}
+                          >
+                            {shop.isSellerActive ? t('stores.suspendBtn') : t('stores.restoreBtn')}
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             ) : (
               <EmptyState text={t('stores.empty')} />
             )}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums text-[var(--text-muted)]">
               <span>
                 {t('stores.pagination', {
                   total: result.total,
@@ -306,7 +318,7 @@ function ShopWarningDialog({
       });
       onSuccess(result.message);
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : t('stores.warningDialog.sendErr');
+      const message = toUserErrorMessage(cause, t('stores.warningDialog.sendErr'));
       setError(message);
       toast.error(message);
     } finally {
@@ -324,13 +336,13 @@ function ShopWarningDialog({
       closeOnOverlay={!pending}
     >
       <form onSubmit={submit} className="space-y-4">
-        <p className="break-words text-sm text-slate-600">
+        <p className="break-words text-sm text-[var(--text-secondary)]">
           {t('stores.warningDialog.confirmPrefix')}
-          <strong>{shop.storeName}</strong>?
+          <strong className="text-[var(--text-primary)]">{shop.storeName}</strong>?
         </p>
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium text-[var(--text-primary)]">
           {t('stores.warningDialog.reasonLabel')}
-          <textarea
+          <Textarea
             autoFocus
             required
             maxLength={1000}
@@ -338,25 +350,25 @@ function ShopWarningDialog({
             value={reason}
             disabled={pending}
             onChange={(event) => setReason(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-slate-200 p-3"
+            className="mt-2"
             placeholder={t('stores.warningDialog.reasonPlaceholder')}
           />
         </label>
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium text-[var(--text-primary)]">
           {t('stores.warningDialog.penaltyLabel')}
-          <input
+          <Input
             type="number"
             min={0}
             step={1}
             value={penaltyPoints}
             disabled={pending}
             onChange={(event) => setPenaltyPoints(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-slate-200 p-3"
+            className="mt-2 tabular-nums"
             placeholder="0"
           />
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}
@@ -412,7 +424,7 @@ function ShopStatusDialog({
       });
       onSuccess(result.message);
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : t('stores.statusDialog.updateErr');
+      const message = toUserErrorMessage(cause, t('stores.statusDialog.updateErr'));
       setError(message);
       toast.error(message);
     } finally {
@@ -423,21 +435,21 @@ function ShopStatusDialog({
   return (
     <Popup isOpen title={title} onClose={close} closeOnEsc={!pending} closeOnOverlay={!pending}>
       <form onSubmit={submit} className="space-y-4">
-        <p className="break-words text-sm text-slate-600">
+        <p className="break-words text-sm text-[var(--text-secondary)]">
           {title}
           {t('stores.statusDialog.confirmSuffix')}
-          <strong>{shop.storeName}</strong>?
+          <strong className="text-[var(--text-primary)]">{shop.storeName}</strong>?
         </p>
-        <p className="rounded-lg bg-blue-50 p-3 text-sm text-slate-600">
+        <p className="rounded-lg border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/8 p-3 text-sm text-[var(--text-secondary)]">
           {suspending
             ? t('stores.statusDialog.suspendNotice')
             : t('stores.statusDialog.restoreNotice')}
         </p>
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium text-[var(--text-primary)]">
           {suspending
             ? t('stores.statusDialog.suspendReasonLabel')
             : t('stores.statusDialog.restoreNoteLabel')}
-          <textarea
+          <Textarea
             autoFocus
             required={suspending}
             maxLength={500}
@@ -445,11 +457,11 @@ function ShopStatusDialog({
             value={reason}
             disabled={pending}
             onChange={(event) => setReason(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-slate-200 p-3"
+            className="mt-2"
           />
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}

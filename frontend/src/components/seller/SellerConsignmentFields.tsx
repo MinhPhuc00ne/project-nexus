@@ -33,7 +33,7 @@ export default function SellerConsignmentFields({
         title={t('auctions.consignment.fieldsTitle')}
         subtitle={t('auctions.consignment.fieldsSubtitle')}
       >
-        <div className="grid gap-4 md:grid-cols-2 [&_label]:space-y-1.5 [&_label]:text-sm [&_label]:font-medium [&_label]:text-slate-700 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-slate-200 [&_input]:bg-white [&_input]:px-3 [&_input]:py-2.5 [&_input]:text-sm [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-slate-200 [&_select]:bg-white [&_select]:px-3 [&_select]:py-2.5 [&_select]:text-sm [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-slate-200 [&_textarea]:bg-white [&_textarea]:px-3 [&_textarea]:py-2.5 [&_textarea]:text-sm">
+        <div className="grid gap-4 md:grid-cols-2 [&_label]:space-y-1.5 [&_label]:text-sm [&_label]:font-medium [&_label]:text-[var(--text-secondary)] [&_input]:min-h-11 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-[var(--border-default)] [&_input]:bg-[var(--bg-surface)] [&_input]:px-3 [&_input]:py-2.5 [&_input]:text-sm [&_input]:text-[var(--text-primary)] [&_select]:min-h-11 [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-[var(--border-default)] [&_select]:bg-[var(--bg-surface)] [&_select]:px-3 [&_select]:py-2.5 [&_select]:text-sm [&_select]:text-[var(--text-primary)] [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-[var(--border-default)] [&_textarea]:bg-[var(--bg-surface)] [&_textarea]:px-3 [&_textarea]:py-2.5 [&_textarea]:text-sm [&_textarea]:text-[var(--text-primary)] sm:[&_input]:min-h-10 sm:[&_select]:min-h-10">
           <label className="md:col-span-2">
             {t('auctions.consignment.sessionLabel')}
             <select
@@ -57,7 +57,7 @@ export default function SellerConsignmentFields({
               ))}
             </select>
             {!isLoading && !eligibleAuctions.length && (
-              <small className="block font-normal text-amber-700">
+              <small className="block font-normal text-amber-700 dark:text-amber-400">
                 {t('auctions.consignment.noEligibleSessions')}
               </small>
             )}
@@ -67,7 +67,7 @@ export default function SellerConsignmentFields({
                   (auction) => auction.id === form.auctionId,
                 );
                 return selectedAuction?.consignmentDeadline ? (
-                  <small className="mt-1 block font-normal text-slate-500">
+                  <small className="mt-1 block font-normal tabular-nums text-[var(--text-muted)]">
                     {t('auctions.consignment.deadline', {
                       date: formatConsignmentDate(selectedAuction.consignmentDeadline),
                     })}
@@ -133,7 +133,7 @@ export default function SellerConsignmentFields({
         title={t('auctions.consignment.parcelTitle')}
         subtitle={t('auctions.consignment.parcelSubtitle')}
       >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 [&_label]:space-y-1.5 [&_label]:text-sm [&_label]:font-medium [&_label]:text-slate-700 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-slate-200 [&_input]:bg-white [&_input]:px-3 [&_input]:py-2.5 [&_input]:text-sm">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 [&_label]:space-y-1.5 [&_label]:text-sm [&_label]:font-medium [&_label]:text-[var(--text-secondary)] [&_input]:min-h-11 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-[var(--border-default)] [&_input]:bg-[var(--bg-surface)] [&_input]:px-3 [&_input]:py-2.5 [&_input]:text-sm [&_input]:text-[var(--text-primary)] sm:[&_input]:min-h-10">
           <label>
             {t('auctions.consignment.weightGrams')}
             <input

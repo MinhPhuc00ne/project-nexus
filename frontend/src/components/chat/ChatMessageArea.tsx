@@ -3,6 +3,7 @@ import { type FormEvent, type JSX, type KeyboardEvent, useEffect, useRef } from 
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, MessageCircle, Send } from 'lucide-react';
 import type { ChatConversation, ChatMessage } from '@/features/chat/types/chat.types';
+import { Button, EmptyState, Skeleton, Textarea } from '../ui';
 import { formatChatTime } from './chatUtils';
 import ChatAvatar from './ChatAvatar';
 
@@ -58,27 +59,38 @@ export default function ChatMessageArea({
 
   if (!active) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-slate-50 p-8 text-center max-sm:hidden">
-        <MessageCircle size={48} className="text-blue-200" />
-        <h3 className="font-semibold">{t('chat.messageArea.emptyTitle')}</h3>
-        <p className="text-sm text-slate-500">{t('chat.messageArea.emptyDesc')}</p>
+      <div className="flex flex-1 flex-col items-center justify-center bg-[var(--bg-canvas)] p-8 text-center max-sm:hidden">
+        <EmptyState
+          icon={
+            <MessageCircle size={28} className="text-[var(--color-primary)]" aria-hidden="true" />
+          }
+          title={t('chat.messageArea.emptyTitle')}
+          description={t('chat.messageArea.emptyDesc')}
+          className="border-0 bg-transparent"
+        />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-chat-conversation-id={active.id}>
-      <div className="flex shrink-0 items-center gap-2 border-b border-slate-100 px-4 py-3">
-        <button
+    <div
+      className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--bg-surface)]"
+      data-chat-conversation-id={active.id}
+    >
+      <div className="flex shrink-0 items-center gap-2 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
           aria-label={t('chat.messageArea.backToList')}
           onClick={onBack}
           className="sm:hidden"
         >
-          <ArrowLeft size={20} />
-        </button>
+          <ArrowLeft size={20} aria-hidden="true" />
+        </Button>
         <ChatAvatar src={active.partner.avatarUrl} name={active.partner.fullName} size={36} />
         <div className="min-w-0">
-          <h3 className="truncate font-semibold">
+          <h3 className="truncate font-semibold text-[var(--text-primary)]">
             {active.partner.storeName || active.partner.fullName}
           </h3>
         </div>
@@ -86,24 +98,34 @@ export default function ChatMessageArea({
       <div
         role="log"
         aria-label={t('chat.messageArea.historyAria')}
-        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-slate-50 p-4"
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[var(--bg-canvas)] p-4"
       >
         {hasOlder && (
-          <button
-            disabled={older}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            loading={older}
             onClick={onLoadOlder}
-            className="block w-full text-xs text-blue-600"
+            className="w-full text-xs text-[var(--color-primary)]"
           >
             {older ? t('chat.messageArea.loadingOlder') : t('chat.messageArea.loadOlder')}
-          </button>
+          </Button>
         )}
         {loading && (
-          <p role="status" className="text-center text-sm text-slate-500">
-            {t('chat.messageArea.loadingMessages')}
-          </p>
+          <div
+            role="status"
+            aria-label={t('chat.messageArea.loadingMessages')}
+            className="space-y-3 py-4"
+          >
+            <Skeleton variant="text" lines={3} />
+            <p className="text-center text-xs text-[var(--text-muted)]">
+              {t('chat.messageArea.loadingMessages')}
+            </p>
+          </div>
         )}
         {!loading && messages.length === 0 && (
-          <p className="py-10 text-center text-sm text-slate-400">
+          <p className="py-10 text-center text-sm text-[var(--text-muted)]">
             {t('chat.messageArea.sendFirstGreeting')}
           </p>
         )}
@@ -123,11 +145,15 @@ export default function ChatMessageArea({
               className={`flex min-w-0 max-w-[calc(100%-40px)] flex-col ${message.isMe ? 'items-end' : 'items-start'}`}
             >
               <div
-                className={`w-fit max-w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-2xl px-4 py-2 text-sm ${message.isMe ? 'rounded-br-sm bg-blue-600 text-white' : 'rounded-bl-sm border border-slate-200 bg-white'}`}
+                className={`w-fit max-w-full whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-sm [overflow-wrap:anywhere] ${
+                  message.isMe
+                    ? 'rounded-br-sm bg-[var(--color-primary)] text-white'
+                    : 'rounded-bl-sm border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                }`}
               >
                 <ChatMessageContent body={message.body} attachments={message.attachments} />
               </div>
-              <p className="mt-1 text-right text-[10px] text-slate-400">
+              <p className="mt-1 text-right text-[10px] text-[var(--text-muted)] tabular-nums">
                 {formatChatTime(message.createdAt)}
                 {message.isMe
                   ? message.isRead
@@ -145,14 +171,16 @@ export default function ChatMessageArea({
             )}
           </div>
         ))}
-        {typing && <p className="text-xs italic text-slate-500">{t('chat.messageArea.typing')}</p>}
+        {typing && (
+          <p className="text-xs italic text-[var(--text-muted)]">{t('chat.messageArea.typing')}</p>
+        )}
         <div ref={endRef} />
       </div>
       <form
         onSubmit={handleSubmit}
-        className="flex shrink-0 items-end gap-2 border-t border-slate-100 p-3"
+        className="flex shrink-0 items-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-surface)] p-3"
       >
-        <textarea
+        <Textarea
           aria-label={t('chat.messageArea.inputAria')}
           placeholder={t('chat.messageArea.inputPlaceholder')}
           rows={2}
@@ -160,16 +188,17 @@ export default function ChatMessageArea({
           disabled={loading || sending}
           onChange={(e) => onDraftChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="max-h-28 min-h-12 min-w-0 flex-1 resize-none rounded-xl bg-slate-100 px-3 py-2 text-sm outline-blue-500"
+          className="max-h-28 min-h-12 min-w-0 flex-1 resize-none bg-[var(--bg-elevated)]"
         />
-        <button
+        <Button
           type="submit"
+          size="icon"
           disabled={loading || sending || !draft.trim()}
           aria-label={t('chat.messageArea.sendAria')}
-          className="rounded-xl bg-blue-600 p-3 text-white hover:bg-blue-700 disabled:opacity-40"
+          className="shrink-0 rounded-xl"
         >
-          <Send size={20} />
-        </button>
+          <Send size={18} aria-hidden="true" />
+        </Button>
       </form>
     </div>
   );

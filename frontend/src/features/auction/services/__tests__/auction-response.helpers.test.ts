@@ -57,9 +57,32 @@ describe('auction-response.helpers', () => {
     );
     expect(formatAuctionImage('data:image/png;base64,AAA')).toBe('data:image/png;base64,AAA');
     expect(formatAuctionImage('blob:http://localhost/123')).toBe('blob:http://localhost/123');
-    expect(formatAuctionImage('/uploads/watch.png')).toBe(
-      'http://localhost:3000/uploads/watch.png',
-    );
-    expect(formatAuctionImage('uploads/watch.png')).toBe('http://localhost:3000/uploads/watch.png');
+    const expectedBase = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1')
+      .replace(/\/$/, '')
+      .replace(/\/api\/v1$/, '');
+    expect(formatAuctionImage('/uploads/watch.png')).toBe(`${expectedBase}/uploads/watch.png`);
+    expect(formatAuctionImage('uploads/watch.png')).toBe(`${expectedBase}/uploads/watch.png`);
+  });
+});
+
+describe('auction list pagination', () => {
+  const meta = { total: 24, page: 2, limit: 9, totalPages: 3 };
+  it('reads the actual API metadata instead of replacing totals with zero', () => {
+    expect(normalizeAuctionListResponse({ items: [], meta })).toEqual({
+      items: [],
+      pagination: meta,
+    });
+  });
+  it('preserves nested legacy pagination', () => {
+    expect(normalizeAuctionListResponse({ items: [], pagination: meta })).toEqual({
+      items: [],
+      pagination: meta,
+    });
+  });
+  it('preserves flat legacy pagination', () => {
+    expect(normalizeAuctionListResponse({ items: [], ...meta })).toEqual({
+      items: [],
+      pagination: meta,
+    });
   });
 });

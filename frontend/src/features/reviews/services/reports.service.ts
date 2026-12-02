@@ -1,4 +1,5 @@
 import i18n from '@/i18n';
+import { UserFacingError } from '@/lib/apiErrors';
 import { apiRequest } from '@/services/api';
 
 export type ReportTargetType = 'PRODUCT' | 'SHOP';
@@ -44,16 +45,16 @@ export async function uploadReportEvidence(file: File): Promise<string> {
     isFormData: true,
     requireAuth: true,
   });
-  if (!uploaded?.url) throw new Error(i18n.t('errors:services.invalidEvidenceUrl'));
+  if (!uploaded?.url) throw new UserFacingError(i18n.t('errors:services.invalidEvidenceUrl'));
   return uploaded.url;
 }
 
 export async function submitReportApi(payload: CreateReportPayload): Promise<SubmittedReport> {
   const reason = payload.reason.trim();
   const description = payload.description.trim();
-  if (!reason) throw new Error(i18n.t('errors:services.reportReasonRequired'));
+  if (!reason) throw new UserFacingError(i18n.t('errors:services.reportReasonRequired'));
   if (description.length < 10) {
-    throw new Error(i18n.t('errors:services.reportDescriptionMin'));
+    throw new UserFacingError(i18n.t('errors:services.reportDescriptionMin'));
   }
 
   const endpoint =

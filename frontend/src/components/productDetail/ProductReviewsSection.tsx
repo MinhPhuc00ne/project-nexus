@@ -22,10 +22,18 @@ import {
 } from '@/features/reviews/services/reviews.service';
 import { getBuyerOrdersApi } from '@/features/orders/services/orders';
 import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { getBuyerReviewEligibility } from '../../utils/buyerReviewEligibility';
 import ReviewMediaPicker from '../reviews/ReviewMediaPicker';
 import ReviewItem from './ReviewItem';
 import { useToast } from '../ToastNotification';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 
 interface ProductReviewsSectionProps {
   productId: string;
@@ -129,6 +137,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
   const [canReviewShop, setCanReviewShop] = useState(false);
   const [loadingReviewEligibility, setLoadingReviewEligibility] = useState(false);
   const [reviewEligibilityError, setReviewEligibilityError] = useState(false);
+  const [pendingDeleteKind, setPendingDeleteKind] = useState<'product' | 'shop' | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -292,7 +301,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         refreshedShop?.items?.find((review) => review.reviewer?.id === currentUserId) ?? null,
       );
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : t('product.submitReviewFailed');
+      const msg = toUserErrorMessage(err, t('product.submitReviewFailed'));
       setErrorMsg(msg);
       toast.error(msg);
     } finally {
@@ -300,8 +309,9 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
     }
   };
 
-  const handleDeleteOwnReview = async (kind: 'product' | 'shop') => {
-    if (!window.confirm(t('product.confirmDeleteReview'))) return;
+  const executeDeleteOwnReview = async () => {
+    const kind = pendingDeleteKind;
+    if (!kind) return;
     setIsSubmitting(true);
     try {
       if (kind === 'product') {
@@ -332,11 +342,12 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         refreshedShop?.items?.find((review) => review.reviewer?.id === currentUserId) ?? null,
       );
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : t('product.reviewDeleteFailed');
+      const message = toUserErrorMessage(error, t('product.reviewDeleteFailed'));
       toast.error(message);
       setErrorMsg(message);
     } finally {
       setIsSubmitting(false);
+      setPendingDeleteKind(null);
     }
   };
 
@@ -362,15 +373,32 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
   let reviewListContent;
   if (loading) {
     reviewListContent = (
-      <p className="text-xs text-slate-400 italic">{t('product.loadingReviews')}</p>
+      <div className="space-y-4 py-2" aria-busy="true">
+        {Array.from({ length: 3 }).map((_, idx) => (
+          <div
+            key={idx}
+            className="flex items-start gap-3 border-b border-[var(--border-default)] pb-4 last:border-b-0"
+          >
+            <Skeleton variant="circular" className="size-8 shrink-0" />
+            <div className="flex-1 space-y-2">
+              <Skeleton variant="text" className="h-3.5 w-36" />
+              <Skeleton variant="text" lines={2} />
+            </div>
+          </div>
+        ))}
+      </div>
     );
   } else if (reviews.length === 0) {
     reviewListContent = (
-      <p className="text-xs text-slate-500 py-4 text-center">{t('product.emptyReviews')}</p>
+      <EmptyState
+        icon={<MessageSquare className="size-6" strokeWidth={1.75} aria-hidden="true" />}
+        title={t('product.emptyReviewsTitle')}
+        description={t('product.emptyReviews')}
+      />
     );
   } else {
     reviewListContent = (
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-[var(--border-default)]">
         {reviews.map((rev) => (
           <ReviewItem key={rev.id} rev={rev} sellerId={sellerId} />
         ))}
@@ -380,129 +408,148 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* 1. Rating Summary Header (Blue & White Theme) */}
-      <div className="flex flex-col sm:flex-row items-center gap-6 p-5 rounded-lg bg-blue-50/60 border border-blue-200">
-        <div className="text-center sm:text-left sm:pr-8 sm:border-r border-blue-200">
-          <div className="text-3xl font-extrabold text-[#1c3973] tracking-tight">
-            {currentDisplayRating} <span className="text-base font-bold text-slate-500">/ 5.0</span>
+      {/* 1. Rating Summary Header */}
+      <div className="flex flex-col items-center gap-6 rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/8 p-5 sm:flex-row">
+        <div className="border-[var(--color-primary)]/20 text-center sm:border-r sm:pr-8 sm:text-left">
+          <div className="text-3xl font-extrabold tracking-tight tabular-nums text-[var(--color-primary)]">
+            {currentDisplayRating}{' '}
+            <span className="text-base font-bold text-[var(--text-muted)]">/ 5.0</span>
           </div>
-          <div className="flex items-center justify-center sm:justify-start gap-1 mt-1">
+          <div className="mt-1 flex items-center justify-center gap-1 sm:justify-start">
             {[1, 2, 3, 4, 5].map((s) => (
               <Star
                 key={s}
                 size={16}
+                aria-hidden="true"
                 className={
                   currentRatingNumber > 0 && s <= Math.round(currentRatingNumber)
-                    ? 'fill-blue-600 text-blue-600'
-                    : 'text-slate-300'
+                    ? 'fill-[var(--color-primary)] text-[var(--color-primary)]'
+                    : 'text-[var(--border-strong)]'
                 }
               />
             ))}
           </div>
-          <p className="text-xs font-semibold text-slate-600 mt-1">
+          <p className="mt-1 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
             {totalReviewsCount > 0
               ? t('product.actualReviewsCount', { count: totalReviewsCount })
               : t('product.noReviewsAtAll')}
           </p>
         </div>
-        <div className="text-xs text-slate-600 space-y-1">
-          <p className="font-bold text-[#1c3973] flex items-center gap-1.5">
-            <ShieldCheck size={16} className="text-blue-600" />
+        <div className="space-y-1 text-xs text-[var(--text-secondary)]">
+          <p className="flex items-center gap-1.5 font-bold text-[var(--color-primary)]">
+            <ShieldCheck size={16} aria-hidden="true" />
             {t('product.reviewsSyncedTitle')}
           </p>
-          <p className="text-slate-600 leading-relaxed">{t('product.reviewsSyncedDesc')}</p>
+          <p className="leading-relaxed text-[var(--text-secondary)]">
+            {t('product.reviewsSyncedDesc')}
+          </p>
         </div>
       </div>
 
       {/* 2. Product + Shop Review Submission Form for Buyer */}
       <form
         onSubmit={handleSubmitReview}
-        className="p-5 rounded-lg border border-slate-200 bg-white shadow-xs space-y-4"
+        className="space-y-4 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-xs"
       >
-        <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <MessageSquare size={16} className="text-blue-600" />
+        <h4 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+          <MessageSquare size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
           {t(ownProductReview ? 'product.editReviewHeading' : 'product.submitReviewHeading')}
         </h4>
 
         {successMsg && (
-          <div className="p-3 bg-blue-50 border border-blue-200 text-blue-800 rounded-md text-xs font-semibold flex items-center gap-2">
-            <CheckCircle size={16} className="text-blue-600 shrink-0" />
+          <div
+            role="status"
+            className="flex items-center gap-2 rounded-md border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 p-3 text-xs font-semibold text-[var(--color-primary)]"
+          >
+            <CheckCircle size={16} className="shrink-0" aria-hidden="true" />
             <span>{successMsg}</span>
           </div>
         )}
 
         {errorMsg && (
-          <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-md text-xs font-semibold flex items-center gap-2">
-            <AlertCircle size={16} className="text-red-600 shrink-0" />
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-md border border-red-500/30 bg-red-500/10 p-3 text-xs font-semibold text-[var(--color-danger)]"
+          >
+            <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3 space-y-2">
-            <span className="block text-xs font-semibold text-slate-700">
+          <div className="space-y-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3">
+            <span className="block text-xs font-semibold text-[var(--text-primary)]">
               {t('product.rateProductQuality')}
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
                   type="button"
+                  aria-label={t('product.rateStarAria', { stars: star })}
+                  aria-pressed={userRating === star}
                   onMouseEnter={() => setHoverRating(star)}
                   onMouseLeave={() => setHoverRating(0)}
                   onClick={() => setUserRating(star)}
-                  className="p-1 focus:outline-none cursor-pointer"
+                  className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-8 sm:min-w-8"
                 >
                   <Star
                     size={19}
+                    aria-hidden="true"
                     className={`transition ${
                       (hoverRating || userRating) >= star
-                        ? 'fill-blue-600 text-blue-600'
-                        : 'text-slate-300'
+                        ? 'fill-[var(--color-primary)] text-[var(--color-primary)]'
+                        : 'text-[var(--border-strong)]'
                     }`}
                   />
                 </button>
               ))}
-              <span className="text-xs font-bold text-blue-700 ml-1.5">
+              <span className="ml-1.5 text-xs font-bold tabular-nums text-[var(--color-primary)]">
                 {t('product.starsOutOfFive', { rating: hoverRating || userRating })}
               </span>
             </div>
           </div>
 
           {sellerId && canReviewShop && (
-            <div className="rounded-md border border-blue-100 bg-blue-50/40 p-3 space-y-2">
-              <label className="flex items-center justify-between text-xs font-semibold text-[#1c3973] cursor-pointer">
-                <span className="flex items-center gap-1.5">
-                  <Store size={14} className="text-blue-600" />
-                  {t(ownShopReview ? 'product.editShopReview' : 'product.rateShopService', {
-                    shop: shopName || 'Shop',
-                  })}
-                </span>
-                <input
-                  type="checkbox"
+            <div className="space-y-2 rounded-md border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/8 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <Checkbox
                   checked={includeShopReview}
                   onChange={(e) => setIncludeShopReview(e.target.checked)}
-                  className="accent-blue-600"
+                  containerClassName="flex-1"
+                  label={
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                      <Store size={14} className="text-[var(--color-primary)]" aria-hidden="true" />
+                      {t(ownShopReview ? 'product.editShopReview' : 'product.rateShopService', {
+                        shop: shopName || t('product.defaultShopName'),
+                      })}
+                    </span>
+                  }
                 />
-              </label>
+              </div>
               {includeShopReview && (
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
                       type="button"
+                      aria-label={t('product.rateShopStarAria', { stars: star })}
+                      aria-pressed={shopRating === star}
                       onClick={() => setShopRating(star)}
-                      className="p-1 focus:outline-none cursor-pointer"
+                      className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-8 sm:min-w-8"
                     >
                       <Star
                         size={19}
+                        aria-hidden="true"
                         className={`transition ${
-                          shopRating >= star ? 'fill-blue-600 text-blue-600' : 'text-slate-300'
+                          shopRating >= star
+                            ? 'fill-[var(--color-primary)] text-[var(--color-primary)]'
+                            : 'text-[var(--border-strong)]'
                         }`}
                       />
                     </button>
                   ))}
-                  <span className="text-xs font-bold text-blue-700 ml-1.5">
+                  <span className="ml-1.5 text-xs font-bold tabular-nums text-[var(--color-primary)]">
                     {t('product.starsOutOfFive', { rating: shopRating })}
                   </span>
                 </div>
@@ -511,13 +558,13 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
           )}
         </div>
 
-        <textarea
+        <Textarea
           rows={3}
           required
+          aria-label={t('product.reviewPlaceholder')}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           placeholder={t('product.reviewPlaceholder')}
-          className="w-full text-xs p-3 rounded-md border border-slate-300 bg-white text-slate-800 focus:border-blue-600 focus:outline-none"
         />
 
         <ReviewMediaPicker
@@ -528,23 +575,25 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
         {reviewEligibilityMessage && (
           <p
-            className={`text-[11px] ${reviewEligibilityError ? 'text-rose-600' : 'text-slate-500'}`}
+            className={`text-[11px] ${
+              reviewEligibilityError ? 'text-[var(--color-danger)]' : 'text-[var(--text-secondary)]'
+            }`}
           >
             {reviewEligibilityMessage}
           </p>
         )}
         {reviewLoadError && (
-          <p className="text-[11px] text-rose-600">{t('product.reviewsLoadFailed')}</p>
+          <p className="text-[11px] text-[var(--color-danger)]">{t('product.reviewsLoadFailed')}</p>
         )}
 
         {sellerId && canReviewShop && includeShopReview && (
           <div className="space-y-2">
-            <input
+            <Input
               type="text"
+              aria-label={t('product.shopReviewPlaceholder')}
               value={shopComment}
               onChange={(e) => setShopComment(e.target.value)}
               placeholder={t('product.shopReviewPlaceholder')}
-              className="w-full text-xs px-3 py-2.5 rounded-md border border-slate-300 bg-white text-slate-800 focus:border-blue-600 focus:outline-none"
             />
             <ReviewMediaPicker files={shopFiles} onChange={setShopFiles} disabled={isSubmitting} />
           </div>
@@ -553,29 +602,35 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         <div className="flex justify-end">
           <div className="flex flex-wrap justify-end gap-2">
             {ownProductReview && (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 disabled={isSubmitting}
-                onClick={() => void handleDeleteOwnReview('product')}
-                className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 px-4 py-2.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+                onClick={() => setPendingDeleteKind('product')}
+                className="border-red-500/30 text-[var(--color-danger)] hover:bg-red-500/10"
               >
-                <Trash2 size={13} />
+                <Trash2 size={13} aria-hidden="true" />
                 {t('product.deleteReview')}
-              </button>
+              </Button>
             )}
             {ownShopReview && includeShopReview && (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 disabled={isSubmitting}
-                onClick={() => void handleDeleteOwnReview('shop')}
-                className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 px-4 py-2.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+                onClick={() => setPendingDeleteKind('shop')}
+                className="border-red-500/30 text-[var(--color-danger)] hover:bg-red-500/10"
               >
-                <Trash2 size={13} />
+                <Trash2 size={13} aria-hidden="true" />
                 {t('product.deleteShopReview')}
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="submit"
+              size="sm"
+              loading={isSubmitting}
               disabled={
                 isSubmitting ||
                 loading ||
@@ -584,22 +639,35 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                 loadingReviewEligibility ||
                 !reviewableOrderId
               }
-              className="px-5 py-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition disabled:opacity-40 cursor-pointer"
             >
               {submitReviewLabel}
-            </button>
+            </Button>
           </div>
         </div>
       </form>
 
       {/* 3. Review List & Seller Replies */}
       <div className="space-y-4">
-        <h4 className="text-sm font-bold text-slate-900">
+        <h4 className="text-sm font-bold tabular-nums text-[var(--text-primary)]">
           {t('product.customerReviewsHeading', { count: reviews.length })}
         </h4>
 
         {reviewListContent}
       </div>
+
+      <ConfirmDialog
+        open={pendingDeleteKind !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteKind(null);
+        }}
+        title={t('product.confirmDeleteTitle')}
+        description={t('product.confirmDeleteReview')}
+        confirmLabel={t('product.confirmDeleteButton')}
+        cancelLabel={t('actions.cancel', { ns: 'common' })}
+        variant="destructive"
+        loading={isSubmitting}
+        onConfirm={executeDeleteOwnReview}
+      />
     </div>
   );
 };

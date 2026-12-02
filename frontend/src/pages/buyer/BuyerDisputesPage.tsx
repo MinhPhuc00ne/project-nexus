@@ -1,23 +1,26 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ShieldAlert,
-  Plus,
-  Clock,
-  CheckCircle,
-  XCircle,
-  AlertTriangle,
-  ShoppingBag,
-  Loader2,
-} from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  getBuyerOrdersApi,
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  Plus,
+  ShieldAlert,
+  ShoppingBag,
+  XCircle,
+} from 'lucide-react';
+import { Button, Card, EmptyState, Skeleton } from '@/components/ui';
+import SafeImage, { DEFAULT_IMAGE_FALLBACK } from '@/components/common/SafeImage';
+import {
   disputeOrderApi,
+  getBuyerOrdersApi,
   type BuyerOrder,
 } from '@/features/orders/services/orders';
 import CreateDisputeModal, { reasonLabels } from '../../components/disputes/CreateDisputeModal';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '@/lib/apiErrors';
 
 export type BuyerDisputeStatus = 'ALL' | 'OPEN' | 'UNDER_REVIEW' | 'RESOLVED' | 'REJECTED';
 export type BuyerDisputeReason =
@@ -41,23 +44,23 @@ export interface BuyerDisputeItem {
 const statusConfig = {
   OPEN: {
     labelKey: 'disputesPage.status.open',
-    icon: <Clock size={11} />,
-    cls: 'bg-amber-50 text-amber-700 border-amber-200',
+    icon: <Clock size={11} aria-hidden="true" />,
+    cls: 'border-amber-500/30 bg-amber-500/12 text-amber-800 dark:text-amber-300',
   },
   UNDER_REVIEW: {
     labelKey: 'disputesPage.status.underReview',
-    icon: <AlertTriangle size={11} />,
-    cls: 'bg-blue-50 text-blue-700 border-blue-200',
+    icon: <AlertTriangle size={11} aria-hidden="true" />,
+    cls: 'border-[var(--color-primary)]/30 bg-[var(--color-primary)]/12 text-[var(--color-primary)]',
   },
   RESOLVED: {
     labelKey: 'disputesPage.status.resolved',
-    icon: <CheckCircle size={11} />,
-    cls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    icon: <CheckCircle size={11} aria-hidden="true" />,
+    cls: 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
   },
   REJECTED: {
     labelKey: 'disputesPage.status.rejected',
-    icon: <XCircle size={11} />,
-    cls: 'bg-red-50 text-red-700 border-red-200',
+    icon: <XCircle size={11} aria-hidden="true" />,
+    cls: 'border-red-500/30 bg-red-500/12 text-red-700 dark:text-red-300',
   },
 } as const;
 
@@ -77,13 +80,15 @@ export default function BuyerDisputesPage() {
   const [disputes, setDisputes] = useState<BuyerDisputeItem[]>([]);
   const [orders, setOrders] = useState<BuyerOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<BuyerDisputeStatus>('ALL');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(queryOrderId || '');
   const [reason, setReason] = useState<BuyerDisputeReason>('NOT_RECEIVED');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  // Automatically open dispute modal and preselect order when orderId query param is present
+  const submittingRef = useRef(false);
+
   useEffect(() => {
     if (queryOrderId) {
       setSelectedOrderId(queryOrderId);
@@ -94,6 +99,7 @@ export default function BuyerDisputesPage() {
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const ordersData = await getBuyerOrdersApi();
       if (Array.isArray(ordersData)) {
@@ -110,7 +116,7 @@ export default function BuyerDisputesPage() {
             img:
               o?.items?.[0]?.product?.thumbnail ||
               o?.items?.[0]?.product?.images?.[0]?.imageUrl ||
-              'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80',
+              DEFAULT_IMAGE_FALLBACK,
             amount: Number(o?.totalAmount ?? 0),
             reason: 'ITEM_DEFECTIVE',
             status: 'OPEN',
@@ -121,8 +127,9 @@ export default function BuyerDisputesPage() {
           }));
         setDisputes(mappedDisputes);
       }
-    } catch {
+    } catch (err) {
       setDisputes([]);
+      setLoadError(toUserErrorMessage(err, t('disputesPage.loadError')));
     } finally {
       setLoading(false);
     }
@@ -133,6 +140,7 @@ export default function BuyerDisputesPage() {
   }, [loadData]);
 
   const handleSubmitDispute = async () => {
+    if (submitting || submittingRef.current) return;
     if (!selectedOrderId) {
       toast.error(t('disputesPage.selectOrderError'));
       return;
@@ -142,6 +150,7 @@ export default function BuyerDisputesPage() {
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const reasonText = t(`disputeModal.reasons.${reason}`, {
@@ -155,9 +164,9 @@ export default function BuyerDisputesPage() {
       setDescription('');
       void loadData();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : t('disputesPage.submitError');
-      toast.error(msg);
+      toast.error(toUserErrorMessage(err, t('disputesPage.submitError')));
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -167,40 +176,47 @@ export default function BuyerDisputesPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-            <ShieldAlert size={18} className="text-red-500" />
-            {t('disputesPage.title')}
+          <h1 className="flex items-center gap-2 text-lg font-extrabold text-[var(--text-primary)]">
+            <ShieldAlert size={18} className="text-[var(--color-danger)]" aria-hidden="true" />
+            <span>{t('disputesPage.title')}</span>
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">{t('disputesPage.subtitle')}</p>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            {t('disputesPage.subtitle')}
+          </p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="destructive"
+          size="sm"
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition shadow-sm cursor-pointer"
         >
-          <Plus size={14} />
-          {t('disputesPage.createButton')}
-        </button>
+          <Plus size={14} aria-hidden="true" />
+          <span>{t('disputesPage.createButton')}</span>
+        </Button>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-3">
-        {tabs.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setActiveTab(tab.key)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-              activeTab === tab.key
-                ? 'bg-red-600 text-white shadow-sm'
-                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-            }`}
-          >
-            {t(tab.labelKey)}
-          </button>
-        ))}
+      <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-default)] pb-3">
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => setActiveTab(tab.key)}
+              className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold transition sm:min-h-9 ${
+                isActive
+                  ? 'bg-[var(--color-danger)] text-white shadow-sm'
+                  : 'border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
+              }`}
+            >
+              {t(tab.labelKey)}
+            </button>
+          );
+        })}
       </div>
 
       {/* Modal */}
@@ -218,61 +234,102 @@ export default function BuyerDisputesPage() {
         submitting={submitting}
       />
 
+      {loadError && !loading && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-danger)]/40 bg-red-500/12 p-4 text-xs text-red-700 dark:text-red-300"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+            <span>{loadError}</span>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={() => void loadData()}>
+            {t('disputesPage.retry')}
+          </Button>
+        </div>
+      )}
+
       {/* List */}
       {loading && (
-        <div className="py-14 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-          <Loader2 size={16} className="animate-spin text-red-600" /> {t('disputesPage.loading')}
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label={t('disputesPage.loading')}
+          className="space-y-3"
+        >
+          <span className="sr-only">{t('disputesPage.loading')}</span>
+          {Array.from({ length: 2 }).map((_, idx) => (
+            <Card key={idx} className="space-y-3 p-4">
+              <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
+                <Skeleton variant="text" className="h-3.5 w-32" />
+                <Skeleton variant="text" className="h-5 w-20 rounded-full" />
+              </div>
+              <div className="flex items-start gap-3">
+                <Skeleton variant="rectangular" className="size-12 shrink-0 rounded-lg" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton variant="text" className="h-4 w-2/3" />
+                  <Skeleton variant="text" className="h-3 w-1/2" />
+                </div>
+              </div>
+            </Card>
+          ))}
         </div>
       )}
-      {!loading && filtered.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-16 text-center bg-white rounded-2xl border border-slate-200 p-8">
-          <div className="h-16 w-16 rounded-2xl bg-red-50 flex items-center justify-center text-red-400 mb-4">
-            <ShieldAlert size={28} />
-          </div>
-          <h3 className="text-sm font-bold text-slate-800 mb-1">{t('disputesPage.emptyTitle')}</h3>
-          <p className="text-xs text-slate-500 max-w-sm mb-5 leading-relaxed">
-            {t('disputesPage.emptyDesc')}
-          </p>
-          <Link
-            to="/buyer/orders"
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition shadow-sm"
-          >
-            <ShoppingBag size={14} />
-            {t('disputesPage.viewOrdersButton')}
-          </Link>
-        </div>
+
+      {!loading && !loadError && filtered.length === 0 && (
+        <EmptyState
+          icon={<ShieldAlert size={28} className="text-[var(--color-danger)]" aria-hidden="true" />}
+          title={t('disputesPage.emptyTitle')}
+          description={t('disputesPage.emptyDesc')}
+          action={
+            <Link
+              to="/buyer/orders"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--color-primary-hover)] sm:min-h-10"
+            >
+              <ShoppingBag size={14} aria-hidden="true" />
+              <span>{t('disputesPage.viewOrdersButton')}</span>
+            </Link>
+          }
+        />
       )}
+
       {!loading && filtered.length > 0 && (
         <div className="space-y-3">
           {filtered.map((d) => {
             const s = statusConfig[d.status] ?? statusConfig.OPEN;
             return (
-              <div
+              <Card
                 key={d.id}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md transition"
+                className="p-4 transition hover:border-[var(--border-strong)] hover:shadow-md"
               >
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <span className="text-xs font-bold text-slate-800">
+                <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-2">
+                  <span className="text-xs font-bold text-[var(--text-primary)] tabular-nums">
                     {t('disputesPage.orderNumberLabel', { number: d.orderNumber })}
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${s.cls}`}
+                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${s.cls}`}
                   >
-                    {s.icon} {t(s.labelKey)}
+                    {s.icon} <span>{t(s.labelKey)}</span>
                   </span>
                 </div>
-                <div className="pt-3 flex items-start gap-3">
-                  <img
+                <div className="flex items-start gap-3 pt-3">
+                  <SafeImage
                     src={d.img}
+                    fallbackSrc={DEFAULT_IMAGE_FALLBACK}
                     alt={d.productName}
-                    className="h-12 w-12 rounded-lg object-contain"
+                    aspectRatio="square"
+                    loading="lazy"
+                    containerClassName="size-12 shrink-0 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)]"
+                    className="object-contain"
                   />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-slate-900">{d.productName}</p>
-                    <p className="text-[11px] text-slate-500 mt-1">{d.description}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-[var(--text-primary)]">
+                      {d.productName}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[var(--text-secondary)]">{d.description}</p>
                   </div>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>

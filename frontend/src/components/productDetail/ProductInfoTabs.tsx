@@ -12,9 +12,9 @@ export default function ProductInfoTabs({ product }: { product: ProductDetail })
     ['reviews', t('product.tabReviews')],
   ];
   return (
-    <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
+    <section className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xs">
       <div
-        className="flex flex-wrap gap-5 border-b border-slate-200 px-6"
+        className="flex flex-wrap gap-5 border-b border-[var(--border-default)] px-6"
         role="tablist"
         aria-label={t('product.tabsAria')}
       >
@@ -27,8 +27,10 @@ export default function ProductInfoTabs({ product }: { product: ProductDetail })
             aria-controls={`product-panel-${id}`}
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`border-b-2 py-4 text-sm font-semibold cursor-pointer ${
-              tab === id ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500'
+            className={`min-h-11 cursor-pointer border-b-2 py-3.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] ${
+              tab === id
+                ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {label}
@@ -39,17 +41,17 @@ export default function ProductInfoTabs({ product }: { product: ProductDetail })
         id={`product-panel-${tab}`}
         role="tabpanel"
         aria-labelledby={`product-tab-${tab}`}
-        className="p-6 text-sm leading-7 text-slate-700"
+        className="p-6 text-sm leading-7 text-[var(--text-secondary)]"
       >
         {tab === 'description' && (
           <p className="whitespace-pre-line">{product.description || t('product.noDescription')}</p>
         )}
         {tab === 'specs' &&
           (Object.keys(product.specs).length ? (
-            <dl className="divide-y divide-slate-100">
+            <dl className="divide-y divide-[var(--border-default)]">
               {Object.entries(product.specs).map(([key, value]) => (
                 <div key={key} className="grid grid-cols-2 gap-4 py-3">
-                  <dt className="font-semibold">{key}</dt>
+                  <dt className="font-semibold text-[var(--text-primary)]">{key}</dt>
                   <dd>{value}</dd>
                 </div>
               ))}

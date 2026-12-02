@@ -10,6 +10,7 @@ import CategoryDialogs, {
 } from '../../components/adminDashboard/Categories/CategoryDialogs';
 import { Input } from '../../components/ui/input';
 import { useToast } from '../../components/ToastNotification';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { getCategoryTree } from '@/features/admin/services/admin';
 import type { CategoryTreeItem } from '@/features/catalog/types/category.types';
 
@@ -60,7 +61,7 @@ export default function AdminCategoriesPage() {
       })
       .catch((cause) => {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : t('categories.loadErr'));
+          setError(toUserErrorMessage(cause, t('categories.loadErr')));
         }
       })
       .finally(() => {
@@ -74,7 +75,7 @@ export default function AdminCategoriesPage() {
       {scrollBounds && (
         <>
           <div
-            className="pointer-events-none fixed z-40 rounded-lg bg-blue-100/95 py-2 text-center text-xs font-semibold text-primary shadow"
+            className="pointer-events-none fixed z-40 rounded-lg border border-[var(--color-primary)]/30 bg-[var(--bg-surface)]/95 py-2 text-center text-xs font-semibold text-[var(--color-primary)] shadow backdrop-blur-sm"
             style={{
               top: scrollBounds.top + 6,
               left: scrollBounds.left + 12,
@@ -84,7 +85,7 @@ export default function AdminCategoriesPage() {
             {t('categories.scrollUpHint')}
           </div>
           <div
-            className="pointer-events-none fixed z-40 rounded-lg bg-blue-100/95 py-2 text-center text-xs font-semibold text-primary shadow"
+            className="pointer-events-none fixed z-40 rounded-lg border border-[var(--color-primary)]/30 bg-[var(--bg-surface)]/95 py-2 text-center text-xs font-semibold text-[var(--color-primary)] shadow backdrop-blur-sm"
             style={{
               top: scrollBounds.bottom - 40,
               left: scrollBounds.left + 12,
@@ -98,21 +99,17 @@ export default function AdminCategoriesPage() {
       <Panel
         title={t('categories.title')}
         subtitle={t('categories.subtitle')}
-        icon={<FolderTree size={19} />}
+        icon={<FolderTree size={19} aria-hidden="true" />}
         className="[&>div:first-child]:flex-wrap [&>div:first-child]:gap-4"
         action={
           <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
-            <div className="relative min-w-40 flex-1 sm:w-64 sm:flex-none">
-              <Search
-                size={16}
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
+            <div className="min-w-40 flex-1 sm:w-64 sm:flex-none">
               <Input
                 type="search"
+                leftIcon={<Search size={16} aria-hidden="true" />}
                 aria-label={t('categories.searchPlaceholder')}
                 placeholder={t('categories.searchPlaceholder')}
-                className="bg-slate-50 pl-9 text-xs"
+                className="bg-[var(--bg-elevated)] text-xs"
               />
             </div>
             <Button
@@ -134,9 +131,9 @@ export default function AdminCategoriesPage() {
           </div>
         }
       >
-        <p className="mb-3 text-xs text-slate-500">{t('categories.dragHint')}</p>
+        <p className="mb-3 text-xs text-[var(--text-muted)]">{t('categories.dragHint')}</p>
         {dropError && (
-          <p role="alert" className="mb-3 text-sm text-red-700">
+          <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-300">
             {dropError}
           </p>
         )}
@@ -152,17 +149,24 @@ export default function AdminCategoriesPage() {
               event.preventDefault();
               dropCategory(null);
             }}
-            className={`mb-4 rounded-lg border border-dashed p-3 text-center text-xs ${dragged ? 'border-blue-400 bg-blue-50 text-primary' : 'border-slate-200 text-slate-500'}`}
+            className={`mb-4 rounded-lg border border-dashed p-3 text-center text-xs ${
+              dragged
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
+                : 'border-[var(--border-default)] text-[var(--text-muted)]'
+            }`}
           >
             {t('categories.dropToRoot')}
           </div>
         )}
         {loading ? (
-          <p role="status" className="py-8 text-center text-sm text-slate-500">
+          <p role="status" className="py-8 text-center text-sm text-[var(--text-muted)]">
             {t('categories.loading')}
           </p>
         ) : error ? (
-          <div role="alert" className="space-y-3 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+          <div
+            role="alert"
+            className="space-y-3 rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
+          >
             <p>{error}</p>
             <Button variant="secondary" onClick={() => setRevision((value) => value + 1)}>
               {t('categories.retry')}

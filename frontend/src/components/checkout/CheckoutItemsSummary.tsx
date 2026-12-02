@@ -20,12 +20,12 @@ export const CheckoutItemsSummary: React.FC<CheckoutItemsSummaryProps> = ({
 }) => {
   const { t } = useTranslation('commerce');
   return (
-    <div className="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4 text-xs">
-      <div className="flex justify-between border-b border-slate-200 pb-2 font-bold text-slate-800">
-        <span>{t('checkout.itemsToPay', { count: items.length })}</span>
+    <div className="space-y-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-4 text-xs">
+      <div className="flex justify-between border-b border-[var(--border-default)] pb-2 font-bold text-[var(--text-primary)]">
+        <span className="tabular-nums">{t('checkout.itemsToPay', { count: items.length })}</span>
         <span>{t('checkout.lineTotal')}</span>
       </div>
-      <div className="max-h-36 divide-y divide-slate-100 overflow-y-auto">
+      <div className="max-h-36 divide-y divide-[var(--border-default)] overflow-y-auto">
         {items.map((item) => {
           const match = item.name.match(/\s*\((.*?)\)$/);
           const cleanTitle = match ? item.name.replace(/\s*\([^)]*\)$/, '').trim() : item.name;
@@ -41,50 +41,55 @@ export const CheckoutItemsSummary: React.FC<CheckoutItemsSummaryProps> = ({
 
           return (
             <div key={item.id} className="flex items-center justify-between gap-3 py-2">
-              <div className="flex-1 min-w-0">
-                <span className="line-clamp-1 font-medium text-slate-700">
-                  {cleanTitle} <span className="text-slate-400">x{item.qty}</span>
+              <div className="min-w-0 flex-1">
+                <span className="line-clamp-1 font-medium text-[var(--text-primary)]">
+                  {cleanTitle}{' '}
+                  <span className="text-[var(--text-muted)] tabular-nums">x{item.qty}</span>
                 </span>
                 {hasSelections && (
-                  <span className="text-[10px] text-slate-400 block truncate">
+                  <span className="block truncate text-[10px] text-[var(--text-muted)]">
                     {Object.entries(effectiveSelections)
                       .map(([k, v]) => `${k}: ${v}`)
                       .join(' • ')}
                   </span>
                 )}
               </div>
-              <span className="shrink-0 font-bold text-slate-900">
+              <span className="shrink-0 font-bold text-[var(--text-primary)] tabular-nums">
                 {formatCurrency(Number(item.price) * item.qty)}
               </span>
             </div>
           );
         })}
       </div>
-      <div className="space-y-1 border-t border-slate-200 pt-2 text-slate-600">
+      <div className="space-y-1 border-t border-[var(--border-default)] pt-2 text-[var(--text-secondary)]">
         <div className="flex justify-between">
           <span>{t('checkout.itemsSubtotal')}</span>
-          <span className="font-semibold text-slate-800">
+          <span className="font-semibold text-[var(--text-primary)] tabular-nums">
             {formatCurrency(Number(itemsSubtotal))}
           </span>
         </div>
         <div className="flex justify-between">
           <span>{t('checkout.ghnShippingLabel')}</span>
-          <span className="font-semibold text-slate-800">
+          <span className="font-semibold text-[var(--text-primary)] tabular-nums">
             {isCalculatingFee ? (
-              <span className="italic text-slate-400">{t('checkout.calculatingGhn')}</span>
+              <span className="italic text-[var(--text-muted)]">
+                {t('checkout.calculatingGhn')}
+              </span>
             ) : shippingFee === 0 ? (
-              <span className="font-bold text-emerald-600">{t('cart.freeShipping')}</span>
+              <span className="font-bold text-[var(--color-success)]">
+                {t('cart.freeShipping')}
+              </span>
             ) : (
               formatCurrency(Number(shippingFee))
             )}
           </span>
         </div>
       </div>
-      <div className="flex items-baseline justify-between border-t border-slate-200 pt-2 font-bold">
-        <span className="text-slate-700">{t('checkout.total')}:</span>
-        <span className="text-base font-extrabold text-blue-600">
+      <div className="flex items-baseline justify-between border-t border-[var(--border-default)] pt-2 font-bold">
+        <span className="text-[var(--text-primary)]">{t('checkout.total')}:</span>
+        <span className="text-base font-extrabold text-[var(--color-primary)] tabular-nums">
           {isCalculatingFee ? (
-            <span className="text-xs font-medium italic text-slate-400">
+            <span className="text-xs font-medium italic text-[var(--text-muted)]">
               {t('checkout.calculating')}
             </span>
           ) : (

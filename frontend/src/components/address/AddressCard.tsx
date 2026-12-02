@@ -1,5 +1,6 @@
 import { MapPin, Edit2, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Badge, Button, Card, CardContent } from '@/components/ui';
 import type { UserAddress } from '@/features/account/services/address';
 
 interface AddressCardProps {
@@ -8,6 +9,7 @@ interface AddressCardProps {
   onSetDefault: (id: string) => void;
   onDelete: (id: string) => void;
   deletingId: string | null;
+  settingDefaultId?: string | null;
 }
 
 export default function AddressCard({
@@ -16,30 +18,41 @@ export default function AddressCard({
   onSetDefault,
   onDelete,
   deletingId,
+  settingDefaultId = null,
 }: AddressCardProps) {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation(['common', 'commerce']);
+  const isSettingDefault = settingDefaultId === addr.id;
+  const isDeleting = deletingId === addr.id;
+
   return (
-    <div
-      className={`rounded-2xl border p-4 sm:p-5 transition bg-white ${
+    <Card
+      className={
         addr.isDefault
-          ? 'border-blue-300 ring-2 ring-blue-100 shadow-sm'
-          : 'border-slate-200 hover:border-slate-300 hover:shadow-sm'
-      }`}
+          ? 'border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]/30 transition'
+          : 'transition hover:border-[var(--border-strong)]'
+      }
     >
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+      <CardContent className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-start sm:p-5">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-bold text-slate-900 text-sm">{addr.recipientName}</span>
-            <span className="text-slate-300">•</span>
-            <span className="text-xs text-slate-600 font-medium">{addr.phone}</span>
+            <span className="text-sm font-bold text-[var(--text-primary)]">
+              {addr.recipientName}
+            </span>
+            <span className="text-[var(--border-strong)]" aria-hidden="true">
+              •
+            </span>
+            <span className="text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+              {addr.phone}
+            </span>
             {addr.isDefault && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 border border-blue-200">
-                <MapPin size={11} /> {t('address.defaultBadge')}
-              </span>
+              <Badge variant="primary" size="md">
+                <MapPin size={11} aria-hidden="true" />
+                {t('common:address.defaultBadge')}
+              </Badge>
             )}
           </div>
 
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
             {addr.street}
             {addr.ward ? `, ${addr.ward}` : ''}
             {addr.district ? `, ${addr.district}` : ''}
@@ -47,39 +60,49 @@ export default function AddressCard({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-          <button
+        <div className="flex shrink-0 flex-wrap items-center gap-2 self-end sm:self-center">
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => onEdit(addr)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
+            aria-label={`${t('common:address.edit')} ${addr.recipientName}`}
           >
-            <Edit2 size={13} />
-            <span>{t('address.edit')}</span>
-          </button>
+            <Edit2 size={13} aria-hidden="true" />
+            <span>{t('common:address.edit')}</span>
+          </Button>
 
           {!addr.isDefault && (
             <>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
+                loading={isSettingDefault}
+                disabled={isSettingDefault || isDeleting}
                 onClick={() => onSetDefault(addr.id)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 text-slate-600 text-xs font-semibold transition"
               >
-                {t('address.setDefault')}
-              </button>
+                {isSettingDefault
+                  ? t('commerce:addressExtra.settingDefault')
+                  : t('common:address.setDefault')}
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="icon"
                 onClick={() => onDelete(addr.id)}
-                disabled={deletingId === addr.id}
-                className="inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-slate-400 text-xs transition disabled:opacity-50"
-                title={t('address.deleteTitle')}
+                disabled={isDeleting || isSettingDefault}
+                aria-label={`${t('common:address.deleteTitle')} ${addr.recipientName}`}
+                title={t('common:address.deleteTitle')}
+                className="text-[var(--text-muted)] hover:border-[var(--color-danger)]/50 hover:bg-red-500/10 hover:text-[var(--color-danger)]"
               >
-                <Trash2 size={14} />
-              </button>
+                <Trash2 size={15} aria-hidden="true" />
+              </Button>
             </>
           )}
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

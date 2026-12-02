@@ -30,14 +30,15 @@ export const sectionContent: Record<
     topics: [],
   },
   disputes: {
-    title: 'Complaints & Disputes',
+    title: 'Complaints and Disputes',
     description:
       'Review order complaints, inspect submitted evidence, and track resolution progress.',
     topics: ['Intake complaints', 'Inspect evidence', 'Track resolution progress'],
   },
   orders: {
-    title: 'Orders & After-Sales Support',
-    description: 'Look up orders, inspect shipping status, escrow, and process return requests.',
+    title: 'Orders and After-Sales Support',
+    description:
+      'Look up orders, inspect shipping status, payment holds, and process return requests.',
     topics: [],
   },
   auctionSupport: {

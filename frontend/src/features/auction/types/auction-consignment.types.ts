@@ -84,6 +84,8 @@ export interface SellerAuctionConsignment {
   status: AuctionConsignmentStatus;
   rejectionReason?: string | null;
   lotNumber?: number | null;
+  totalBidsCount?: number;
+  currentHighestBid?: number | string | null;
   createdAt: string;
   auction: {
     id: string;

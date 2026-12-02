@@ -1,4 +1,5 @@
 import i18n from '@/i18n';
+import { UserFacingError } from '@/lib/apiErrors';
 import { apiRequest, ApiRequestError } from '@/services/api';
 import { getStoredUser } from '@/features/auth/services/auth';
 import { getSellerResource } from '@/services/sellerResources';
@@ -23,11 +24,11 @@ export async function getSellerOrderDetail(
   id: string,
   sellerId: string,
 ): Promise<SellerOrderDetail> {
-  if (!id.trim()) throw new Error(i18n.t('errors:services.missingOrderId'));
+  if (!id.trim()) throw new UserFacingError(i18n.t('errors:services.missingOrderId'));
   if (getStoredUser()?.id !== sellerId)
-    throw new Error(i18n.t('errors:services.sellerSessionChanged'));
+    throw new UserFacingError(i18n.t('errors:services.sellerSessionChanged'));
   const order = await getSellerResource<SellerOrderDetail>(`${base}/${encodeURIComponent(id)}`);
-  if (order.id !== id) throw new Error(i18n.t('errors:services.invalidOrderInfo'));
+  if (order.id !== id) throw new UserFacingError(i18n.t('errors:services.invalidOrderInfo'));
   return order;
 }
 export async function confirmSellerOrder(
@@ -37,8 +38,7 @@ export async function confirmSellerOrder(
     `${base}/${encodeURIComponent(id)}/confirm`,
     { method: 'POST', requireAuth: true },
   );
-  if (!result.success)
-    throw new Error(result.message || i18n.t('errors:services.orderConfirmFailed'));
+  if (!result.success) throw new UserFacingError(i18n.t('errors:services.orderConfirmFailed'));
   return result;
 }
 export function getGhnDiagnostic(): Promise<GhnDiagnostic> {
@@ -76,24 +76,23 @@ export async function dispatchSellerOrder(
 ): Promise<SellerOrderDetail> {
   const current = await getSellerOrderDetail(id, sellerId);
   if (!['PAID', 'PREPARING'].includes(current.status))
-    throw new Error(i18n.t('errors:services.orderHandoverStatus'));
+    throw new UserFacingError(i18n.t('errors:services.orderHandoverStatus'));
   const diagnostic = await getGhnDiagnostic();
   if (
     !diagnostic.tokenConfigured ||
     !diagnostic.shopIdConfigured ||
     diagnostic.ping.status !== 'CONNECTED'
   )
-    throw new Error(i18n.t('errors:services.ghnNotReady'));
+    throw new UserFacingError(i18n.t('errors:services.ghnNotReady'));
   if (getStoredUser()?.id !== sellerId)
-    throw new Error(i18n.t('errors:services.sellerSessionChanged'));
+    throw new UserFacingError(i18n.t('errors:services.sellerSessionChanged'));
   // Once the mutation is sent, an uncertain outcome must never be retried automatically.
   try {
     const result = await apiRequest<{ success: boolean; message: string }>(
       `${base}/${encodeURIComponent(id)}/dispatch-ghn`,
       { method: 'POST', body, requireAuth: true },
     );
-    if (!result.success)
-      throw new Error(result.message || i18n.t('errors:services.orderHandoverFailed'));
+    if (!result.success) throw new UserFacingError(i18n.t('errors:services.orderHandoverFailed'));
     const order = await getSellerOrderDetail(id, sellerId);
     if (!['PREPARING', 'SHIPPING'].includes(order.status) || !isVerifiedGhnShipment(order.shipment))
       throw new GhnDispatchUnverifiedError();
@@ -108,14 +107,14 @@ export async function dispatchSellerOrder(
 export async function getSellerWaybill(id: string, sellerId: string): Promise<SellerWaybill> {
   const order = await getSellerOrderDetail(id, sellerId);
   if (!isVerifiedGhnShipment(order.shipment))
-    throw new Error(i18n.t('errors:services.waybillMissingForPrint'));
+    throw new UserFacingError(i18n.t('errors:services.waybillMissingForPrint'));
   if (getStoredUser()?.id !== sellerId)
-    throw new Error(i18n.t('errors:services.sellerSessionChanged'));
+    throw new UserFacingError(i18n.t('errors:services.sellerSessionChanged'));
   const bill = await getSellerResource<SellerWaybill>(
     `${base}/${encodeURIComponent(id)}/print-waybill`,
   );
   if (bill.orderId !== id || bill.waybillCode !== order.shipment?.waybillCode)
-    throw new Error(i18n.t('errors:services.waybillMismatch'));
+    throw new UserFacingError(i18n.t('errors:services.waybillMismatch'));
   return bill;
 }
 

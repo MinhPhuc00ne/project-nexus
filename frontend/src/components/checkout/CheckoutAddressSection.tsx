@@ -1,6 +1,8 @@
-import React, { useState, useEffect, type FormEvent } from 'react';
+import React, { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Edit2, Plus } from 'lucide-react';
+import { Badge, Button, Card, CardContent, Radio } from '@/components/ui';
+import ConfirmDialog from '@/components/common/ConfirmDialog';
 import type { UserAddress } from '@/features/account/services/address';
 import type { ShippingAddressInput } from '@/features/orders/services/orders';
 import CheckoutAddressForm from './CheckoutAddressForm';
@@ -14,6 +16,15 @@ interface CheckoutAddressSectionProps {
   showToast: (msg: string, variant?: 'success' | 'error') => void;
 }
 
+const EMPTY_FORM_STATE: ShippingAddressInput = {
+  recipientName: '',
+  phone: '',
+  city: 'TP. Hồ Chí Minh',
+  district: '',
+  ward: '',
+  street: '',
+};
+
 export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
   addresses,
   selectedAddressId,
@@ -26,6 +37,8 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
   const [mode, setMode] = useState<'VIEW' | 'SELECT' | 'NEW'>(
     addresses.length > 0 ? 'VIEW' : 'NEW',
   );
+  const [savingAddress, setSavingAddress] = useState(false);
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
   const [formState, setFormState] = useState<ShippingAddressInput>({
     recipientName: currentAddress.recipientName || '',
@@ -35,6 +48,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
     ward: currentAddress.ward || '',
     street: currentAddress.street || '',
   });
+  const initialSnapshotRef = useRef<string>(JSON.stringify(EMPTY_FORM_STATE));
 
   useEffect(() => {
     if (addresses.length > 0) {
@@ -44,7 +58,21 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
     } else {
       setMode('NEW');
     }
-  }, [addresses.length]);
+  }, [addresses.length, formState.recipientName, mode]);
+
+  const isFormDirty = mode === 'NEW' && JSON.stringify(formState) !== initialSnapshotRef.current;
+
+  useEffect(() => {
+    if (!isFormDirty) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [isFormDirty]);
 
   const activeAddress = addresses.find((a) => a.id === selectedAddressId);
   const displayAddress = activeAddress
@@ -78,149 +106,179 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
 
   const handleSubmitNew = async (e: FormEvent) => {
     e.preventDefault();
+    if (savingAddress) return;
     if (!formState.recipientName.trim() || !formState.phone.trim() || !formState.street.trim()) {
       showToast(t('checkout.missingAddressFields'), 'error');
       return;
     }
-    await onSaveNewAddress(formState);
-    setMode('VIEW');
+    setSavingAddress(true);
+    try {
+      await onSaveNewAddress(formState);
+      setMode('VIEW');
+    } finally {
+      setSavingAddress(false);
+    }
+  };
+
+  const handleCancelNew = () => {
+    if (isFormDirty) {
+      setShowDiscardConfirm(true);
+      return;
+    }
+    setMode('SELECT');
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <MapPin className="text-[#f24e1e]" size={18} />
-          <span>{t('checkout.ghnAddressTitle')}</span>
-        </h2>
+    <>
+      <Card>
+        <CardContent className="space-y-4 p-5">
+          <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+              <MapPin className="text-[var(--color-primary)]" size={18} aria-hidden="true" />
+              <span>{t('checkout.ghnAddressTitle')}</span>
+            </h2>
 
-        {mode === 'VIEW' && (
-          <button
-            type="button"
-            onClick={() => setMode('SELECT')}
-            className="text-xs font-bold text-blue-600 hover:text-blue-700 transition flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 cursor-pointer"
-          >
-            <Edit2 size={13} />
-            <span>{t('checkout.change')}</span>
-          </button>
-        )}
+            {mode === 'VIEW' && (
+              <Button type="button" variant="outline" size="sm" onClick={() => setMode('SELECT')}>
+                <Edit2 size={13} aria-hidden="true" />
+                <span>{t('checkout.change')}</span>
+              </Button>
+            )}
 
-        {mode === 'SELECT' && (
-          <button
-            type="button"
-            onClick={() => setMode('VIEW')}
-            className="text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer"
-          >
-            {t('checkout.close')}
-          </button>
-        )}
-      </div>
-
-      {mode === 'VIEW' && (
-        <div className="space-y-2 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold text-slate-900 text-sm">
-              {displayAddress.recipientName || t('checkout.noRecipientName')}
-            </span>
-            <span className="text-slate-500">•</span>
-            <span className="font-semibold text-slate-700">{displayAddress.phone}</span>
-            {displayAddress.isDefault && (
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700">
-                {t('checkout.defaultBadge')}
-              </span>
+            {mode === 'SELECT' && (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setMode('VIEW')}>
+                {t('checkout.close')}
+              </Button>
             )}
           </div>
-          <p className="text-slate-600 leading-relaxed">
-            {formattedAddress || t('checkout.noStreetDetails')}
-          </p>
-        </div>
-      )}
 
-      {mode === 'SELECT' && (
-        <div className="space-y-3">
-          <p className="text-xs font-semibold text-slate-600">
-            {t('checkout.selectFromAddressBook')}
-          </p>
-          <div className="space-y-2 max-h-60 overflow-y-auto">
-            {addresses.map((a) => (
-              <label
-                key={a.id}
-                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${
-                  selectedAddressId === a.id
-                    ? 'border-blue-600 bg-blue-50/60 shadow-sm'
-                    : 'border-slate-200 hover:border-slate-300 bg-slate-50/40'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="shippingAddressChoice"
-                  checked={selectedAddressId === a.id}
-                  onChange={() => {
-                    onSelectAddressId(a.id);
-                    setMode('VIEW');
+          {mode === 'VIEW' && (
+            <div className="space-y-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-bold text-[var(--text-primary)]">
+                  {displayAddress.recipientName || t('checkout.noRecipientName')}
+                </span>
+                <span className="text-[var(--text-muted)]" aria-hidden="true">
+                  •
+                </span>
+                <span className="font-semibold text-[var(--text-secondary)] tabular-nums">
+                  {displayAddress.phone}
+                </span>
+                {displayAddress.isDefault && (
+                  <Badge variant="primary" size="sm">
+                    {t('checkout.defaultBadge')}
+                  </Badge>
+                )}
+              </div>
+              <p className="leading-relaxed text-[var(--text-secondary)]">
+                {formattedAddress || t('checkout.noStreetDetails')}
+              </p>
+            </div>
+          )}
+
+          {mode === 'SELECT' && (
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-[var(--text-secondary)]">
+                {t('checkout.selectFromAddressBook')}
+              </p>
+              <div className="max-h-60 space-y-2 overflow-y-auto pr-1">
+                {addresses.map((a) => {
+                  const isSelected = selectedAddressId === a.id;
+                  return (
+                    <div
+                      key={a.id}
+                      className={`rounded-xl border px-3 py-2.5 transition ${
+                        isSelected
+                          ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10 ring-1 ring-[var(--color-primary)]/30'
+                          : 'border-[var(--border-default)] bg-[var(--bg-elevated)]/50 hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      <Radio
+                        name="shippingAddressChoice"
+                        checked={isSelected}
+                        onChange={() => {
+                          onSelectAddressId(a.id);
+                          setMode('VIEW');
+                        }}
+                        label={
+                          <span className="inline-flex flex-wrap items-center gap-2 text-xs">
+                            <span className="font-bold text-[var(--text-primary)]">
+                              {a.recipientName}
+                            </span>
+                            <span className="text-[var(--text-muted)]" aria-hidden="true">
+                              •
+                            </span>
+                            <span className="text-[var(--text-secondary)] tabular-nums">
+                              {a.phone}
+                            </span>
+                            {a.isDefault && (
+                              <Badge variant="primary" size="sm">
+                                {t('checkout.defaultBadge')}
+                              </Badge>
+                            )}
+                          </span>
+                        }
+                        description={
+                          <span className="block text-xs text-[var(--text-secondary)]">
+                            {[a.street, a.ward, a.district, a.city].filter(Boolean).join(', ')}
+                          </span>
+                        }
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-default)] pt-3">
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="px-0"
+                  onClick={() => {
+                    initialSnapshotRef.current = JSON.stringify(EMPTY_FORM_STATE);
+                    setFormState({ ...EMPTY_FORM_STATE });
+                    setMode('NEW');
                   }}
-                  className="mt-0.5 text-blue-600 focus:ring-blue-500"
-                />
-                <div className="text-xs flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900">{a.recipientName}</span>
-                    <span className="text-slate-400">•</span>
-                    <span className="text-slate-600">{a.phone}</span>
-                    {a.isDefault && (
-                      <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-100 text-blue-700">
-                        {t('checkout.defaultBadge')}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-slate-600 mt-1">
-                    {[a.street, a.ward, a.district, a.city].filter(Boolean).join(', ')}
-                  </p>
-                </div>
-              </label>
-            ))}
-          </div>
+                >
+                  <Plus size={14} aria-hidden="true" />
+                  <span>{t('checkout.addNewAddress')}</span>
+                </Button>
 
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={() => {
-                setFormState({
-                  recipientName: '',
-                  phone: '',
-                  city: 'TP. Hồ Chí Minh',
-                  district: '',
-                  ward: '',
-                  street: '',
-                });
-                setMode('NEW');
-              }}
-              className="text-xs font-bold text-blue-600 hover:text-blue-700 transition flex items-center gap-1.5 cursor-pointer"
-            >
-              <Plus size={14} />
-              <span>{t('checkout.addNewAddress')}</span>
-            </button>
+                <Button type="button" variant="outline" size="sm" onClick={() => setMode('VIEW')}>
+                  {t('checkout.done')}
+                </Button>
+              </div>
+            </div>
+          )}
 
-            <button
-              type="button"
-              onClick={() => setMode('VIEW')}
-              className="px-4 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
-            >
-              {t('checkout.done')}
-            </button>
-          </div>
-        </div>
-      )}
+          {mode === 'NEW' && (
+            <CheckoutAddressForm
+              formState={formState}
+              setFormState={setFormState}
+              addressesCount={addresses.length}
+              saving={savingAddress}
+              onSubmit={(e) => void handleSubmitNew(e)}
+              onCancel={handleCancelNew}
+            />
+          )}
+        </CardContent>
+      </Card>
 
-      {mode === 'NEW' && (
-        <CheckoutAddressForm
-          formState={formState}
-          setFormState={setFormState}
-          addressesCount={addresses.length}
-          onSubmit={handleSubmitNew}
-          onCancel={() => setMode('SELECT')}
-        />
-      )}
-    </div>
+      <ConfirmDialog
+        open={showDiscardConfirm}
+        onOpenChange={setShowDiscardConfirm}
+        title={t('checkout.unsavedAddressConfirmTitle')}
+        description={t('checkout.unsavedAddressConfirmDesc')}
+        confirmLabel={t('checkout.discardChanges')}
+        cancelLabel={t('checkout.keepEditing')}
+        variant="destructive"
+        onConfirm={() => {
+          setShowDiscardConfirm(false);
+          setMode('SELECT');
+        }}
+      />
+    </>
   );
 };
 

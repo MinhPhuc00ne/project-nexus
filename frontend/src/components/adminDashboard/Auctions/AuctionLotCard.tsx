@@ -11,6 +11,7 @@ import { Badge, Button } from '../shared/AdminUI';
 import { isKnownAuctionStatus } from './auctionStatuses';
 import AuctionLotBidders from './AuctionLotBidders';
 import Popup from '../../Popup';
+import SafeImage from '../../common/SafeImage';
 import AuctionLotNote from './AuctionLotNote';
 import {
   AUCTION_AWARD_STATES,
@@ -65,27 +66,29 @@ export default function AuctionLotCard({
   const imageUrl = resolveAuctionImageUrl(lot.images?.[0]);
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <div className="flex items-start gap-4 border-b border-slate-100 p-5">
+    <article className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
+      <div className="flex items-start gap-4 border-b border-[var(--border-default)] p-5">
         {imageUrl ? (
-          <img
+          <SafeImage
             src={imageUrl}
             alt={lot.title}
-            className="size-20 rounded-xl bg-slate-50 object-cover"
+            className="size-20 rounded-xl bg-[var(--bg-elevated)] object-cover"
           />
         ) : (
-          <div className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-primary">
+          <div className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
             <Gavel size={28} aria-hidden="true" />
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-primary)]">
             {lot.lotNumber === null || lot.lotNumber === undefined
               ? t('auctions.common.unassignedLot')
               : t('auctions.common.lotPrefix', { number: lot.lotNumber })}
           </p>
-          <h2 className="mt-1 break-words text-base font-bold text-slate-900">{lot.title}</h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <h2 className="mt-1 break-words text-base font-bold text-[var(--text-primary)]">
+            {lot.title}
+          </h2>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
             {t('auctions.common.seller')}: {lot.seller?.fullName ?? '—'}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -99,19 +102,21 @@ export default function AuctionLotCard({
         </div>
       </div>
       <div className="space-y-5 p-5">
-        <div className="grid grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4">
+        <div className="grid grid-cols-2 gap-4 rounded-xl bg-[var(--bg-elevated)] p-4">
           <div>
-            <p className="text-xs text-slate-500">{t('auctions.lotCard.highestBid')}</p>
-            <p className="mt-1 break-words text-lg font-bold text-primary">
+            <p className="text-xs text-[var(--text-muted)]">{t('auctions.lotCard.highestBid')}</p>
+            <p className="mt-1 break-words text-lg font-bold tabular-nums text-[var(--color-primary)]">
               {lot.totalBidsCount > 0
                 ? money(lot.currentHighestBid)
                 : t('auctions.lotCard.noBidsYet')}
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">{t('auctions.lotCard.bidCount')}</p>
+            <p className="text-xs text-[var(--text-muted)]">{t('auctions.lotCard.bidCount')}</p>
             <div className="mt-1 flex items-center justify-between gap-2">
-              <p className="text-lg font-bold text-slate-900">{lot.totalBidsCount}</p>
+              <p className="text-lg font-bold tabular-nums text-[var(--text-primary)]">
+                {lot.totalBidsCount}
+              </p>
               <button
                 type="button"
                 aria-label={t('auctions.lotCard.viewBidsAria', { title: lot.title })}
@@ -120,7 +125,7 @@ export default function AuctionLotCard({
                 aria-expanded={showBids}
                 aria-controls={bidsPanelId}
                 onClick={() => setShowBids(true)}
-                className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-blue-100 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${showBids ? 'bg-blue-100 text-primary' : 'text-slate-500'}`}
+                className={`inline-flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--color-primary)]/15 hover:text-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:size-9 ${showBids ? 'bg-[var(--color-primary)]/15 text-[var(--color-primary)]' : 'text-[var(--text-muted)]'}`}
               >
                 <Ellipsis size={20} aria-hidden="true" />
               </button>
@@ -143,7 +148,7 @@ export default function AuctionLotCard({
               </Button>
             }
           >
-            <p className="mb-4 text-sm font-semibold text-slate-800">
+            <p className="mb-4 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
               {t('auctions.lotCard.bidsModalSummary', {
                 title: lot.title,
                 count: lot.totalBidsCount,
@@ -171,29 +176,33 @@ export default function AuctionLotCard({
             [t('auctions.lotCard.endTime'), date(lot.endTime)],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="text-slate-500">{label}</dt>
-              <dd className="mt-1 break-words font-medium text-slate-800">{value}</dd>
+              <dt className="text-[var(--text-muted)]">{label}</dt>
+              <dd className="mt-1 break-words font-medium tabular-nums text-[var(--text-primary)]">
+                {value}
+              </dd>
             </div>
           ))}
         </dl>
         {lot.hasReservePrice && (
-          <p className={`text-xs ${lot.reserveMet ? 'text-emerald-700' : 'text-amber-700'}`}>
+          <p
+            className={`text-xs ${lot.reserveMet ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}`}
+          >
             {lot.reserveMet
               ? t('auctions.lotCard.reserveMet')
               : t('auctions.lotCard.reserveNotMet')}
           </p>
         )}
         {live && (
-          <p className="flex items-center gap-2 rounded-lg bg-blue-50 p-3 text-sm font-semibold text-primary">
+          <p className="flex items-center gap-2 rounded-lg bg-[var(--color-primary)]/10 p-3 text-sm font-semibold tabular-nums text-[var(--color-primary)]">
             <Timer size={17} aria-hidden="true" /> {countdown}
           </p>
         )}
         {award && (
-          <div className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800">
+          <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-200">
             <p className="font-semibold">
               {t('auctions.lotCard.awardBuyer', { name: award.buyer?.fullName ?? '—' })}
             </p>
-            <p className="mt-1">
+            <p className="mt-1 tabular-nums">
               {t('auctions.lotCard.awardOffer', { amount: money(award.offerAmount) })}
             </p>
             <p className="mt-1">
@@ -204,7 +213,7 @@ export default function AuctionLotCard({
           </div>
         )}
         {lot.lotStatus === 'FAILED' && (
-          <p className="text-xs text-slate-500">{t('auctions.lotCard.noValidWinner')}</p>
+          <p className="text-xs text-[var(--text-muted)]">{t('auctions.lotCard.noValidWinner')}</p>
         )}
         <Button variant="secondary" disabled={busy} onClick={onViewAwards}>
           <Trophy size={15} /> {t('auctions.lotCard.viewLotAwards')} <ArrowRight size={14} />
@@ -214,12 +223,12 @@ export default function AuctionLotCard({
           (confirming ? (
             <section
               aria-label={t('auctions.lotCard.confirmEndAria', { title: lot.title })}
-              className="space-y-3 rounded-xl border border-rose-200 bg-rose-50 p-4"
+              className="space-y-3 rounded-xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-900/50 dark:bg-rose-950/40"
             >
-              <p className="text-sm font-semibold text-rose-900">
+              <p className="text-sm font-semibold text-rose-900 dark:text-rose-200">
                 {t('auctions.lotCard.confirmEndTitle')}
               </p>
-              <p className="text-xs leading-5 text-rose-800">
+              <p className="text-xs leading-5 text-rose-800 dark:text-rose-300">
                 {t('auctions.lotCard.confirmEndBody')}
               </p>
               <div className="flex flex-wrap gap-2">
