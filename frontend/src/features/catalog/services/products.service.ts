@@ -1,3 +1,4 @@
+import { DEFAULT_IMAGE_FALLBACK } from '@/components/common/SafeImage';
 import i18n from '@/i18n';
 import { formatCurrency } from '@/i18n/formatters';
 import { UserFacingError } from '@/lib/apiErrors';
@@ -106,10 +107,7 @@ export function mapCatalogToProductItem(p: CatalogProduct): ProductItem {
     id: p.id,
     brand: brandName,
     title: p.title,
-    image:
-      p.thumbnail ||
-      p.images[0] ||
-      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+    image: p.thumbnail || p.images[0] || DEFAULT_IMAGE_FALLBACK,
     type: sale.isOnSale ? 'flash_sale' : 'mall',
     primaryBadge: sale.isOnSale
       ? { text: `${sale.label} -${sale.discountPercent}%`, type: 'flash' }
