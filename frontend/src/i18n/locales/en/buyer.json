@@ -62,7 +62,11 @@
     "outOfStock": "Out of stock",
     "loading": "Loading your saved products…",
     "loadFailed": "Could not load your wishlist.",
-    "removeFailed": "Could not remove that item."
+    "removeFailed": "Could not remove that item.",
+    "clearSearch": "Clear search",
+    "removeConfirmTitle": "Remove from wishlist",
+    "removeConfirmDesc": "Remove \"{{name}}\" from your saved wishlist?",
+    "removeConfirmAction": "Remove"
   },
   "addresses": {
     "loadError": "Unable to load address book.",
@@ -150,6 +154,7 @@
     "loadingWithdrawals": "Loading withdrawal requests…",
     "emptyWithdrawals": "You have not submitted any withdrawal requests.",
     "refresh": "Refresh",
+    "retry": "Retry",
     "rejectionReason": "Rejection reason",
     "withdrawalStatus": {
       "pending": "Pending review",
@@ -243,7 +248,13 @@
     "emptyTitle": "No orders yet",
     "emptySearch": "No orders match your search",
     "emptyDefault": "Explore products and start shopping",
-    "exploreProducts": "Explore products"
+    "exploreProducts": "Explore products",
+    "confirmDeliveryTitle": "Confirm package delivery",
+    "confirmDeliveryAction": "Confirm received",
+    "tabsAria": "Filter orders by status",
+    "clearSearch": "Clear search",
+    "loadError": "Unable to load orders. Please try again.",
+    "retry": "Retry"
   },
   "disputesPage": {
     "status": {
@@ -273,7 +284,9 @@
     "emptyTitle": "No disputes yet",
     "emptyDesc": "All your transactions are going smoothly. If you encounter any product issue, you can open a dispute for support.",
     "viewOrdersButton": "View order list",
-    "orderNumberLabel": "Order #{{number}}"
+    "orderNumberLabel": "Order #{{number}}",
+    "loadError": "Unable to load disputes. Please try again.",
+    "retry": "Retry"
   },
   "notificationsPage": {
     "markedAllToast": "Marked all notifications as read!",
@@ -310,7 +323,9 @@
     "pushTitle": "Browser Push Notifications",
     "pushDesc": "Instant on-screen alerts when you are outbid or receive urgent support messages.",
     "savingPrefs": "Saving…",
-    "savePrefs": "Save Preferences"
+    "savePrefs": "Save Preferences",
+    "prevPage": "Previous page",
+    "nextPage": "Next page"
   },
   "orderDetailPage": {
     "status": {
@@ -325,6 +340,8 @@
     "loadError": "Unable to load order details.",
     "paymentLinkError": "Unable to create payment link. Please try again later.",
     "confirmDeliveryPrompt": "Confirm that you have received this package in full and intact condition?",
+    "confirmDeliveryTitle": "Confirm package delivery",
+    "confirmDeliveryAction": "Confirm received",
     "confirmDeliveryError": "Unable to confirm delivery right now. Please try again later.",
     "loading": "Loading order information...",
     "notFound": "Order not found",
@@ -398,7 +415,10 @@
     "colBalanceAfter": "Score after event",
     "referenceCode": "Reference: {{code}}",
     "pointsUnit": "pts",
-    "pageLabel": "Page {{page}} / {{totalPages}}"
+    "pageLabel": "Page {{page}} / {{totalPages}}",
+    "historyTableAria": "Reputation score history",
+    "prevPage": "Previous page",
+    "nextPage": "Next page"
   },
   "bidsPage": {
     "status": {
@@ -479,6 +499,10 @@
     "loadingRights": "Loading purchase rights…",
     "noOffersTitle": "No purchase offers pending confirmation",
     "noOffersDesc": "When purchase rights are transferred to you after a previous winner, the offer will appear here.",
-    "supportChatFailed": "Could not reach support just now. Please try again."
+    "supportChatFailed": "Could not reach support just now. Please try again.",
+    "insufficientDepositTitle": "Insufficient wallet balance",
+    "declineConfirmTitle": "Decline auction purchase offer",
+    "declineConfirmAction": "Decline offer",
+    "dismissError": "Dismiss error"
   }
 }

@@ -2,26 +2,27 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Role } from '@nexus/contracts';
-import { formatCurrency } from '../../i18n/formatters';
-import { getIntlLocale } from '../../i18n/config';
 import {
-  Package,
-  Heart,
-  Wallet,
-  Gavel,
-  ShieldAlert,
-  MapPin,
+  AlertCircle,
   ArrowRight,
-  TrendingUp,
+  Award,
+  CheckCircle,
+  Clock,
+  Gavel,
+  Heart,
+  MapPin,
+  Package,
+  ShieldAlert,
   ShoppingBag,
   Star,
-  Clock,
-  CheckCircle,
+  TrendingUp,
   Truck,
-  AlertCircle,
-  Loader2,
-  Award,
+  Wallet,
 } from 'lucide-react';
+import { Card, EmptyState, Skeleton } from '@/components/ui';
+import SafeImage, { DEFAULT_IMAGE_FALLBACK } from '@/components/common/SafeImage';
+import { formatCurrency } from '../../i18n/formatters';
+import { getIntlLocale } from '../../i18n/config';
 import { useAuth } from '../../contexts/AuthContext';
 import { getBuyerOrdersApi, type BuyerOrder } from '@/features/orders/services/orders';
 import {
@@ -34,68 +35,66 @@ import { isOrderActive } from '../../components/orders/orderStatus';
 const statusMap = {
   PENDING_PAYMENT: {
     labelKey: 'dashboard.status.pendingPayment',
-    icon: <Clock size={12} />,
-    cls: 'bg-blue-50 text-blue-700 border-blue-200',
+    icon: <Clock size={12} aria-hidden="true" />,
+    cls: 'border-amber-500/30 bg-amber-500/12 text-amber-800 dark:text-amber-300',
   },
   PAID: {
     labelKey: 'dashboard.status.paid',
-    icon: <CheckCircle size={12} />,
-    cls: 'bg-blue-50 text-blue-800 border-blue-200',
+    icon: <CheckCircle size={12} aria-hidden="true" />,
+    cls: 'border-[var(--color-primary)]/30 bg-[var(--color-primary)]/12 text-[var(--color-primary)]',
   },
   PREPARING: {
     labelKey: 'dashboard.status.preparing',
-    icon: <Package size={12} />,
-    cls: 'bg-blue-50 text-blue-700 border-blue-200',
+    icon: <Package size={12} aria-hidden="true" />,
+    cls: 'border-[var(--color-primary)]/30 bg-[var(--color-primary)]/12 text-[var(--color-primary)]',
   },
   SHIPPING: {
     labelKey: 'dashboard.status.shipping',
-    icon: <Truck size={12} />,
-    cls: 'bg-blue-50 text-blue-700 border-blue-200',
+    icon: <Truck size={12} aria-hidden="true" />,
+    cls: 'border-indigo-500/30 bg-indigo-500/12 text-indigo-700 dark:text-indigo-300',
   },
   COMPLETED: {
     labelKey: 'dashboard.status.completed',
-    icon: <CheckCircle size={12} />,
-    cls: 'bg-blue-600 text-white border-blue-600',
+    icon: <CheckCircle size={12} aria-hidden="true" />,
+    cls: 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
   },
   CANCELLED: {
     labelKey: 'dashboard.status.cancelled',
-    icon: <AlertCircle size={12} />,
-    cls: 'bg-slate-100 text-slate-600 border-slate-200',
+    icon: <AlertCircle size={12} aria-hidden="true" />,
+    cls: 'border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
   },
 } as const;
-
-const QUICK_LINK_BLUE_CLASS = 'text-blue-600';
 
 const quickLinks = [
   {
     to: '/buyer/reputation',
     icon: Award,
     labelKey: 'dashboard.quickLinks.reputation',
-    color: 'text-indigo-600',
+    color: 'text-indigo-600 dark:text-indigo-400',
   },
   {
     to: '/buyer/addresses',
     icon: MapPin,
     labelKey: 'dashboard.quickLinks.addresses',
-    color: QUICK_LINK_BLUE_CLASS,
+    color: 'text-[var(--color-primary)]',
   },
   {
     to: '/buyer/disputes',
     icon: ShieldAlert,
     labelKey: 'dashboard.quickLinks.disputes',
-    color: QUICK_LINK_BLUE_CLASS,
+    color: 'text-[var(--color-primary)]',
   },
   {
     to: '/buyer/bids',
     icon: Gavel,
     labelKey: 'dashboard.quickLinks.bids',
-    color: QUICK_LINK_BLUE_CLASS,
+    color: 'text-[var(--color-primary)]',
   },
   {
     to: '/search',
     icon: ShoppingBag,
     labelKey: 'dashboard.quickLinks.shop',
-    color: QUICK_LINK_BLUE_CLASS,
+    color: 'text-[var(--color-primary)]',
   },
 ] as const;
 
@@ -138,9 +137,6 @@ export default function BuyerDashboardPage() {
 
   const walletBalance = Number(wallet?.balance ?? user?.wallet?.balance ?? 0);
   const safeOrders = Array.isArray(orders) ? orders : [];
-  // `COMPLETED` is the orders page's word for a tab, not a status the API
-  // sends, so this filter never excluded anything: a buyer was told every order
-  // they had ever placed was still in progress.
   const activeOrdersCount = safeOrders.filter((o) => isOrderActive(o?.status)).length;
 
   const dashboardStats = [
@@ -180,30 +176,30 @@ export default function BuyerDashboardPage() {
 
   return (
     <div className="space-y-5">
-      {/* Welcome Banner (Blue & White Signature Theme) */}
-      <div className="relative overflow-hidden rounded-lg bg-[#1c3973] p-6 text-white shadow-xs">
+      {/* Welcome Banner */}
+      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#1c3973] to-[#132954] p-6 text-white shadow-sm">
         <div className="relative z-10">
-          <p className="text-xs font-semibold uppercase tracking-wider text-blue-200 mb-1">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-blue-200">
             {t('dashboard.bannerBadge')}
           </p>
-          <h1 className="text-xl font-bold mb-1">{t('dashboard.greeting', { name: firstName })}</h1>
+          <h1 className="mb-1 text-xl font-bold">{t('dashboard.greeting', { name: firstName })}</h1>
           <p className="text-xs text-blue-100">{t('dashboard.bannerDesc')}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
             <Link
               to="/buyer/reputation"
-              className="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 transition border border-white/20 px-3 py-1 rounded-md text-white cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 bg-white/15 px-3 py-1.5 text-white transition hover:bg-white/25 sm:min-h-8"
             >
-              <Star size={12} className="text-amber-300 fill-amber-300" />
-              <span>
+              <Star size={12} className="fill-amber-300 text-amber-300" aria-hidden="true" />
+              <span className="tabular-nums">
                 {t('dashboard.reputationLabel')} <strong>{user?.reputationScore ?? 100}</strong>
               </span>
-              <span className="text-[10px] text-blue-200 ml-1">{t('dashboard.viewDetails')}</span>
+              <span className="ml-1 text-[10px] text-blue-200">{t('dashboard.viewDetails')}</span>
             </Link>
             <Link
               to="/buyer/reputation"
-              className="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 transition border border-white/20 px-3 py-1 rounded-md text-white cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 bg-white/15 px-3 py-1.5 text-white transition hover:bg-white/25 sm:min-h-8"
             >
-              <TrendingUp size={12} className="text-emerald-300" />
+              <TrendingUp size={12} className="text-emerald-300" aria-hidden="true" />
               <span>
                 {t('dashboard.tierLabel')} <strong>{user?.trustLevel ?? 'EXCELLENT'}</strong>
               </span>
@@ -215,57 +211,96 @@ export default function BuyerDashboardPage() {
       {user?.role === Role.BUYER && <BuyerInterestRecommendations buyerId={user.id} />}
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        {dashboardStats.map((stat) => (
-          <Link
-            key={stat.key}
-            to={stat.link}
-            className="group rounded-lg border border-slate-200 bg-white p-4 shadow-xs hover:border-blue-400 transition-all"
-          >
-            <div className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-blue-50 text-blue-600 border border-blue-100 mb-2.5">
-              <stat.icon size={17} />
-            </div>
-            <p className="text-base font-bold text-slate-900 leading-tight">{stat.value}</p>
-            <p className="text-xs font-semibold text-slate-700 mt-0.5">{stat.label}</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">{stat.sub}</p>
-          </Link>
-        ))}
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        {loading
+          ? Array.from({ length: 4 }).map((_, idx) => (
+              <Card key={idx} className="space-y-2.5 p-4" aria-hidden="true">
+                <Skeleton variant="rectangular" className="size-9 rounded-md" />
+                <Skeleton variant="text" className="h-5 w-24" />
+                <Skeleton variant="text" className="h-3.5 w-20" />
+                <Skeleton variant="text" className="h-3 w-28" />
+              </Card>
+            ))
+          : dashboardStats.map((stat) => (
+              <Link
+                key={stat.key}
+                to={stat.link}
+                className="group rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-sm transition-all hover:border-[var(--color-primary)]/50"
+              >
+                <div className="mb-2.5 inline-flex size-9 items-center justify-center rounded-md border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+                  <stat.icon size={17} aria-hidden="true" />
+                </div>
+                <p className="text-base font-bold leading-tight text-[var(--text-primary)] tabular-nums">
+                  {stat.value}
+                </p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
+                  {stat.label}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
+                  {stat.sub}
+                </p>
+              </Link>
+            ))}
       </div>
 
       {/* Recent Orders */}
-      <div className="rounded-lg border border-slate-200 bg-white shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
-          <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <Package size={15} className="text-blue-600" />
-            {t('dashboard.recentOrdersTitle')}
+      <Card className="overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[var(--border-default)] px-5 py-3.5">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+            <Package size={15} className="text-[var(--color-primary)]" aria-hidden="true" />
+            <span>{t('dashboard.recentOrdersTitle')}</span>
           </h2>
           <Link
             to="/buyer/orders"
-            className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition"
+            className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[var(--color-primary)] transition hover:underline sm:min-h-0"
           >
-            {t('dashboard.viewAll')} <ArrowRight size={12} />
+            <span>{t('dashboard.viewAll')}</span>
+            <ArrowRight size={12} aria-hidden="true" />
           </Link>
         </div>
 
         {loading && (
-          <div className="py-12 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-            <Loader2 size={16} className="animate-spin text-blue-600" />{' '}
-            {t('dashboard.loadingOrders')}
+          <div
+            role="status"
+            aria-busy="true"
+            aria-label={t('dashboard.loadingOrders')}
+            className="divide-y divide-[var(--border-default)]"
+          >
+            <span className="sr-only">{t('dashboard.loadingOrders')}</span>
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div key={idx} className="flex items-center gap-4 px-5 py-3.5">
+                <Skeleton variant="rectangular" className="size-11 shrink-0 rounded-lg" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton variant="text" className="h-3.5 w-2/3" />
+                  <Skeleton variant="text" className="h-3 w-1/3" />
+                </div>
+                <div className="space-y-1.5 text-right">
+                  <Skeleton variant="text" className="h-3.5 w-20" />
+                  <Skeleton variant="text" className="h-4 w-16 rounded-md" />
+                </div>
+              </div>
+            ))}
           </div>
         )}
+
         {!loading && orders.length === 0 && (
-          <div className="p-8 text-center space-y-2">
-            <p className="text-xs text-slate-500">{t('dashboard.noOrders')}</p>
-            <Link
-              to="/search"
-              className="inline-block text-xs font-bold text-blue-600 hover:underline"
-            >
-              {t('dashboard.exploreNow')}
-            </Link>
-          </div>
+          <EmptyState
+            icon={<Package size={24} aria-hidden="true" />}
+            title={t('dashboard.noOrders')}
+            className="rounded-none border-0"
+            action={
+              <Link
+                to="/search"
+                className="inline-flex min-h-11 items-center rounded-xl bg-[var(--color-primary)] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--color-primary-hover)] sm:min-h-10"
+              >
+                {t('dashboard.exploreNow')}
+              </Link>
+            }
+          />
         )}
+
         {!loading && orders.length > 0 && (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[var(--border-default)]">
             {orders.slice(0, 5).map((order) => {
               const firstItem = order.items?.[0];
               const title =
@@ -275,7 +310,7 @@ export default function BuyerDashboardPage() {
                 firstItem?.product?.thumbnail ||
                 firstItem?.product?.images?.[0]?.imageUrl ||
                 firstItem?.product?.images?.[0]?.url ||
-                'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80';
+                DEFAULT_IMAGE_FALLBACK;
               const s =
                 statusMap[order.status as keyof typeof statusMap] ?? statusMap['PENDING_PAYMENT'];
 
@@ -283,36 +318,34 @@ export default function BuyerDashboardPage() {
                 <Link
                   key={order.id}
                   to={`/buyer/orders/${order.id}`}
-                  className="flex items-center gap-4 px-5 py-3.5 hover:bg-blue-50/40 transition group"
+                  className="group flex items-center gap-4 px-5 py-3.5 transition hover:bg-[var(--bg-elevated)]/60"
                 >
-                  <div className="h-11 w-11 shrink-0 rounded-md border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center">
-                    <img
-                      src={img}
-                      alt={title}
-                      className="h-full w-full object-contain"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80';
-                      }}
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-slate-900 truncate group-hover:text-blue-600 transition">
+                  <SafeImage
+                    src={img}
+                    fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+                    alt={title}
+                    aspectRatio="square"
+                    loading="lazy"
+                    containerClassName="size-11 shrink-0 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)]"
+                    className="object-contain"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-bold text-[var(--text-primary)] transition group-hover:text-[var(--color-primary)]">
                       {title}
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
-                      #{order.orderNumber} •{' '}
+                    <p className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
+                      #{order.orderNumber} ·{' '}
                       {new Date(order.createdAt).toLocaleDateString(getIntlLocale(i18n.language))}
                     </p>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-xs font-bold text-blue-700">
+                  <div className="shrink-0 text-right">
+                    <p className="text-xs font-bold text-[var(--color-primary)] tabular-nums">
                       {formatCurrency(Number(order.totalAmount), i18n.language)}
                     </p>
                     <span
-                      className={`mt-1 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md border ${s.cls}`}
+                      className={`mt-1 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold ${s.cls}`}
                     >
-                      {s.icon} {t(s.labelKey)}
+                      {s.icon} <span>{t(s.labelKey)}</span>
                     </span>
                   </div>
                 </Link>
@@ -320,20 +353,22 @@ export default function BuyerDashboardPage() {
             })}
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Quick Links */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
         {quickLinks.map((ql) => (
           <Link
             key={ql.to}
             to={ql.to}
-            className="flex flex-col items-center gap-2 rounded-lg border border-slate-200 bg-white py-3.5 px-2 shadow-xs hover:border-blue-400 transition-all text-center group"
+            className="group flex min-h-11 flex-col items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-3.5 text-center shadow-sm transition-all hover:border-[var(--color-primary)]/50"
           >
-            <div className="h-9 w-9 rounded-md bg-blue-50 border border-blue-100 flex items-center justify-center">
-              <ql.icon size={17} className={ql.color} />
+            <div className="flex size-9 items-center justify-center rounded-md border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/10">
+              <ql.icon size={17} className={ql.color} aria-hidden="true" />
             </div>
-            <span className="text-xs font-semibold text-slate-700">{t(ql.labelKey)}</span>
+            <span className="text-xs font-semibold text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
+              {t(ql.labelKey)}
+            </span>
           </Link>
         ))}
       </div>

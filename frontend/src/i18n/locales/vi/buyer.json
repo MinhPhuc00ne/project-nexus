@@ -62,7 +62,11 @@
     "outOfStock": "Hết hàng",
     "loading": "Đang tải sản phẩm đã lưu…",
     "loadFailed": "Không tải được danh sách yêu thích.",
-    "removeFailed": "Không xóa được sản phẩm khỏi danh sách."
+    "removeFailed": "Không xóa được sản phẩm khỏi danh sách.",
+    "clearSearch": "Xóa tìm kiếm",
+    "removeConfirmTitle": "Xoá khỏi danh sách yêu thích",
+    "removeConfirmDesc": "Bạn có chắc muốn xoá \"{{name}}\" khỏi danh sách yêu thích?",
+    "removeConfirmAction": "Xoá"
   },
   "addresses": {
     "loadError": "Không thể tải sổ địa chỉ.",
@@ -150,6 +154,7 @@
     "loadingWithdrawals": "Đang tải yêu cầu rút tiền…",
     "emptyWithdrawals": "Bạn chưa gửi yêu cầu rút tiền nào.",
     "refresh": "Tải lại",
+    "retry": "Thử lại",
     "rejectionReason": "Lý do từ chối",
     "withdrawalStatus": {
       "pending": "Đang chờ duyệt",
@@ -243,7 +248,13 @@
     "emptyTitle": "Chưa có đơn hàng nào",
     "emptySearch": "Không tìm thấy đơn hàng phù hợp với từ khoá",
     "emptyDefault": "Khám phá sản phẩm và mua sắm ngay",
-    "exploreProducts": "Khám phá sản phẩm"
+    "exploreProducts": "Khám phá sản phẩm",
+    "confirmDeliveryTitle": "Xác nhận đã nhận hàng",
+    "confirmDeliveryAction": "Xác nhận đã nhận",
+    "tabsAria": "Lọc đơn hàng theo trạng thái",
+    "clearSearch": "Xóa tìm kiếm",
+    "loadError": "Không thể tải danh sách đơn hàng. Vui lòng thử lại.",
+    "retry": "Thử lại"
   },
   "disputesPage": {
     "status": {
@@ -273,7 +284,9 @@
     "emptyTitle": "Chưa có khiếu nại nào",
     "emptyDesc": "Tất cả giao dịch của bạn đều diễn ra thuận lợi. Nếu có bất kỳ vấn đề nào về sản phẩm, bạn có thể mở khiếu nại để được hỗ trợ.",
     "viewOrdersButton": "Xem danh sách đơn hàng",
-    "orderNumberLabel": "Đơn hàng #{{number}}"
+    "orderNumberLabel": "Đơn hàng #{{number}}",
+    "loadError": "Không thể tải danh sách khiếu nại. Vui lòng thử lại.",
+    "retry": "Thử lại"
   },
   "notificationsPage": {
     "markedAllToast": "Đã đánh dấu tất cả thông báo là đã đọc!",
@@ -310,7 +323,9 @@
     "pushTitle": "Thông báo đẩy trên trình duyệt",
     "pushDesc": "Cảnh báo tức thì trên màn hình khi bạn bị vượt giá đấu hoặc có tin nhắn hỗ trợ khẩn cấp.",
     "savingPrefs": "Đang lưu…",
-    "savePrefs": "Lưu Tùy Chọn Cài Đặt"
+    "savePrefs": "Lưu Tùy Chọn Cài Đặt",
+    "prevPage": "Trang trước",
+    "nextPage": "Trang sau"
   },
   "orderDetailPage": {
     "status": {
@@ -325,6 +340,8 @@
     "loadError": "Không thể tải chi tiết đơn hàng.",
     "paymentLinkError": "Không thể tạo liên kết thanh toán. Vui lòng thử lại sau.",
     "confirmDeliveryPrompt": "Bạn xác nhận đã nhận được kiện hàng này đầy đủ và nguyên vẹn?",
+    "confirmDeliveryTitle": "Xác nhận đã nhận hàng",
+    "confirmDeliveryAction": "Xác nhận đã nhận",
     "confirmDeliveryError": "Không thể xác nhận nhận hàng lúc này. Vui lòng thử lại sau.",
     "loading": "Đang tải thông tin đơn hàng...",
     "notFound": "Không tìm thấy đơn hàng",
@@ -398,7 +415,10 @@
     "colBalanceAfter": "Số dư sau giao dịch",
     "referenceCode": "Mã tham chiếu: {{code}}",
     "pointsUnit": "điểm",
-    "pageLabel": "Trang {{page}} / {{totalPages}}"
+    "pageLabel": "Trang {{page}} / {{totalPages}}",
+    "historyTableAria": "Lịch sử biến động điểm uy tín",
+    "prevPage": "Trang trước",
+    "nextPage": "Trang sau"
   },
   "bidsPage": {
     "status": {
@@ -479,6 +499,10 @@
     "loadingRights": "Đang tải quyền mua…",
     "noOffersTitle": "Chưa có lời mời mua cần xác nhận",
     "noOffersDesc": "Khi bạn được chuyển quyền mua sau người thắng trước, lời mời sẽ xuất hiện tại đây.",
-    "supportChatFailed": "Chưa kết nối được bộ phận hỗ trợ. Vui lòng thử lại."
+    "supportChatFailed": "Chưa kết nối được bộ phận hỗ trợ. Vui lòng thử lại.",
+    "insufficientDepositTitle": "Số dư ví chưa đủ tiền cọc",
+    "declineConfirmTitle": "Từ chối lời mời mua đấu giá",
+    "declineConfirmAction": "Từ chối",
+    "dismissError": "Đóng thông báo lỗi"
   }
 }

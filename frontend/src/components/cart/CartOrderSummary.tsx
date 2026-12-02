@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Tag, Check, ArrowRight, Truck, ShieldCheck } from 'lucide-react';
+import { Tag, Check, ArrowRight, Truck, ShieldCheck, X } from 'lucide-react';
+import { Button, Card, CardContent, Input } from '@/components/ui';
 import { formatCurrency } from '../../i18n/formatters';
 import type { CartItem } from '@/features/cart/services/cart';
 
@@ -40,25 +41,29 @@ export default function CartOrderSummary({
   let shippingFeeDisplay: ReactNode;
   if (appliedVoucher?.code === 'FREESHIP') {
     shippingFeeDisplay = (
-      <span className="font-semibold text-emerald-600">{t('cart.freeShipping')}</span>
+      <span className="font-semibold text-[var(--color-success)]">{t('cart.freeShipping')}</span>
     );
   } else if (isQuotingShipping) {
     shippingFeeDisplay = (
-      <span className="font-medium text-slate-500 italic">{t('checkout.calculatingGhn')}</span>
+      <span className="font-medium italic text-[var(--text-muted)]">
+        {t('checkout.calculatingGhn')}
+      </span>
     );
   } else if (shippingFee !== null) {
     shippingFeeDisplay = (
-      <span className="font-semibold text-slate-800">{formatCurrency(shippingFee)}</span>
+      <span className="font-semibold text-[var(--text-primary)] tabular-nums">
+        {formatCurrency(shippingFee)}
+      </span>
     );
   } else if (shippingQuoteFailed) {
     shippingFeeDisplay = (
-      <span className="max-w-[55%] text-right font-medium text-rose-600">
+      <span className="max-w-[55%] text-right font-medium text-[var(--color-danger)]">
         {t('cart.shippingQuoteFailed')}
       </span>
     );
   } else {
     shippingFeeDisplay = (
-      <span className="max-w-[55%] text-right font-medium text-slate-500">
+      <span className="max-w-[55%] text-right font-medium text-[var(--text-muted)]">
         {hasDeliveryAddress
           ? t('cart.selectItemsForShippingQuote')
           : t('cart.shippingAddressNeeded')}
@@ -88,107 +93,125 @@ export default function CartOrderSummary({
   };
 
   return (
-    <div className="lg:col-span-4 space-y-4">
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-          <Tag size={15} className="text-[#f24e1e]" />
-          {t('cart.voucherTitle')}
-        </h3>
+    <div className="space-y-4 lg:col-span-4">
+      <Card>
+        <CardContent className="p-5">
+          <h3 className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+            <Tag size={15} className="text-[var(--color-primary)]" aria-hidden="true" />
+            <span>{t('cart.voucherTitle')}</span>
+          </h3>
 
-        <form onSubmit={handleSubmitVoucher} className="flex gap-2 mb-2">
-          <input
-            type="text"
-            value={voucherCode}
-            onChange={(e) => setVoucherCode(e.target.value)}
-            placeholder={t('cart.voucherPlaceholder')}
-            className="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#f24e1e] uppercase font-semibold"
-          />
-          <button
-            type="submit"
-            className="px-4 py-2 bg-slate-900 hover:bg-black text-white text-xs font-bold rounded-xl transition cursor-pointer"
-          >
-            {t('cart.applyVoucher')}
-          </button>
-        </form>
+          <form onSubmit={handleSubmitVoucher} className="mb-2 flex gap-2">
+            <Input
+              type="text"
+              value={voucherCode}
+              onChange={(e) => {
+                setVoucherCode(e.target.value);
+                if (voucherError) setVoucherError('');
+              }}
+              aria-label={t('cart.voucherTitle')}
+              placeholder={t('cart.voucherPlaceholder')}
+              error={Boolean(voucherError)}
+              className="flex-1 text-xs font-semibold uppercase"
+            />
+            <Button type="submit" variant="secondary" className="shrink-0 font-bold">
+              {t('cart.applyVoucher')}
+            </Button>
+          </form>
 
-        {voucherError && <p className="text-[11px] text-red-500">{voucherError}</p>}
-        {appliedVoucher && (
-          <div className="flex items-center justify-between text-xs text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-200 mt-2">
-            <span className="font-bold flex items-center gap-1">
-              <Check size={13} /> {appliedVoucher.code} (-
-              {formatCurrency(Number(appliedVoucher.discount))})
-            </span>
-            <button
-              type="button"
-              onClick={onRemoveVoucher}
-              className="text-slate-400 hover:text-red-500 font-bold ml-2 cursor-pointer"
-            >
-              ×
-            </button>
-          </div>
-        )}
-      </div>
-
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-        <h3 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100">
-          {t('cart.orderSummaryTitle')}
-        </h3>
-
-        <div className="space-y-2.5 text-xs text-slate-600">
-          <div className="flex justify-between">
-            <span>{t('cart.subtotalSelected', { count: selectedQuantity })}</span>
-            <span className="font-semibold text-slate-800">
-              {formatCurrency(Number(rawSubtotal))}
-            </span>
-          </div>
-
+          {voucherError && (
+            <p role="alert" className="text-[11px] font-medium text-[var(--color-danger)]">
+              {voucherError}
+            </p>
+          )}
           {appliedVoucher && (
-            <div className="flex justify-between text-emerald-600">
-              <span>{t('cart.voucherDiscount')}</span>
-              <span className="font-bold">-{formatCurrency(Number(appliedVoucher.discount))}</span>
+            <div className="mt-2 flex items-center justify-between rounded-lg border border-[var(--color-success)]/35 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-800 dark:text-emerald-300">
+              <span className="flex items-center gap-1 font-bold tabular-nums">
+                <Check size={13} aria-hidden="true" /> {appliedVoucher.code} (-
+                {formatCurrency(Number(appliedVoucher.discount))})
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={onRemoveVoucher}
+                aria-label={t('cart.removeVoucherAria')}
+                className="text-[var(--text-muted)] hover:text-[var(--color-danger)]"
+              >
+                <X size={14} aria-hidden="true" />
+              </Button>
             </div>
           )}
+        </CardContent>
+      </Card>
 
-          <div className="flex justify-between">
-            <span>{t('cart.ghnShippingFee')}</span>
-            {shippingFeeDisplay}
-          </div>
-        </div>
+      <Card>
+        <CardContent className="space-y-4 p-6">
+          <h3 className="border-b border-[var(--border-default)] pb-3 text-sm font-bold text-[var(--text-primary)]">
+            {t('cart.orderSummaryTitle')}
+          </h3>
 
-        <div className="pt-3 border-t border-slate-200 flex justify-between items-baseline">
-          <span className="text-sm font-bold text-slate-900">{t('checkout.total')}:</span>
-          <div className="text-right">
-            <div className="text-2xl font-extrabold text-[#f24e1e]">
-              {formatCurrency(Number(grandTotal))}
+          <div className="space-y-2.5 text-xs text-[var(--text-secondary)]">
+            <div className="flex justify-between">
+              <span className="tabular-nums">
+                {t('cart.subtotalSelected', { count: selectedQuantity })}
+              </span>
+              <span className="font-semibold text-[var(--text-primary)] tabular-nums">
+                {formatCurrency(Number(rawSubtotal))}
+              </span>
             </div>
-            <span className="text-[10px] text-slate-400 block">{totalNote}</span>
+
+            {appliedVoucher && (
+              <div className="flex justify-between text-[var(--color-success)]">
+                <span>{t('cart.voucherDiscount')}</span>
+                <span className="font-bold tabular-nums">
+                  -{formatCurrency(Number(appliedVoucher.discount))}
+                </span>
+              </div>
+            )}
+
+            <div className="flex justify-between gap-2">
+              <span>{t('cart.ghnShippingFee')}</span>
+              {shippingFeeDisplay}
+            </div>
           </div>
-        </div>
 
-        <button
-          type="button"
-          disabled={selectedItems.length === 0}
-          onClick={onProceedCheckout}
-          className={`w-full py-4 rounded-xl font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer ${
-            selectedItems.length === 0
-              ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-              : 'bg-[#f24e1e] hover:bg-[#d63b0e] text-white hover:shadow-lg'
-          }`}
-        >
-          {t('cart.proceedCheckoutCount', { count: selectedQuantity })}
-          <ArrowRight size={16} />
-        </button>
+          <div className="flex items-baseline justify-between border-t border-[var(--border-default)] pt-3">
+            <span className="text-sm font-bold text-[var(--text-primary)]">
+              {t('checkout.total')}:
+            </span>
+            <div className="text-right">
+              <div className="text-2xl font-extrabold text-[var(--color-primary)] tabular-nums">
+                {formatCurrency(Number(grandTotal))}
+              </div>
+              <span className="block text-[10px] text-[var(--text-muted)]">{totalNote}</span>
+            </div>
+          </div>
 
-        <div className="flex items-center justify-center gap-4 text-xs text-slate-500 pt-2">
-          <span className="flex items-center gap-1">
-            <Truck size={14} className="text-blue-600" /> {t('cart.ghnInspection')}
-          </span>
-          <span>•</span>
-          <span className="flex items-center gap-1">
-            <ShieldCheck size={14} className="text-emerald-600" /> {t('cart.escrow100')}
-          </span>
-        </div>
-      </div>
+          <Button
+            type="button"
+            size="lg"
+            disabled={selectedItems.length === 0}
+            onClick={onProceedCheckout}
+            className="w-full font-bold tabular-nums"
+          >
+            <span>{t('cart.proceedCheckoutCount', { count: selectedQuantity })}</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </Button>
+
+          <div className="flex items-center justify-center gap-4 pt-2 text-xs text-[var(--text-secondary)]">
+            <span className="flex items-center gap-1">
+              <Truck size={14} className="text-[var(--color-primary)]" aria-hidden="true" />{' '}
+              {t('cart.ghnInspection')}
+            </span>
+            <span aria-hidden="true">•</span>
+            <span className="flex items-center gap-1">
+              <ShieldCheck size={14} className="text-[var(--color-success)]" aria-hidden="true" />{' '}
+              {t('cart.escrow100')}
+            </span>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -46,7 +46,17 @@
     "ghnFeeExcluded": "Chưa gồm cước GHN theo địa chỉ nhận",
     "proceedCheckoutCount": "Tiến hành thanh toán · {{count}}",
     "ghnInspection": "Đồng kiểm GHN",
-    "escrow100": "Bảo vệ 100%"
+    "escrow100": "Bảo vệ 100%",
+    "confirmRemoveTitle": "Xóa sản phẩm khỏi giỏ hàng",
+    "confirmRemoveDesc": "Bạn có muốn xóa \"{{name}}\" khỏi giỏ hàng không?",
+    "confirmRemoveAction": "Xóa sản phẩm",
+    "removeVoucherAria": "Gỡ mã giảm giá",
+    "decreaseQtyAria": "Giảm số lượng cho {{name}}",
+    "increaseQtyAria": "Tăng số lượng cho {{name}}",
+    "selectAllAria": "Chọn tất cả sản phẩm trong giỏ",
+    "selectItemAria": "Chọn {{name}}",
+    "loading": "Đang tải giỏ hàng của bạn…",
+    "browseProducts": "Khám phá sản phẩm"
   },
   "checkout": {
     "title": "Thanh toán đơn hàng",
@@ -155,7 +165,26 @@
     "amountToPay": "Số tiền cần thanh toán:",
     "transferContent": "Nội dung chuyển khoản:",
     "copyContentTitle": "Sao chép nội dung",
-    "qrAutoActivateNote": "Hệ thống tự động kích hoạt ngay khi bạn hoàn tất chuyển khoản VietQR."
+    "qrAutoActivateNote": "Hệ thống tự động kích hoạt ngay khi bạn hoàn tất chuyển khoản VietQR.",
+    "recipientNameHelper": "Nhập họ và tên người nhận hàng.",
+    "phoneHelper": "Định dạng: từ 9 đến 15 chữ số, ví dụ 0912345678.",
+    "streetHelper": "Ghi rõ số nhà, tên đường hoặc tòa nhà.",
+    "missingRecipientError": "Vui lòng nhập họ và tên người nhận.",
+    "invalidPhoneError": "Số điện thoại phải gồm 9 đến 15 chữ số.",
+    "missingCityError": "Vui lòng chọn Tỉnh hoặc Thành phố.",
+    "missingDistrictError": "Vui lòng chọn Quận hoặc Huyện.",
+    "missingWardError": "Vui lòng chọn Phường hoặc Xã.",
+    "missingStreetError": "Vui lòng nhập số nhà và tên đường.",
+    "unsavedAddressConfirmTitle": "Hủy thay đổi địa chỉ?",
+    "unsavedAddressConfirmDesc": "Bạn có thông tin địa chỉ chưa lưu. Rời khỏi mà không lưu?",
+    "discardChanges": "Bỏ thay đổi",
+    "keepEditing": "Tiếp tục chỉnh sửa",
+    "shippingQuoteEstimateNote": "Đang áp dụng phí vận chuyển tạm tính do chưa lấy được báo giá trực tiếp.",
+    "retryQuote": "Tính lại phí",
+    "addressFieldsetLegend": "Chi tiết địa chỉ giao hàng",
+    "paymentProtectionBadge": "Bảo vệ thanh toán",
+    "breadcrumbAria": "Điều hướng thanh toán",
+    "cartBreadcrumbAria": "Điều hướng giỏ hàng"
   },
   "orders": {
     "title": "Đơn hàng",
@@ -243,8 +272,30 @@
       "shopCommentPlaceholder": "Nhận xét về thái độ tư vấn, tốc độ chuẩn bị hàng của shop...",
       "cancel": "Hủy",
       "submitting": "Đang gửi đánh giá...",
-      "submitNow": "Gửi đánh giá ngay"
+      "submitNow": "Gửi đánh giá ngay",
+      "starAria": "Đánh giá {{stars}} trên 5 sao",
+      "productCommentLabel": "Nhận xét sản phẩm",
+      "shopCommentLabel": "Nhận xét dịch vụ gian hàng"
     }
+  },
+  "addressExtra": {
+    "recipientNameHelper": "Nhập họ và tên người nhận hàng.",
+    "phoneHelper": "Định dạng: từ 9 đến 15 chữ số, ví dụ 0912345678.",
+    "streetHelper": "Ghi rõ số nhà, tên đường, căn hộ hoặc tòa nhà.",
+    "missingRecipientError": "Vui lòng nhập họ và tên người nhận.",
+    "invalidPhoneError": "Số điện thoại phải gồm 9 đến 15 chữ số.",
+    "missingCityError": "Vui lòng chọn Tỉnh hoặc Thành phố.",
+    "missingDistrictError": "Vui lòng chọn Quận hoặc Huyện.",
+    "missingWardError": "Vui lòng chọn Phường hoặc Xã.",
+    "missingStreetError": "Vui lòng nhập địa chỉ chi tiết.",
+    "unsavedChangesTitle": "Hủy các thay đổi chưa lưu?",
+    "unsavedChangesDesc": "Bạn có thay đổi chưa lưu trong biểu mẫu địa chỉ. Đóng ngay sẽ hủy các thay đổi này.",
+    "discardAction": "Hủy thay đổi",
+    "keepEditingAction": "Tiếp tục sửa",
+    "confirmDeleteTitle": "Xóa địa chỉ nhận hàng?",
+    "confirmDeleteDesc": "Xóa địa chỉ của {{name}} khỏi sổ địa chỉ? Hành động này không thể hoàn tác.",
+    "confirmDeleteAction": "Xóa địa chỉ",
+    "settingDefault": "Đang cập nhật…"
   },
   "cartExtra": {
     "voucher500kApplied": "Áp dụng mã NEXUS500K giảm 500.000đ thành công!",

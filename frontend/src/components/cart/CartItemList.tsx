@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Trash2, Minus, Plus, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { Badge, Button, Card, Checkbox } from '@/components/ui';
+import SafeImage, { DEFAULT_IMAGE_FALLBACK } from '@/components/common/SafeImage';
 import { formatCurrency } from '../../i18n/formatters';
 import type { CartItem } from '@/features/cart/types/cart.types';
 
@@ -24,30 +26,28 @@ export const CartItemList: React.FC<CartItemListProps> = ({
 }) => {
   const { t } = useTranslation('commerce');
   return (
-    <div className="lg:col-span-8 space-y-4">
-      <div className="bg-white rounded-xl border border-slate-200 px-5 py-3.5 flex items-center justify-between text-xs font-bold text-slate-600 shadow-sm">
-        <label className="flex items-center gap-3 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={isAllSelected}
-            onChange={(e) => onToggleSelectAll(e.target.checked)}
-            className="h-4 w-4 cursor-pointer rounded accent-[#f24e1e] focus:ring-orange-400"
-          />
-          <span>{t('cart.selectAll', { count: items.length })}</span>
-        </label>
-        <div className="hidden sm:flex items-center gap-12 pr-6">
+    <div className="space-y-4 lg:col-span-8">
+      <Card className="flex items-center justify-between px-5 py-3 text-xs font-bold text-[var(--text-secondary)]">
+        <Checkbox
+          checked={isAllSelected}
+          onChange={(e) => onToggleSelectAll(e.target.checked)}
+          aria-label={t('cart.selectAllAria')}
+          label={
+            <span className="tabular-nums">{t('cart.selectAll', { count: items.length })}</span>
+          }
+        />
+        <div className="hidden items-center gap-12 pr-6 sm:flex">
           <span className="w-24 text-right">{t('cart.unitPrice')}</span>
           <span className="w-24 text-center">{t('cart.quantity')}</span>
           <span className="w-28 text-right">{t('cart.amount')}</span>
-          <span className="w-8"></span>
+          <span className="w-8" />
         </div>
-      </div>
+      </Card>
 
-      <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 shadow-sm overflow-hidden">
+      <Card className="divide-y divide-[var(--border-default)] overflow-hidden">
         {items.map((item) => {
           const targetUrl = item.productId ? `/product/${item.productId}` : `/product/${item.id}`;
 
-          // Parse parenthesized options if present in item.name
           const match = item.name.match(/\s*\((.*?)\)$/);
           const cleanTitle = match ? item.name.replace(/\s*\([^)]*\)$/, '').trim() : item.name;
 
@@ -67,72 +67,79 @@ export const CartItemList: React.FC<CartItemListProps> = ({
           return (
             <div
               key={item.id}
-              className={`p-5 flex flex-col gap-3 transition ${
-                item.isOutOfStock ? 'bg-red-50/40 opacity-80' : 'hover:bg-slate-50/50'
+              className={`flex flex-col gap-3 p-5 transition ${
+                item.isOutOfStock ? 'bg-red-500/8 opacity-80' : 'hover:bg-[var(--bg-elevated)]/40'
               }`}
             >
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                  <input
-                    type="checkbox"
+              <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <Checkbox
                     checked={Boolean(item.selected)}
                     disabled={item.isOutOfStock}
                     onChange={() => onToggleSelectItem(item.id)}
-                    className="h-4 w-4 shrink-0 cursor-pointer rounded accent-[#f24e1e] focus:ring-orange-400 disabled:opacity-50"
+                    aria-label={t('cart.selectItemAria', { name: cleanTitle })}
                   />
                   <Link
                     to={targetUrl}
-                    className="shrink-0 w-16 h-16 rounded-xl bg-slate-50 border border-slate-200 p-1 overflow-hidden flex items-center justify-center"
+                    className="shrink-0 overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]"
                   >
-                    <img src={item.img} alt={item.name} className="w-full h-full object-contain" />
+                    <SafeImage
+                      src={item.img}
+                      fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+                      alt={cleanTitle}
+                      aspectRatio="square"
+                      loading="lazy"
+                      containerClassName="size-16"
+                      className="h-full w-full object-contain p-1"
+                    />
                   </Link>
                   <div className="min-w-0 flex-1">
                     {item.shopName && (
-                      <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block mb-0.5">
+                      <span className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
                         {item.shopName}
                       </span>
                     )}
                     <Link
                       to={targetUrl}
-                      className="text-xs font-bold text-slate-900 hover:text-[#f24e1e] transition line-clamp-2"
+                      className="line-clamp-2 text-xs font-bold text-[var(--text-primary)] transition hover:text-[var(--color-primary)]"
                     >
                       {cleanTitle}
                     </Link>
-                    <div className="mt-1">
+                    <div className="mt-1.5">
                       {item.isOutOfStock ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">
+                        <Badge variant="danger" size="sm">
                           {t('cart.outOfStockBadge')}
-                        </span>
+                        </Badge>
                       ) : item.isStockInsufficient ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                        <Badge variant="warning" size="sm" className="tabular-nums">
                           {t('cart.lowStockBadge', { count: item.availableQty })}
-                        </span>
+                        </Badge>
                       ) : hasSelections ? (
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] font-semibold text-slate-500">
+                          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
                             {t('cart.variantLabel')}
                           </span>
                           {selectionEntries.map(([key, val]) => (
                             <span
                               key={key}
-                              className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] text-slate-700"
+                              className="inline-flex items-center rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]"
                             >
-                              <span className="text-slate-400 mr-1">{key}:</span>
-                              <span className="font-bold text-slate-900">{val}</span>
+                              <span className="mr-1 text-[var(--text-muted)]">{key}:</span>
+                              <span className="font-bold text-[var(--text-primary)]">{val}</span>
                             </span>
                           ))}
-                          <span className="text-[11px] text-emerald-600 font-medium ml-1">
+                          <span className="ml-1 text-[11px] font-medium text-[var(--color-success)]">
                             {t('cart.escrowBadge')}
                           </span>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[11px] text-slate-400">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] text-[var(--text-muted)]">
                             {t('cart.standardVariant')}
                           </span>
                           <Link
                             to={targetUrl}
-                            className="text-[11px] text-[#f24e1e] hover:underline font-semibold"
+                            className="text-[11px] font-semibold text-[var(--color-primary)] hover:underline"
                           >
                             {t('cart.chooseVariant')}
                           </Link>
@@ -142,57 +149,66 @@ export const CartItemList: React.FC<CartItemListProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                  <div className="w-24 text-right">
-                    <span className="text-xs font-semibold text-slate-700 block">
+                <div className="flex w-full items-center justify-between gap-4 border-t border-[var(--border-default)] pt-3 sm:w-auto sm:justify-end sm:gap-6 sm:border-t-0 sm:pt-0">
+                  <div className="w-24 text-left sm:text-right">
+                    <span className="block text-xs font-semibold text-[var(--text-primary)] tabular-nums">
                       {formatCurrency(Number(item.price))}
                     </span>
                     {item.hasPriceChanged && item.priceAtAdded && (
-                      <span className="text-[10px] text-slate-400 line-through block">
+                      <span className="block text-[10px] text-[var(--text-muted)] line-through tabular-nums">
                         {formatCurrency(Number(item.priceAtAdded))}
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden">
+                  <div className="flex items-center overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)]">
                     <button
                       type="button"
                       onClick={() => onUpdateQty(item.id, item.qty - 1)}
-                      className="px-2 py-1 hover:bg-slate-200 transition text-slate-600 cursor-pointer"
+                      aria-label={t('cart.decreaseQtyAria', { name: cleanTitle })}
+                      className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-[var(--text-secondary)] transition hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-primary)] sm:min-h-8 sm:min-w-8"
                     >
-                      <Minus size={12} />
+                      <Minus size={12} aria-hidden="true" />
                     </button>
-                    <span className="w-8 text-center text-xs font-bold text-slate-900 bg-white py-1">
+                    <span className="w-8 bg-[var(--bg-surface)] py-1.5 text-center text-xs font-bold text-[var(--text-primary)] tabular-nums">
                       {item.qty}
                     </span>
                     <button
                       type="button"
                       disabled={item.availableQty !== undefined && item.qty >= item.availableQty}
                       onClick={() => onUpdateQty(item.id, item.qty + 1)}
-                      className="px-2 py-1 hover:bg-slate-200 transition text-slate-600 cursor-pointer disabled:opacity-40"
+                      aria-label={t('cart.increaseQtyAria', { name: cleanTitle })}
+                      className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-[var(--text-secondary)] transition hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-8 sm:min-w-8"
                     >
-                      <Plus size={12} />
+                      <Plus size={12} aria-hidden="true" />
                     </button>
                   </div>
 
-                  <div className="w-28 text-right text-sm font-extrabold text-[#f24e1e]">
+                  <div className="w-28 text-right text-sm font-extrabold text-[var(--color-primary)] tabular-nums">
                     {formatCurrency(Number(item.price * item.qty))}
                   </div>
 
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     onClick={() => onRemoveItem(item.id)}
-                    className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                    aria-label={`${t('cart.removeItemTitle')}: ${cleanTitle}`}
                     title={t('cart.removeItemTitle')}
+                    className="text-[var(--text-muted)] hover:bg-red-500/10 hover:text-[var(--color-danger)]"
                   >
-                    <Trash2 size={16} />
-                  </button>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </Button>
                 </div>
               </div>
 
               {item.hasPriceChanged && (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px]">
-                  <AlertTriangle size={14} className="shrink-0 text-amber-600" />
+                <div className="flex items-center gap-2 rounded-lg border border-[var(--color-warning)]/35 bg-amber-500/12 px-3 py-1.5 text-[11px] text-amber-800 dark:text-amber-300 tabular-nums">
+                  <AlertTriangle
+                    size={14}
+                    className="shrink-0 text-[var(--color-warning)]"
+                    aria-hidden="true"
+                  />
                   <span>
                     {t('cart.priceChanged', {
                       from: formatCurrency(Number(item.priceAtAdded)),
@@ -204,13 +220,17 @@ export const CartItemList: React.FC<CartItemListProps> = ({
             </div>
           );
         })}
-      </div>
+      </Card>
 
-      <div className="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900 flex items-start gap-3">
-        <ShieldCheck size={20} className="text-indigo-600 shrink-0 mt-0.5" />
+      <div className="flex items-start gap-3 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 p-4 text-xs text-[var(--text-primary)]">
+        <ShieldCheck
+          size={20}
+          className="mt-0.5 shrink-0 text-[var(--color-primary)]"
+          aria-hidden="true"
+        />
         <div>
-          <h4 className="font-bold mb-0.5">{t('cart.escrowBannerTitle')}</h4>
-          <p className="text-indigo-700 leading-relaxed text-[11px]">
+          <h4 className="mb-0.5 font-bold">{t('cart.escrowBannerTitle')}</h4>
+          <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
             {t('cart.escrowBannerDesc')}
           </p>
         </div>

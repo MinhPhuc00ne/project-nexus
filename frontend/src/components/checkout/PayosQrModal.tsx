@@ -1,6 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { QrCode, Copy } from 'lucide-react';
+import { Badge, Button } from '@/components/ui';
+import SafeImage, { DEFAULT_IMAGE_FALLBACK } from '@/components/common/SafeImage';
 import { formatCurrency } from '../../i18n/formatters';
 import type { PayosPaymentInfo } from '@/features/orders/services/orders';
 
@@ -26,28 +28,39 @@ export const PayosQrModal: React.FC<PayosQrModalProps> = ({ payment, onCopySucce
         )}&accountName=${encodeURIComponent(payment.accountName || '')}`;
 
   return (
-    <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-2xl p-6 text-left shadow-lg border border-indigo-900/50">
-      <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+    <div className="rounded-2xl border border-[var(--color-primary)]/30 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-6 text-left text-white shadow-lg">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
         <div className="flex items-center gap-2">
-          <QrCode className="text-emerald-400" size={22} />
-          <span className="font-bold text-sm text-white">{t('checkout.qrModalTitle')}</span>
+          <QrCode className="text-emerald-400" size={22} aria-hidden="true" />
+          <span className="text-sm font-bold text-white">{t('checkout.qrModalTitle')}</span>
         </div>
-        <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+        <Badge
+          variant="success"
+          size="md"
+          className="border border-emerald-400/35 bg-emerald-500/20 text-emerald-200"
+        >
           {t('checkout.autoActivateBadge')}
-        </span>
+        </Badge>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
-        <div className="bg-white p-3 rounded-xl flex flex-col items-center justify-center shadow">
+      <div className="grid grid-cols-1 items-center gap-6 sm:grid-cols-2">
+        <div className="flex flex-col items-center justify-center rounded-xl bg-white p-3 shadow">
           {payment.qrCode || (payment.bin && payment.accountNumber) ? (
-            <img src={qrImageUrl} alt="PayOS VietQR" className="w-48 h-48 object-contain" />
+            <SafeImage
+              src={qrImageUrl}
+              fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+              alt="PayOS VietQR"
+              aspectRatio="square"
+              containerClassName="size-48 rounded-lg bg-white"
+              className="h-full w-full object-contain"
+            />
           ) : (
-            <div className="w-48 h-48 flex flex-col items-center justify-center text-slate-400 text-xs">
-              <QrCode size={48} className="mb-2 text-slate-300" />
+            <div className="flex size-48 flex-col items-center justify-center text-xs text-slate-500">
+              <QrCode size={48} className="mb-2 text-slate-400" aria-hidden="true" />
               <span>{t('checkout.scanViaLink')}</span>
             </div>
           )}
-          <span className="text-[11px] text-slate-500 mt-2 font-semibold">
+          <span className="mt-2 text-[11px] font-semibold text-slate-600">
             {t('checkout.openBankApp')}
           </span>
         </div>
@@ -55,73 +68,79 @@ export const PayosQrModal: React.FC<PayosQrModalProps> = ({ payment, onCopySucce
         <div className="space-y-3 text-xs">
           {payment.accountName && (
             <div>
-              <span className="text-slate-400 text-[11px] block">{t('checkout.beneficiary')}</span>
-              <strong className="text-white text-sm">{payment.accountName}</strong>
+              <span className="block text-[11px] text-slate-300">{t('checkout.beneficiary')}</span>
+              <strong className="text-sm text-white">{payment.accountName}</strong>
             </div>
           )}
           {payment.accountNumber && (
             <div>
-              <span className="text-slate-400 text-[11px] block">
+              <span className="block text-[11px] text-slate-300">
                 {t('checkout.accountNumber')}
               </span>
               <div className="flex items-center gap-2">
-                <strong className="text-emerald-400 font-mono text-base tracking-wider">
+                <strong className="font-mono text-base tracking-wider text-emerald-300 tabular-nums">
                   {payment.accountNumber}
                 </strong>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={() =>
                     copyToClipboard(
                       payment.accountNumber!,
                       t('checkout.accountNumber').replace(/:$/, ''),
                     )
                   }
-                  className="text-slate-400 hover:text-white transition"
+                  aria-label={t('checkout.copyAccountNumberTitle')}
                   title={t('checkout.copyAccountNumberTitle')}
+                  className="text-slate-300 hover:bg-white/10 hover:text-white"
                 >
-                  <Copy size={14} />
-                </button>
+                  <Copy size={14} aria-hidden="true" />
+                </Button>
               </div>
             </div>
           )}
           <div>
-            <span className="text-slate-400 text-[11px] block">{t('checkout.amountToPay')}</span>
-            <strong className="text-amber-400 text-base font-extrabold">
+            <span className="block text-[11px] text-slate-300">{t('checkout.amountToPay')}</span>
+            <strong className="text-base font-extrabold text-amber-300 tabular-nums">
               {formatCurrency(Number(payment.amount))}
             </strong>
           </div>
           {payment.description && (
             <div>
-              <span className="text-slate-400 text-[11px] block">
+              <span className="block text-[11px] text-slate-300">
                 {t('checkout.transferContent')}
               </span>
               <div className="flex items-center gap-2">
-                <span className="text-slate-200 font-mono bg-white/10 px-2 py-0.5 rounded text-xs break-all">
+                <span className="break-all rounded bg-white/10 px-2 py-1 font-mono text-xs text-slate-100">
                   {payment.description}
                 </span>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={() =>
                     copyToClipboard(
                       payment.description!,
                       t('checkout.transferContent').replace(/:$/, ''),
                     )
                   }
-                  className="text-slate-400 hover:text-white transition"
+                  aria-label={t('checkout.copyContentTitle')}
                   title={t('checkout.copyContentTitle')}
+                  className="shrink-0 text-slate-300 hover:bg-white/10 hover:text-white"
                 >
-                  <Copy size={14} />
-                </button>
+                  <Copy size={14} aria-hidden="true" />
+                </Button>
               </div>
             </div>
           )}
         </div>
       </div>
 
-      <div className="mt-5 pt-3 border-t border-white/10 flex items-center justify-center gap-2.5 text-xs text-emerald-300">
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+      <div className="mt-5 flex items-center justify-center gap-2.5 border-t border-white/15 pt-3 text-xs text-emerald-200">
+        <span className="relative flex size-2" aria-hidden="true">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
+          <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
         </span>
         <span>{t('checkout.qrAutoActivateNote')}</span>
       </div>

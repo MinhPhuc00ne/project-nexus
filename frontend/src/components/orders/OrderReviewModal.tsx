@@ -1,9 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Star, CheckCircle2, AlertCircle, Loader2, Store, Package } from 'lucide-react';
+import { Star, CheckCircle2, AlertCircle, Store, Package } from 'lucide-react';
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  FormField,
+  Textarea,
+} from '@/components/ui';
+import SafeImage, { DEFAULT_IMAGE_FALLBACK } from '@/components/common/SafeImage';
 import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import { toUserErrorMessage } from '../../lib/apiErrors';
-import Popup from '../Popup';
 import {
   getProductReviewsApi,
   getShopReviewsApi,
@@ -58,9 +68,9 @@ export default function OrderReviewModal({
 }: OrderReviewModalProps) {
   const { t } = useTranslation('commerce');
   const toast = useToast();
+  const baseId = useId();
   const items = Array.isArray(order.items) ? order.items : [];
 
-  // Ratings for each product
   const [productRatings, setProductRatings] = useState<Record<string, number>>(() => {
     const init: Record<string, number> = {};
     items.forEach((item) => {
@@ -73,13 +83,13 @@ export default function OrderReviewModal({
   const [productComments, setProductComments] = useState<Record<string, string>>({});
   const [productFiles, setProductFiles] = useState<Record<string, File[]>>({});
 
-  // Shop review
   const [shopRating, setShopRating] = useState<number>(5);
   const [shopComment, setShopComment] = useState<string>('');
   const [shopFiles, setShopFiles] = useState<File[]>([]);
   const [includeShop, setIncludeShop] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [canReviewShop, setCanReviewShop] = useState(false);
@@ -180,12 +190,13 @@ export default function OrderReviewModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submittingRef.current || submitting) return;
     setError(null);
     if (order.status !== 'CONFIRMED') {
       setError(t('orders.reviewModal.completedOrderRequired'));
       return;
     }
+    submittingRef.current = true;
     setSubmitting(true);
 
     try {
@@ -200,7 +211,6 @@ export default function OrderReviewModal({
         t('orders.reviewModal.defaultProductComment'),
       );
 
-      // Submit shop review if selected
       if (includeShop && canReviewShop) {
         await saveBuyerShopReviewApi(hasExistingShopReview, order.id, shopReviewOrderIds, {
           rating: shopRating,
@@ -220,6 +230,7 @@ export default function OrderReviewModal({
       setError(msg);
       toast.error(msg);
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -231,249 +242,262 @@ export default function OrderReviewModal({
     onClose();
   };
 
+  const orderDisplayCode = order.orderNumber || formatShortCode(order.id, 'ORD').replace(/^#/, '');
+
   return (
-    <Popup
-      isOpen={isOpen}
-      onClose={handleClose}
-      title={
-        <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-          <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
-          <span>
-            {t('orders.reviewModal.title', {
-              code: order.orderNumber || formatShortCode(order.id, 'ORD').replace(/^#/, ''),
-            })}
-          </span>
-        </div>
-      }
+    <Dialog
+      open={isOpen}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) handleClose();
+      }}
       size="lg"
+      closeOnEsc={!submitting}
+      closeOnOverlay={!submitting}
+      showCloseButton={!submitting}
+      closeLabel={t('orders.reviewModal.close')}
     >
+      <DialogHeader>
+        <DialogTitle className="flex items-center gap-2 text-base tabular-nums">
+          <Star className="size-5 fill-amber-400 text-amber-400" aria-hidden="true" />
+          <span>{t('orders.reviewModal.title', { code: orderDisplayCode })}</span>
+        </DialogTitle>
+      </DialogHeader>
+
       {success ? (
-        <div className="py-6 text-center space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-            <CheckCircle2 size={32} />
+        <div className="space-y-4 px-6 py-8 text-center">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-500/15 text-[var(--color-success)]">
+            <CheckCircle2 size={32} aria-hidden="true" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-[var(--text-primary)]">
               {t('orders.reviewModal.thankYouTitle')}
             </h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <p className="mx-auto max-w-sm text-xs text-[var(--text-secondary)]">
               {t('orders.reviewModal.thankYouDesc')}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="px-6 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition"
-          >
+          <Button type="button" onClick={handleClose}>
             {t('orders.reviewModal.close')}
-          </button>
+          </Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-6 max-h-[70vh] overflow-y-auto pr-1">
-          {error && (
-            <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
-              <AlertCircle size={15} className="shrink-0" />
-              <span>{error}</span>
+        <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col overflow-hidden">
+          <div className="space-y-6 overflow-y-auto px-6 py-4">
+            {error && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 rounded-xl border border-[var(--color-danger)]/40 bg-red-500/12 p-3 text-xs text-red-700 dark:text-red-300"
+              >
+                <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="space-y-4">
+              <h4 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-[var(--text-secondary)]">
+                <Package size={14} className="text-[var(--color-primary)]" aria-hidden="true" />
+                <span>{t('orders.reviewModal.rateProductsTitle')}</span>
+              </h4>
+
+              {items.map((item) => {
+                const pid = item.productId || item.product?.id || item.id;
+                const title = item.product?.title || t('orders.reviewModal.defaultProductName');
+                const firstImage = item.product?.images?.[0];
+                const img =
+                  item.product?.thumbnail ||
+                  (typeof firstImage === 'string'
+                    ? firstImage
+                    : firstImage?.imageUrl || firstImage?.url) ||
+                  DEFAULT_IMAGE_FALLBACK;
+                const currentRating = productRatings[pid] || 5;
+                const commentId = `${baseId}-comment-${pid}`;
+
+                return (
+                  <div
+                    key={pid}
+                    className="space-y-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/60 p-4"
+                  >
+                    <div className="flex items-center gap-3">
+                      <SafeImage
+                        src={img}
+                        fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+                        alt={title}
+                        aspectRatio="square"
+                        loading="lazy"
+                        containerClassName="size-12 shrink-0 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)]"
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-bold text-[var(--text-primary)]">
+                          {title}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-secondary)] tabular-nums">
+                          {formatCurrency(Number(item.unitPrice || item.subtotal || 0))} x{' '}
+                          {item.quantity}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                        {t('orders.reviewModal.ratingLabel')}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setProductRatings((prev) => ({ ...prev, [pid]: star }))}
+                            aria-label={t('orders.reviewModal.starAria', { stars: star })}
+                            aria-pressed={star <= currentRating}
+                            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md transition hover:text-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-8 sm:min-w-8"
+                          >
+                            <Star
+                              size={18}
+                              aria-hidden="true"
+                              className={
+                                star <= currentRating
+                                  ? 'fill-amber-400 text-amber-400'
+                                  : 'text-[var(--text-muted)]'
+                              }
+                            />
+                          </button>
+                        ))}
+                      </div>
+                      <span className="ml-1 text-xs font-bold text-[var(--color-warning)]">
+                        {t(
+                          (
+                            {
+                              1: 'orders.reviewModal.rating1',
+                              2: 'orders.reviewModal.rating2',
+                              3: 'orders.reviewModal.rating3',
+                              4: 'orders.reviewModal.rating4',
+                              5: 'orders.reviewModal.rating5',
+                            } as const
+                          )[currentRating] ?? 'orders.reviewModal.rating5',
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      <FormField
+                        label={t('orders.reviewModal.productCommentLabel')}
+                        htmlFor={commentId}
+                      >
+                        <Textarea
+                          id={commentId}
+                          rows={2}
+                          value={productComments[pid] || ''}
+                          onChange={(e) =>
+                            setProductComments((prev) => ({ ...prev, [pid]: e.target.value }))
+                          }
+                          placeholder={t('orders.reviewModal.productCommentPlaceholder')}
+                          className="text-xs"
+                        />
+                      </FormField>
+                      <ReviewMediaPicker
+                        files={productFiles[pid] ?? []}
+                        onChange={(nextFiles) =>
+                          setProductFiles((prev) => ({ ...prev, [pid]: nextFiles }))
+                        }
+                        disabled={submitting}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          )}
 
-          {/* List of products in the order */}
-          <div className="space-y-4">
-            <h4 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-700">
-              <Package size={14} className="text-blue-600" />
-              <span>{t('orders.reviewModal.rateProductsTitle')}</span>
-            </h4>
-
-            {items.map((item) => {
-              const pid = item.productId || item.product?.id || item.id;
-              const title = item.product?.title || t('orders.reviewModal.defaultProductName');
-              const firstImage = item.product?.images?.[0];
-              const img =
-                item.product?.thumbnail ||
-                (typeof firstImage === 'string'
-                  ? firstImage
-                  : firstImage?.imageUrl || firstImage?.url) ||
-                '/placeholder-product.png';
-              const currentRating = productRatings[pid] || 5;
-
-              return (
-                <div
-                  key={pid}
-                  className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={img}
-                      alt={title}
-                      className="h-12 w-12 rounded-lg object-cover border border-slate-200"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold text-slate-900">{title}</p>
-                      <p className="text-[11px] text-slate-500">
-                        {formatCurrency(Number(item.unitPrice || item.subtotal || 0))} x{' '}
-                        {item.quantity}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Star rating */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-700">
-                      {t('orders.reviewModal.ratingLabel')}
+            {canReviewShop && !loadingShopEligibility && (
+              <div className="space-y-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+                <Checkbox
+                  checked={includeShop}
+                  onChange={(e) => setIncludeShop(e.target.checked)}
+                  label={
+                    <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-[var(--text-primary)]">
+                      <Store size={14} className="text-[var(--color-primary)]" aria-hidden="true" />
+                      <span>{t('orders.reviewModal.rateShopLabel')}</span>
                     </span>
-                    <div className="flex items-center gap-1">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <button
-                          key={star}
-                          type="button"
-                          onClick={() => setProductRatings((prev) => ({ ...prev, [pid]: star }))}
-                          className="p-1 text-slate-300 hover:text-amber-400 transition cursor-pointer"
-                        >
-                          <Star
-                            size={18}
-                            className={
-                              star <= currentRating
-                                ? 'fill-amber-400 text-amber-400'
-                                : 'text-slate-300'
-                            }
-                          />
-                        </button>
-                      ))}
+                  }
+                />
+                {includeShop && (
+                  <div className="space-y-3 pt-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                        {t('orders.reviewModal.shopTrustLabel')}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setShopRating(star)}
+                            aria-label={t('orders.reviewModal.starAria', { stars: star })}
+                            aria-pressed={star <= shopRating}
+                            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md transition hover:text-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-8 sm:min-w-8"
+                          >
+                            <Star
+                              size={18}
+                              aria-hidden="true"
+                              className={
+                                star <= shopRating
+                                  ? 'fill-amber-400 text-amber-400'
+                                  : 'text-[var(--text-muted)]'
+                              }
+                            />
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <span className="text-xs font-bold text-amber-600 ml-1">
-                      {t(
-                        (
-                          {
-                            1: 'orders.reviewModal.rating1',
-                            2: 'orders.reviewModal.rating2',
-                            3: 'orders.reviewModal.rating3',
-                            4: 'orders.reviewModal.rating4',
-                            5: 'orders.reviewModal.rating5',
-                          } as const
-                        )[currentRating] ?? 'orders.reviewModal.rating5',
-                      )}
-                    </span>
-                  </div>
 
-                  {/* Comment */}
-                  <div className="space-y-2">
-                    <textarea
-                      rows={2}
-                      value={productComments[pid] || ''}
-                      onChange={(e) =>
-                        setProductComments((prev) => ({ ...prev, [pid]: e.target.value }))
-                      }
-                      placeholder={t('orders.reviewModal.productCommentPlaceholder')}
-                      className="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:outline-hidden"
-                    />
+                    <FormField
+                      label={t('orders.reviewModal.shopCommentLabel')}
+                      htmlFor={`${baseId}-shop-comment`}
+                    >
+                      <Textarea
+                        id={`${baseId}-shop-comment`}
+                        rows={2}
+                        value={shopComment}
+                        onChange={(e) => setShopComment(e.target.value)}
+                        placeholder={t('orders.reviewModal.shopCommentPlaceholder')}
+                        className="text-xs"
+                      />
+                    </FormField>
                     <ReviewMediaPicker
-                      files={productFiles[pid] ?? []}
-                      onChange={(nextFiles) =>
-                        setProductFiles((prev) => ({ ...prev, [pid]: nextFiles }))
-                      }
+                      files={shopFiles}
+                      onChange={setShopFiles}
                       disabled={submitting}
                     />
                   </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Shop review */}
-          {canReviewShop && !loadingShopEligibility && (
-            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-slate-800 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={includeShop}
-                    onChange={(e) => setIncludeShop(e.target.checked)}
-                    className="rounded text-blue-600 focus:ring-blue-500"
-                  />
-                  <Store size={14} className="text-sky-600" />
-                  <span>{t('orders.reviewModal.rateShopLabel')}</span>
-                </label>
+                )}
               </div>
-              {includeShop && (
-                <div className="space-y-3 pt-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-700">
-                      {t('orders.reviewModal.shopTrustLabel')}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <button
-                          key={star}
-                          type="button"
-                          onClick={() => setShopRating(star)}
-                          className="p-1 text-slate-300 hover:text-amber-400 transition cursor-pointer"
-                        >
-                          <Star
-                            size={18}
-                            className={
-                              star <= shopRating
-                                ? 'fill-amber-400 text-amber-400'
-                                : 'text-slate-300'
-                            }
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <textarea
-                    rows={2}
-                    value={shopComment}
-                    onChange={(e) => setShopComment(e.target.value)}
-                    placeholder={t('orders.reviewModal.shopCommentPlaceholder')}
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:outline-hidden"
-                  />
-                  <ReviewMediaPicker
-                    files={shopFiles}
-                    onChange={setShopFiles}
-                    disabled={submitting}
-                  />
-                </div>
-              )}
-            </div>
-          )}
-          {shopEligibilityError && (
-            <p className="rounded-lg bg-amber-50 p-3 text-[11px] leading-5 text-amber-700">
-              {t('orders.reviewModal.shopReviewEligibilityUnavailable')}
-            </p>
-          )}
-          {!canReviewShop && !shopEligibilityError && !loadingShopEligibility && (
-            <p className="rounded-lg bg-slate-50 p-3 text-[11px] leading-5 text-slate-500">
-              {t('orders.reviewModal.shopReviewRequiresTwoProducts')}
-            </p>
-          )}
-
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={handleClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition"
-            >
-              {t('orders.reviewModal.cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || loadingShopEligibility || shopEligibilityError}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shadow-sm disabled:opacity-50"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 size={13} className="animate-spin" />
-                  <span>{t('orders.reviewModal.submitting')}</span>
-                </>
-              ) : (
-                <span>{t('orders.reviewModal.submitNow')}</span>
-              )}
-            </button>
+            )}
+            {shopEligibilityError && (
+              <p className="rounded-lg border border-[var(--color-warning)]/35 bg-amber-500/12 p-3 text-[11px] leading-5 text-amber-800 dark:text-amber-300">
+                {t('orders.reviewModal.shopReviewEligibilityUnavailable')}
+              </p>
+            )}
+            {!canReviewShop && !shopEligibilityError && !loadingShopEligibility && (
+              <p className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3 text-[11px] leading-5 text-[var(--text-secondary)]">
+                {t('orders.reviewModal.shopReviewRequiresTwoProducts')}
+              </p>
+            )}
           </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={submitting} onClick={handleClose}>
+              {t('orders.reviewModal.cancel')}
+            </Button>
+            <Button
+              type="submit"
+              loading={submitting}
+              disabled={submitting || loadingShopEligibility || shopEligibilityError}
+            >
+              {submitting ? t('orders.reviewModal.submitting') : t('orders.reviewModal.submitNow')}
+            </Button>
+          </DialogFooter>
         </form>
       )}
-    </Popup>
+    </Dialog>
   );
 }

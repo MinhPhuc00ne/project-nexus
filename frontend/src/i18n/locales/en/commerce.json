@@ -46,7 +46,17 @@
     "ghnFeeExcluded": "Excludes GHN shipping by address",
     "proceedCheckoutCount": "Proceed to Checkout · {{count}}",
     "ghnInspection": "GHN Inspection",
-    "escrow100": "100% Protected"
+    "escrow100": "100% Protected",
+    "confirmRemoveTitle": "Remove item from cart",
+    "confirmRemoveDesc": "Remove \"{{name}}\" from your shopping cart?",
+    "confirmRemoveAction": "Remove item",
+    "removeVoucherAria": "Remove promo code",
+    "decreaseQtyAria": "Decrease quantity for {{name}}",
+    "increaseQtyAria": "Increase quantity for {{name}}",
+    "selectAllAria": "Select all items in cart",
+    "selectItemAria": "Select {{name}}",
+    "loading": "Loading your shopping cart…",
+    "browseProducts": "Browse products"
   },
   "checkout": {
     "title": "Order Checkout",
@@ -155,7 +165,26 @@
     "amountToPay": "Amount to pay:",
     "transferContent": "Transfer content:",
     "copyContentTitle": "Copy transfer content",
-    "qrAutoActivateNote": "The system activates automatically as soon as your VietQR transfer completes."
+    "qrAutoActivateNote": "The system activates automatically as soon as your VietQR transfer completes.",
+    "recipientNameHelper": "Enter the full name of the person receiving the package.",
+    "phoneHelper": "Format: 9 to 15 digits, for example 0912345678.",
+    "streetHelper": "Include house number, street name, or building.",
+    "missingRecipientError": "Please enter the recipient full name.",
+    "invalidPhoneError": "Phone number must be 9 to 15 digits.",
+    "missingCityError": "Please select a province or city.",
+    "missingDistrictError": "Please select a district.",
+    "missingWardError": "Please select a ward or commune.",
+    "missingStreetError": "Please enter the street address.",
+    "unsavedAddressConfirmTitle": "Discard unsaved address?",
+    "unsavedAddressConfirmDesc": "You have unsaved address details. Leave without saving?",
+    "discardChanges": "Discard changes",
+    "keepEditing": "Keep editing",
+    "shippingQuoteEstimateNote": "Estimated shipping fee applied while live quote is unavailable.",
+    "retryQuote": "Retry quote",
+    "addressFieldsetLegend": "Delivery address details",
+    "paymentProtectionBadge": "Payment Protection",
+    "breadcrumbAria": "Checkout navigation",
+    "cartBreadcrumbAria": "Cart navigation"
   },
   "orders": {
     "title": "Orders",
@@ -243,8 +272,30 @@
       "shopCommentPlaceholder": "Comment on consultation attitude and order preparation speed…",
       "cancel": "Cancel",
       "submitting": "Submitting review…",
-      "submitNow": "Submit Review"
+      "submitNow": "Submit Review",
+      "starAria": "Rate {{stars}} out of 5 stars",
+      "productCommentLabel": "Product review",
+      "shopCommentLabel": "Shop service review"
     }
+  },
+  "addressExtra": {
+    "recipientNameHelper": "Enter the full name of the recipient.",
+    "phoneHelper": "Format: 9 to 15 digits, for example 0912345678.",
+    "streetHelper": "Include house number, street, apartment, or building.",
+    "missingRecipientError": "Please enter the recipient full name.",
+    "invalidPhoneError": "Phone number must be 9 to 15 digits.",
+    "missingCityError": "Please select a province or city.",
+    "missingDistrictError": "Please select a district.",
+    "missingWardError": "Please select a ward or commune.",
+    "missingStreetError": "Please enter the street address.",
+    "unsavedChangesTitle": "Discard unsaved changes?",
+    "unsavedChangesDesc": "You have unsaved changes in this address form. Closing now will discard them.",
+    "discardAction": "Discard",
+    "keepEditingAction": "Keep editing",
+    "confirmDeleteTitle": "Delete shipping address?",
+    "confirmDeleteDesc": "Remove {{name}}'s address from your address book? This action cannot be undone.",
+    "confirmDeleteAction": "Delete address",
+    "settingDefault": "Updating…"
   },
   "cartExtra": {
     "voucher500kApplied": "Applied code NEXUS500K for 500,000 VND off!",

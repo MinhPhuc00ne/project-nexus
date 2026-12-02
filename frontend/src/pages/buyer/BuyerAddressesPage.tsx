@@ -1,6 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Plus, AlertCircle, Home } from 'lucide-react';
+import { Button, Card, CardContent, EmptyState, Skeleton } from '@/components/ui';
+import ConfirmDialog from '@/components/common/ConfirmDialog';
 import { useToast } from '../../components/ToastNotification';
 import { toUserErrorMessage } from '@/lib/apiErrors';
 import AddressFormModal, { type AddressFormData } from '../../components/address/AddressFormModal';
@@ -26,7 +28,7 @@ const initialForm: AddressFormData = {
 };
 
 export default function BuyerAddressesPage() {
-  const { t } = useTranslation('buyer');
+  const { t } = useTranslation(['buyer', 'commerce']);
   const toast = useToast();
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,25 +39,28 @@ export default function BuyerAddressesPage() {
   const [form, setForm] = useState<AddressFormData>(initialForm);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [settingDefaultId, setSettingDefaultId] = useState<string | null>(null);
+  const [pendingDeleteAddress, setPendingDeleteAddress] = useState<UserAddress | null>(null);
 
-  const fetchAddresses = async () => {
+  const fetchAddresses = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const data = await getAddresses();
       setAddresses(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
-      setError(toUserErrorMessage(err, t('addresses.loadError')));
+      setError(toUserErrorMessage(err, t('buyer:addresses.loadError')));
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
 
   useEffect(() => {
     void fetchAddresses();
-  }, []);
+  }, [fetchAddresses]);
 
   const handleOpenAdd = () => {
     setEditingAddress(null);
@@ -84,21 +89,24 @@ export default function BuyerAddressesPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (savingRef.current || saving) return;
+
     if (
       !form.recipientName.trim() ||
       !form.phone.trim() ||
       !form.street.trim() ||
       !form.city.trim()
     ) {
-      setFormError(t('addresses.requiredFieldsError'));
+      setFormError(t('buyer:addresses.requiredFieldsError'));
       return;
     }
 
     if (!/^\+?\d{9,15}$/.test(form.phone.trim())) {
-      setFormError(t('addresses.invalidPhoneError'));
+      setFormError(t('buyer:addresses.invalidPhoneError'));
       return;
     }
 
+    savingRef.current = true;
     setSaving(true);
     setFormError('');
 
@@ -122,7 +130,7 @@ export default function BuyerAddressesPage() {
             return a;
           }),
         );
-        toast.success(t('addresses.updatedToast'));
+        toast.success(t('buyer:addresses.updatedToast'));
       } else {
         const created = await createAddress(dto);
         setAddresses((prev) => {
@@ -131,17 +139,20 @@ export default function BuyerAddressesPage() {
           }
           return [created, ...prev];
         });
-        toast.success(t('addresses.addedToast'));
+        toast.success(t('buyer:addresses.addedToast'));
       }
       setIsModalOpen(false);
     } catch (err: unknown) {
-      setFormError(toUserErrorMessage(err, t('addresses.actionFailed')));
+      setFormError(toUserErrorMessage(err, t('buyer:addresses.actionFailed')));
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
 
   const handleSetDefault = async (id: string) => {
+    if (settingDefaultId) return;
+    setSettingDefaultId(id);
     try {
       await setDefaultAddress(id);
       setAddresses((prev) =>
@@ -150,117 +161,154 @@ export default function BuyerAddressesPage() {
           isDefault: addr.id === id,
         })),
       );
-      toast.success(t('addresses.setDefaultToast'));
+      toast.success(t('buyer:addresses.setDefaultToast'));
     } catch (err: unknown) {
-      toast.error(toUserErrorMessage(err, t('addresses.setDefaultError')));
+      toast.error(toUserErrorMessage(err, t('buyer:addresses.setDefaultError')));
+    } finally {
+      setSettingDefaultId(null);
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleConfirmDelete = async () => {
+    if (!pendingDeleteAddress || deletingId) return;
+    const id = pendingDeleteAddress.id;
     setDeletingId(id);
     try {
       await deleteAddress(id);
       setAddresses((prev) => prev.filter((addr) => addr.id !== id));
-      toast.success(t('addresses.deletedToast'));
+      toast.success(t('buyer:addresses.deletedToast'));
+      setPendingDeleteAddress(null);
     } catch (err: unknown) {
-      toast.error(toUserErrorMessage(err, t('addresses.deleteError')));
+      toast.error(toUserErrorMessage(err, t('buyer:addresses.deleteError')));
     } finally {
       setDeletingId(null);
     }
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
-      {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <MapPin className="text-blue-600" size={22} />
-            {t('addresses.title')}
-          </h1>
-          <p className="mt-1 text-xs text-slate-500">{t('addresses.subtitle')}</p>
-        </div>
-        <button
-          type="button"
-          onClick={handleOpenAdd}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow-sm cursor-pointer"
-        >
-          <Plus size={16} />
-          <span>{t('addresses.addNew')}</span>
-        </button>
-      </div>
-
-      {/* Error state */}
-      {error && (
-        <div className="mb-6 flex items-center justify-between gap-3 rounded-xl bg-red-50 border border-red-200 p-4 text-xs text-red-700">
-          <div className="flex items-center gap-2">
-            <AlertCircle size={16} className="text-red-500 shrink-0" />
-            <span>{error}</span>
+    <Card>
+      <CardContent className="p-6 sm:p-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-default)] pb-5">
+          <div>
+            <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--text-primary)]">
+              <MapPin className="text-[var(--color-primary)]" size={22} aria-hidden="true" />
+              {t('buyer:addresses.title')}
+            </h1>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              {t('buyer:addresses.subtitle')}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void fetchAddresses()}
-            className="font-bold underline hover:no-underline"
-          >
-            {t('addresses.retry')}
-          </button>
+          <Button type="button" onClick={handleOpenAdd}>
+            <Plus size={16} aria-hidden="true" />
+            <span>{t('buyer:addresses.addNew')}</span>
+          </Button>
         </div>
-      )}
 
-      {/* Loading state */}
-      {loading && (
-        <div className="py-16 text-center text-slate-500">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-          <p className="text-xs">{t('addresses.loading')}</p>
-        </div>
-      )}
-      {!loading && addresses.length === 0 && (
-        /* Empty State */
-        <div className="rounded-2xl border border-dashed border-slate-200 p-12 text-center my-4">
-          <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-            <Home size={28} />
+        {error && (
+          <div
+            role="alert"
+            className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-danger)]/40 bg-red-500/12 p-4 text-xs text-red-700 dark:text-red-300"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={() => void fetchAddresses()}>
+              {t('buyer:addresses.retry')}
+            </Button>
           </div>
-          <h3 className="text-sm font-bold text-slate-800 mb-1">{t('addresses.emptyTitle')}</h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto mb-5 leading-relaxed">
-            {t('addresses.emptyDesc')}
-          </p>
-          <button
-            type="button"
-            onClick={handleOpenAdd}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow-sm cursor-pointer"
-          >
-            <Plus size={16} />
-            <span>{t('addresses.addNow')}</span>
-          </button>
-        </div>
-      )}
-      {!loading && addresses.length > 0 && (
-        /* Address List */
-        <div className="space-y-4">
-          {addresses.map((addr) => (
-            <AddressCard
-              key={addr.id}
-              addr={addr}
-              onEdit={handleOpenEdit}
-              onSetDefault={(id) => void handleSetDefault(id)}
-              onDelete={(id) => void handleDelete(id)}
-              deletingId={deletingId}
-            />
-          ))}
-        </div>
-      )}
+        )}
 
-      {/* Modal Add / Edit Address */}
-      <AddressFormModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        editingAddress={editingAddress}
-        form={form}
-        setForm={setForm}
-        formError={formError}
-        saving={saving}
-        onSubmit={(e) => void handleSubmit(e)}
-      />
-    </div>
+        {loading && (
+          <div
+            role="status"
+            aria-busy="true"
+            aria-label={t('buyer:addresses.loading')}
+            className="space-y-4"
+          >
+            <span className="sr-only">{t('buyer:addresses.loading')}</span>
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="flex flex-col justify-between gap-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 sm:flex-row sm:items-center"
+              >
+                <div className="flex-1 space-y-2.5">
+                  <div className="flex items-center gap-3">
+                    <Skeleton variant="text" className="h-4 w-36" />
+                    <Skeleton variant="text" className="h-4 w-24" />
+                  </div>
+                  <Skeleton variant="text" className="h-3.5 w-3/4" />
+                </div>
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-9 w-20 rounded-md" />
+                  <Skeleton className="h-9 w-28 rounded-md" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!loading && addresses.length === 0 && (
+          <EmptyState
+            icon={<Home size={26} aria-hidden="true" />}
+            title={t('buyer:addresses.emptyTitle')}
+            description={t('buyer:addresses.emptyDesc')}
+            action={
+              <Button type="button" onClick={handleOpenAdd}>
+                <Plus size={16} aria-hidden="true" />
+                <span>{t('buyer:addresses.addNow')}</span>
+              </Button>
+            }
+          />
+        )}
+
+        {!loading && addresses.length > 0 && (
+          <div className="space-y-4">
+            {addresses.map((addr) => (
+              <AddressCard
+                key={addr.id}
+                addr={addr}
+                onEdit={handleOpenEdit}
+                onSetDefault={(id) => void handleSetDefault(id)}
+                onDelete={(id) => {
+                  const found = addresses.find((item) => item.id === id) ?? null;
+                  setPendingDeleteAddress(found);
+                }}
+                deletingId={deletingId}
+                settingDefaultId={settingDefaultId}
+              />
+            ))}
+          </div>
+        )}
+
+        <AddressFormModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          editingAddress={editingAddress}
+          form={form}
+          setForm={setForm}
+          formError={formError}
+          saving={saving}
+          onSubmit={(e) => void handleSubmit(e)}
+        />
+
+        <ConfirmDialog
+          open={Boolean(pendingDeleteAddress)}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen && !deletingId) {
+              setPendingDeleteAddress(null);
+            }
+          }}
+          title={t('commerce:addressExtra.confirmDeleteTitle')}
+          description={t('commerce:addressExtra.confirmDeleteDesc', {
+            name: pendingDeleteAddress?.recipientName ?? '',
+          })}
+          confirmLabel={t('commerce:addressExtra.confirmDeleteAction')}
+          variant="destructive"
+          loading={Boolean(deletingId)}
+          onConfirm={handleConfirmDelete}
+        />
+      </CardContent>
+    </Card>
   );
 }
