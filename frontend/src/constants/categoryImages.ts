@@ -6,75 +6,75 @@
  */
 
 export const DEFAULT_CATEGORY_IMAGE =
-  'https://res.cloudinary.com/bo805zcp/image/upload/v1796133404/nexus/demo/categories/cat-default.webp';
+  'https://res.cloudinary.com/bo805zcp/image/upload/v1796212057/nexus/demo/categories/cat-default.webp';
 
 export const CATEGORY_IMAGE_MAP: Record<string, string> = {
   'cong-nghe-va-dien-tu':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-cong-nghe-va-dien-tu.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212073/nexus/demo/categories/cat-cong-nghe-va-dien-tu.webp',
   'laptop-may-tinh-xach-tay':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133403/nexus/demo/categories/cat-laptop-may-tinh-xach-tay.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212078/nexus/demo/categories/cat-laptop-may-tinh-xach-tay.webp',
   'dien-thoai-thong-minh':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-dien-thoai-thong-minh.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212082/nexus/demo/categories/cat-dien-thoai-thong-minh.webp',
   'dong-ho-va-trang-suc':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133403/nexus/demo/categories/cat-dong-ho-va-trang-suc.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212094/nexus/demo/categories/cat-dong-ho-va-trang-suc.webp',
   'dong-ho-co-cao-cap':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133403/nexus/demo/categories/cat-dong-ho-co-cao-cap.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212132/nexus/demo/categories/cat-dong-ho-co-cao-cap.webp',
   'nhan-da-quy-va-kim-cuong':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133404/nexus/demo/categories/cat-nhan-da-quy-va-kim-cuong.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212143/nexus/demo/categories/cat-nhan-da-quy-va-kim-cuong.webp',
   'may-anh-va-am-thanh':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133404/nexus/demo/categories/cat-may-anh-va-am-thanh.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212155/nexus/demo/categories/cat-may-anh-va-am-thanh.webp',
   'may-anh-ky-thuat-so':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133404/nexus/demo/categories/cat-may-anh-ky-thuat-so.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212166/nexus/demo/categories/cat-may-anh-ky-thuat-so.webp',
   'tai-nghe-va-am-thanh':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-tai-nghe-va-am-thanh.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212181/nexus/demo/categories/cat-tai-nghe-va-am-thanh.webp',
   'phu-kien-va-ban-phim-co':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-phu-kien-va-ban-phim-co.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212199/nexus/demo/categories/cat-phu-kien-va-ban-phim-co.webp',
   'ban-phim-co-tuy-chinh':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-ban-phim-co-tuy-chinh.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212213/nexus/demo/categories/cat-ban-phim-co-tuy-chinh.webp',
   'phu-kien-ban-lam-viec':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-phu-kien-ban-lam-viec.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212228/nexus/demo/categories/cat-phu-kien-ban-lam-viec.webp',
   'thoi-trang-va-giay-dep':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133406/nexus/demo/categories/cat-thoi-trang-va-giay-dep.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212240/nexus/demo/categories/cat-thoi-trang-va-giay-dep.webp',
   'giay-the-thao-suu-tam':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133406/nexus/demo/categories/cat-giay-the-thao-suu-tam.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212245/nexus/demo/categories/cat-giay-the-thao-suu-tam.webp',
   'tui-xach-va-phu-kien-da':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-tui-xach-va-phu-kien-da.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212254/nexus/demo/categories/cat-tui-xach-va-phu-kien-da.webp',
   'noi-that-va-gom-su':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133406/nexus/demo/categories/cat-noi-that-va-gom-su.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212263/nexus/demo/categories/cat-noi-that-va-gom-su.webp',
   'gom-su-nghe-thuat':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133406/nexus/demo/categories/cat-gom-su-nghe-thuat.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212272/nexus/demo/categories/cat-gom-su-nghe-thuat.webp',
   'den-va-do-trang-tri':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133406/nexus/demo/categories/cat-den-va-do-trang-tri.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212280/nexus/demo/categories/cat-den-va-do-trang-tri.webp',
   'nghe-thuat-va-suu-tam':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-nghe-thuat-va-suu-tam.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212285/nexus/demo/categories/cat-nghe-thuat-va-suu-tam.webp',
   'tranh-son-mai-va-hoi-hoa':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-tranh-son-mai-va-hoi-hoa.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212288/nexus/demo/categories/cat-tranh-son-mai-va-hoi-hoa.webp',
   'tuong-va-mo-hinh-suu-tam':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133408/nexus/demo/categories/cat-tuong-va-mo-hinh-suu-tam.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212293/nexus/demo/categories/cat-tuong-va-mo-hinh-suu-tam.webp',
   'xe-co-va-co-vat':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-xe-co-va-co-vat.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212326/nexus/demo/categories/cat-xe-co-va-co-vat.webp',
   'mo-hinh-xe-va-phu-kien':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-mo-hinh-xe-va-phu-kien.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212336/nexus/demo/categories/cat-mo-hinh-xe-va-phu-kien.webp',
   'co-vat-di-san':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133408/nexus/demo/categories/cat-co-vat-di-san.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212346/nexus/demo/categories/cat-co-vat-di-san.webp',
   'dong-ho-trang-suc':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133403/nexus/demo/categories/cat-dong-ho-va-trang-suc.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212094/nexus/demo/categories/cat-dong-ho-va-trang-suc.webp',
   'dong-ho-cao-cap':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133403/nexus/demo/categories/cat-dong-ho-co-cao-cap.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212132/nexus/demo/categories/cat-dong-ho-co-cao-cap.webp',
   'thiet-bi-dien-tu':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-cong-nghe-va-dien-tu.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212073/nexus/demo/categories/cat-cong-nghe-va-dien-tu.webp',
   'cong-nghe-dien-tu':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-cong-nghe-va-dien-tu.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212073/nexus/demo/categories/cat-cong-nghe-va-dien-tu.webp',
   'dien-thoai-phu-kien':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-dien-thoai-thong-minh.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212082/nexus/demo/categories/cat-dien-thoai-thong-minh.webp',
   'thoi-trang':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133406/nexus/demo/categories/cat-thoi-trang-va-giay-dep.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212240/nexus/demo/categories/cat-thoi-trang-va-giay-dep.webp',
   'ban-phim-gear':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133405/nexus/demo/categories/cat-phu-kien-va-ban-phim-co.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212199/nexus/demo/categories/cat-phu-kien-va-ban-phim-co.webp',
   'co-vat-tac-pham':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-nghe-thuat-va-suu-tam.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212285/nexus/demo/categories/cat-nghe-thuat-va-suu-tam.webp',
   'xe-co-phu-kien':
-    'https://res.cloudinary.com/bo805zcp/image/upload/v1796133407/nexus/demo/categories/cat-xe-co-va-co-vat.webp',
+    'https://res.cloudinary.com/bo805zcp/image/upload/v1796212326/nexus/demo/categories/cat-xe-co-va-co-vat.webp',
 };
 
 const KEYWORD_MATCHERS: Array<{ keywords: string[]; slug: string }> = [
