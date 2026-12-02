@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Role } from '@nexus/contracts';
 import ProtectedRoute from './ProtectedRoute';
@@ -96,9 +97,13 @@ function AppRouter() {
           fallback={
             <main
               role="status"
-              className="flex min-h-dvh items-center justify-center bg-slate-50 p-6 text-sm text-slate-600"
+              className="flex min-h-dvh items-center justify-center gap-2.5 bg-[var(--bg-canvas)] p-6 text-sm font-medium text-[var(--text-secondary)]"
             >
-              {t('states.loadingPage')}
+              <Loader2
+                className="size-5 animate-spin text-[var(--color-primary)] motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+              <span>{t('states.loadingPage')}</span>
             </main>
           }
         >

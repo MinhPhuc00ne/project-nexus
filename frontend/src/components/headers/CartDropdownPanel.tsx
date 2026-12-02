@@ -1,8 +1,12 @@
 import React from 'react';
+import { ShoppingCart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '../../i18n/formatters';
 import type { CartDropdownItem } from '@/features/cart/types/cart.types';
+import SafeImage from '../common/SafeImage';
+import { EmptyState } from '../ui';
+import { ROUTES } from '../../routes/paths';
 
 export type { CartDropdownItem };
 
@@ -21,10 +25,12 @@ export const CartDropdownPanel: React.FC<CartDropdownPanelProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="animate-home-popover-enter motion-reduce:animate-none absolute right-0 top-[calc(100%+6px)] z-[1100] w-[380px] overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_16px_40px_rgb(20_34_62_/_14%)]">
-      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
-        <h4 className="m-0 text-sm font-bold text-slate-800">{t('header.cartTitle')}</h4>
-        <span className="text-xs text-slate-500">
+    <div className="animate-home-popover-enter motion-reduce:animate-none absolute right-0 top-[calc(100%+6px)] z-[1100] w-[380px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xl">
+      <div className="flex items-center justify-between border-b border-[var(--border-default)] bg-[var(--bg-elevated)] px-4 py-3">
+        <h4 className="m-0 text-sm font-bold text-[var(--text-primary)]">
+          {t('header.cartTitle')}
+        </h4>
+        <span className="text-xs text-[var(--text-secondary)] tabular-nums">
           {t('header.cartItemsCount', { count: cartItems.length })}
         </span>
       </div>
@@ -48,36 +54,39 @@ export const CartDropdownPanel: React.FC<CartDropdownPanelProps> = ({
               <Link
                 key={item.id}
                 to={`/product/${item.id}`}
-                className="flex gap-3 border-b border-slate-100 px-4 py-3 hover:bg-slate-50 transition"
+                className="flex min-h-11 gap-3 border-b border-[var(--border-default)] px-4 py-3 transition-colors hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-primary)]"
                 onClick={onClose}
               >
                 {item.img && (
-                  <img
+                  <SafeImage
                     src={item.img}
-                    alt={item.name}
-                    className="h-[52px] w-[52px] shrink-0 rounded-md border border-slate-200 object-cover p-0.5 bg-white"
+                    alt={cleanTitle}
+                    aspectRatio="square"
+                    containerClassName="size-[52px] shrink-0 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)]"
                   />
                 )}
 
                 <div className="min-w-0 flex-1">
-                  <h5 className="mb-0.5 line-clamp-2 text-[13px] font-semibold text-slate-800 hover:text-[#f24e1e]">
+                  <h5 className="mb-0.5 line-clamp-2 text-[13px] font-semibold text-[var(--text-primary)] hover:text-[var(--color-primary)]">
                     {cleanTitle}
                   </h5>
 
                   {hasSelections && (
-                    <p className="text-[11px] text-slate-400 truncate mb-1">
+                    <p className="mb-1 truncate text-[11px] text-[var(--text-muted)]">
                       {Object.entries(effectiveSelections)
                         .map(([k, v]) => `${k}: ${v}`)
                         .join(' • ')}
                     </p>
                   )}
 
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-bold text-[#f24e1e]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] font-bold text-[var(--color-primary)] tabular-nums">
                       {typeof item.price === 'number' ? formatCurrency(item.price) : item.price}
                     </span>
                     {item.qty && (
-                      <span className="text-xs text-slate-400 font-medium">x{item.qty}</span>
+                      <span className="text-xs font-medium text-[var(--text-muted)] tabular-nums">
+                        x{item.qty}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -85,15 +94,19 @@ export const CartDropdownPanel: React.FC<CartDropdownPanelProps> = ({
             );
           })
         ) : (
-          <div className="p-6 text-center text-[13px] text-slate-400">{t('header.emptyCart')}</div>
+          <EmptyState
+            icon={<ShoppingCart className="size-5" aria-hidden="true" />}
+            title={t('header.emptyCart')}
+            className="border-0 bg-transparent px-4 py-6"
+          />
         )}
       </div>
 
       {cartItems.length > 0 && (
-        <div className="p-3 border-t border-slate-100 bg-slate-50">
+        <div className="border-t border-[var(--border-default)] bg-[var(--bg-elevated)] p-3">
           <Link
-            to="/cart"
-            className="block w-full py-2.5 px-4 rounded-xl bg-[#f24e1e] hover:bg-[#d63b0e] text-white text-center font-bold text-xs shadow-md transition"
+            to={ROUTES.CART}
+            className="flex min-h-11 w-full items-center justify-center rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-center text-xs font-bold text-white shadow-sm transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-10"
             onClick={onClose}
           >
             {t('header.checkoutCart')}

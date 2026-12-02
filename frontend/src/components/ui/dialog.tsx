@@ -25,6 +25,7 @@ export interface DialogProps {
   showCloseButton?: boolean;
   closeLabel?: string;
   'aria-label'?: string;
+  'aria-describedby'?: string;
   className?: string;
   children: React.ReactNode;
 }
@@ -171,6 +172,7 @@ export function Dialog({
   showCloseButton = true,
   closeLabel,
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
   className,
   children,
 }: DialogProps) {
@@ -291,7 +293,7 @@ export function Dialog({
 
   const labelledBy = titleIds.length > 0 ? Array.from(new Set(titleIds)).join(' ') : undefined;
   const describedBy =
-    descriptionIds.length > 0 ? Array.from(new Set(descriptionIds)).join(' ') : undefined;
+    descriptionIds.length > 0 ? Array.from(new Set(descriptionIds)).join(' ') : ariaDescribedBy;
 
   return createPortal(
     <div

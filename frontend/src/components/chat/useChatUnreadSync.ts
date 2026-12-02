@@ -5,6 +5,7 @@ import {
   type MutableRefObject,
   type SetStateAction,
 } from 'react';
+import i18n from '../../i18n';
 import { getChatConversations, getChatUnreadCount } from '@/features/chat/services/chat';
 import {
   createChatConnection,
@@ -76,7 +77,11 @@ export function useChatUnreadSync({
               unreadCount: conversation.unreadCount + 1,
               ...(isNewer
                 ? {
-                    lastMessage: message.body || (message.attachments.length ? '📎' : ''),
+                    lastMessage:
+                      message.body ||
+                      (message.attachments.length
+                        ? i18n.t('common:chat.attachmentPlaceholder')
+                        : ''),
                     lastMessageAt: message.createdAt,
                   }
                 : {}),

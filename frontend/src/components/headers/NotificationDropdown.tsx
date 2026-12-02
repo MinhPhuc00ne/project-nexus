@@ -7,7 +7,6 @@ import {
   CheckCheck,
   Settings,
   ArrowRight,
-  Loader2,
   Clock,
   Sparkles,
   ShoppingBag,
@@ -24,6 +23,8 @@ import { createNotificationConnection } from '@/features/notifications/services/
 import { getBuyerOrdersApi } from '@/features/orders/services/orders';
 import type { UserNotification } from '@/features/notifications/types/notification.types';
 import NotificationPreferencesModal from '../notifications/NotificationPreferencesModal';
+import { Badge, Button, EmptyState, Skeleton } from '../ui';
+import { ROUTES } from '../../routes/paths';
 import {
   getNotificationOrderReference,
   resolveNotificationTargetUrl,
@@ -153,38 +154,38 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
   };
 
   const getIconForType = (type: string) => {
-    const t = (type || '').toUpperCase();
-    if (t.includes('AUCTION') || t.includes('BID')) {
+    const upper = (type || '').toUpperCase();
+    if (upper.includes('AUCTION') || upper.includes('BID')) {
       return (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600">
-          <Gavel size={14} />
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-violet-500/12 text-violet-700 dark:text-violet-300">
+          <Gavel size={14} aria-hidden="true" />
         </div>
       );
     }
-    if (t.includes('ORDER')) {
+    if (upper.includes('ORDER')) {
       return (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
-          <ShoppingBag size={14} />
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blue-500/12 text-blue-700 dark:text-blue-300">
+          <ShoppingBag size={14} aria-hidden="true" />
         </div>
       );
     }
-    if (t.includes('REPUTATION') || t.includes('TRUST')) {
+    if (upper.includes('REPUTATION') || upper.includes('TRUST')) {
       return (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
-          <Sparkles size={14} />
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300">
+          <Sparkles size={14} aria-hidden="true" />
         </div>
       );
     }
-    if (t.includes('DISPUTE') || t.includes('REPORT')) {
+    if (upper.includes('DISPUTE') || upper.includes('REPORT')) {
       return (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
-          <ShieldAlert size={14} />
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-rose-500/12 text-rose-700 dark:text-rose-300">
+          <ShieldAlert size={14} aria-hidden="true" />
         </div>
       );
     }
     return (
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
-        <Bell size={14} />
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
+        <Bell size={14} aria-hidden="true" />
       </div>
     );
   };
@@ -207,127 +208,142 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
 
   return (
     <>
-      <div className="animate-home-popover-enter motion-reduce:animate-none absolute right-[-100px] sm:right-[-40px] md:right-0 top-[calc(100%+8px)] z-[1100] w-[360px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div className="animate-home-popover-enter motion-reduce:animate-none absolute right-0 top-[calc(100%+8px)] z-[1100] w-[360px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-elevated)] px-4 py-3">
           <div className="flex items-center gap-2">
-            <h4 className="m-0 text-sm font-bold text-slate-800">
+            <h4 className="m-0 text-sm font-bold text-[var(--text-primary)]">
               {t('header.notificationsTitle')}
             </h4>
             {unreadCount > 0 && (
-              <span className="bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+              <Badge variant="danger" size="sm" className="tabular-nums">
                 {t('header.newCount', { count: unreadCount })}
-              </span>
+              </Badge>
             )}
           </div>
 
           <div className="flex items-center gap-1">
             {unreadCount > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={handleMarkAll}
-                className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50 px-2 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                className="h-auto min-h-11 px-2 py-1 text-[11px] font-semibold text-[var(--color-primary)] sm:min-h-8"
                 title={t('header.markAllRead')}
               >
-                <CheckCheck size={13} />
+                <CheckCheck size={13} aria-hidden="true" />
                 <span>{t('header.markAllReadShort')}</span>
-              </button>
+              </Button>
             )}
 
             <button
               type="button"
               onClick={() => setShowPrefsModal(true)}
-              className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-lg transition cursor-pointer"
+              aria-label={t('header.notificationPrefsTitle')}
               title={t('header.notificationPrefsTitle')}
+              className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-8 sm:min-w-8"
             >
-              <Settings size={15} />
+              <Settings size={15} aria-hidden="true" />
             </button>
           </div>
         </div>
 
         {/* Content */}
-        <div className="max-h-[320px] overflow-y-auto divide-y divide-slate-100">
+        <div className="max-h-[320px] divide-y divide-[var(--border-default)] overflow-y-auto">
           {!token && (
-            <div className="p-6 text-center text-xs text-slate-500">
-              <p className="mb-3 font-semibold text-slate-700">
+            <div className="p-6 text-center text-xs text-[var(--text-secondary)]">
+              <p className="mb-3 font-semibold text-[var(--text-primary)]">
                 {t('header.loginToViewNotifications')}
               </p>
               <Link
-                to="/login"
-                className="inline-flex items-center gap-1 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-1.5 rounded-xl transition"
+                to={ROUTES.LOGIN}
+                onClick={onClose}
+                className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-[var(--color-primary)] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-9"
               >
                 {t('header.loginNow')}
               </Link>
             </div>
           )}
           {token && loading && (
-            <div className="py-10 text-center text-xs text-slate-400 flex flex-col items-center justify-center gap-2">
-              <Loader2 size={18} className="animate-spin text-blue-600" />
-              <span>{t('header.loadingNotifications')}</span>
+            <div
+              role="status"
+              aria-label={t('header.loadingNotifications')}
+              className="space-y-3 p-4"
+            >
+              <Skeleton variant="text" lines={3} />
+              <span className="sr-only">{t('header.loadingNotifications')}</span>
             </div>
           )}
           {token &&
             !loading &&
             notifications.length > 0 &&
             notifications.map((item) => (
-              <div
+              <button
                 key={item.id}
+                type="button"
                 onClick={() => void handleNotificationClick(item)}
-                className={`group flex gap-3 px-4 py-3 transition-colors hover:bg-slate-50/80 cursor-pointer ${
-                  !item.isRead ? 'bg-orange-50/40' : ''
+                className={`group flex min-h-11 w-full cursor-pointer gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-primary)] ${
+                  !item.isRead ? 'bg-[var(--color-primary)]/6' : ''
                 }`}
               >
                 {getIconForType(item.type)}
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1 mb-0.5">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-0.5 flex items-center justify-between gap-1">
                     <h5
-                      className={`text-xs truncate ${
-                        !item.isRead ? 'font-bold text-slate-900' : 'font-medium text-slate-700'
+                      className={`truncate text-xs ${
+                        !item.isRead
+                          ? 'font-bold text-[var(--text-primary)]'
+                          : 'font-medium text-[var(--text-secondary)]'
                       }`}
                     >
                       {item.title}
                     </h5>
                     {!item.isRead && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0" />
+                      <span
+                        className="size-1.5 shrink-0 rounded-full bg-[var(--color-danger)]"
+                        aria-hidden="true"
+                      />
                     )}
                   </div>
 
-                  <p className="text-[11px] leading-relaxed text-slate-500 line-clamp-2 mb-1">
+                  <p className="mb-1 line-clamp-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                     {item.content}
                   </p>
 
-                  <div className="flex items-center justify-between gap-1 text-[10px] text-slate-400">
-                    <span className="flex items-center gap-1">
-                      <Clock size={10} />
+                  <div className="flex items-center justify-between gap-1 text-[10px] text-[var(--text-muted)]">
+                    <span className="flex items-center gap-1 tabular-nums">
+                      <Clock size={10} aria-hidden="true" />
                       <span>{formatTime(item.createdAt)}</span>
                     </span>
-                    <span className="text-blue-600 font-semibold text-[10px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5">
+                    <span className="flex items-center gap-0.5 text-[10px] font-semibold text-[var(--color-primary)] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                       <span>{t('header.open')}</span>
-                      <ArrowRight size={10} />
+                      <ArrowRight size={10} aria-hidden="true" />
                     </span>
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
           {token && !loading && notifications.length === 0 && (
-            <div className="py-10 text-center text-xs text-slate-400">
-              <Bell size={24} className="mx-auto mb-2 text-slate-300 opacity-60" />
-              <span>{t('header.noNotifications')}</span>
-            </div>
+            <EmptyState
+              icon={<Bell size={20} aria-hidden="true" />}
+              title={t('header.noNotifications')}
+              className="border-0 bg-transparent px-4 py-8"
+            />
           )}
         </div>
 
         {/* Footer */}
         {token && (
-          <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-center">
+          <div className="border-t border-[var(--border-default)] bg-[var(--bg-elevated)] px-4 py-2.5 text-center">
             <Link
-              to="/buyer/notifications"
+              to={ROUTES.BUYER_NOTIFICATIONS}
               onClick={onClose}
-              className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 text-xs font-bold text-[var(--color-primary)] transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] sm:min-h-8"
             >
               <span>{t('header.viewAllNotificationsAndSettings')}</span>
-              <ArrowRight size={13} />
+              <ArrowRight size={13} aria-hidden="true" />
             </Link>
           </div>
         )}

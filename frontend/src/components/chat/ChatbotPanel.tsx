@@ -8,6 +8,8 @@ import {
   type ChatbotAction,
   type ChatbotReply,
 } from '@/features/chat/services/chatbot';
+import { Button, Textarea } from '../ui';
+import { ROUTES } from '../../routes/paths';
 import { getChatErrorMessage } from './chatUtils';
 
 function isSafeInternalPath(path?: string): path is string {
@@ -198,22 +200,26 @@ export default function ChatbotPanel({
     }
   }
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-slate-50">
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-5 py-3">
         <div className="flex items-center gap-3">
-          <span className="rounded-xl bg-blue-50 p-2 text-blue-600">
-            <Bot size={22} />
+          <span className="rounded-xl bg-[var(--color-primary)]/12 p-2 text-[var(--color-primary)]">
+            <Bot size={22} aria-hidden="true" />
           </span>
           <div>
-            <h3 className="text-sm font-bold">{t('chat.chatbot.title')}</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">
+              {t('chat.chatbot.title')}
+            </h3>
+            <p className="text-xs text-[var(--text-muted)]">
               {guest ? t('chat.chatbot.guestSubtitle') : t('chat.chatbot.userSubtitle')}
             </p>
           </div>
         </div>
         {entries.length > 0 && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             disabled={pending || creating}
             onClick={() => {
               setEntries([]);
@@ -221,27 +227,28 @@ export default function ChatbotPanel({
               setRetry(undefined);
             }}
             aria-label={t('chat.chatbot.clearHistoryAria')}
-            className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+            className="text-xs text-[var(--text-secondary)]"
           >
-            <Trash2 size={14} />
+            <Trash2 size={14} aria-hidden="true" />
             {t('chat.chatbot.clearHistory')}
-          </button>
+          </Button>
         )}
       </div>
       <div
-        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain [overflow-wrap:anywhere] p-4 sm:p-5"
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 [overflow-wrap:anywhere] sm:p-5"
         role="log"
         aria-label={t('chat.chatbot.logAria')}
       >
-        <div className="w-fit max-w-[90%] rounded-2xl rounded-tl-sm border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-700">
+        <div className="w-fit max-w-[90%] rounded-2xl rounded-tl-sm border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 text-sm leading-6 text-[var(--text-primary)]">
           {t('chat.chatbot.greeting')}
           <div className="mt-3 flex flex-wrap gap-2">
             {topics.map((topic) => (
               <button
                 key={topic}
+                type="button"
                 disabled={pending || creating}
                 onClick={() => void send(topic)}
-                className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+                className="min-h-11 cursor-pointer rounded-full border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:opacity-50 sm:min-h-8"
               >
                 {topic}
               </button>
@@ -251,16 +258,26 @@ export default function ChatbotPanel({
         {entries.map((entry) => (
           <div
             key={entry.id}
-            className={`w-fit max-w-[90%] rounded-2xl px-3.5 py-2 text-sm leading-6 ${entry.mine ? 'ml-auto rounded-tr-sm bg-blue-600 text-white' : 'rounded-tl-sm border border-slate-200 bg-white text-slate-700'}`}
+            className={`w-fit max-w-[90%] rounded-2xl px-3.5 py-2 text-sm leading-6 ${
+              entry.mine
+                ? 'ml-auto rounded-tr-sm bg-[var(--color-primary)] text-white'
+                : 'rounded-tl-sm border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+            }`}
           >
             <p className="whitespace-pre-wrap break-words">{entry.text}</p>
             {entry.response?.sources.length ? (
-              <p className="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-400">
+              <p
+                className={`mt-2 border-t pt-2 text-xs ${
+                  entry.mine
+                    ? 'border-white/20 text-white/80'
+                    : 'border-[var(--border-default)] text-[var(--text-muted)]'
+                }`}
+              >
                 {t('chat.chatbot.sources')} {entry.response.sources.map((s) => s.title).join(' · ')}
               </p>
             ) : null}
             {entry.response?.order?.waybillCode && (
-              <p className="mt-2 text-xs">
+              <p className="mt-2 text-xs tabular-nums">
                 {t('chat.chatbot.waybillCode')} {entry.response.order.waybillCode}
               </p>
             )}
@@ -269,8 +286,8 @@ export default function ChatbotPanel({
                 action.type === 'LOGIN' ? (
                   <Link
                     key="LOGIN"
-                    to="/login"
-                    className="text-xs font-semibold text-blue-600 underline"
+                    to={ROUTES.LOGIN}
+                    className="inline-flex min-h-11 items-center text-xs font-semibold text-[var(--color-primary)] underline sm:min-h-0"
                   >
                     {t('chat.chatbot.loginToContinue')}
                   </Link>
@@ -278,22 +295,25 @@ export default function ChatbotPanel({
                   <Link
                     key={`NAVIGATE:${action.path}`}
                     to={action.path}
-                    className="flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700 hover:bg-blue-100"
+                    className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--bg-muted)] sm:min-h-8"
                   >
-                    <ArrowUpRight size={14} />
+                    <ArrowUpRight size={14} aria-hidden="true" />
                     {action.label || t('chat.chatbot.navigateFallback')}
                   </Link>
                 ) : (
                   onRequestSupport && (
-                    <button
+                    <Button
                       key={action.type}
+                      type="button"
+                      variant="secondary"
+                      size="sm"
                       disabled={pending || creating}
                       onClick={() => void requestSupport(entry)}
-                      className="flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-700 disabled:opacity-50"
+                      className="text-[var(--color-primary)]"
                     >
-                      <Headphones size={14} />
+                      <Headphones size={14} aria-hidden="true" />
                       {creating ? t('chat.chatbot.connecting') : t('chat.chatbot.contactStaff')}
-                    </button>
+                    </Button>
                   )
                 ),
               )}
@@ -301,8 +321,12 @@ export default function ChatbotPanel({
           </div>
         ))}
         {pending && (
-          <p role="status" className="flex items-center gap-2 text-xs text-slate-500">
-            <LoaderCircle size={15} className="animate-spin" />
+          <p role="status" className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+            <LoaderCircle
+              size={15}
+              className="animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
             {t('chat.chatbot.replying')}
           </p>
         )}
@@ -311,23 +335,29 @@ export default function ChatbotPanel({
       {error && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 bg-red-50 px-4 py-3 text-xs text-red-700"
+          className="flex items-center justify-between gap-3 border-t border-red-500/20 bg-red-500/10 px-4 py-3 text-xs text-red-700 dark:text-red-300"
         >
           <span>{error}</span>
           {retry && (
-            <button
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
               disabled={pending}
               onClick={() => void send(retry.message, true)}
-              className="shrink-0 font-semibold underline"
+              className="h-auto shrink-0 p-0 text-xs font-semibold text-current underline"
             >
               {t('chat.chatbot.retry')}
-            </button>
+            </Button>
           )}
         </div>
       )}
-      <form onSubmit={submit} className="shrink-0 border-t border-slate-200 bg-white p-3 sm:p-4">
+      <form
+        onSubmit={submit}
+        className="shrink-0 border-t border-[var(--border-default)] bg-[var(--bg-surface)] p-3 sm:p-4"
+      >
         <div className="flex items-end gap-2">
-          <textarea
+          <Textarea
             aria-label={t('chat.chatbot.inputAria')}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -341,18 +371,19 @@ export default function ChatbotPanel({
                 e.currentTarget.form?.requestSubmit();
               }
             }}
-            className="min-w-0 flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-blue-500"
+            className="min-h-12 min-w-0 flex-1 resize-none bg-[var(--bg-elevated)]"
           />
-          <button
+          <Button
             type="submit"
+            size="icon"
             aria-label={t('chat.chatbot.sendAria')}
             disabled={pending || creating || !draft.trim()}
-            className="shrink-0 rounded-xl bg-blue-600 p-3 text-white hover:bg-blue-700 disabled:opacity-40"
+            className="shrink-0 rounded-xl"
           >
-            <Send size={19} />
-          </button>
+            <Send size={18} aria-hidden="true" />
+          </Button>
         </div>
-        <p className="mt-2 text-[10px] text-slate-400">{t('chat.chatbot.footerHint')}</p>
+        <p className="mt-2 text-[10px] text-[var(--text-muted)]">{t('chat.chatbot.footerHint')}</p>
       </form>
     </div>
   );
