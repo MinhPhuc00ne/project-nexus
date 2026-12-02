@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../ToastNotification';
+import { toUserErrorMessage, UserFacingError } from '../../lib/apiErrors';
 import { useSellerSession } from './SellerSession';
 import { useSellerWorkspace } from './SellerWorkspace';
 import {
@@ -78,7 +79,7 @@ export default function useSellerProductForm(productId?: string) {
       .then((products) => {
         if (!current) return;
         const found = products.find((item) => item.id === productId);
-        if (!found) throw new Error(t('productForm.loadNotFound'));
+        if (!found) throw new UserFacingError(t('productForm.loadNotFound'));
         setProduct(found);
         setForm(sellerProductToForm(found));
         setExistingImages(found.images.map((image) => image.imageUrl));
@@ -96,8 +97,7 @@ export default function useSellerProductForm(productId?: string) {
         setOptionGroups(found.options ? withOptionIds(found.options) : []);
       })
       .catch((cause) => {
-        if (current)
-          setProductError(cause instanceof Error ? cause.message : t('productForm.loadErr'));
+        if (current) setProductError(toUserErrorMessage(cause, t('productForm.loadErr')));
       })
       .finally(() => {
         if (current) setProductLoading(false);
@@ -118,9 +118,7 @@ export default function useSellerProductForm(productId?: string) {
         },
         (cause) => {
           if (current)
-            setCategoryError(
-              cause instanceof Error ? cause.message : t('productForm.categoryLoadErr'),
-            );
+            setCategoryError(toUserErrorMessage(cause, t('productForm.categoryLoadErr')));
         },
       )
       .finally(() => {
@@ -188,7 +186,7 @@ export default function useSellerProductForm(productId?: string) {
         product ? { product, images: existingImages } : undefined,
         optionGroups,
       );
-      if (!saved?.id) throw new Error(t('productForm.publishUnconfirmed'));
+      if (!saved?.id) throw new UserFacingError(t('productForm.publishUnconfirmed'));
 
       const computedSalePrice =
         saleConfig.enabled && Number.isFinite(basePrice) && basePrice > 0
@@ -217,7 +215,7 @@ export default function useSellerProductForm(productId?: string) {
       }
     } catch (cause) {
       if (active.current) {
-        const message = cause instanceof Error ? cause.message : t('productForm.publishErr');
+        const message = toUserErrorMessage(cause, t('productForm.publishErr'));
         setError(message);
         toast.error(message);
       }

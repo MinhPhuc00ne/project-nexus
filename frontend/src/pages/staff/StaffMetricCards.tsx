@@ -43,9 +43,9 @@ export default function StaffMetricCards({
     <div className="support-metrics-strip" aria-label={t('inbox.metrics.aria')}>
       {metrics.map(({ label, value, Icon, tone, hint }) => (
         <div key={label} title={hint} className={`support-metric-chip ${tone}`}>
-          <Icon size={14} className="shrink-0" />
+          <Icon size={14} className="shrink-0" aria-hidden="true" />
           <span className="text-[11px] font-medium">{label}</span>
-          <span className="support-metric-count">{hasTickets ? value : '–'}</span>
+          <span className="support-metric-count tabular-nums">{hasTickets ? value : '–'}</span>
         </div>
       ))}
     </div>

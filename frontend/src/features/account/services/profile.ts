@@ -1,6 +1,7 @@
 import { Role } from '@nexus/contracts';
 import i18n from '@/i18n';
 import { apiRequest } from '@/services/api';
+import { UserFacingError } from '@/lib/apiErrors';
 import { getStoredToken } from '@/features/auth/services/auth';
 import { getMe } from '@/features/account/services/users';
 
@@ -23,9 +24,9 @@ export function validateAvatarFile(file: File): void {
     'image/webp': /\.webp$/i,
   };
   if (!extensions[file.type]?.test(file.name))
-    throw new Error(i18n.t('errors:services.avatarInvalidFormat'));
+    throw new UserFacingError(i18n.t('errors:services.avatarInvalidFormat'));
   if (file.size <= 0 || file.size > 25 * 1024 * 1024)
-    throw new Error(i18n.t('errors:services.avatarTooLarge25'));
+    throw new UserFacingError(i18n.t('errors:services.avatarTooLarge25'));
 }
 
 const uploadedAvatars = new WeakMap<File, string>();
@@ -47,18 +48,18 @@ export async function updateMyProfile<T extends ProfileChanges & BankProfileChan
   const checkedToken = getStoredToken();
   const assertSession = () => {
     if (!checkedToken || checkedToken !== getStoredToken())
-      throw new Error(i18n.t('errors:services.sessionChanged'));
+      throw new UserFacingError(i18n.t('errors:services.sessionChanged'));
   };
   assertSession();
   const current = await getMe();
   assertSession();
   if (current.role !== Role.BUYER && current.role !== Role.SELLER) {
-    throw new Error(i18n.t('errors:services.profileRoleRestricted'));
+    throw new UserFacingError(i18n.t('errors:services.profileRoleRestricted'));
   }
 
   let verificationToken: string | undefined;
   if (current.role === Role.SELLER) {
-    if (!password) throw new Error(i18n.t('errors:services.sellerPasswordRequired'));
+    if (!password) throw new UserFacingError(i18n.t('errors:services.sellerPasswordRequired'));
     const reauth = await apiRequest<{ verificationToken: string }>('/auth/profile/reauthenticate', {
       method: 'POST',
       body: { password },
@@ -81,7 +82,7 @@ export async function updateMyProfile<T extends ProfileChanges & BankProfileChan
         requireAuth: true,
       });
       if (!result?.url || !/^https?:\/\/\S+$/i.test(result.url))
-        throw new Error(i18n.t('errors:services.invalidImageUrl'));
+        throw new UserFacingError(i18n.t('errors:services.invalidImageUrl'));
       url = result.url;
       uploadedAvatars.set(avatarFile, url);
     }
@@ -118,7 +119,7 @@ export async function updateSellerBankAccount(
 ): Promise<BankProfileChanges> {
   const checkedToken = getStoredToken();
   if (!checkedToken || checkedToken !== getStoredToken()) {
-    throw new Error(i18n.t('errors:services.sessionChanged'));
+    throw new UserFacingError(i18n.t('errors:services.sessionChanged'));
   }
   await apiRequest('/buyer/profile', {
     method: 'PATCH',
@@ -126,7 +127,7 @@ export async function updateSellerBankAccount(
     requireAuth: true,
   });
   if (!checkedToken || checkedToken !== getStoredToken()) {
-    throw new Error(i18n.t('errors:services.sessionChanged'));
+    throw new UserFacingError(i18n.t('errors:services.sessionChanged'));
   }
   window.dispatchEvent(new Event('nexus:profile-change'));
   return bank;

@@ -1,8 +1,10 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { getIntlLocale } from '../../../i18n/config';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Popup from '../../Popup';
+import SafeImage from '../../common/SafeImage';
 import { Button } from '../shared/AdminUI';
 import {
   resolveAuctionImageUrl,
@@ -48,7 +50,7 @@ export default function PromoteAuctionDialog({
       }
     } catch (cause) {
       if (active.current && token === getStoredToken())
-        setError(cause instanceof Error ? cause.message : t('management.promoteAuctionError'));
+        setError(toUserErrorMessage(cause, t('management.promoteAuctionError')));
     } finally {
       lock.current = false;
       if (active.current) setSaving(false);
@@ -75,12 +77,12 @@ export default function PromoteAuctionDialog({
         </div>
       }
     >
-      <div className="space-y-4 text-sm text-slate-600">
+      <div className="space-y-4 text-sm text-[var(--text-secondary)]">
         {auction.imageUrl && (
-          <img
+          <SafeImage
             src={resolveAuctionImageUrl(auction.imageUrl)}
             alt={auction.title}
-            className="max-h-48 w-full rounded-lg bg-slate-50 object-contain"
+            className="max-h-48 w-full rounded-lg bg-[var(--bg-elevated)] object-contain"
           />
         )}
         <p>
@@ -88,27 +90,31 @@ export default function PromoteAuctionDialog({
             t={t}
             i18nKey="management.promotePrompt"
             values={{ title: auction.title }}
-            components={{ strong: <strong className="text-slate-900" /> }}
+            components={{ strong: <strong className="text-[var(--text-primary)]" /> }}
           />
         </p>
         <p>{t('management.bannerContentHint')}</p>
-        <dl className="space-y-2 rounded-lg bg-blue-50 p-3">
+        <dl className="space-y-2 rounded-lg border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/8 p-3">
           <div>
-            <dt className="font-medium">{t('management.displayStart')}</dt>
-            <dd>
+            <dt className="font-medium text-[var(--text-primary)]">
+              {t('management.displayStart')}
+            </dt>
+            <dd className="tabular-nums">
               {new Date(auction.consignmentDeadline || auction.startTime).toLocaleString(
                 getIntlLocale(i18n.language),
               )}
             </dd>
           </div>
           <div>
-            <dt className="font-medium">{t('management.displayEnd')}</dt>
-            <dd>{new Date(auction.endTime).toLocaleString(getIntlLocale(i18n.language))}</dd>
+            <dt className="font-medium text-[var(--text-primary)]">{t('management.displayEnd')}</dt>
+            <dd className="tabular-nums">
+              {new Date(auction.endTime).toLocaleString(getIntlLocale(i18n.language))}
+            </dd>
           </div>
         </dl>
         <Link
           to="/admin/banners"
-          className="inline-block text-blue-600 hover:underline"
+          className="inline-flex min-h-11 items-center text-[var(--color-primary)] hover:underline sm:min-h-8"
           onClick={(event) => {
             if (lock.current) event.preventDefault();
           }}
@@ -116,7 +122,10 @@ export default function PromoteAuctionDialog({
           {t('management.manageBanners')}
         </Link>
         {(error || reason) && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-700">
+          <p
+            role="alert"
+            className="rounded-lg bg-rose-50 p-3 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+          >
             {error || reason}
           </p>
         )}

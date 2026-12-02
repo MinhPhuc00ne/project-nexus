@@ -12,7 +12,7 @@ export default function AdminOrdersPage() {
       <div
         role="tablist"
         aria-label={t('orders.tabsAria')}
-        className="flex gap-2 rounded-xl bg-slate-100 p-1.5"
+        className="flex gap-2 rounded-xl bg-[var(--bg-elevated)] p-1.5"
       >
         {(
           [
@@ -27,7 +27,11 @@ export default function AdminOrdersPage() {
             id={`orders-tab-${value}`}
             aria-controls="orders-tab-panel"
             aria-selected={tab === value}
-            className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${tab === value ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+            className={`min-h-11 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors sm:min-h-10 ${
+              tab === value
+                ? 'bg-[var(--bg-surface)] text-[var(--color-primary)] shadow-sm'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
             onClick={() => {
               const next = new URLSearchParams(params);
               next.set('tab', value);

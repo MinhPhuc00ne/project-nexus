@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import Popup from '../../Popup';
+import { toUserErrorMessage, UserFacingError } from '../../../lib/apiErrors';
 import { Button } from '../shared/AdminUI';
 import {
   adminDeleteAuctionApi,
@@ -42,14 +43,14 @@ export default function DeleteAuctionDialog({
     try {
       const result = await adminDeleteAuctionApi(auction.id);
       if (!result.success || result.deletedId !== auction.id)
-        throw new Error(t('management.deleteUnconfirmed'));
+        throw new UserFacingError(t('management.deleteUnconfirmed'));
       if (active.current && token === getStoredToken()) {
         toast.success(t('management.auctionDeleted'));
         onDeleted();
       }
     } catch (cause) {
       if (active.current && token === getStoredToken())
-        setError(cause instanceof Error ? cause.message : t('management.deleteAuctionError'));
+        setError(toUserErrorMessage(cause, t('management.deleteAuctionError')));
     } finally {
       lock.current = false;
       if (active.current) setSaving(false);
@@ -77,7 +78,7 @@ export default function DeleteAuctionDialog({
         </div>
       }
     >
-      <p className="text-sm text-slate-700">
+      <p className="text-sm text-[var(--text-primary)]">
         <Trans
           t={t}
           i18nKey="management.deletePrompt"
@@ -85,9 +86,12 @@ export default function DeleteAuctionDialog({
           components={{ strong: <strong /> }}
         />
       </p>
-      <p className="mt-3 text-sm text-slate-600">{t('management.deleteWarning')}</p>
+      <p className="mt-3 text-sm text-[var(--text-secondary)]">{t('management.deleteWarning')}</p>
       {(reason || error) && (
-        <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p
+          role="alert"
+          className="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+        >
           {reason || error}
         </p>
       )}

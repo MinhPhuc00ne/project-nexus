@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuctionStatus } from '@nexus/contracts';
 import { formatCurrency } from '../../i18n/formatters';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   ArrowLeft,
   Clock3,
@@ -65,7 +66,7 @@ export default function SellerAuctionDetailPage(): ReactElement {
       setConsignments(sellerItems.filter((item) => item.auctionId === id));
       setShowcase(showcaseData);
     } catch (loadError: unknown) {
-      setError(loadError instanceof Error ? loadError.message : t('auctions.detail.loadErr'));
+      setError(toUserErrorMessage(loadError, t('auctions.detail.loadErr')));
     } finally {
       setLoading(false);
     }
@@ -193,7 +194,7 @@ export default function SellerAuctionDetailPage(): ReactElement {
   if (loading) {
     return (
       <Panel title={t('auctions.detail.loadingTitle')}>
-        <p className="py-10 text-center text-sm text-slate-500">
+        <p role="status" className="py-10 text-center text-sm text-[var(--text-muted)]">
           {t('auctions.detail.loadingDesc')}
         </p>
       </Panel>
@@ -289,7 +290,7 @@ export default function SellerAuctionDetailPage(): ReactElement {
         liveItems={auction.items}
       />
 
-      <div className="flex items-center gap-2 text-xs text-slate-500">
+      <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
         <Clock3 size={15} aria-hidden="true" />
         {t('auctions.detail.apiFooter')}
       </div>

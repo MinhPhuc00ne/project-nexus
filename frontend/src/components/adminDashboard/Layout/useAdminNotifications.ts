@@ -7,6 +7,7 @@ import {
   type WsNotificationUnreadCountPayload,
 } from '@nexus/contracts';
 import { queryClient } from '../../../lib/queryClient';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 import { notificationsQueryKey, notificationUnreadCountQueryKey } from '../../../lib/socketManager';
 import {
   createNotificationConnection,
@@ -82,8 +83,7 @@ export default function useAdminNotifications(userId: string, isOpen: boolean) {
           setError('');
         }
       } catch (cause) {
-        if (canApply())
-          setError(cause instanceof Error ? cause.message : t('notifications.loadErr'));
+        if (canApply()) setError(toUserErrorMessage(cause, t('notifications.loadErr')));
       } finally {
         fetching = false;
         if (canApply()) setLoading(false);
@@ -182,7 +182,7 @@ export default function useAdminNotifications(userId: string, isOpen: boolean) {
       // The backend broadcasts the authoritative count to every connected session.
     } catch (cause) {
       if (isCurrentSession()) {
-        const message = cause instanceof Error ? cause.message : t('notifications.updateErr');
+        const message = toUserErrorMessage(cause, t('notifications.updateErr'));
         setError(message);
         toast.error(message);
       }

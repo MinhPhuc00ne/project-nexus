@@ -1,12 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { formatCurrency } from '../../i18n/formatters';
+import { formatCurrency, formatShortCode } from '../../i18n/formatters';
 import { getIntlLocale } from '../../i18n/config';
 import {
   Gavel,
   Truck,
   ShieldCheck,
-  X,
   AlertTriangle,
   Clock,
   Award,
@@ -14,11 +13,14 @@ import {
   Lock,
   Bell,
   AlertCircle,
+  Trophy,
 } from 'lucide-react';
 import type {
   AuctionEntity,
   AuctionConsignmentItem,
 } from '@/features/auction/services/auction.service';
+import { Badge, Button, Dialog, DialogFooter, DialogHeader, DialogTitle, Input } from '../ui';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 
 interface AuctionBidTerminalProps {
   auction?: AuctionEntity | null;
@@ -26,7 +28,7 @@ interface AuctionBidTerminalProps {
   timeLeft: number;
   currentPrice: number;
   leadingBidder: string;
-  onBidSuccess: (amount: number) => void;
+  onBidSuccess: (amount: number) => Promise<void> | void;
   isEligible?: boolean;
   eligibilityReason?: string;
   isFlaggedViewOnly?: boolean;
@@ -34,6 +36,8 @@ interface AuctionBidTerminalProps {
   buyerReputationScore?: number;
   requiredReputationScore?: number;
   hasItems?: boolean;
+  isCurrentUserLeading?: boolean;
+  hasCurrentUserBid?: boolean;
 }
 
 export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
@@ -50,6 +54,8 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
   buyerReputationScore,
   requiredReputationScore,
   hasItems: _hasItems,
+  isCurrentUserLeading = false,
+  hasCurrentUserBid = false,
 }) => {
   const { t, i18n } = useTranslation('auction');
   const rawIncrement =
@@ -101,6 +107,9 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
       : (currentPrice > 0 ? currentPrice : startPriceVal) + minIncrement,
   );
   const [showBidModal, setShowBidModal] = useState(false);
+  const [showHighValueConfirm, setShowHighValueConfirm] = useState(false);
+  const [isSubmittingBid, setIsSubmittingBid] = useState(false);
+  const submittingBidRef = useRef(false);
   const [isReminderSet, setIsReminderSet] = useState(false);
 
   useEffect(() => {
@@ -125,9 +134,16 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
     return formatCurrency(val, i18n.language);
   };
 
+  const formatBidInput = (amount: number): string => {
+    const val = Number(amount) || 0;
+    if (val <= 0) return '';
+    const locale = (i18n.resolvedLanguage ?? i18n.language)?.startsWith('vi') ? 'vi-VN' : 'en-US';
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(val);
+  };
+
   const formatUSD = (vnd: number) => {
     const val = Number(vnd) || 0;
-    if (val <= 0) return '(≈ $0 USD)';
+    if (val <= 0) return '≈ $0 USD';
     const rawUsd = val / 24000;
     const formatted =
       rawUsd < 10
@@ -144,7 +160,7 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
               maximumFractionDigits: 0,
             }).format(Math.round(rawUsd));
 
-    return `(≈ $${formatted} USD)`;
+    return `≈ $${formatted} USD`;
   };
 
   const quickButtons = isFirstBid
@@ -177,9 +193,35 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
     setCustomBidAmount(targetAmount);
   };
 
-  const handleConfirmBid = () => {
-    onBidSuccess(customBidAmount);
-    setShowBidModal(false);
+  const isHighValueJumpBid = customBidAmount >= minValidBid + minIncrement * 5;
+
+  const executeBidSubmission = async () => {
+    if (submittingBidRef.current || isSubmittingBid) {
+      return;
+    }
+    submittingBidRef.current = true;
+    setIsSubmittingBid(true);
+    try {
+      await onBidSuccess(customBidAmount);
+      setShowHighValueConfirm(false);
+      setShowBidModal(false);
+    } catch {
+      // Keep the confirmation dialog open on failure so the user can adjust or retry.
+    } finally {
+      submittingBidRef.current = false;
+      setIsSubmittingBid(false);
+    }
+  };
+
+  const handleConfirmBidClick = () => {
+    if (submittingBidRef.current || isSubmittingBid) {
+      return;
+    }
+    if (isHighValueJumpBid) {
+      setShowHighValueConfirm(true);
+      return;
+    }
+    void executeBidSubmission();
   };
 
   const isTimeOver =
@@ -211,43 +253,49 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
   const lotNumber = selectedItem?.lotNumber
     ? t('terminal.lotPrefix', { number: selectedItem.lotNumber })
     : auction?.id
-      ? t('terminal.batchPrefix', { code: auction.id.slice(0, 8).toUpperCase() })
+      ? t('terminal.batchPrefix', { code: formatShortCode(auction.id, 'AUC').replace(/^#/, '') })
       : t('terminal.awaitingListing');
+
+  const controlsDisabled = isScheduled || isEnded || isFlaggedViewOnly || timeLeft <= 0;
 
   return (
     <div className="flex flex-col gap-5">
       {/* Title & Reference */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <span className="text-xs font-extrabold tracking-wider text-blue-600 uppercase">
+          <span className="text-xs font-extrabold tracking-wider text-[var(--color-primary)] uppercase">
             {auction?.product?.id ? t('terminal.verifiedCollection') : t('terminal.officialRoom')}
           </span>
-          <span className="text-[11px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+          <Badge variant="secondary" className="font-mono font-bold tabular-nums">
             {lotNumber}
-          </span>
+          </Badge>
         </div>
-        <h1 className="text-2xl font-extrabold text-slate-900 leading-snug m-0">{displayTitle}</h1>
+        <h1 className="text-2xl font-extrabold text-[var(--text-primary)] leading-snug m-0">
+          {displayTitle}
+        </h1>
         {auction?.description && (
-          <p className="text-[13px] text-slate-500 line-clamp-2 m-0">{auction.description}</p>
+          <p className="text-[13px] text-[var(--text-secondary)] line-clamp-2 m-0">
+            {auction.description}
+          </p>
         )}
       </div>
 
-      {/* Countdown Banner */}
+      {/* Countdown Banner (intentional high-contrast dark broadcast readout) */}
       <div
-        className={`rounded-xl p-4 sm:p-5 flex items-center justify-between shadow-lg text-white ${
+        className={`rounded-xl p-4 sm:p-5 flex items-center justify-between gap-3 shadow-lg text-white ${
           isEnded
             ? 'bg-slate-900 border border-slate-800'
             : isScheduled
               ? 'bg-gradient-to-br from-amber-950 via-slate-900 to-amber-900 border border-amber-600/30'
-              : 'bg-gradient-to-br from-slate-900 via-slate-850 to-slate-800'
+              : 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 border border-slate-700/60'
         }`}
       >
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+          <span className="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">
             {isScheduled ? t('terminal.startsIn') : t('terminal.timeLeft')}
           </span>
           <span
-            className={`font-mono text-2xl sm:text-3xl font-extrabold tracking-wider ${
+            className={`font-mono text-2xl sm:text-3xl font-extrabold tracking-wider tabular-nums ${
               isEnded ? 'text-slate-400' : isScheduled ? 'text-amber-400' : 'text-rose-400'
             }`}
           >
@@ -259,7 +307,7 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
           </span>
         </div>
         <div className="text-right flex flex-col gap-1">
-          <span className="text-sm font-bold text-white">
+          <span className="text-sm font-bold text-white tabular-nums">
             {isScheduled ? t('terminal.notOpenYet') : t('terminal.bidsCount', { count: bidsCount })}
           </span>
           <span
@@ -269,7 +317,11 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                isEnded ? 'bg-slate-500' : isScheduled ? 'bg-amber-400' : 'bg-cyan-400 animate-ping'
+                isEnded
+                  ? 'bg-slate-500'
+                  : isScheduled
+                    ? 'bg-amber-400'
+                    : 'bg-cyan-400 animate-ping motion-reduce:animate-none'
               }`}
             />
             {isEnded
@@ -283,25 +335,25 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
 
       {/* Price & Terminal Box */}
       {!hasItems ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-semibold text-slate-600">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl p-5 shadow-xs">
+          <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+            <span className="text-[13px] font-semibold text-[var(--text-secondary)]">
               {t('terminal.sessionStatus')}
             </span>
-            <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-              {t('terminal.awaitingListingTag')}
-            </span>
+            <Badge variant="warning">{t('terminal.awaitingListingTag')}</Badge>
           </div>
 
           <div className="mb-3">
-            <span className="text-2xl sm:text-3xl font-black text-slate-700 leading-none">
+            <span className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] leading-none">
               {t('terminal.noProductTitle')}
             </span>
-            <p className="text-xs text-slate-500 mt-2 m-0">
+            <p className="text-xs text-[var(--text-secondary)] mt-2 m-0">
               {startPriceVal > 0 ? (
                 <>
                   {t('terminal.expectedStartPrice')}{' '}
-                  <strong className="text-slate-800">{formatVND(startPriceVal)}</strong>
+                  <strong className="text-[var(--text-primary)] tabular-nums">
+                    {formatVND(startPriceVal)}
+                  </strong>
                 </>
               ) : (
                 <>{t('terminal.pendingStartPriceNote')}</>
@@ -309,104 +361,183 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
             </p>
           </div>
 
-          <div className="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 flex items-center gap-2 mb-4 border border-slate-200/80">
-            <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
+          <div className="bg-[var(--bg-elevated)] rounded-xl p-3 text-xs text-[var(--text-secondary)] flex items-center gap-2 mb-4 border border-[var(--border-default)]">
+            <AlertCircle
+              className="w-4 h-4 text-[var(--color-warning)] shrink-0"
+              aria-hidden="true"
+            />
             <span>{t('terminal.biddingDisabledNote')}</span>
           </div>
 
           <div className="flex flex-col gap-2.5 mt-4">
-            <button
-              type="button"
-              disabled
-              className="w-full py-3 px-5 bg-slate-200 text-slate-500 font-extrabold text-sm rounded-xl cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              <Lock className="w-4 h-4" />
+            <Button type="button" variant="secondary" disabled className="w-full font-extrabold">
+              <Lock className="w-4 h-4" aria-hidden="true" />
               <span>{t('terminal.noProductButton')}</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => setIsReminderSet(!isReminderSet)}
-              className={`w-full py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer border ${
+              aria-pressed={isReminderSet}
+              className={`w-full font-bold text-xs ${
                 isReminderSet
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300 shadow-2xs'
-                  : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                  ? 'border-[var(--color-success)]/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                  : ''
               }`}
             >
               <Bell
                 className={`w-4 h-4 ${
-                  isReminderSet ? 'fill-emerald-600 text-emerald-600' : 'text-slate-500'
+                  isReminderSet
+                    ? 'fill-current text-[var(--color-success)]'
+                    : 'text-[var(--text-muted)]'
                 }`}
+                aria-hidden="true"
               />
               <span>
                 {isReminderSet ? t('terminal.reminderActive') : t('terminal.reminderSet')}
               </span>
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-semibold text-slate-600">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl p-5 shadow-xs">
+          <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+            <span className="text-[13px] font-semibold text-[var(--text-secondary)]">
               {t('terminal.currentBidLabel')}
             </span>
-            <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+            <Badge variant="primary" className="tabular-nums">
               {t('terminal.liveFx')}
-            </span>
+            </Badge>
           </div>
 
           <div className="flex items-baseline gap-3 flex-wrap mb-3">
-            <span className="text-3xl sm:text-4xl font-black text-rose-600 leading-none">
+            <span className="text-3xl sm:text-4xl font-black text-[var(--color-danger)] leading-none tabular-nums">
               {formatVND(currentPrice)}
             </span>
-            <span className="text-[15px] font-bold text-blue-600">{formatUSD(currentPrice)}</span>
+            <span className="text-[15px] font-bold text-[var(--color-primary)] tabular-nums">
+              {formatUSD(currentPrice)}
+            </span>
           </div>
 
-          <div className="text-xs text-slate-500 mb-4">
-            {t('terminal.startingPriceLabel')} <strong>{formatVND(startPriceVal)}</strong> •{' '}
-            {t('terminal.minIncrementLabel')} <strong>+{formatVND(minIncrement)}</strong>
+          <div className="text-xs text-[var(--text-secondary)] mb-4 tabular-nums">
+            {t('terminal.startingPriceLabel')}{' '}
+            <strong className="text-[var(--text-primary)]">{formatVND(startPriceVal)}</strong> •{' '}
+            {t('terminal.minIncrementLabel')}{' '}
+            <strong className="text-[var(--text-primary)]">+{formatVND(minIncrement)}</strong>
           </div>
 
-          {/* Leading Bidder */}
-          <div className="bg-slate-50 rounded-lg p-2.5 text-xs text-slate-600 flex items-center justify-between mb-4 border-l-3 border-emerald-500">
+          {/* Explicit Leading vs. Outbid Status Banner */}
+          {bidsCount > 0 && isCurrentUserLeading && (
+            <div
+              role="status"
+              className="mb-4 rounded-xl border border-[var(--color-success)]/40 bg-emerald-500/12 p-3 text-xs flex items-start gap-2.5 text-emerald-800 dark:text-emerald-300"
+            >
+              <CheckCircle2
+                className="w-4 h-4 text-[var(--color-success)] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="font-bold m-0">{t('terminal.statusLeadingTitle')}</p>
+                <p className="text-[11px] opacity-90 mt-0.5 m-0">
+                  {t('terminal.statusLeadingDesc')}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {bidsCount > 0 && hasCurrentUserBid && !isCurrentUserLeading && (
+            <div
+              role="status"
+              className="mb-4 rounded-xl border border-[var(--color-danger)]/40 bg-red-500/12 p-3 text-xs flex flex-wrap items-center justify-between gap-2.5 text-red-700 dark:text-red-300"
+            >
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                <AlertTriangle
+                  className="w-4 h-4 text-[var(--color-danger)] shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <p className="font-bold m-0">{t('terminal.statusOutbidTitle')}</p>
+                  <p className="text-[11px] opacity-90 mt-0.5 m-0 tabular-nums">
+                    {t('terminal.statusOutbidDesc', {
+                      bidder: leadingBidder,
+                      minBid: formatVND(minValidBid),
+                    })}
+                  </p>
+                </div>
+              </div>
+              {!controlsDisabled && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    setCustomBidAmount(minValidBid);
+                    setShowBidModal(true);
+                  }}
+                  className="shrink-0 font-bold tabular-nums"
+                >
+                  {t('terminal.rebidAction', { amount: formatVND(minValidBid) })}
+                </Button>
+              )}
+            </div>
+          )}
+
+          {/* Leading Bidder Summary Row */}
+          <div className="bg-[var(--bg-elevated)] rounded-lg p-2.5 text-xs text-[var(--text-secondary)] flex items-center justify-between gap-2 mb-4 border-l-3 border-[var(--color-success)]">
             <span>{t('terminal.leadingBidderLabel')}</span>
-            <span className="font-bold text-slate-900">{leadingBidder} 👑</span>
+            <span className="inline-flex items-center gap-1.5 font-bold text-[var(--text-primary)]">
+              <Trophy
+                className="w-3.5 h-3.5 text-[var(--color-warning)] shrink-0"
+                aria-hidden="true"
+              />
+              <span>{leadingBidder}</span>
+            </span>
           </div>
 
           {/* Buyer Reputation & Eligibility Badge */}
           {buyerReputationScore !== undefined && (
-            <div className="flex items-center justify-between bg-slate-50/90 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl px-3.5 py-2.5 text-xs mb-4">
               <div className="flex items-center gap-2">
-                <Award className="w-4 h-4 text-amber-500 shrink-0" />
-                <div>
-                  <span className="text-slate-600">{t('terminal.yourReputation')} </span>
-                  <strong className="text-slate-900 font-extrabold">
+                <Award
+                  className="w-4 h-4 text-[var(--color-warning)] shrink-0"
+                  aria-hidden="true"
+                />
+                <div className="tabular-nums">
+                  <span className="text-[var(--text-secondary)]">
+                    {t('terminal.yourReputation')}{' '}
+                  </span>
+                  <strong className="text-[var(--text-primary)] font-extrabold">
                     {t('terminal.pointsUnit', { score: buyerReputationScore })}
                   </strong>
-                  <span className="text-[11px] text-slate-400 font-mono ml-1.5">
+                  <span className="text-[11px] text-[var(--text-muted)] font-mono ml-1.5">
                     {t('terminal.requiredScore', { score: requiredReputationScore ?? 40 })}
                   </span>
                 </div>
               </div>
               {buyerReputationScore >= (requiredReputationScore ?? 40) && !isFlaggedViewOnly ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" /> {t('terminal.eligible')}
-                </span>
+                <Badge variant="success">
+                  <CheckCircle2 className="w-3 h-3" aria-hidden="true" /> {t('terminal.eligible')}
+                </Badge>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                  <AlertTriangle className="w-3 h-3 text-amber-600" /> {t('terminal.viewOnlyBadge')}
-                </span>
+                <Badge variant="warning">
+                  <AlertTriangle className="w-3 h-3" aria-hidden="true" />{' '}
+                  {t('terminal.viewOnlyBadge')}
+                </Badge>
               )}
             </div>
           )}
 
           {/* View-only eligibility warning */}
           {isFlaggedViewOnly && (
-            <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <div className="mb-4 bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-300 rounded-xl p-3 text-xs flex items-start gap-2.5">
+              <AlertTriangle
+                className="w-4 h-4 text-[var(--color-warning)] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <div>
-                <p className="font-bold">{t('terminal.viewOnlyTitle')}</p>
-                <p className="text-[11px] text-amber-700 mt-0.5">
+                <p className="font-bold m-0">{t('terminal.viewOnlyTitle')}</p>
+                <p className="text-[11px] opacity-90 mt-0.5 m-0">
                   {eligibilityReason || t('terminal.viewOnlyFallback')}
                 </p>
               </div>
@@ -415,11 +546,14 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
 
           {/* Scheduled notice for upcoming auctions */}
           {isScheduled && (
-            <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3.5 text-xs flex items-start gap-2.5">
-              <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <div className="mb-4 bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-300 rounded-xl p-3.5 text-xs flex items-start gap-2.5">
+              <Clock
+                className="w-4 h-4 text-[var(--color-warning)] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <div>
-                <p className="font-bold">{t('terminal.scheduledTitle')}</p>
-                <p className="text-[11px] text-amber-700 mt-0.5">
+                <p className="font-bold m-0">{t('terminal.scheduledTitle')}</p>
+                <p className="text-[11px] opacity-90 mt-0.5 m-0">
                   <Trans
                     ns="auction"
                     i18nKey="terminal.scheduledDesc"
@@ -435,6 +569,29 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
             </div>
           )}
 
+          {/* Plain-Language Anti-Sniping Protection Notice */}
+          <div className="mb-4 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl p-3 text-xs flex items-start justify-between gap-2.5">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <Clock
+                className="w-4 h-4 text-[var(--color-primary)] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <p className="font-bold text-[var(--text-primary)] m-0">
+                  {t('terminal.antiSnipingTitle')}
+                </p>
+                <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 m-0 leading-relaxed">
+                  {t('terminal.antiSnipingDesc')}
+                </p>
+              </div>
+            </div>
+            {auction?.isExtended && (
+              <Badge variant="warning" className="shrink-0">
+                {t('terminal.antiSnipingActiveBadge')}
+              </Badge>
+            )}
+          </div>
+
           {/* Quick Bid Increment Buttons */}
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -444,18 +601,19 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
                   <button
                     key={idx}
                     type="button"
-                    disabled={isScheduled || isEnded || isFlaggedViewOnly || timeLeft <= 0}
-                    className={`p-2.5 rounded-xl cursor-pointer transition text-center flex flex-col items-center justify-center gap-0.5 border ${
+                    disabled={controlsDisabled}
+                    aria-pressed={isSelected}
+                    className={`min-h-11 p-2 rounded-xl cursor-pointer transition text-center flex flex-col items-center justify-center gap-0.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] ${
                       isSelected
-                        ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
-                        : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-blue-50 hover:border-blue-300'
+                        ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-sm'
+                        : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)] hover:bg-[var(--color-primary)]/10 hover:border-[var(--color-primary)]/50'
                     } disabled:opacity-50 disabled:cursor-not-allowed`}
                     onClick={() => handleQuickIncrement(btn.targetAmount)}
                   >
-                    <span className="font-extrabold text-xs">{btn.label}</span>
+                    <span className="font-extrabold text-xs tabular-nums">{btn.label}</span>
                     <span
-                      className={`text-[10px] font-medium ${
-                        isSelected ? 'text-white/80' : 'text-slate-400'
+                      className={`text-[10px] font-medium tabular-nums ${
+                        isSelected ? 'text-white/85' : 'text-[var(--text-muted)]'
                       }`}
                     >
                       = {formatVND(btn.targetAmount)}
@@ -466,36 +624,35 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
             </div>
 
             {/* Custom Bid Input & Action */}
-            <div className="flex items-center gap-2 mt-2">
-              <div className="relative flex-1">
-                <input
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-2">
+              <div className="flex-1">
+                <Input
                   type="text"
-                  disabled={isScheduled || isEnded || isFlaggedViewOnly || timeLeft <= 0}
-                  className="w-full py-2.5 px-3 rounded-xl border border-slate-300 text-base font-extrabold text-slate-900 bg-slate-50 focus:bg-white focus:border-rose-500 focus:outline-none disabled:opacity-50"
-                  value={formatVND(customBidAmount)}
+                  inputMode="numeric"
+                  aria-label={t('terminal.customBidAria')}
+                  disabled={controlsDisabled}
+                  className="font-extrabold text-base tabular-nums pr-14 bg-[var(--bg-elevated)]"
+                  value={formatBidInput(customBidAmount)}
                   onChange={(e) => {
                     const raw = e.target.value.replace(/\D/g, '');
                     setCustomBidAmount(Number(raw) || 0);
                   }}
+                  rightAddon={
+                    <span className="text-xs font-semibold text-[var(--text-muted)] pointer-events-none">
+                      {t('terminal.currencyUnit')}
+                    </span>
+                  }
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">
-                  {t('terminal.currencyUnit')}
-                </span>
               </div>
 
-              <button
+              <Button
                 type="button"
-                disabled={
-                  isScheduled ||
-                  isEnded ||
-                  isFlaggedViewOnly ||
-                  timeLeft <= 0 ||
-                  customBidAmount < minValidBid
-                }
-                className="py-2.5 px-5 bg-gradient-to-r from-orange-500 to-rose-600 text-white font-extrabold text-sm rounded-xl shadow-md transition hover:opacity-95 active:scale-95 whitespace-nowrap cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+                size="lg"
+                disabled={controlsDisabled || customBidAmount < minValidBid}
+                className="font-extrabold whitespace-nowrap shrink-0"
                 onClick={() => setShowBidModal(true)}
               >
-                <Gavel className="w-4 h-4" />
+                <Gavel className="w-4 h-4" aria-hidden="true" />
                 <span>
                   {isScheduled
                     ? t('terminal.btnScheduled')
@@ -505,10 +662,10 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
                         ? t('terminal.btnViewOnly')
                         : t('terminal.btnPlaceBid')}
                 </span>
-              </button>
+              </Button>
             </div>
 
-            <p className="text-[11px] text-slate-500 m-0 text-center">
+            <p className="text-[11px] text-[var(--text-muted)] m-0 text-center">
               {t('terminal.escrowLockNote')}
             </p>
           </div>
@@ -517,107 +674,129 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
 
       {/* Shipping & Policies */}
       <div className="flex flex-col gap-3">
-        <div className="flex items-start gap-3.5 p-3.5 bg-white border border-slate-200 rounded-xl shadow-xs">
-          <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-rose-50 text-rose-500">
-            <Truck className="w-5 h-5" />
+        <div className="flex items-start gap-3.5 p-3.5 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl shadow-xs">
+          <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-red-500/12 text-[var(--color-danger)]">
+            <Truck className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h4 className="text-[13px] font-bold text-slate-900 m-0">
+            <h4 className="text-[13px] font-bold text-[var(--text-primary)] m-0">
               {t('terminal.shippingTitle')}
             </h4>
-            <p className="text-xs text-slate-500 leading-relaxed m-0 mt-0.5">
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed m-0 mt-0.5">
               {t('terminal.shippingDesc')}
             </p>
           </div>
         </div>
 
-        <div className="flex items-start gap-3.5 p-3.5 bg-white border border-slate-200 rounded-xl shadow-xs">
-          <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-blue-50 text-blue-600">
-            <ShieldCheck className="w-5 h-5" />
+        <div className="flex items-start gap-3.5 p-3.5 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl shadow-xs">
+          <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--color-primary)]/12 text-[var(--color-primary)]">
+            <ShieldCheck className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h4 className="text-[13px] font-bold text-slate-900 m-0">
+            <h4 className="text-[13px] font-bold text-[var(--text-primary)] m-0">
               {t('terminal.escrowTitle')}
             </h4>
-            <p className="text-xs text-slate-500 leading-relaxed m-0 mt-0.5">
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed m-0 mt-0.5">
               {t('terminal.escrowDesc')}
             </p>
           </div>
         </div>
       </div>
 
-      {/* CONFIRMATION MODAL */}
-      {showBidModal && (
-        <div
-          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-[2000] flex items-center justify-center p-4"
-          onClick={() => setShowBidModal(false)}
-        >
-          <div
-            className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-              <h3 className="text-base font-extrabold text-slate-900 m-0">
-                {t('terminal.modalTitle')}
-              </h3>
-              <button
-                type="button"
-                className="text-slate-400 hover:text-slate-700 cursor-pointer p-1"
-                onClick={() => setShowBidModal(false)}
-              >
-                <X className="w-5 h-5" />
-              </button>
+      {/* BID CONFIRMATION DIALOG */}
+      <Dialog
+        open={showBidModal}
+        onOpenChange={(nextOpen) => {
+          if (!isSubmittingBid) {
+            setShowBidModal(nextOpen);
+          }
+        }}
+        size="md"
+        closeOnEsc={!isSubmittingBid}
+        closeOnOverlay={!isSubmittingBid}
+        showCloseButton={!isSubmittingBid}
+        closeLabel={t('terminal.modalCancel')}
+      >
+        <DialogHeader>
+          <DialogTitle>{t('terminal.modalTitle')}</DialogTitle>
+        </DialogHeader>
+
+        <div className="px-6 py-4 space-y-4 overflow-y-auto">
+          <div className="p-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl text-xs">
+            <p className="font-bold text-[var(--text-primary)] mb-1 m-0">{displayTitle}</p>
+            <p className="m-0 text-[var(--text-secondary)] font-mono tabular-nums">{lotNumber}</p>
+          </div>
+
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between gap-2 py-2 border-b border-[var(--border-default)]">
+              <span className="text-[var(--text-secondary)]">{t('terminal.modalBidAmount')}</span>
+              <span className="font-bold text-[var(--color-danger)] text-base tabular-nums">
+                {formatVND(customBidAmount)}
+              </span>
             </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl mb-4 text-xs text-slate-700">
-              <p className="font-bold text-slate-900 mb-1">{displayTitle}</p>
-              <p className="m-0 text-slate-500">{lotNumber}</p>
+            <div className="flex justify-between gap-2 py-2 border-b border-[var(--border-default)]">
+              <span className="text-[var(--text-secondary)]">{t('terminal.modalDepositLock')}</span>
+              <span className="font-bold text-[var(--color-primary)] tabular-nums">
+                {formatVND(Math.round(customBidAmount * 0.1))}
+              </span>
             </div>
-
-            <div className="space-y-3 mb-5 text-sm">
-              <div className="flex justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-600">{t('terminal.modalBidAmount')}</span>
-                <span className="font-bold text-rose-600 text-base">
-                  {formatVND(customBidAmount)}
-                </span>
-              </div>
-              <div className="flex justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-600">{t('terminal.modalDepositLock')}</span>
-                <span className="font-bold text-blue-600">
-                  {formatVND(Math.round(customBidAmount * 0.1))}
-                </span>
-              </div>
-              <div className="flex justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-600">{t('terminal.modalEscrowProvider')}</span>
-                <span className="font-semibold text-emerald-600">
-                  {t('terminal.modalEscrowName')}
-                </span>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-slate-500 mb-5 leading-relaxed bg-slate-50 p-2.5 rounded-lg">
-              {t('terminal.modalFootnote')}
-            </p>
-
-            <div className="flex gap-2.5">
-              <button
-                type="button"
-                className="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer"
-                onClick={() => setShowBidModal(false)}
-              >
-                {t('terminal.modalCancel')}
-              </button>
-              <button
-                type="button"
-                className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 text-white font-bold text-xs shadow-md hover:opacity-95 cursor-pointer"
-                onClick={handleConfirmBid}
-              >
-                {t('terminal.modalConfirm')}
-              </button>
+            <div className="flex justify-between gap-2 py-2 border-b border-[var(--border-default)]">
+              <span className="text-[var(--text-secondary)]">
+                {t('terminal.modalEscrowProvider')}
+              </span>
+              <span className="font-semibold text-[var(--color-success)]">
+                {t('terminal.modalEscrowName')}
+              </span>
             </div>
           </div>
+
+          <p className="text-[11px] text-[var(--text-secondary)] m-0 leading-relaxed bg-[var(--bg-elevated)] p-2.5 rounded-lg border border-[var(--border-default)]">
+            {t('terminal.modalFootnote')}
+          </p>
         </div>
-      )}
+
+        <DialogFooter>
+          <div className="flex w-full gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmittingBid}
+              className="flex-1"
+              onClick={() => setShowBidModal(false)}
+            >
+              {t('terminal.modalCancel')}
+            </Button>
+            <Button
+              type="button"
+              loading={isSubmittingBid}
+              className="flex-1 font-bold"
+              onClick={handleConfirmBidClick}
+            >
+              {isSubmittingBid ? t('terminal.modalSubmitting') : t('terminal.modalConfirm')}
+            </Button>
+          </div>
+        </DialogFooter>
+      </Dialog>
+
+      {/* HIGH-VALUE JUMP BID CONFIRMATION GUARDRAIL */}
+      <ConfirmDialog
+        open={showHighValueConfirm}
+        onOpenChange={(nextOpen) => {
+          if (!isSubmittingBid) {
+            setShowHighValueConfirm(nextOpen);
+          }
+        }}
+        title={t('terminal.highValueTitle')}
+        description={t('terminal.highValueDesc', {
+          amount: formatVND(customBidAmount),
+          minBid: formatVND(minValidBid),
+          deposit: formatVND(Math.round(customBidAmount * 0.1)),
+        })}
+        confirmLabel={t('terminal.highValueConfirm')}
+        cancelLabel={t('terminal.modalCancel')}
+        loading={isSubmittingBid}
+        onConfirm={executeBidSubmission}
+      />
     </div>
   );
 };

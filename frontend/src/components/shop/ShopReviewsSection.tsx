@@ -8,9 +8,13 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Loader2,
   Store,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Select } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { SafeImage } from '../common/SafeImage';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   getShopReviewsApi,
@@ -69,161 +73,193 @@ export const ShopReviewsSection: React.FC<ShopReviewsSectionProps> = ({ shop }) 
   const averageRating =
     reviews.length > 0
       ? (reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviews.length).toFixed(1)
-      : '5.0';
+      : '0.0';
 
   const totalPages = Math.max(1, Math.ceil(total / 10));
 
   return (
-    <section className="max-w-screen-2xl mx-auto px-6 py-8">
+    <section className="mx-auto max-w-screen-2xl px-6 py-8">
       {/* Overview Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 mb-6 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+      <div className="mb-6 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-sm">
+        <div className="flex flex-col justify-between gap-6 border-b border-[var(--border-default)] pb-6 md:flex-row md:items-center">
           <div className="flex items-center gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col items-center justify-center shrink-0">
-              <span className="text-2xl font-black text-amber-600">{averageRating}</span>
+            <div className="flex size-16 shrink-0 flex-col items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/12">
+              <span className="text-2xl font-black tabular-nums text-amber-600 dark:text-amber-400">
+                {averageRating}
+              </span>
               <div className="flex items-center text-amber-500">
-                <Star className="w-3.5 h-3.5 fill-amber-400" />
+                <Star className="size-3.5 fill-amber-400" aria-hidden="true" />
               </div>
             </div>
 
             <div>
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <h3 className="flex flex-wrap items-center gap-2 text-base font-bold text-[var(--text-primary)]">
                 <span>{t('shop.reviewsHeading')}</span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/12 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--color-success)]">
+                  <ShieldCheck className="size-3.5" aria-hidden="true" />
                   {t('shop.reputationScore')} {shop.reputationScore}/100
                 </span>
               </h3>
-              <p className="text-xs text-slate-500 mt-1">{t('shop.reviewsSubtitle', { total })}</p>
+              <p className="mt-1 text-xs tabular-nums text-[var(--text-secondary)]">
+                {t('shop.reviewsSubtitle', { total })}
+              </p>
             </div>
           </div>
 
           {/* Quick Filter Star Buttons */}
           <div className="flex flex-wrap items-center gap-2">
-            <button
+            <Button
               type="button"
+              size="sm"
+              variant={selectedStar === null ? 'default' : 'outline'}
               onClick={() => setSelectedStar(null)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                selectedStar === null
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
+              className="rounded-xl font-semibold tabular-nums"
             >
               {t('shop.filterAll', { count: total })}
-            </button>
+            </Button>
             {[5, 4, 3, 2, 1].map((star) => (
-              <button
+              <Button
                 key={star}
                 type="button"
+                size="sm"
+                variant={selectedStar === star ? 'default' : 'outline'}
                 onClick={() => {
                   setPage(1);
                   setSelectedStar(star === selectedStar ? null : star);
                 }}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                  selectedStar === star
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200'
-                }`}
+                className="rounded-xl font-semibold tabular-nums"
               >
                 <span>{star}</span>
                 <Star
-                  className={`w-3.5 h-3.5 ${selectedStar === star ? 'fill-white' : 'fill-amber-400 text-amber-400'}`}
+                  className={`size-3.5 ${
+                    selectedStar === star
+                      ? 'fill-white text-white'
+                      : 'fill-amber-400 text-amber-400'
+                  }`}
+                  aria-hidden="true"
                 />
-              </button>
+              </Button>
             ))}
-            <select
+            <Select
               aria-label={t('product.sortLabel')}
               value={sortBy}
               onChange={(e) => {
                 setPage(1);
                 setSortBy(e.target.value as ReviewSortBy);
               }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 focus:border-blue-400 focus:outline-none"
-            >
-              <option value="newest">{t('product.sortNewest')}</option>
-              <option value="oldest">{t('product.sortOldest')}</option>
-            </select>
+              containerClassName="w-auto min-w-[132px]"
+              className="h-9 rounded-xl text-xs font-semibold sm:min-h-8"
+              options={[
+                { value: 'newest', label: t('product.sortNewest') },
+                { value: 'oldest', label: t('product.sortOldest') },
+              ]}
+            />
           </div>
         </div>
 
         {/* Info Highlights */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 text-xs text-slate-600">
-          <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl">
-            <Store className="w-5 h-5 text-blue-600 shrink-0" />
+        <div className="grid grid-cols-1 gap-4 pt-5 text-xs text-[var(--text-secondary)] sm:grid-cols-3">
+          <div className="flex items-center gap-3 rounded-xl bg-[var(--bg-elevated)] p-3">
+            <Store className="size-5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-slate-900">{t('shop.highlightEscrowTitle')}</p>
-              <p className="text-[11px] text-slate-400">{t('shop.highlightEscrowDesc')}</p>
+              <p className="font-semibold text-[var(--text-primary)]">
+                {t('shop.highlightEscrowTitle')}
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {t('shop.highlightEscrowDesc')}
+              </p>
             </div>
           </div>
-          <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          <div className="flex items-center gap-3 rounded-xl bg-[var(--bg-elevated)] p-3">
+            <CheckCircle2
+              className="size-5 shrink-0 text-[var(--color-success)]"
+              aria-hidden="true"
+            />
             <div>
-              <p className="font-semibold text-slate-900">{t('shop.highlightInspectTitle')}</p>
-              <p className="text-[11px] text-slate-400">{t('shop.highlightInspectDesc')}</p>
+              <p className="font-semibold text-[var(--text-primary)]">
+                {t('shop.highlightInspectTitle')}
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {t('shop.highlightInspectDesc')}
+              </p>
             </div>
           </div>
-          <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl">
-            <MessageSquare className="w-5 h-5 text-indigo-600 shrink-0" />
+          <div className="flex items-center gap-3 rounded-xl bg-[var(--bg-elevated)] p-3">
+            <MessageSquare className="size-5 shrink-0 text-indigo-500" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-slate-900">{t('shop.highlightSupportTitle')}</p>
-              <p className="text-[11px] text-slate-400">{t('shop.highlightSupportDesc')}</p>
+              <p className="font-semibold text-[var(--text-primary)]">
+                {t('shop.highlightSupportTitle')}
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {t('shop.highlightSupportDesc')}
+              </p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Reviews List */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <h4 className="text-sm font-bold text-slate-900 mb-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+      <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-sm">
+        <h4 className="mb-4 flex items-center justify-between border-b border-[var(--border-default)] pb-3 text-sm font-bold tabular-nums text-[var(--text-primary)]">
           <span>{t('product.customerReviewsHeading', { count: filteredReviews.length })}</span>
           {selectedStar && (
-            <span className="text-xs text-blue-600 font-medium">
+            <span className="text-xs font-medium text-[var(--color-primary)]">
               {t('shop.filteringByStars', { stars: selectedStar })}
             </span>
           )}
         </h4>
 
         {loading ? (
-          <div className="py-16 text-center text-slate-400 flex flex-col items-center justify-center gap-2">
-            <Loader2 className="w-7 h-7 text-blue-600 animate-spin" />
-            <span className="text-xs">{t('shop.loadingReviews')}</span>
+          <div className="space-y-4 py-4" aria-busy="true">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="flex items-start gap-4 border-b border-[var(--border-default)] pb-4 last:border-b-0"
+              >
+                <Skeleton variant="circular" className="size-10 shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton variant="text" className="h-3.5 w-40" />
+                  <Skeleton variant="text" lines={2} />
+                </div>
+              </div>
+            ))}
           </div>
         ) : filteredReviews.length === 0 ? (
-          <div className="py-16 text-center text-slate-400 flex flex-col items-center justify-center">
-            <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-300 mb-3">
-              <MessageSquare className="w-6 h-6" />
-            </div>
-            <p className="text-xs font-semibold text-slate-600">{t('shop.emptyReviewsTitle')}</p>
-            <p className="text-[11px] text-slate-400 mt-1 max-w-sm">{t('shop.emptyReviewsDesc')}</p>
-          </div>
+          <EmptyState
+            icon={<MessageSquare className="size-6" strokeWidth={1.75} aria-hidden="true" />}
+            title={t('shop.emptyReviewsTitle')}
+            description={t('shop.emptyReviewsDesc')}
+          />
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[var(--border-default)]">
             {filteredReviews.map((rev) => (
-              <div key={rev.id} className="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-extrabold shrink-0 overflow-hidden">
+              <div key={rev.id} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
+                <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--color-primary)]/12 text-sm font-extrabold text-[var(--color-primary)]">
                   {rev.reviewer?.avatarUrl ? (
-                    <img
+                    <SafeImage
                       src={rev.reviewer.avatarUrl}
                       alt={rev.reviewer.fullName || t('shop.customerFallback')}
-                      className="w-full h-full object-cover"
+                      loading="lazy"
+                      aspectRatio="square"
+                      containerClassName="h-full w-full"
                     />
                   ) : (
                     <span>{(rev.reviewer?.fullName || 'U').charAt(0).toUpperCase()}</span>
                   )}
                 </div>
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900">
+                      <span className="text-xs font-bold text-[var(--text-primary)]">
                         {rev.reviewer?.fullName || t('product.anonymousBuyer')}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.2 rounded-full border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-[var(--color-success)]">
+                        <CheckCircle2 className="size-3" aria-hidden="true" />
                         {t('shop.verifiedPurchase')}
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
                       {rev.createdAt
                         ? new Date(rev.createdAt).toLocaleDateString(getIntlLocale(i18n.language), {
                             year: 'numeric',
@@ -234,19 +270,22 @@ export const ShopReviewsSection: React.FC<ShopReviewsSectionProps> = ({ shop }) 
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1 my-1.5">
+                  <div className="my-1.5 flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Star
                         key={star}
-                        className={`w-3.5 h-3.5 ${
-                          star <= rev.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-200'
+                        aria-hidden="true"
+                        className={`size-3.5 ${
+                          star <= rev.rating
+                            ? 'fill-amber-400 text-amber-400'
+                            : 'text-[var(--border-strong)]'
                         }`}
                       />
                     ))}
                   </div>
 
                   {rev.comment && (
-                    <p className="text-xs text-slate-700 leading-relaxed mt-1 whitespace-pre-line">
+                    <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-[var(--text-secondary)]">
                       {rev.comment}
                     </p>
                   )}
@@ -271,26 +310,30 @@ export const ShopReviewsSection: React.FC<ShopReviewsSectionProps> = ({ shop }) 
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-3 pt-6 border-t border-slate-100 mt-6">
-            <button
+          <div className="mt-6 flex items-center justify-center gap-3 border-t border-[var(--border-default)] pt-6">
+            <Button
               type="button"
+              variant="outline"
+              size="icon"
               disabled={page <= 1 || loading}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 transition disabled:opacity-40 cursor-pointer"
+              aria-label={t('shop.prevPage')}
             >
-              <ChevronLeft className="w-4 h-4 text-slate-600" />
-            </button>
-            <span className="text-xs font-semibold text-slate-600">
+              <ChevronLeft className="size-4" aria-hidden="true" />
+            </Button>
+            <span className="text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
               {t('shop.pageOf', { page, totalPages })}
             </span>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="icon"
               disabled={page >= totalPages || loading}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 transition disabled:opacity-40 cursor-pointer"
+              aria-label={t('shop.nextPage')}
             >
-              <ChevronRight className="w-4 h-4 text-slate-600" />
-            </button>
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </Button>
           </div>
         )}
       </div>

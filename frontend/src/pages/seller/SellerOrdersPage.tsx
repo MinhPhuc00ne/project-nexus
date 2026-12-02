@@ -24,6 +24,8 @@ import {
   sellerOrderLabelKeys,
 } from '../../components/seller/orderPresentation';
 import { financeDate, financeMoney } from '../../components/seller/financeFormat';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../../components/common/SafeImage';
+import { formatShortCode } from '@/lib/formatters';
 
 export default function SellerOrdersPage(): ReactElement {
   const user = useSellerSession();
@@ -67,10 +69,10 @@ function OrdersWorkspace(): ReactElement {
       />
       <Panel title={t('orders.panelTitle')} subtitle={t('orders.panelSubtitle')}>
         <form onSubmit={submit} className="mb-5 flex flex-wrap gap-3">
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
-            <SearchOutlined className="text-slate-400" />
+          <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 sm:min-h-10">
+            <SearchOutlined className="text-[var(--text-muted)]" />
             <input
-              className="min-w-0 flex-1 text-sm outline-none"
+              className="min-w-0 flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
               aria-label={t('orders.searchAria')}
               placeholder={t('orders.searchPlaceholder')}
               maxLength={150}
@@ -80,7 +82,7 @@ function OrdersWorkspace(): ReactElement {
           </label>
           <select
             aria-label={t('orders.statusAria')}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs"
+            className="min-h-11 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] sm:min-h-10"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value as SellerOrderStatus | '');
@@ -150,10 +152,10 @@ function OrdersWorkspace(): ReactElement {
                         setStatus(tab.key);
                         setPage(1);
                       }}
-                      className={`cursor-pointer rounded-lg px-3 py-2 transition-colors ${
+                      className={`min-h-11 cursor-pointer rounded-lg px-3 py-2 tabular-nums transition-colors sm:min-h-9 ${
                         isActive
-                          ? 'bg-blue-600 font-semibold text-white shadow-sm'
-                          : 'bg-blue-50 text-blue-800 hover:bg-blue-100'
+                          ? 'bg-[var(--color-primary)] font-semibold text-white shadow-sm'
+                          : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--color-primary)]'
                       }`}
                     >
                       {tab.label}: <b>{tab.count}</b>
@@ -164,7 +166,7 @@ function OrdersWorkspace(): ReactElement {
               {resource.data.items.length ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[760px] text-left text-xs">
-                    <thead className="border-y border-blue-100 bg-blue-50/60 text-slate-500">
+                    <thead className="border-y border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
                       <tr>
                         {[
                           t('orders.cols.orderBuyer'),
@@ -179,21 +181,26 @@ function OrdersWorkspace(): ReactElement {
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[var(--border-default)]">
                       {resource.data.items.map((order) => (
-                        <tr key={order.id} className="align-top hover:bg-blue-50/30">
+                        <tr
+                          key={order.id}
+                          className="align-top transition-colors hover:bg-[var(--bg-elevated)]/50"
+                        >
                           <td className="px-3 py-4">
                             <Link
-                              className="font-semibold text-blue-700"
+                              className="font-semibold tabular-nums text-[var(--color-primary)] hover:underline"
                               to={`/seller/orders/${order.id}`}
                             >
-                              #{order.id.slice(0, 8)}
+                              {formatShortCode(order.id, 'ORD')}
                             </Link>
-                            <p className="mt-2 font-medium">{order.buyer.fullName}</p>
-                            <p className="mt-1 text-slate-500">
+                            <p className="mt-2 font-medium text-[var(--text-primary)]">
+                              {order.buyer.fullName}
+                            </p>
+                            <p className="mt-1 tabular-nums text-[var(--text-secondary)]">
                               {order.buyer.phoneNumber || t('orders.noPhone')}
                             </p>
-                            <small className="mt-2 block text-slate-400">
+                            <small className="mt-2 block tabular-nums text-[var(--text-muted)]">
                               {financeDate(order.createdAt)}
                             </small>
                           </td>
@@ -202,23 +209,27 @@ function OrdersWorkspace(): ReactElement {
                               {order.items.map((item) => (
                                 <li key={item.id} className="flex items-center gap-2">
                                   {item.thumbnail && (
-                                    <img
-                                      className="size-10 shrink-0 rounded object-contain"
+                                    <SafeImage
+                                      className="size-10 shrink-0 rounded bg-[var(--bg-elevated)] object-contain"
                                       src={item.thumbnail}
-                                      alt=""
+                                      fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+                                      alt={item.title}
                                     />
                                   )}
-                                  <span className="break-words leading-5">
-                                    {item.title} × {item.quantity}
+                                  <span className="break-words leading-5 text-[var(--text-primary)]">
+                                    {item.title} ×{' '}
+                                    <span className="tabular-nums">{item.quantity}</span>
                                   </span>
                                 </li>
                               ))}
                             </ul>
                             {!order.items.length && (
-                              <span className="text-slate-500">{t('orders.noProducts')}</span>
+                              <span className="text-[var(--text-muted)]">
+                                {t('orders.noProducts')}
+                              </span>
                             )}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-4 font-semibold text-blue-700">
+                          <td className="whitespace-nowrap px-3 py-4 font-semibold tabular-nums text-[var(--color-primary)]">
                             {financeMoney(order.totalAmount)}
                           </td>
                           <td className="px-3 py-4">
@@ -236,7 +247,7 @@ function OrdersWorkspace(): ReactElement {
                               {getSellerOrderLabel(order.status)}
                             </Badge>
                             {order.shipment?.waybillCode && (
-                              <p className="mt-2 break-all text-slate-500">
+                              <p className="mt-2 break-all tabular-nums text-[var(--text-muted)]">
                                 {t('orders.waybillOnOrder', { code: order.shipment.waybillCode })}
                               </p>
                             )}
@@ -249,7 +260,7 @@ function OrdersWorkspace(): ReactElement {
                               onChanged={refresh}
                             />
                             <Link
-                              className="mt-3 inline-block text-blue-600 hover:underline"
+                              className="mt-3 inline-flex min-h-11 items-center text-[var(--color-primary)] hover:underline sm:min-h-8"
                               to={`/seller/orders/${order.id}`}
                             >
                               {t('orders.viewDetail')}

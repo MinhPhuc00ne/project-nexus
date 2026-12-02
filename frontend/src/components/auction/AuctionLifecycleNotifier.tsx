@@ -6,6 +6,7 @@ import { Gavel, X, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { createAuctionSocket, getAuctionsApi } from '@/features/auction/services/auction.service';
 import { useToast } from '../ToastNotification';
+import { Button } from '../ui';
 
 /**
  * Payload representing an active live auction floating alert banner.
@@ -33,6 +34,11 @@ export default function AuctionLifecycleNotifier(): React.ReactElement | null {
   const handledStarts = useRef(new Set<string>());
   const joinedAuctions = useRef(new Set<string>());
   const pathnameRef = useRef(location.pathname);
+  const dismissTimerRef = useRef<number | null>(null);
+  const tRef = useRef(t);
+  tRef.current = t;
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
 
   useEffect(() => {
     pathnameRef.current = location.pathname;
@@ -41,14 +47,18 @@ export default function AuctionLifecycleNotifier(): React.ReactElement | null {
     );
   }, [location.pathname]);
 
+  const userId = user?.id;
+  const userRole = user?.role;
+  const isSellerActive = user?.isSellerActive;
+
   useEffect(() => {
     const connection = createAuctionSocket();
-    const role = user?.role;
+    const joinedSet = joinedAuctions.current;
     let active = true;
 
     const joinAuctionRoom = (auctionId: string): void => {
-      if (!auctionId || joinedAuctions.current.has(auctionId)) return;
-      joinedAuctions.current.add(auctionId);
+      if (!auctionId || joinedSet.has(auctionId)) return;
+      joinedSet.add(auctionId);
       connection.joinRoom(auctionId);
     };
 
@@ -72,30 +82,34 @@ export default function AuctionLifecycleNotifier(): React.ReactElement | null {
       const isCurrentAuctionPage = pathnameRef.current.includes(`/auction/${event.auctionId}`);
       if (!isCurrentAuctionPage) {
         setActiveAlert({ auctionId: event.auctionId, title: event.title });
-        setTimeout(() => {
+        if (dismissTimerRef.current !== null) {
+          window.clearTimeout(dismissTimerRef.current);
+        }
+        dismissTimerRef.current = window.setTimeout(() => {
           setActiveAlert((curr) => (curr?.auctionId === event.auctionId ? null : curr));
+          dismissTimerRef.current = null;
         }, 12000);
       }
 
-      if (role === Role.ADMIN) {
-        toast.success(t('notifier.adminStarted', { title: event.title }), {
+      if (userRole === Role.ADMIN) {
+        toastRef.current.success(tRef.current('notifier.adminStarted', { title: event.title }), {
           targetUrl: `/admin/auctions`,
-          actionLabel: t('notifier.adminAction'),
+          actionLabel: tRef.current('notifier.adminAction'),
         });
-      } else if (role === Role.SUPPORT_STAFF) {
-        toast.success(t('notifier.staffStarted', { title: event.title }), {
+      } else if (userRole === Role.SUPPORT_STAFF) {
+        toastRef.current.success(tRef.current('notifier.staffStarted', { title: event.title }), {
           targetUrl: `/staff/auction-support`,
-          actionLabel: t('notifier.staffAction'),
+          actionLabel: tRef.current('notifier.staffAction'),
         });
-      } else if (role === Role.SELLER || user?.isSellerActive) {
-        toast.success(t('notifier.sellerStarted', { title: event.title }), {
+      } else if (userRole === Role.SELLER || isSellerActive) {
+        toastRef.current.success(tRef.current('notifier.sellerStarted', { title: event.title }), {
           targetUrl: `/seller/auctions/${event.auctionId}`,
-          actionLabel: t('notifier.sellerAction'),
+          actionLabel: tRef.current('notifier.sellerAction'),
         });
       } else {
-        toast.success(t('notifier.buyerStarted', { title: event.title }), {
+        toastRef.current.success(tRef.current('notifier.buyerStarted', { title: event.title }), {
           targetUrl: `/auction/${event.auctionId}`,
-          actionLabel: t('notifier.buyerAction'),
+          actionLabel: tRef.current('notifier.buyerAction'),
         });
       }
     });
@@ -103,26 +117,26 @@ export default function AuctionLifecycleNotifier(): React.ReactElement | null {
     connection.socket.on(
       'auction:ended',
       (event: { auctionId: string; winningBidderId?: string | null }) => {
-        if (!joinedAuctions.current.has(event.auctionId)) return;
-        joinedAuctions.current.delete(event.auctionId);
+        if (!joinedSet.has(event.auctionId)) return;
+        joinedSet.delete(event.auctionId);
         connection.leaveRoom(event.auctionId);
 
         setActiveAlert((curr) => (curr?.auctionId === event.auctionId ? null : curr));
 
-        if (user && event.winningBidderId === user.id) {
-          toast.success(t('notifier.endedWinner'), {
+        if (userId && event.winningBidderId === userId) {
+          toastRef.current.success(tRef.current('notifier.endedWinner'), {
             targetUrl: `/auction/${event.auctionId}`,
-            actionLabel: t('notifier.viewDetails'),
+            actionLabel: tRef.current('notifier.viewDetails'),
           });
-        } else if (role === Role.SELLER || user?.isSellerActive) {
-          toast.success(t('notifier.endedSeller'), {
+        } else if (userRole === Role.SELLER || isSellerActive) {
+          toastRef.current.success(tRef.current('notifier.endedSeller'), {
             targetUrl: `/seller/auctions/${event.auctionId}`,
-            actionLabel: t('notifier.viewResults'),
+            actionLabel: tRef.current('notifier.viewResults'),
           });
         } else {
-          toast.success(t('notifier.endedViewer'), {
+          toastRef.current.success(tRef.current('notifier.endedViewer'), {
             targetUrl: `/auction/${event.auctionId}`,
-            actionLabel: t('notifier.viewResults'),
+            actionLabel: tRef.current('notifier.viewResults'),
           });
         }
       },
@@ -130,59 +144,68 @@ export default function AuctionLifecycleNotifier(): React.ReactElement | null {
 
     return () => {
       active = false;
-      joinedAuctions.current.forEach((auctionId) => connection.leaveRoom(auctionId));
-      joinedAuctions.current.clear();
+      if (dismissTimerRef.current !== null) {
+        window.clearTimeout(dismissTimerRef.current);
+        dismissTimerRef.current = null;
+      }
+      joinedSet.forEach((auctionId) => connection.leaveRoom(auctionId));
+      joinedSet.clear();
       connection.disconnect();
     };
-  }, [toast, user, t]);
+  }, [userId, userRole, isSellerActive]);
 
   if (!activeAlert) return null;
 
   return (
     <aside
       aria-label={t('notifier.bannerAria')}
-      className="fixed bottom-6 right-6 z-[2600] flex w-[calc(100vw-2rem)] max-w-md items-center gap-3.5 rounded-2xl border border-amber-400/50 bg-slate-950/95 p-4 text-white shadow-[0_20px_50px_rgba(0,0,0,0.85)] backdrop-blur-md animate-fade-in"
+      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-[2600] flex sm:w-full sm:max-w-md items-center gap-3.5 rounded-2xl border border-[var(--color-warning)]/60 bg-[var(--bg-surface)] p-4 text-[var(--text-primary)] shadow-2xl backdrop-blur-md motion-safe:animate-fade-in"
     >
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-slate-950 shadow-md">
-        <Gavel size={22} className="text-slate-950" />
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-warning)] text-white shadow-md">
+        <Gavel size={22} aria-hidden="true" />
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
+          <span className="relative flex h-2 w-2" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full animate-ping motion-reduce:animate-none rounded-full bg-rose-400 opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-500" />
           </span>
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400">
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-warning)]">
             {t('notifier.liveBadge')}
           </span>
         </div>
-        <p className="mt-0.5 truncate text-xs font-bold text-slate-100" title={activeAlert.title}>
+        <p
+          className="mt-0.5 truncate text-xs font-bold text-[var(--text-primary)] m-0"
+          title={activeAlert.title}
+        >
           {activeAlert.title}
         </p>
-        <p className="text-[11px] text-slate-400">{t('notifier.bannerDesc')}</p>
+        <p className="text-[11px] text-[var(--text-secondary)] m-0">{t('notifier.bannerDesc')}</p>
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        <button
+        <Button
           type="button"
+          size="sm"
           onClick={() => {
             navigate(`/auction/${activeAlert.auctionId}`);
             setActiveAlert(null);
           }}
-          className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-3 py-2 text-xs font-bold text-slate-950 shadow-sm transition hover:from-amber-400 hover:to-amber-300 cursor-pointer"
+          className="font-bold"
         >
           <span>{t('notifier.enterRoom')}</span>
-          <ArrowRight size={13} />
-        </button>
+          <ArrowRight size={13} aria-hidden="true" />
+        </Button>
 
         <button
           type="button"
           onClick={() => setActiveAlert(null)}
-          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white cursor-pointer"
+          className="inline-flex min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           title={t('notifier.dismissTitle')}
+          aria-label={t('notifier.dismissTitle')}
         >
-          <X size={15} />
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
     </aside>

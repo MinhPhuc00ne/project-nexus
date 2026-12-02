@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
 import {
   createNotificationConnection,
@@ -95,7 +96,7 @@ export default function useSellerNotifications(userId: string, isOpen: boolean) 
         },
         (cause: unknown) => {
           if (active && isCurrentSession() && !loadedList.current)
-            setError(cause instanceof Error ? cause.message : t('notifications.unreadCountFailed'));
+            setError(toUserErrorMessage(cause, t('notifications.unreadCountFailed')));
         },
       );
     }
@@ -121,7 +122,7 @@ export default function useSellerNotifications(userId: string, isOpen: boolean) 
       },
       (cause: unknown) => {
         if (active && isCurrentSession()) {
-          setError(cause instanceof Error ? cause.message : t('notifications.loadFailed'));
+          setError(toUserErrorMessage(cause, t('notifications.loadFailed')));
           setLoading(false);
         }
       },
@@ -145,7 +146,7 @@ export default function useSellerNotifications(userId: string, isOpen: boolean) 
       setRevision((current) => current + 1);
     } catch (cause) {
       if (isCurrentSession()) {
-        const message = cause instanceof Error ? cause.message : t('notifications.updateFailed');
+        const message = toUserErrorMessage(cause, t('notifications.updateFailed'));
         setError(message);
         toast.error(message);
       }

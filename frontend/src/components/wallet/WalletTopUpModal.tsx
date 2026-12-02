@@ -1,6 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Loader2, Building2, X, WalletCards } from 'lucide-react';
+import { Building2, WalletCards } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import {
+  Button,
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui';
 import { formatCurrency } from '../../i18n/formatters';
 import type { WalletDepositProvider } from '@/features/wallet/services/wallet.service';
 
@@ -73,8 +81,6 @@ export default function WalletTopUpModal({
     input.setSelectionRange(nextCursor, nextCursor);
   }, [composingValue, formattedAmount]);
 
-  if (!isOpen) return null;
-
   const topUpMethods = [
     {
       id: 'PAYOS',
@@ -90,163 +96,154 @@ export default function WalletTopUpModal({
   }>;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm animate-fade-in"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !submitting) onClose();
+    <Dialog
+      open={isOpen}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && !submitting) onClose();
       }}
+      size="md"
+      className="max-w-md"
+      closeOnEsc={!submitting}
+      closeOnOverlay={!submitting}
+      showCloseButton={!submitting}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="wallet-topup-title"
-        className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
-      >
-        <div className="flex items-start justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
-              <WalletCards size={19} />
-            </span>
-            <div>
-              <h3 id="wallet-topup-title" className="text-sm font-bold text-slate-900">
-                {t('walletTopUp.title')}
-              </h3>
-              <p className="mt-1 text-[11px] text-slate-500">{t('walletTopUp.subtitle')}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            aria-label={t('walletTopUp.cancel')}
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
-          >
-            <X size={17} />
-          </button>
-        </div>
-
-        <div className="space-y-5 px-5 py-5 sm:px-6">
+      <DialogHeader>
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/12 text-orange-600 dark:text-orange-400">
+            <WalletCards size={19} aria-hidden="true" />
+          </span>
           <div>
-            <label
-              htmlFor="wallet-topup-amount"
-              className="mb-2 block text-xs font-semibold text-slate-700"
-            >
-              {t('walletTopUp.amountLabel')}
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {quickAmounts.map((amt) => (
-                <button
-                  key={amt}
-                  type="button"
-                  aria-pressed={topUpAmount === String(amt)}
-                  onClick={() => setTopUpAmount(String(amt))}
-                  className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
-                    topUpAmount === String(amt)
-                      ? 'border-orange-500 bg-orange-50 text-orange-700 ring-2 ring-orange-100'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-orange-300 hover:bg-orange-50/50'
-                  }`}
-                >
-                  {formatCurrency(amt)}
-                </button>
-              ))}
-            </div>
-
-            <div className="relative mt-3">
-              <input
-                ref={inputRef}
-                id="wallet-topup-amount"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder={t('walletTopUp.otherAmountPlaceholder')}
-                value={displayValue}
-                onCompositionStart={(e) => {
-                  setComposingValue(e.currentTarget.value);
-                }}
-                onCompositionEnd={(e) => {
-                  const raw = e.currentTarget.value;
-                  setComposingValue(null);
-                  caretDigitOffsetRef.current = null;
-                  setTopUpAmount(extractAmountDigits(raw));
-                }}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  if ((e.nativeEvent as InputEvent | undefined)?.isComposing) {
-                    setComposingValue(raw);
-                    return;
-                  }
-                  const cursor = e.target.selectionStart ?? raw.length;
-                  if (cursor < raw.length) {
-                    const digitsBeforeCursor = raw.slice(0, cursor).replace(/\D/g, '').length;
-                    caretDigitOffsetRef.current = Math.min(digitsBeforeCursor, MAX_AMOUNT_DIGITS);
-                  } else {
-                    caretDigitOffsetRef.current = null;
-                  }
-                  setTopUpAmount(extractAmountDigits(raw));
-                }}
-                disabled={submitting}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-900 outline-none transition placeholder:text-xs placeholder:font-normal focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100 disabled:opacity-60"
-              />
-            </div>
+            <DialogTitle className="text-sm font-bold">{t('walletTopUp.title')}</DialogTitle>
+            <DialogDescription className="mt-0.5 text-[11px]">
+              {t('walletTopUp.subtitle')}
+            </DialogDescription>
           </div>
+        </div>
+      </DialogHeader>
 
-          <fieldset className="space-y-2">
-            <legend className="mb-2 text-xs font-semibold text-slate-700">
-              {t('walletTopUp.methodTitle')}
-            </legend>
-            {topUpMethods.map((method) => (
+      <div className="space-y-5 overflow-y-auto px-6 py-5">
+        <div>
+          <label
+            htmlFor="wallet-topup-amount"
+            className="mb-2 block text-xs font-semibold text-[var(--text-primary)]"
+          >
+            {t('walletTopUp.amountLabel')}
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            {quickAmounts.map((amt) => (
               <button
-                key={method.id}
+                key={amt}
                 type="button"
-                aria-pressed={selectedMethod === method.id}
-                onClick={() => setSelectedMethod(method.id)}
+                aria-pressed={topUpAmount === String(amt)}
                 disabled={submitting}
-                className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition ${
-                  selectedMethod === method.id
-                    ? 'border-orange-400 bg-orange-50/80 ring-2 ring-orange-100'
-                    : 'border-slate-200 hover:border-orange-200 hover:bg-slate-50'
+                onClick={() => setTopUpAmount(String(amt))}
+                className={`min-h-11 rounded-xl border px-3 py-2.5 text-xs font-bold tabular-nums transition sm:min-h-10 ${
+                  topUpAmount === String(amt)
+                    ? 'border-orange-500 bg-orange-500/12 text-orange-700 ring-2 ring-orange-500/20 dark:text-orange-300'
+                    : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-orange-500/50 hover:bg-orange-500/8'
                 }`}
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-orange-600 shadow-sm">
-                  <method.icon size={18} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-bold text-slate-800">{method.label}</span>
-                  <span className="mt-1 block text-[11px] text-slate-500">{method.desc}</span>
-                </span>
-                <span
-                  className={`h-4 w-4 rounded-full border-2 ${
-                    selectedMethod === method.id
-                      ? 'border-orange-500 bg-orange-500 shadow-[inset_0_0_0_3px_white]'
-                      : 'border-slate-300'
-                  }`}
-                />
+                {formatCurrency(amt)}
               </button>
             ))}
-          </fieldset>
+          </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
+          <div className="relative mt-3">
+            <input
+              ref={inputRef}
+              id="wallet-topup-amount"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder={t('walletTopUp.otherAmountPlaceholder')}
+              value={displayValue}
+              onCompositionStart={(e) => {
+                setComposingValue(e.currentTarget.value);
+              }}
+              onCompositionEnd={(e) => {
+                const raw = e.currentTarget.value;
+                setComposingValue(null);
+                caretDigitOffsetRef.current = null;
+                setTopUpAmount(extractAmountDigits(raw));
+              }}
+              onChange={(e) => {
+                const raw = e.target.value;
+                if ((e.nativeEvent as InputEvent | undefined)?.isComposing) {
+                  setComposingValue(raw);
+                  return;
+                }
+                const cursor = e.target.selectionStart ?? raw.length;
+                if (cursor < raw.length) {
+                  const digitsBeforeCursor = raw.slice(0, cursor).replace(/\D/g, '').length;
+                  caretDigitOffsetRef.current = Math.min(digitsBeforeCursor, MAX_AMOUNT_DIGITS);
+                } else {
+                  caretDigitOffsetRef.current = null;
+                }
+                setTopUpAmount(extractAmountDigits(raw));
+              }}
               disabled={submitting}
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
-            >
-              {t('walletTopUp.cancel')}
-            </button>
-            <button
-              type="button"
-              onClick={onConfirm}
-              disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-orange-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {submitting && <Loader2 size={13} className="animate-spin" />}
-              {submitting ? t('walletTopUp.submitting') : t('walletTopUp.confirm')}
-            </button>
+              className="min-h-11 w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3.5 py-3 text-sm font-semibold text-[var(--text-primary)] tabular-nums outline-none transition placeholder:text-xs placeholder:font-normal placeholder:text-[var(--text-muted)] focus:border-orange-500 focus:bg-[var(--bg-surface)] focus:ring-4 focus:ring-orange-500/15 disabled:opacity-60"
+            />
           </div>
         </div>
+
+        <fieldset className="space-y-2">
+          <legend className="mb-2 text-xs font-semibold text-[var(--text-primary)]">
+            {t('walletTopUp.methodTitle')}
+          </legend>
+          {topUpMethods.map((method) => (
+            <button
+              key={method.id}
+              type="button"
+              aria-pressed={selectedMethod === method.id}
+              onClick={() => setSelectedMethod(method.id)}
+              disabled={submitting}
+              className={`flex min-h-11 w-full items-center gap-3 rounded-xl border p-3.5 text-left transition ${
+                selectedMethod === method.id
+                  ? 'border-orange-500 bg-orange-500/12 ring-2 ring-orange-500/20'
+                  : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-orange-500/40 hover:bg-[var(--bg-elevated)]'
+              }`}
+            >
+              <span className="flex size-9 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-orange-600 shadow-sm dark:text-orange-400">
+                <method.icon size={18} aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-bold text-[var(--text-primary)]">
+                  {method.label}
+                </span>
+                <span className="mt-1 block text-[11px] text-[var(--text-secondary)]">
+                  {method.desc}
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                className={`size-4 rounded-full border-2 ${
+                  selectedMethod === method.id
+                    ? 'border-orange-500 bg-orange-500 shadow-[inset_0_0_0_3px_var(--bg-surface)]'
+                    : 'border-[var(--border-strong)]'
+                }`}
+              />
+            </button>
+          ))}
+        </fieldset>
       </div>
-    </div>
+
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
+          {t('walletTopUp.cancel')}
+        </Button>
+        <Button
+          type="button"
+          onClick={() => {
+            if (!submitting) onConfirm();
+          }}
+          loading={submitting}
+          disabled={submitting}
+          className="bg-orange-600 text-white hover:bg-orange-700"
+        >
+          {submitting ? t('walletTopUp.submitting') : t('walletTopUp.confirm')}
+        </Button>
+      </DialogFooter>
+    </Dialog>
   );
 }

@@ -40,20 +40,32 @@ export default function ChatWidget(): JSX.Element | null {
 function GuestChatbotWidget(): JSX.Element {
   const { t } = useTranslation('common');
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOpenChatEvent = () => {
+      setOpen(true);
+    };
+    window.addEventListener('nexus:open-chat', handleOpenChatEvent);
+    return () => {
+      window.removeEventListener('nexus:open-chat', handleOpenChatEvent);
+    };
+  }, []);
+
   return (
     <div className="fixed bottom-4 right-4 z-[1300] font-sans max-sm:bottom-3 max-sm:right-3">
       <button
+        type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={open ? t('chat.widget.closeAssistant') : t('chat.widget.openAssistant')}
-        className="ml-auto flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 font-semibold text-white shadow-xl"
+        className="ml-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white shadow-xl transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
       >
-        {open ? <X size={22} /> : <MessageCircle size={22} />}{' '}
-        {open ? t('chat.widget.close') : t('chat.widget.nexusSupport')}
+        {open ? <X size={20} aria-hidden="true" /> : <MessageCircle size={20} aria-hidden="true" />}{' '}
+        <span>{open ? t('chat.widget.close') : t('chat.widget.nexusSupport')}</span>
       </button>
       <section
         aria-label={t('chat.widget.chatbotAria')}
-        className={`${open ? 'flex' : 'hidden'} mt-3 h-[min(560px,calc(100dvh-32px))] w-[min(460px,calc(100vw-32px))] max-sm:w-[calc(100vw-24px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl`}
+        className={`${open ? 'flex' : 'hidden'} mt-3 h-[min(560px,calc(100dvh-32px))] w-[min(460px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl max-sm:w-[calc(100vw-24px)]`}
       >
         <ChatbotPanel guest storageKey="guest" />
       </section>
@@ -297,15 +309,18 @@ function ChatPanel({
     <div className="fixed bottom-4 right-4 z-[1300] font-sans max-sm:bottom-3 max-sm:right-3">
       {!open && (
         <button
+          type="button"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 font-semibold text-white shadow-xl hover:bg-blue-700"
+          className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white shadow-xl transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           aria-label={t('chat.widget.openMessages')}
         >
-          <MessageCircle size={22} />{' '}
-          {canRequestSupport ? t('chat.widget.messagesAndSupport') : t('chat.widget.messages')}{' '}
+          <MessageCircle size={20} aria-hidden="true" />{' '}
+          <span>
+            {canRequestSupport ? t('chat.widget.messagesAndSupport') : t('chat.widget.messages')}
+          </span>{' '}
           {unread > 0 && (
             <span
-              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs leading-none text-white"
+              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-danger)] px-1.5 text-xs leading-none text-white tabular-nums"
               aria-label={t('chat.widget.unreadCount', { count: unread })}
             >
               {unreadBadgeLabel(unread)}
@@ -315,36 +330,42 @@ function ChatPanel({
       )}
       <section
         aria-label={t('chat.widget.inboxAria')}
-        className={`${open ? 'flex' : 'hidden'} h-[min(560px,calc(100dvh-32px))] w-[min(560px,calc(100vw-32px))] max-sm:h-[calc(100dvh-24px)] max-sm:w-[calc(100vw-24px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-2xl`}
+        className={`${open ? 'flex' : 'hidden'} h-[min(560px,calc(100dvh-32px))] w-[min(560px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl max-sm:h-[calc(100dvh-24px)] max-sm:w-[calc(100vw-24px)]`}
       >
-        <header className="flex shrink-0 items-center justify-between gap-2 bg-blue-600 px-5 py-4 text-white">
+        <header className="flex shrink-0 items-center justify-between gap-2 bg-[var(--color-primary)] px-5 py-4 text-white">
           <div className="flex items-center gap-3">
-            <MessageCircle />
+            <MessageCircle aria-hidden="true" />
             <div>
               <h2 className="font-bold">{t('chat.widget.title')}</h2>
-              <p className="text-xs text-blue-100">{t('chat.widget.subtitle')}</p>
+              <p className="text-xs text-white/85">{t('chat.widget.subtitle')}</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={() => setOpen(false)}
             aria-label={t('chat.widget.closeChat')}
-            className="rounded-lg p-2 hover:bg-blue-500"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-9 sm:min-w-9"
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </header>
 
         {canRequestSupport && (
           <nav
             aria-label={t('chat.widget.navAria')}
-            className="flex shrink-0 flex-wrap gap-1 border-b border-slate-100 px-3 py-2"
+            className="flex shrink-0 flex-wrap gap-1 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2"
           >
             {(['bot', 'support', 'chat'] as const).map((tab) => (
               <button
                 key={tab}
+                type="button"
                 onClick={() => setView(tab)}
                 aria-pressed={view === tab}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold max-sm:flex-1 max-sm:px-2 max-sm:text-xs ${view === tab ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:bg-slate-50'}`}
+                className={`min-h-11 cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] max-sm:flex-1 max-sm:px-2 max-sm:text-xs sm:min-h-9 ${
+                  view === tab
+                    ? 'bg-[var(--color-primary)]/12 text-[var(--color-primary)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+                }`}
               >
                 <span className="inline-flex items-center gap-2">
                   {tab === 'bot'
@@ -354,7 +375,7 @@ function ChatPanel({
                       : t('chat.widget.tabChat')}
                   {tab === 'chat' && unread > 0 && (
                     <span
-                      className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs leading-none text-white"
+                      className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-danger)] px-1.5 text-xs leading-none text-white tabular-nums"
                       aria-label={t('chat.widget.unreadCount', { count: unread })}
                     >
                       {unreadBadgeLabel(unread)}
@@ -368,11 +389,16 @@ function ChatPanel({
         {displayError && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-2 bg-red-50 px-4 py-2 text-sm text-red-700"
+            className="flex items-center justify-between gap-2 border-b border-red-500/20 bg-red-500/10 px-4 py-2 text-sm text-red-700 dark:text-red-300"
           >
-            {displayError}
-            <button onClick={clearError} aria-label={t('chat.widget.dismissError')}>
-              <X size={16} />
+            <span className="min-w-0 flex-1">{displayError}</span>
+            <button
+              type="button"
+              onClick={clearError}
+              aria-label={t('chat.widget.dismissError')}
+              className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-red-500/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-danger)] sm:min-h-8 sm:min-w-8"
+            >
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
         )}

@@ -1,6 +1,6 @@
 {
   "home": {
-    "heroTitle": "Next-Gen Shopping & Live Auctions",
+    "heroTitle": "Next-Gen Shopping and Live Auctions",
     "featuredAuctions": "Featured Auctions",
     "featuredProducts": "Recommended Products",
     "categories": "Product Categories",
@@ -8,7 +8,7 @@
     "freeShippingTitle": "0 VND Shipping Voucher",
     "freeShippingDesc": "Valid on your very first order",
     "claimCode": "Claim Now →",
-    "escrowTag": "Escrow Payment Gateway",
+    "escrowTag": "Protected Payment Gateway",
     "payosGiftTitle": "5% PayOS Cashback",
     "payosGiftDesc": "Secure transactions with instant rewards",
     "explore": "Explore →",
@@ -22,9 +22,12 @@
     },
     "viewAllPromos": "View All Promotions →",
     "heroFallback": {
-      "title": "E-Commerce Marketplace &",
+      "officialBadge": "NEXUS OFFICIAL PLATFORM",
+      "eventBannerAlt": "Event banner",
+      "bannerProductAlt": "Featured product",
+      "title": "E-Commerce Marketplace and",
       "accent": "Exclusive Live Auctions",
-      "description": "Shop tech products, gear, and premium accessories. Experience multi-dimensional interaction, PayOS Escrow protection, and GHN express shipping.",
+      "description": "Shop tech products, gear, and premium accessories. Experience interactive 3D shopping, PayOS payment protection, and GHN express shipping.",
       "shopNow": "Shop Now",
       "viewAuctionRoom": "View Auction Room",
       "prevBanner": "Previous banner",
@@ -40,6 +43,9 @@
     "trending": {
       "title": "Trending Now",
       "subtitle": "Top products most sought after and purchased across the platform",
+      "hotBadge": "HOT TREND",
+      "defaultShopName": "NEXUS Store",
+      "topRankBadge": "TOP {{rank}}",
       "empty": "No trending products yet",
       "emptyDesc": "Products with the highest sales will appear here.",
       "top1Badge": "Top 1 Trending",
@@ -58,24 +64,26 @@
       "newlyOpened": "Just opened"
     },
     "flashSale": {
+      "title": "Flash Sale",
       "noImage": "No image",
       "soldCount": "{{count}} sold"
     },
     "liveAuction": {
       "defaultTitle": "Live Auction Room",
       "exclusiveFeature": "Exclusive Feature",
-      "viewersCount": "Viewers: 1.42k",
+      "liveRoomTag": "3D Interactive Room",
       "heading": "NEXUS LIVE AUCTION - Live Auction Room",
-      "subheading": "Anti-Sniping protection, Atomic Queue, and transparent escrow.",
+      "subheading": "Last-minute bid protection, fair bid ordering, and transparent deposit holding.",
       "noImage": "No image",
       "upcomingBadge": "UPCOMING",
       "liveBadge": "LIVE NOW",
       "lotsCount": "{{count}} LOTS",
       "realInspection": "Verified Inspection",
-      "depositBadge": "10% Deposit (Auto-refund)",
-      "viewMode": "View mode: Studio Photos & Inspection Report",
+      "depositBadge": "10% Auto-Refundable Deposit",
+      "viewMode": "View mode: Studio Photos and Inspection Report",
       "enterRoom": "Enter Auction Room",
       "lotNumber": "LOT #{{num}}",
+      "lotCode": "LOT {{code}}",
       "specialLot": "Special Lot #01",
       "upcomingDesc": "Auction is scheduled. Buyers can preview items, inspection reports, and set reminders.",
       "liveDesc": "Item is being watched live by buyers in the 3D interactive auction room.",
@@ -85,30 +93,33 @@
       "startsIn": "Starts In",
       "endsIn": "Ends In",
       "statusScheduled": "Status: Scheduled",
-      "sellerKycVerified": "Seller KYC: Verified",
-      "antiSnipingActive": "Anti-Sniping: Active",
-      "viewAndSchedule": "View Details & Schedule",
+      "sellerKycVerified": "Verified Seller",
+      "antiSnipingActive": "Closing Protection: Active",
+      "viewAndSchedule": "View Details and Schedule",
       "placeBidNow": "Place Bid Now",
       "roomDetails": "Room Details"
     },
     "recommendationCard": {
       "noImage": "No image",
       "favoriteAria": "Favorite {{name}}",
+      "hotBadge": "HOT",
+      "mallBadge": "MALL",
+      "defaultShopName": "Nexus Store",
       "active": "Active",
       "noData": "No data",
-      "soldCount": "({{count}} sold)",
+      "soldCount": "{{count}} sold",
       "fastShipping": "Fast nationwide shipping",
       "addToCart": "Add to Cart"
     },
     "recommendationsSection": {
       "title": "Recommended For You",
-      "personalizedBadge": "✨ Personalized for your taste",
+      "personalizedBadge": "Personalized for your taste",
       "trendingBadge": "Top Trending",
-      "personalizedDesc": "AI-recommended based on items in your cart & order history",
+      "personalizedDesc": "Recommended based on items in your cart and order history",
       "trendingDesc": "Most purchased and highest-rated products today",
       "exploreAll": "Explore full catalog",
       "empty": "No recommended products available right now.",
-      "forYouBadge": "🎯 For You",
+      "forYouBadge": "For You",
       "defaultShopName": "Nexus Store",
       "noReviews": "No reviews yet",
       "soldCount": "{{count}} sold"
@@ -139,13 +150,13 @@
     "badgeMinPurchase": "Purchases: {{count}}+",
     "titleSearchInCategory": "Search results for \"{{search}}\" in {{category}}",
     "titleCategoryOnly": "Products in {{category}}",
-    "titleKeywordSuffix": "(keyword: \"{{keyword}}\")",
+    "titleKeywordSuffix": "for keyword \"{{keyword}}\"",
     "titleSearchOnly": "Search results for \"{{search}}\"",
     "titleExploreAll": "Explore All Products",
     "breadcrumbHome": "Home",
     "breadcrumbAria": "Breadcrumb",
     "breadcrumbCategories": "Categories",
-    "subtitle": "Authentic products, transparent inspection, and NEXUS Escrow protection.",
+    "subtitle": "Authentic products, transparent inspection, and NEXUS Payment Protection.",
     "inputPlaceholder": "Search by product name, brand…",
     "clearKeyword": "Clear keyword",
     "submitButton": "Search",
@@ -160,7 +171,7 @@
     "subtitle": "Easily browse thousands of tech products, luxury watches, 3D models, and verified limited-edition collectibles.",
     "searchPlaceholder": "Quick search category or product group…",
     "clearSearch": "Clear",
-    "searchResultsHeading": "Category search results ({{count}})",
+    "searchResultsHeading": "Category search results · {{count}}",
     "allCategoriesHeading": "All Categories",
     "refresh": "Refresh categories",
     "emptyForKeyword": "No categories found matching \"{{keyword}}\".",
@@ -189,6 +200,9 @@
     "retry": "Retry",
     "emptyTitle": "No matching products found",
     "emptyDesc": "Try widening your price range, clearing the location filter, or searching with shorter keywords.",
+    "clearFiltersCta": "Clear all filters",
+    "browseAllCta": "Browse all products",
+    "mallBadge": "NEXUS MALL",
     "paginationAria": "Product pagination",
     "prevPage": "Previous",
     "nextPage": "Next",
@@ -207,13 +221,13 @@
     "byCategory": "By Category",
     "select": "Select",
     "collapse": "Show less",
-    "showMoreCategories": "Show more (+{{count}} categories)",
+    "showMoreCategories": "Show {{count}} more categories",
     "location": "Location",
-    "searchProvincePlaceholder": "Search province / city…",
+    "searchProvincePlaceholder": "Search province or city…",
     "noProvinceFound": "No matching province found",
     "showLess": "Collapse",
-    "showAllProvinces": "More (All 63 provinces)",
-    "priceRange": "Price Range (VND)",
+    "showAllProvinces": "Show all 63 provinces",
+    "priceRange": "Price Range in VND",
     "presetUnder100k": "Under 100k",
     "preset100kTo500k": "100k - 500k",
     "preset500kTo2m": "500k - 2M",
@@ -224,7 +238,7 @@
     "starRating": "Star Rating",
     "fiveStarsExact": "5 stars only",
     "starsAndUp": "{{stars}}+ stars",
-    "serviceAndPromo": "Service & Availability",
+    "serviceAndPromo": "Service and Availability",
     "inStockOnly": "In-stock products only",
     "inStockBadge": "In stock",
     "trendingOnly": "Trending products only",
@@ -233,6 +247,7 @@
     "allPurchases": "All",
     "minPurchasesPlus": "{{count}}+ purchases",
     "mobileTitle": "FILTER PRODUCTS",
+    "closeFiltersAria": "Close filters",
     "viewResults": "View results"
   },
   "product": {
@@ -254,7 +269,7 @@
     "wishlistRemoved": "Removed from wishlist.",
     "wishlistAdded": "Saved to wishlist.",
     "selectOptionError": "Please select \"{{name}}\" before ordering.",
-    "addedToCartToast": "Added {{count}} item(s){{options}} to cart.",
+    "addedToCartToast": "Added {{count}} items{{options}} to cart.",
     "addToCartFailed": "Unable to add product to cart.",
     "interestSaveFailed": "Unable to save product interests on this device.",
     "breadcrumbHome": "Home",
@@ -266,6 +281,7 @@
     "reviewsCountLabel": "Reviews",
     "soldLabel": "Sold",
     "trendingBadge": "Trending",
+    "flashSaleFallback": "FLASH SALE",
     "shopPromoApplying": "Shop promotional offer applied",
     "categoryLabel": "Category:",
     "uncategorized": "Uncategorized",
@@ -279,13 +295,13 @@
     "tabsAria": "Product information",
     "tabDescription": "Product Description",
     "tabSpecs": "Specifications",
-    "tabReviews": "Product & Shop Reviews",
+    "tabReviews": "Product and Shop Reviews",
     "noDescription": "No product description yet.",
     "noSpecs": "No product specifications yet.",
     "relatedTitle": "Other Products",
     "relatedEmpty": "No other products to display.",
     "anonymousBuyer": "Anonymous Buyer",
-    "selectStarError": "Please select a star rating (1 to 5 stars).",
+    "selectStarError": "Please select a star rating from 1 to 5 stars.",
     "loginToReviewError": "Please sign in to submit a product and shop review.",
     "completedOrderRequired": "You can only leave a review after your order is completed.",
     "checkingReviewEligibility": "Checking review eligibility...",
@@ -293,31 +309,35 @@
     "shopReviewRequiresTwoProducts": "You must purchase at least 2 product units from this shop in completed orders to review it.",
     "reviewsLoadFailed": "Unable to load reviews. Please try again.",
     "editReviewHeading": "Edit product review",
-    "editShopReview": "Edit shop service review ({{shop}})",
+    "editShopReview": "Edit shop service review for {{shop}}",
     "updateReview": "Update review",
     "deleteReview": "Delete product review",
     "deleteShopReview": "Delete shop review",
     "confirmDeleteReview": "Are you sure you want to delete this review?",
+    "confirmDeleteTitle": "Confirm Review Deletion",
+    "confirmDeleteButton": "Delete review",
+    "rateStarAria": "Rate {{stars}} out of 5 stars",
+    "rateShopStarAria": "Rate shop {{stars}} out of 5 stars",
     "reviewUpdatedSuccess": "Review updated successfully.",
     "reviewDeletedSuccess": "Review deleted successfully.",
     "reviewDeleteFailed": "Unable to delete the review right now.",
     "reviewProductAndShopSuccess": "Product and shop review submitted to Seller successfully!",
     "reviewProductSuccess": "Your product review has been submitted to Seller successfully!",
-    "attachReviewMedia": "Attach image/video",
-    "reviewMediaHint": "PNG/JPG/WEBP ≤ 5MB, MP4/MOV ≤ 50MB (max 6 files)",
+    "attachReviewMedia": "Attach image or video",
+    "reviewMediaHint": "PNG, JPG, or WEBP up to 5MB, and MP4 or MOV up to 50MB, max 6 files",
     "removeReviewFile": "Remove file {{name}}",
     "sortLabel": "Sort by",
     "sortNewest": "Newest",
     "sortOldest": "Oldest",
     "reviewMediaErrors": {
       "maxFiles": "Maximum 6 images or videos per review or reply.",
-      "unsupportedType": "Only images (PNG, JPG, WEBP) and videos (MP4, MOV) are supported.",
+      "unsupportedType": "Only PNG, JPG, or WEBP images and MP4 or MOV videos are supported.",
       "imageTooLarge": "Image exceeds the 5MB limit.",
       "videoTooLarge": "Video exceeds the 50MB limit.",
       "emptyFile": "Selected file is empty or invalid."
     },
     "reviewReplies": {
-      "toggleOpen": "Reply & Discuss",
+      "toggleOpen": "Reply and Discuss",
       "toggleClose": "Hide replies",
       "loading": "Loading replies…",
       "loadError": "Unable to load replies.",
@@ -335,18 +355,19 @@
     "submitReviewFailed": "Unable to submit review right now.",
     "actualReviewsCount": "{{count}} verified reviews",
     "noReviewsAtAll": "No reviews yet",
-    "reviewsSyncedTitle": "Product & Shop reviews sent directly to the Seller",
+    "reviewsSyncedTitle": "Product and Shop reviews sent directly to the Seller",
     "reviewsSyncedDesc": "Every review on product quality and shop service is synced directly to Seller Center for the shop owner to view and respond.",
-    "submitReviewHeading": "Submit product & shop review",
+    "submitReviewHeading": "Submit product and shop review",
     "rateProductQuality": "1. Rate product quality:",
     "starsOutOfFive": "{{rating}} / 5 stars",
-    "rateShopService": "2. Rate shop service ({{shop}})",
-    "reviewPlaceholder": "Share your real experience with the product (quality, color, size)…",
-    "shopReviewPlaceholder": "Additional comments on shop service & packaging (optional)…",
+    "rateShopService": "2. Rate shop service for {{shop}}",
+    "reviewPlaceholder": "Share your real experience with product quality, color, and size…",
+    "shopReviewPlaceholder": "Optional comments on shop service and packaging…",
     "submittingReview": "Submitting…",
     "submitReviewButton": "Submit Review",
-    "customerReviewsHeading": "Customer Reviews ({{count}})",
+    "customerReviewsHeading": "Customer Reviews · {{count}}",
     "loadingReviews": "Loading reviews…",
+    "emptyReviewsTitle": "No reviews yet",
     "emptyReviews": "No reviews for this product yet. Be the first to review!",
     "joinedRecently": "Recently",
     "joinedToday": "Today",
@@ -395,14 +416,14 @@
     "shareFailed": "Unable to copy the shop link.",
     "cannotChatRole": "This account cannot message sellers directly.",
     "viewingOwnShop": "You are viewing your own shop.",
-    "tabProducts": "Shop Products ({{count}})",
-    "tabReviews": "Shop Reviews & Reputation",
+    "tabProducts": "Shop Products · {{count}}",
+    "tabReviews": "Shop Reviews and Reputation",
     "verifiedLabel": "Verified:",
     "verifiedValue": "Approved",
     "protectionLabel": "Protection:",
-    "protectionValue": "Nexus Escrow 100%",
+    "protectionValue": "NEXUS Protected 100%",
     "browseMarketplace": "Browse marketplace",
-    "trustGoldLabel": "Royal / Gold",
+    "trustGoldLabel": "Royal Gold",
     "trustPartnerLabel": "Verified Partner",
     "breadcrumbHome": "Home",
     "breadcrumbAria": "Breadcrumb",
@@ -414,7 +435,9 @@
     "share": "Share",
     "contactShop": "Contact Shop",
     "gridTitle": "Shop Products",
-    "gridSubtitle": "All luxury watches and assets verified by this shop",
+    "gridSubtitle": "All verified products offered by this shop",
+    "threeDModelBadge": "3D Model",
+    "avatarFallbackInitial": "S",
     "productSearchPlaceholder": "Search products in this shop…",
     "gridShowing": "SHOWING {{shown}} / {{total}} PRODUCTS",
     "gridEmptyTitle": "No products yet",
@@ -429,34 +452,54 @@
     "prevPage": "Previous",
     "nextPage": "Next",
     "pageOf": "Page {{page}} / {{totalPages}}",
-    "reviewsHeading": "Shop Reviews & Reputation",
-    "reviewsSubtitle": "Based on {{total}} verified reviews from buyers who completed Escrow-protected orders.",
-    "filterAll": "All ({{count}})",
-    "highlightEscrowTitle": "100% Escrow Protected",
-    "highlightEscrowDesc": "Funds are safely held in PayOS Escrow",
+    "reviewsHeading": "Shop Reviews and Reputation",
+    "reviewsSubtitle": "Based on {{total}} verified reviews from buyers who completed protected orders.",
+    "filterAll": "All · {{count}}",
+    "highlightEscrowTitle": "100% Payment Protected",
+    "highlightEscrowDesc": "Funds are safely held via PayOS Payment Protection",
     "highlightInspectTitle": "Inspect on Delivery",
     "highlightInspectDesc": "Check your parcel before completing payment",
-    "highlightSupportTitle": "Support & Disputes",
+    "highlightSupportTitle": "Support and Disputes",
     "highlightSupportDesc": "Transparent response and refunds within 7 days",
     "filteringByStars": "Filtering by: {{stars}} stars",
     "loadingReviews": "Loading shop reviews…",
     "emptyReviewsTitle": "No reviews yet",
     "emptyReviewsDesc": "This shop has no reviews at this star rating yet. Place an order to be the first to review!",
     "customerFallback": "Customer",
-    "verifiedPurchase": "Verified purchase"
+    "verifiedPurchase": "Verified purchase",
+    "defaultBrand": "NEXUS"
   },
   "notFound": {
     "title": "Page Not Found",
     "description": "The page you requested could not be found or has been moved.",
-    "backHome": "Back to Home"
+    "backHome": "Back to Home",
+    "browseCatalog": "Browse Marketplace"
   },
   "staticPages": {
     "aboutTitle": "About Project Nexus",
-    "aboutDesc": "E-commerce marketplace integrated with real-time live auctions and interactive 3D WebGL showcases.",
-    "contactTitle": "Contact & Customer Support",
-    "contactDesc": "24/7 Support Hotline (1900 8822), submit inquiries, or request live assistance.",
-    "termsTitle": "Terms of Use & Platform Rules",
-    "termsDesc": "Trading regulations, escrow protection rules, reputation scoring, and participant obligations.",
+    "aboutDesc": "E-commerce marketplace integrated with real-time live auctions and interactive 3D product showcases.",
+    "aboutBadge": "About NEXUS",
+    "aboutCtaCatalog": "Explore Marketplace",
+    "aboutCtaAuction": "Visit Live Auctions",
+    "aboutPillar1Title": "Interactive 3D Inspection",
+    "aboutPillar1Desc": "Inspect product condition, authenticity certificates, and 3D showcase details before buying or bidding.",
+    "aboutPillar2Title": "NEXUS Payment Protection",
+    "aboutPillar2Desc": "Order payments and auction deposits are held safely until delivery is confirmed.",
+    "aboutPillar3Title": "Verified Nationwide Delivery",
+    "aboutPillar3Desc": "Insured shipping partners with transparent tracking and 48-hour dispute support.",
+    "aboutGovernanceTitle": "Policies and Governance",
+    "contactTitle": "Contact and Customer Support",
+    "contactDesc": "24-hour Support Hotline 1900 8822, submit inquiries, or request live assistance.",
+    "contactBadge": "Customer Care",
+    "contactHotlineTitle": "24-Hour Support Hotline",
+    "contactHotlineDesc": "Call 1900 8822 any day of the week for urgent order, delivery, or auction assistance.",
+    "contactEmailTitle": "Customer and Legal Email",
+    "contactEmailDesc": "Reach our support team at support@nexus.vn or our compliance desk at legal@nexus.vn.",
+    "contactHoursTitle": "Live Chat and Hours",
+    "contactHoursDesc": "Support specialists are available 24 hours a day via the chat widget in the corner of your screen.",
+    "contactQuickLinksTitle": "Helpful Resources",
+    "termsTitle": "Terms of Use and Platform Rules",
+    "termsDesc": "Trading regulations, payment protection rules, reputation scoring, and participant obligations.",
     "privacyTitle": "Privacy Policy",
     "privacyDesc": "Our commitment to protecting personal data, payment information, and user privacy."
   },
@@ -467,12 +510,12 @@
       "versionLabel": "Version",
       "effectiveLabel": "Effective Date",
       "issuerLabel": "Issuing Authority",
-      "issuerValue": "NEXUS E-Commerce & Live Auction Platform",
+      "issuerValue": "NEXUS E-Commerce and Live Auction Platform",
       "tocLabel": "Quick Navigation",
       "summaryHeading": "Executive Commitments",
-      "legalSupportLabel": "Legal & Compliance Desk",
+      "legalSupportLabel": "Legal and Compliance Desk",
       "legalSupportEmail": "legal@nexus.vn",
-      "legalSupportHotline": "24/7 Support Hotline: 1900 8822",
+      "legalSupportHotline": "24-Hour Support Hotline: 1900 8822",
       "integrityNote": "Digitally promulgated and archived in the NEXUS Governance Registry. Binding upon registration and platform use.",
       "signatoryTitle": "Executive Director",
       "signatoryName": "Jos Nguyen",
@@ -481,28 +524,28 @@
       "stampRingBottom": "OFFICIAL GOVERNANCE SEAL",
       "stampCenterStatus": "PROMULGATED",
       "stampCenterYear": "2026",
-      "switchToTerms": "View Terms of Use & Platform Rules",
+      "switchToTerms": "View Terms of Use and Platform Rules",
       "switchToPrivacy": "View Privacy Policy",
       "backToRegister": "Back to Registration",
       "backToHome": "Back to Home"
     },
     "terms": {
-      "title": "Terms of Use & Platform Operating Rules",
-      "subtitle": "Governing multi-shop marketplace commerce, escrow settlement, 3D live auctions, seller compliance, and dispute arbitration on NEXUS.",
+      "title": "Terms of Use and Platform Operating Rules",
+      "subtitle": "Governing multi-shop marketplace commerce, protected settlement, 3D live auctions, seller compliance, and dispute arbitration on NEXUS.",
       "docCode": "NX-2026/TC-ECOM",
       "version": "v2.4",
       "effectiveDate": "January 01, 2026",
       "highlights": [
         {
-          "title": "100% Escrow Settlement Protection",
-          "description": "Buyer funds are safeguarded in NEXUS Escrow and released to the Seller only after delivery confirmation or expiry of the inspection window."
+          "title": "100% Protected Settlement",
+          "description": "Buyer funds are safeguarded by NEXUS Payment Protection and released to the Seller only after delivery confirmation or expiry of the inspection window."
         },
         {
           "title": "Binding 3D Live Auction Rules",
-          "description": "Every bid placed during a live auction requires verified wallet deposit locking and constitutes a legally binding purchase commitment."
+          "description": "Every bid placed during a live auction requires a verified wallet deposit hold and constitutes a binding purchase commitment."
         },
         {
-          "title": "Verified Sellers & Media Authenticity",
+          "title": "Verified Sellers and Media Authenticity",
           "description": "Sellers undergo identity review, must publish truthful product specifications, and are strictly prohibited from listing counterfeit or illegal goods."
         },
         {
@@ -513,21 +556,21 @@
       "sections": [
         {
           "number": "Article 1",
-          "title": "Scope of Application & Definitions",
+          "title": "Scope of Application and Definitions",
           "paragraphs": [
-            "These Terms of Use and Platform Operating Rules ('Terms') constitute a legally binding agreement between you ('User', 'Buyer', or 'Seller') and the NEXUS E-Commerce & Live Auction Platform ('NEXUS'), overseen by Executive Director Jos Nguyen. By creating an account, browsing listings, placing bids, or completing any transaction on NEXUS, you acknowledge that you have read, understood, and unconditionally accepted these Terms.",
+            "These Terms of Use and Platform Operating Rules constitute a legally binding agreement between you as User, Buyer, or Seller and the NEXUS E-Commerce and Live Auction Platform, overseen by Executive Director Jos Nguyen. By creating an account, browsing listings, placing bids, or completing any transaction on NEXUS, you acknowledge that you have read, understood, and unconditionally accepted these Terms.",
             "For consistency across all marketplace and auction services, key operational terms are defined as follows:"
           ],
           "bullets": [
-            "Platform: The NEXUS web application, APIs, WebSocket real-time auction rooms, and 3D WebGL showcase infrastructure.",
-            "Escrow Account: The designated holding ledger managed by NEXUS where buyer order payments and auction participation deposits are securely retained pending fulfillment milestones.",
+            "Platform: The NEXUS web application, platform services, real-time auction rooms, and interactive 3D showcase experience.",
+            "Protected Settlement Account: The designated holding ledger managed by NEXUS where buyer order payments and auction participation deposits are securely retained pending delivery completion.",
             "Buy Now Order: A direct fixed-price purchase from one or more verified multi-shop storefronts on NEXUS.",
-            "Live 3D Auction Lot: A curated item presented in real-time bidding rooms with defined starting price, bid increment, reserve conditions, and anti-sniping extension windows."
+            "Live 3D Auction Lot: A curated item presented in real-time bidding rooms with defined starting price, bid increment, reserve conditions, and automatic closing extensions."
           ]
         },
         {
           "number": "Article 2",
-          "title": "Account Registration, Eligibility & Security",
+          "title": "Account Registration, Eligibility and Security",
           "paragraphs": [
             "Membership on NEXUS is reserved for individuals aged 18 years or older with full civil legal capacity, as well as legally incorporated businesses authorized to conduct commerce under applicable law. During registration, Users must provide accurate, complete, and verifiable contact details and complete email OTP verification.",
             "Each individual or legal entity is responsible for safeguarding their login credentials, one-time verification codes, and linked payment authorizations. Any action executed through an authenticated session is deemed legally authorized by the account holder."
@@ -540,34 +583,34 @@
         },
         {
           "number": "Article 3",
-          "title": "Marketplace Commerce & Escrow Payment Protection",
+          "title": "Marketplace Commerce and Payment Protection",
           "paragraphs": [
-            "NEXUS integrates multiple regulated payment channels including PayOS VietQR, the internal NEXUS Wallet, and eligible Cash-on-Delivery (COD) arrangements. Regardless of the prepaid method selected, NEXUS operates an Escrow protection model designed to protect both Buyers and legitimate Sellers.",
-            "Funds paid for prepaid orders remain locked in Escrow while the Seller prepares, hands over, and delivers the parcel via supported carriers such as GHN Express or NEXUS Secure Cargo."
+            "NEXUS integrates multiple regulated payment channels including PayOS VietQR, the internal NEXUS Wallet, and eligible Cash on Delivery arrangements. For every prepaid transaction, NEXUS operates a payment protection model designed to protect both Buyers and legitimate Sellers.",
+            "Funds paid for prepaid orders remain safely held while the Seller prepares, hands over, and delivers the parcel via supported carriers such as GHN Express or NEXUS Secure Cargo."
           ],
           "bullets": [
-            "Escrow Release: Order proceeds are credited to the Seller's ledger only after the Buyer confirms satisfactory receipt or the post-delivery inspection period expires without an open dispute.",
-            "Platform Commission & Fees: Applicable service commissions, payment processing fees, and shipping charges are transparently itemized prior to order confirmation and in Seller settlement statements.",
-            "Anti-Circumvention: Users are strictly forbidden from soliciting off-platform payments or direct bank transfers to bypass Escrow protection or platform fees."
+            "Payment Release: Order proceeds are credited to the Seller ledger only after the Buyer confirms satisfactory receipt or the post-delivery inspection period expires without an open dispute.",
+            "Platform Commission and Fees: Applicable service commissions, payment processing fees, and shipping charges are transparently itemized prior to order confirmation and in Seller settlement statements.",
+            "Anti-Circumvention: Users are strictly forbidden from soliciting off-platform payments or direct bank transfers to bypass payment protection or platform fees."
           ]
         },
         {
           "number": "Article 4",
-          "title": "3D Live Auction Rules, Deposits & Award Settlement",
+          "title": "3D Live Auction Rules, Deposits and Award Settlement",
           "paragraphs": [
-            "NEXUS provides real-time interactive 3D auction halls synchronized via high-availability WebSocket channels. Participation in live bidding requires sufficient available balance in the User's NEXUS Wallet to satisfy the lot's security deposit requirement.",
+            "NEXUS provides real-time interactive 3D auction halls synchronized continuously. Participation in live bidding requires sufficient available balance in the User NEXUS Wallet to satisfy the lot security deposit requirement.",
             "All bids are final, irrevocable, and timestamped by the NEXUS authoritative server clock. Local device latency does not invalidate server-recorded bid ordering."
           ],
           "bullets": [
-            "Deposit Locking: Upon placing an eligible bid, the required auction deposit is temporarily locked in Escrow and automatically released if you are outbid and do not win the lot.",
-            "Anti-Sniping Extension: Bids submitted within the closing seconds of a lot automatically extend the countdown timer in accordance with the published auction room schedule to guarantee fair competition.",
+            "Deposit Hold: Upon placing an eligible bid, the required auction deposit is temporarily held in your protected wallet and automatically released if you are outbid and do not win the lot.",
+            "Closing-Time Bid Extension: Bids submitted within the closing seconds of a lot automatically extend the countdown timer in accordance with the published auction room schedule to guarantee fair competition.",
             "Winner Settlement Obligation: The highest valid bidder at lot close must complete checkout and remaining balance settlement within the designated award window.",
-            "Default & Forfeiture: Failure to pay for a won auction lot within the settlement deadline constitutes default, resulting in forfeiture of the auction deposit, reputation deduction, and potential bidding suspension."
+            "Default and Forfeiture: Failure to pay for a won auction lot within the settlement deadline constitutes default, resulting in forfeiture of the auction deposit, reputation deduction, and potential bidding suspension."
           ]
         },
         {
           "number": "Article 5",
-          "title": "Seller Obligations, Product Authenticity & Prohibited Conduct",
+          "title": "Seller Obligations, Product Authenticity and Prohibited Conduct",
           "paragraphs": [
             "Users approved for Seller Center access assume full legal and commercial responsibility for the origin, quality, intellectual property compliance, and safety of every listed product or consigned auction lot.",
             "Descriptions, pricing, stock counts, 3D visual assets, and condition grades must accurately represent the physical item delivered to the Buyer."
@@ -575,41 +618,41 @@
           "bullets": [
             "Prohibited Goods: Counterfeit items, stolen property, illegal weapons, controlled substances, hazardous materials, pirated digital goods, and items infringing third-party trademarks or copyrights are strictly banned.",
             "Fulfillment SLA: Sellers must confirm orders, print valid waybills, and hand parcels over to logistics partners within the published dispatch window.",
-            "Prohibited Manipulation: Price gouging, fake reviews, order brushing, and bid manipulation by Sellers or affiliated accounts trigger immediate listing removal and escrow freeze."
+            "Prohibited Manipulation: Price gouging, fake reviews, order brushing, and bid manipulation by Sellers or affiliated accounts trigger immediate listing removal and payout hold."
           ]
         },
         {
           "number": "Article 6",
-          "title": "Shipping, Inspection, Returns & After-Sales Disputes",
+          "title": "Shipping, Inspection, Returns and After-Sales Disputes",
           "paragraphs": [
             "Upon delivery, Buyers are strongly advised to record a continuous, unedited unboxing video showing the sealed shipping label and product condition. Video documentation serves as primary evidentiary proof during after-sales review.",
-            "If an item arrives damaged, incomplete, defective, or materially different from its listing description, the Buyer may submit a formal return/refund or dispute ticket prior to Escrow release."
+            "If an item arrives damaged, incomplete, defective, or materially different from its listing description, the Buyer may submit a formal return, refund, or dispute ticket prior to payment release."
           ],
           "bullets": [
-            "Escrow Freeze: Filing a valid dispute immediately pauses payout to the Seller until NEXUS Support Staff complete their investigation.",
+            "Payout Hold: Filing a valid dispute immediately pauses payout to the Seller until NEXUS Support Staff complete their investigation.",
             "Impartial Arbitration: Assigned Staff review order logs, courier tracking, chat transcripts, and uploaded media before issuing a binding full refund, partial adjustment, or release decision.",
             "Return Logistics: Approved returns must be shipped back in original condition with all accessories and serial tags intact within the instructed timeframe."
           ]
         },
         {
           "number": "Article 7",
-          "title": "Reputation Scoring & Enforcement Sanctions",
+          "title": "Reputation Scoring and Enforcement Sanctions",
           "paragraphs": [
             "NEXUS maintains a dynamic Reputation Score for marketplace participants to promote transparent, trustworthy commerce. Verified completions and positive reviews increase standing, whereas verified breaches reduce trust tier.",
             "Depending on severity and recurrence, NEXUS Governance may apply graduated or immediate enforcement measures without prior warning in cases of fraud or safety risk."
           ],
           "bullets": [
-            "Warning & Listing Removal: Removal of non-compliant listings, promotional tags, or trending placements.",
+            "Warning and Listing Removal: Removal of non-compliant listings, promotional tags, or trending placements.",
             "Feature Restriction: Temporary suspension of live auction bidding, COD privileges, or Seller store visibility.",
-            "Account Termination & Balance Hold: Permanent account suspension and temporary hold of disputed funds for statutory settlement or victim compensation."
+            "Account Termination and Balance Hold: Permanent account suspension and temporary hold of disputed funds for statutory settlement or victim compensation."
           ]
         },
         {
           "number": "Article 8",
-          "title": "Limitation of Liability, Intellectual Property & Governing Law",
+          "title": "Limitation of Liability, Intellectual Property and Governing Law",
           "paragraphs": [
             "All trademarks, interface designs, 3D showcase frameworks, software code, and governance documents on NEXUS are the exclusive intellectual property of NEXUS or its licensors. Unauthorized scraping, reverse engineering, or automated abuse is strictly prohibited.",
-            "NEXUS acts as an intermediary e-commerce and auction infrastructure provider and shall not be held liable for indirect damages arising from force majeure events, third-party network outages, or user misrepresentations beyond statutory escrow obligations. These Terms are governed by the laws of Vietnam; any unresolved disputes shall be referred to competent courts or commercial arbitration in accordance with law. NEXUS may update these Terms from time to time and notify Users via platform announcements or email."
+            "NEXUS acts as an intermediary e-commerce and auction infrastructure provider and shall not be held liable for indirect damages arising from force majeure events, third-party network outages, or user misrepresentations beyond statutory payment protection obligations. These Terms are governed by the laws of Vietnam; any unresolved disputes shall be referred to competent courts or commercial arbitration in accordance with law. NEXUS may update these Terms from time to time and notify Users via platform announcements or email."
           ],
           "bullets": [
             "Continued access to NEXUS after the effective date of revised Terms constitutes acceptance of the updated rules.",
@@ -619,7 +662,7 @@
       ]
     },
     "privacy": {
-      "title": "Personal Data Protection & Privacy Policy",
+      "title": "Personal Data Protection and Privacy Policy",
       "subtitle": "Outlining how NEXUS collects, processes, encrypts, shares, and safeguards user personal information across marketplace, wallet, and live auction services.",
       "docCode": "NX-2026/PP-DATA",
       "version": "v2.4",
@@ -630,12 +673,12 @@
           "description": "NEXUS never sells, rents, or trades user personal profiles, contact details, or transaction histories to external marketing brokers."
         },
         {
-          "title": "End-to-End Transport & Credential Security",
-          "description": "Sensitive sessions, OTP tokens, and payment webhooks are protected via TLS encryption, cryptographic hashing, and strict role-based access control."
+          "title": "End-to-End Transport and Credential Security",
+          "description": "Sensitive sessions, verification tokens, and payment notifications are protected via transport encryption, cryptographic hashing, and strict role-based access control."
         },
         {
           "title": "Strict Purpose Limitation",
-          "description": "Personal information is processed solely for account verification, order delivery, escrow settlement, auction integrity, and regulatory compliance."
+          "description": "Personal information is processed solely for account verification, order delivery, protected payment settlement, auction integrity, and regulatory compliance."
         },
         {
           "title": "Full User Privacy Rights",
@@ -645,10 +688,10 @@
       "sections": [
         {
           "number": "Article 1",
-          "title": "Data Controller & Scope of Policy",
+          "title": "Data Controller and Scope of Policy",
           "paragraphs": [
-            "This Personal Data Protection & Privacy Policy ('Privacy Policy') explains how the NEXUS E-Commerce & Live Auction Platform ('NEXUS'), under the executive governance of Director Jos Nguyen, handles personal data of Guests, Buyers, Sellers, and Support Users.",
-            "This Policy applies across all NEXUS portals, registration workflows, shopping carts, PayOS/Wallet payments, real-time chat, and 3D live auction rooms."
+            "This Personal Data Protection and Privacy Policy explains how the NEXUS E-Commerce and Live Auction Platform, under the executive governance of Director Jos Nguyen, handles personal data of Guests, Buyers, Sellers, and Support Users.",
+            "This Policy applies across all NEXUS portals, registration workflows, shopping carts, PayOS and Wallet payments, real-time chat, and 3D live auction rooms."
           ],
           "bullets": [
             "By registering an account and checking the consent box, you expressly consent to the collection and processing of your data strictly within the scope described herein.",
@@ -663,76 +706,76 @@
             "Depending on your role and actions on NEXUS, collected data includes:"
           ],
           "bullets": [
-            "Identity & Contact Data: Full name, verified email address, phone number, avatar image, and recipient shipping addresses (province, district, ward, street).",
-            "Seller Verification (KYC) Data: Store name, business contact email, identity document numbers, and verification proofs uploaded during Seller onboarding.",
-            "Financial & Escrow Metadata: NEXUS Wallet balances, deposit locks, PayOS VietQR transaction references, payout bank details, and order invoices (NEXUS does not store raw bank card numbers or PINs).",
-            "Operational & Security Logs: Bid timestamps, order/dispute chat messages, uploaded proof media, IP addresses, browser metadata, and audit logs for security monitoring."
+            "Identity and Contact Data: Full name, verified email address, phone number, avatar image, and recipient shipping addresses including province, district, ward, and street.",
+            "Seller Verification Data: Store name, business contact email, identity document numbers, and verification proofs uploaded during Seller onboarding.",
+            "Financial and Payment Metadata: NEXUS Wallet balances, deposit holds, PayOS VietQR transaction references, payout bank details, and order invoices. NEXUS never stores raw bank card numbers or PINs.",
+            "Operational and Security Logs: Bid timestamps, order and dispute chat messages, uploaded proof media, IP addresses, browser metadata, and audit logs for security monitoring."
           ]
         },
         {
           "number": "Article 3",
-          "title": "Purposes & Legal Bases of Processing",
+          "title": "Purposes and Legal Bases of Processing",
           "paragraphs": [
             "Every processing activity on NEXUS relies on a clear legal basis—primarily performance of the user contract, compliance with statutory obligations, protection of legitimate platform integrity, or explicit user consent.",
             "Specifically, NEXUS processes personal data to:"
           ],
           "bullets": [
             "Authenticate accounts, issue email OTP verification codes, prevent credential stuffing, and safeguard wallet withdrawals.",
-            "Process shopping cart checkouts, lock/release Escrow funds, calculate shipping fees, and synchronize live auction bids in real time.",
-            "Generate shipping waybills, transmit tracking updates, and mediate after-sales return/refund disputes fairly.",
+            "Process shopping cart checkouts, hold and release protected payments, calculate shipping fees, and synchronize live auction bids in real time.",
+            "Generate shipping waybills, transmit tracking updates, and mediate after-sales return and refund disputes fairly.",
             "Detect shill bidding, duplicate abuse accounts, prohibited content, and anomalous financial transactions."
           ]
         },
         {
           "number": "Article 4",
-          "title": "Controlled Data Sharing & Authorized Partners",
+          "title": "Controlled Data Sharing and Authorized Partners",
           "paragraphs": [
             "NEXUS enforces strict data minimization when sharing information with external partners. Third parties receive only the exact data fields required to perform their designated operational task.",
             "Data may be shared strictly with the following categories of recipients:"
           ],
           "bullets": [
             "Transaction Counterparties: Sellers receive the Buyer's recipient name, phone number, and delivery address solely to pack and ship confirmed orders; Buyers receive verified Shop contact details for after-sales care.",
-            "Logistics Providers: Delivery partners such as Giao Hang Nhanh (GHN) receive shipping coordinates and parcel weight/COD details to execute physical delivery.",
-            "Payment & Banking Gateways: Regulated payment processors such as PayOS receive order reference codes and settlement amounts to verify VietQR transfers.",
+            "Logistics Providers: Delivery partners such as Giao Hang Nhanh receive shipping coordinates and parcel weight and COD details to execute physical delivery.",
+            "Payment and Banking Gateways: Regulated payment processors such as PayOS receive order reference codes and settlement amounts to verify VietQR transfers.",
             "Competent Legal Authorities: Disclosures made strictly pursuant to valid subpoenas, court orders, or statutory regulatory investigations."
           ]
         },
         {
           "number": "Article 5",
-          "title": "Information Security & Data Retention",
+          "title": "Information Security and Data Retention",
           "paragraphs": [
             "NEXUS maintains layered technical and organizational safeguards designed to prevent unauthorized access, alteration, disclosure, or destruction of user data.",
             "Personal data is retained only for as long as necessary to fulfill active service relationships and comply with mandatory accounting, tax, anti-fraud, and dispute-resolution statutes."
           ],
           "bullets": [
-            "Cryptographic Protection: Passwords are never stored in plaintext and are protected with modern one-way hashing; all client-server traffic uses encrypted HTTPS/WSS channels.",
+            "Cryptographic Protection: Passwords are never stored in plaintext and are protected with modern one-way hashing; all client and server traffic uses encrypted transport channels.",
             "Access Segregation: Staff and Admin operational consoles enforce strict role-based permissions and immutable audit trails for sensitive actions.",
-            "Retention Schedule: Active profile data persists while your account remains open; completed financial, escrow, and tax-related transaction records are archived for the minimum period required by law."
+            "Retention Schedule: Active profile data persists while your account remains open; completed financial, protected settlement, and tax-related transaction records are archived for the minimum period required by law."
           ]
         },
         {
           "number": "Article 6",
-          "title": "Your Data Rights & Privacy Controls",
+          "title": "Your Data Rights and Privacy Controls",
           "paragraphs": [
             "NEXUS respects your ownership over your personal information and provides self-service controls alongside dedicated support channels to exercise your legal rights.",
-            "Subject to applicable legal exceptions (such as pending escrow disputes or statutory financial archiving), you have the right to:"
+            "Subject to applicable legal exceptions including pending payment disputes or statutory financial archiving, you have the right to:"
           ],
           "bullets": [
-            "Access & Review: View your profile, shipping addresses, wallet ledger, order history, and notification preferences directly inside your Buyer or Seller portal.",
+            "Access and Review: View your profile, shipping addresses, wallet ledger, order history, and notification preferences directly inside your Buyer or Seller portal.",
             "Rectification: Update inaccurate contact information, delivery addresses, or store metadata at any time.",
-            "Consent Withdrawal & Opt-Out: Customize email, push, and in-app notification preferences or withdraw optional promotional consent.",
-            "Account Closure & Deletion Request: Request account deactivation or personal data erasure via legal@nexus.vn or Hotline 1900 8822 once all active orders, auctions, and escrow balances are settled."
+            "Consent Withdrawal and Opt-Out: Customize email, push, and in-app notification preferences or withdraw optional promotional consent.",
+            "Account Closure and Deletion Request: Request account deactivation or personal data erasure via legal@nexus.vn or Hotline 1900 8822 once all active orders, auctions, and held balances are settled."
           ]
         },
         {
           "number": "Article 7",
-          "title": "Cookies, Local Storage & Policy Amendments",
+          "title": "Cookies, Local Storage and Policy Amendments",
           "paragraphs": [
-            "NEXUS uses essential session cookies and browser storage solely to maintain secure authentication state, remember your preferred interface language (Vietnamese/English), and preserve shopping cart continuity.",
+            "NEXUS uses essential session cookies and browser storage solely to maintain secure authentication state, remember your preferred interface language in Vietnamese or English, and preserve shopping cart continuity.",
             "We do not deploy intrusive cross-site advertising trackers. When material updates are made to this Privacy Policy, NEXUS will publish the revised effective date, increment the governance version number, and notify registered users through platform alerts or email."
           ],
           "bullets": [
-            "For privacy inquiries, data access requests, or security incident reports, contact the NEXUS Legal & Privacy Desk at legal@nexus.vn or Hotline 1900 8822.",
+            "For privacy inquiries, data access requests, or security incident reports, contact the NEXUS Legal and Privacy Desk at legal@nexus.vn or Hotline 1900 8822.",
             "All privacy complaints are acknowledged and investigated promptly under the supervision of Executive Director Jos Nguyen."
           ]
         }

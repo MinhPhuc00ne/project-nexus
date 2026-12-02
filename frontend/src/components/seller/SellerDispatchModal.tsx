@@ -2,6 +2,8 @@ import { useCallback, useState, type FormEvent, type ReactElement } from 'react'
 import { Send as SendOutlined } from 'lucide-react';
 import { ShieldCheck as SafetyCertificateOutlined } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatShortCode } from '../../i18n/formatters';
+import { UserFacingError } from '../../lib/apiErrors';
 import Popup from '../Popup';
 import useProductResource from '../productDetail/useProductResource';
 import { useToast } from '../ToastNotification';
@@ -113,7 +115,7 @@ function DispatchForm({
     void action.run(
       async () => {
         if (uncertain || !ready || !recipientReady || !eligible || !consent)
-          throw new Error(t('orders.dispatch.validationErr'));
+          throw new UserFacingError(t('orders.dispatch.validationErr'));
         const values = {
           weightGrams: Number(form.weightGrams),
           lengthCm: Number(form.lengthCm),
@@ -126,7 +128,7 @@ function DispatchForm({
             value < (key === 'weightGrams' ? 50 : 1) ||
             value > 2147483647
           )
-            throw new Error(t('orders.dispatch.dimensionsErr'));
+            throw new UserFacingError(t('orders.dispatch.dimensionsErr'));
         }
         try {
           return await dispatchSellerOrder(order.id, user.id, {
@@ -149,11 +151,13 @@ function DispatchForm({
   }
   return (
     <form onSubmit={submit} className="space-y-5">
-      <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs leading-6 text-slate-600">
-        <strong className="block break-all text-blue-800">
-          {t('orders.dispatch.orderId', { id: order.id })}
+      <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-xs leading-6 text-[var(--text-secondary)] dark:border-blue-900/60 dark:bg-blue-950/35">
+        <strong className="block break-all tabular-nums text-[var(--color-primary)]">
+          {t('orders.dispatch.orderId', {
+            id: formatShortCode(order.id, 'ORD').replace(/^#/, ''),
+          })}
         </strong>
-        <p>
+        <p className="tabular-nums">
           {address?.recipientName || order.buyer.fullName} ·{' '}
           {address?.phone || order.buyer.phoneNumber || t('orders.dispatch.missingPhone')}
         </p>
@@ -165,7 +169,11 @@ function DispatchForm({
       </div>
       <p
         role={ready && recipientReady && eligible ? 'status' : 'alert'}
-        className={`rounded-lg p-3 text-xs leading-6 ${ready && recipientReady && eligible ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}
+        className={`rounded-lg border p-3 text-xs leading-6 ${
+          ready && recipientReady && eligible
+            ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
+            : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200'
+        }`}
       >
         {!eligible
           ? t('orders.dispatch.notEligible')
@@ -210,26 +218,29 @@ function DispatchForm({
             onChange={(e) => setForm({ ...form, note: e.target.value })}
           />
         </label>
-        <label className="flex items-start gap-3 rounded-lg border border-blue-100 p-3 text-xs leading-6 text-slate-600">
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-3 text-xs leading-6 text-[var(--text-secondary)]">
           <input
-            className="mt-1.5 accent-blue-600"
+            className="mt-1 size-4 shrink-0 accent-[var(--color-primary)]"
             type="checkbox"
             required
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
           />
           <span>
-            <SafetyCertificateOutlined className="mr-1 text-blue-600" />
+            <SafetyCertificateOutlined className="mr-1 inline text-[var(--color-primary)]" />
             {t('orders.dispatch.consent')}
           </span>
         </label>
       </fieldset>
       {action.error && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+        >
           {action.error}
         </p>
       )}
-      <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+      <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--border-default)] pt-4">
         <SellerButton secondary disabled={action.pending} onClick={close}>
           {uncertain ? t('orders.dispatch.closeAndReload') : t('orders.dispatch.cancel')}
         </SellerButton>

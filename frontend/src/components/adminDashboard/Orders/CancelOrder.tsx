@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Popup from '../../Popup';
+import { Textarea } from '../../ui/textarea';
 import { Button } from '../shared/AdminUI';
 import { cancelAdminOrder } from '@/features/admin/services/admin';
 import type { AdminOrder } from '@/features/admin/types/admin-order.types';
+import { formatShortCode } from '../../../lib/formatters';
 import { message } from './orderPresentation';
 
 export default function CancelOrder({
@@ -52,23 +54,23 @@ export default function CancelOrder({
           }
         }}
       >
-        <p className="mb-4 break-words text-sm text-slate-600">
-          {t('orders.cancelDialog.descPrefix', { id: order.id })}
+        <p className="mb-4 break-words text-sm tabular-nums text-[var(--text-secondary)]">
+          {t('orders.cancelDialog.descPrefix', { id: formatShortCode(order.id, 'ORD') })}
         </p>
-        <label className="block text-sm font-semibold">
+        <label className="block text-sm font-semibold text-[var(--text-primary)]">
           {t('orders.cancelDialog.reasonLabel')}
-          <textarea
+          <Textarea
             autoFocus
             rows={3}
             maxLength={2000}
             disabled={pending}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-slate-200 p-3 font-normal"
+            className="mt-2 font-normal"
           />
         </label>
         {error && (
-          <p role="alert" className="mt-2 text-sm text-red-600">
+          <p role="alert" className="mt-2 text-sm text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}

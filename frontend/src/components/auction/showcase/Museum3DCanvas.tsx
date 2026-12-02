@@ -647,7 +647,7 @@ export const Museum3DCanvas: React.FC<Museum3DCanvasProps> = ({
       size: 1.2 + (i % 3) * 0.7,
     }));
 
-    const render = () => {
+    const renderFrame = (advanceAngle: boolean) => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = canvas.clientWidth || 440;
       const height = canvas.clientHeight || 360;
@@ -663,7 +663,11 @@ export const Museum3DCanvas: React.FC<Museum3DCanvasProps> = ({
       const cx = width / 2;
       const cy = height * 0.45;
       const scale = Math.min(width, height) / 285;
-      angle += 0.015;
+      if (advanceAngle) {
+        angle += 0.015;
+      } else {
+        angle = 0.65;
+      }
 
       const rx = 0.24 + Math.sin(angle * 0.6) * 0.08;
       const ry = angle;
@@ -791,10 +795,23 @@ export const Museum3DCanvas: React.FC<Museum3DCanvasProps> = ({
       });
 
       ctx.restore();
-      animId = window.requestAnimationFrame(render);
     };
 
-    animId = window.requestAnimationFrame(render);
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+
+    if (prefersReducedMotion) {
+      renderFrame(false);
+      return undefined;
+    }
+
+    const animate = () => {
+      renderFrame(true);
+      animId = window.requestAnimationFrame(animate);
+    };
+
+    animId = window.requestAnimationFrame(animate);
     return () => window.cancelAnimationFrame(animId);
   }, [presetKey, accentColor, secondaryColor]);
 
@@ -802,11 +819,15 @@ export const Museum3DCanvas: React.FC<Museum3DCanvasProps> = ({
     <div className="relative flex flex-col items-center justify-center w-full h-full">
       <canvas
         ref={canvasRef}
+        role="img"
         aria-label={t('showcase.canvasAria', { label: modelLabel })}
         className="w-full h-full max-w-[480px] max-h-[380px]"
       />
       <div className="mt-1 inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-slate-950/75 px-3.5 py-1 text-[11px] font-mono font-semibold tracking-wider text-amber-200 shadow-lg backdrop-blur-md">
-        <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+        <span
+          className="h-2 w-2 rounded-full bg-amber-400 animate-pulse motion-reduce:animate-none"
+          aria-hidden="true"
+        />
         <span>{t('showcase.hologramTag', { label: modelLabel.toUpperCase() })}</span>
       </div>
     </div>

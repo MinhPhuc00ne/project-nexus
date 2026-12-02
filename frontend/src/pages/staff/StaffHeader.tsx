@@ -2,7 +2,10 @@ import { useState, useRef, useEffect, useCallback, type FormEvent, type ChangeEv
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../../components/common/LanguageSwitcher';
+import ThemeToggle from '../../components/common/ThemeToggle';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../../components/common/SafeImage';
 import { getIntlLocale } from '../../i18n/config';
+import { toUserErrorMessage } from '../../lib/apiErrors';
 import {
   Menu,
   Bell,
@@ -84,9 +87,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
       setNotifications(page.items);
       setUnreadCount(count.unreadCount);
     } catch (error) {
-      setNotificationError(
-        error instanceof Error ? error.message : t('header.loadNotificationsErr'),
-      );
+      setNotificationError(toUserErrorMessage(error, t('header.loadNotificationsErr')));
     } finally {
       setNotificationLoading(false);
     }
@@ -99,8 +100,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
         if (!cancelled) setProfile(result);
       })
       .catch((error: unknown) => {
-        if (!cancelled)
-          setProfileError(error instanceof Error ? error.message : t('header.loadProfileErr'));
+        if (!cancelled) setProfileError(toUserErrorMessage(error, t('header.loadProfileErr')));
       });
     void getNotificationUnreadCount()
       .then((result) => {
@@ -245,7 +245,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
       setProfile(updated);
       setIsProfileEditorOpen(false);
     } catch (error) {
-      setProfileFormError(error instanceof Error ? error.message : t('header.updateProfileErr'));
+      setProfileFormError(toUserErrorMessage(error, t('header.updateProfileErr')));
     } finally {
       setProfileSaving(false);
       setIsUploadingAvatar(false);
@@ -262,7 +262,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
       clearAuthSession();
       navigate('/login', { replace: true, state: { passwordChanged: true } });
     } catch (error) {
-      setPasswordFormError(error instanceof Error ? error.message : t('header.changePasswordErr'));
+      setPasswordFormError(toUserErrorMessage(error, t('header.changePasswordErr')));
     } finally {
       setPasswordSaving(false);
     }
@@ -278,29 +278,31 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
   return (
     <header className={`sticky top-0 ${dashboardChrome.header}`}>
       <button
+        type="button"
         className={dashboardChrome.menuButton}
         aria-label={t('header.openMenuAria')}
         onClick={onOpenSidebar}
       >
-        <Menu size={20} />
+        <Menu size={20} aria-hidden="true" />
       </button>
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-primary sm:inline-flex">
+        <span className="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] sm:inline-flex">
           <Headphones size={20} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <span className="inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold tracking-wider text-primary">
+          <span className="inline-flex rounded-full bg-[var(--color-primary)]/10 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[var(--color-primary)]">
             STAFF
           </span>
           <p
-            className="mt-0.5 truncate text-sm font-semibold leading-5 text-slate-800 max-[480px]:text-xs"
+            className="mt-0.5 truncate text-sm font-semibold leading-5 text-[var(--text-primary)] max-[480px]:text-xs"
             title={t('sidebar.subtitle')}
           >
             {t('sidebar.subtitle')}
           </p>
         </div>
       </div>
-      <div className={`ml-auto ${dashboardChrome.headerActions}`}>
+      <div className={`ml-auto ${dashboardChrome.headerActions}`} data-staff="topbar-right">
+        <ThemeToggle compact />
         <LanguageSwitcher compact />
         <div ref={notificationsRef} className="relative">
           <button
@@ -313,31 +315,31 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
               setIsAccountOpen(false);
               if (nextOpen) void loadNotifications();
             }}
-            className={`${dashboardChrome.notificationButton} [&_i]:absolute [&_i]:right-1 [&_i]:top-1 [&_i]:size-1.5 [&_i]:rounded-full [&_i]:bg-primary`}
+            className={`${dashboardChrome.notificationButton} [&_i]:absolute [&_i]:right-1 [&_i]:top-1 [&_i]:size-1.5 [&_i]:rounded-full [&_i]:bg-[var(--color-primary)]`}
             aria-label={t('header.notificationsAria')}
           >
-            <Bell size={24} />
+            <Bell size={24} aria-hidden="true" />
             {unreadCount > 0 && <i />}
           </button>
           {isNotificationsOpen && (
             <section
               id="staff-notifications-panel"
               aria-label={t('header.yourNotificationsAria')}
-              className="absolute right-0 top-full z-40 mt-3 w-80 max-w-[calc(100vw-24px)] rounded-2xl border border-slate-100 bg-white shadow-xl max-[480px]:fixed max-[480px]:right-3 max-[480px]:top-20 max-[480px]:mt-0"
+              className="absolute right-0 top-full z-40 mt-3 w-80 max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xl max-[480px]:fixed max-[480px]:right-3 max-[480px]:top-20 max-[480px]:mt-0"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+              <div className="flex items-center justify-between border-b border-[var(--border-default)] px-4 py-3">
                 <div>
-                  <h2 className="text-sm font-bold text-slate-800">
+                  <h2 className="text-sm font-bold text-[var(--text-primary)]">
                     {t('header.notificationsTitle')}
                   </h2>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] tabular-nums text-[var(--text-muted)]">
                     {t('header.unreadCount', { count: unreadCount })}
                   </p>
                 </div>
                 {unreadCount > 0 && (
                   <button
                     type="button"
-                    className="text-[11px] font-semibold text-blue-600 hover:underline"
+                    className="min-h-11 cursor-pointer px-2 text-[11px] font-semibold text-[var(--color-primary)] hover:underline sm:min-h-8"
                     onClick={async () => {
                       try {
                         await markAllNotificationsRead();
@@ -347,9 +349,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
                         setUnreadCount(0);
                       } catch (error) {
                         setNotificationError(
-                          error instanceof Error
-                            ? error.message
-                            : t('header.updateNotificationErr'),
+                          toUserErrorMessage(error, t('header.updateNotificationErr')),
                         );
                       }
                     }}
@@ -361,18 +361,18 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
                   type="button"
                   aria-label={t('header.closeNotificationsAria')}
                   onClick={() => setIsNotificationsOpen(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] sm:min-h-8 sm:min-w-8"
                 >
-                  <X size={16} />
+                  <X size={16} aria-hidden="true" />
                 </button>
               </div>
               <div className="max-h-80 overflow-y-auto">
                 {notificationError ? (
-                  <p role="alert" className="p-4 text-xs text-red-700">
+                  <p role="alert" className="p-4 text-xs text-red-700 dark:text-red-300">
                     {notificationError}
                   </p>
                 ) : notificationLoading ? (
-                  <p role="status" className="p-6 text-center text-xs text-slate-500">
+                  <p role="status" className="p-6 text-center text-xs text-[var(--text-muted)]">
                     {t('header.loadingNotifications')}
                   </p>
                 ) : notifications.length ? (
@@ -392,9 +392,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
                             setUnreadCount((count) => Math.max(0, count - 1));
                           } catch (error) {
                             setNotificationError(
-                              error instanceof Error
-                                ? error.message
-                                : t('header.updateNotificationErr'),
+                              toUserErrorMessage(error, t('header.updateNotificationErr')),
                             );
                           }
                         }
@@ -402,21 +400,23 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
                         if (destination) navigate(destination);
                         setIsNotificationsOpen(false);
                       }}
-                      className={`block w-full border-b border-slate-50 px-4 py-3 text-left hover:bg-slate-50 ${item.isRead ? 'bg-white' : 'bg-blue-50/50'}`}
+                      className={`block w-full cursor-pointer border-b border-[var(--border-default)] px-4 py-3 text-left transition-colors hover:bg-[var(--bg-elevated)] ${
+                        item.isRead ? 'bg-[var(--bg-surface)]' : 'bg-[var(--color-primary)]/8'
+                      }`}
                     >
-                      <span className="block text-xs font-semibold text-slate-800">
+                      <span className="block text-xs font-semibold text-[var(--text-primary)]">
                         {item.title}
                       </span>
-                      <span className="mt-1 block text-[11px] leading-4 text-slate-600">
+                      <span className="mt-1 block text-[11px] leading-4 text-[var(--text-secondary)]">
                         {item.content}
                       </span>
-                      <span className="mt-1 block text-[10px] text-slate-400">
+                      <span className="mt-1 block text-[10px] tabular-nums text-[var(--text-muted)]">
                         {new Date(item.createdAt).toLocaleString(locale)}
                       </span>
                     </button>
                   ))
                 ) : (
-                  <p className="p-6 text-center text-xs text-slate-500">
+                  <p className="p-6 text-center text-xs text-[var(--text-muted)]">
                     {t('header.noNotifications')}
                   </p>
                 )}
@@ -439,49 +439,65 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
           >
             <span className={`${dashboardChrome.avatar} order-2`}>
               {accountAvatar ? (
-                <img src={accountAvatar} alt="" className="h-full w-full object-cover" />
+                <SafeImage
+                  src={accountAvatar}
+                  fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+                  alt={accountName}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 initials
               )}
             </span>
             <span className="order-1 hidden max-w-36 text-right sm:block">
-              <span className="block max-w-36 truncate text-xs font-semibold text-slate-900">
+              <span className="block max-w-36 truncate text-xs font-semibold text-[var(--text-primary)]">
                 {accountName}
               </span>
-              <span className="mt-0.5 block text-[9px] font-bold tracking-wider text-primary">
+              <span className="mt-0.5 block text-[9px] font-bold tracking-wider text-[var(--color-primary)]">
                 {t('header.supportStaffRole')}
               </span>
             </span>
             <ChevronDown
               size={13}
-              className={`order-3 text-slate-400 transition-transform ${isAccountOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+              className={`order-3 text-[var(--text-muted)] transition-transform ${isAccountOpen ? 'rotate-180' : ''}`}
             />
           </button>
 
           {isAccountOpen && (
             <div id="staff-account-panel" className={dashboardChrome.accountMenu}>
               {/* Profile Card Header */}
-              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-blue-200 bg-blue-100 text-xs font-bold text-blue-700 shadow-xs">
+              <div className="flex items-center gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-2.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/12 text-xs font-bold text-[var(--color-primary)] shadow-xs">
                   {accountAvatar ? (
-                    <img src={accountAvatar} alt="" className="h-full w-full object-cover" />
+                    <SafeImage
+                      src={accountAvatar}
+                      fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+                      alt={accountName}
+                      className="h-full w-full object-cover"
+                    />
                   ) : (
                     initials
                   )}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold text-[13px] text-slate-900 truncate m-0">{accountName}</p>
-                  <p className="mt-0.5 break-all text-[11px] text-slate-500 truncate m-0">
+                  <p className="m-0 truncate text-[13px] font-bold text-[var(--text-primary)]">
+                    {accountName}
+                  </p>
+                  <p className="m-0 mt-0.5 truncate break-all text-[11px] text-[var(--text-secondary)]">
                     {accountEmail || t('header.noEmail')}
                   </p>
-                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-blue-100/70 px-2 py-0.5 text-[9.5px] font-bold text-blue-700">
-                    <ShieldCheck size={11} /> {t('header.supportStaffRole')}
+                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[var(--color-primary)]/12 px-2 py-0.5 text-[9.5px] font-bold text-[var(--color-primary)]">
+                    <ShieldCheck size={11} aria-hidden="true" /> {t('header.supportStaffRole')}
                   </span>
                 </div>
               </div>
 
               {profileError && (
-                <p role="status" className="mx-2 mt-2 text-[11px] text-amber-700">
+                <p
+                  role="status"
+                  className="mx-2 mt-2 text-[11px] text-amber-700 dark:text-amber-300"
+                >
                   {profileError}
                 </p>
               )}
@@ -493,9 +509,9 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
                     <button
                       type="button"
                       onClick={openProfileEditor}
-                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100/80 hover:text-slate-900"
+                      className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] sm:min-h-9"
                     >
-                      <User size={15} className="text-slate-500" />
+                      <User size={15} className="text-[var(--text-muted)]" aria-hidden="true" />
                       <span>{t('header.editProfile')}</span>
                     </button>
                     <button
@@ -507,9 +523,9 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
                         setIsPasswordEditorOpen(true);
                         setIsAccountOpen(false);
                       }}
-                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100/80 hover:text-slate-900"
+                      className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] sm:min-h-9"
                     >
-                      <KeyRound size={15} className="text-slate-500" />
+                      <KeyRound size={15} className="text-[var(--text-muted)]" aria-hidden="true" />
                       <span>{t('header.changePassword')}</span>
                     </button>
                   </>
@@ -517,7 +533,7 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
               </div>
 
               {/* Destructive Action Divider */}
-              <div className="my-1.5 border-t border-slate-100" />
+              <div className="my-1.5 border-t border-[var(--border-default)]" />
 
               <button
                 type="button"
@@ -525,9 +541,9 @@ export default function StaffHeader({ account, onOpenSidebar }: StaffHeaderProps
                   setIsAccountOpen(false);
                   setIsLogoutConfirmOpen(true);
                 }}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/40 sm:min-h-9"
               >
-                <LogOut size={15} />
+                <LogOut size={15} aria-hidden="true" />
                 <span>{t('header.logout')}</span>
               </button>
             </div>

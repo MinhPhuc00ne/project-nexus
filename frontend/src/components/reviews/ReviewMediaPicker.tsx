@@ -10,7 +10,7 @@ interface ReviewMediaPickerProps {
 }
 
 /**
- * Reusable image/video attachment picker for Buyer review & reply forms.
+ * Reusable image and video attachment picker for Buyer review and reply forms.
  */
 export default function ReviewMediaPicker({
   files,
@@ -47,10 +47,12 @@ export default function ReviewMediaPicker({
       <div className="flex flex-wrap items-center gap-2">
         <label
           htmlFor={inputId}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:border-[var(--color-primary)]/50 hover:text-[var(--color-primary)] sm:min-h-9 ${
+            disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+          }`}
         >
-          <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-          {t('product.attachReviewMedia')}
+          <ImagePlus className="size-3.5" aria-hidden="true" />
+          <span>{t('product.attachReviewMedia')}</span>
         </label>
         <input
           id={inputId}
@@ -61,7 +63,7 @@ export default function ReviewMediaPicker({
           onChange={handlePick}
           className="sr-only"
         />
-        <span className="text-[11px] text-slate-400">{t('product.reviewMediaHint')}</span>
+        <span className="text-[11px] text-[var(--text-muted)]">{t('product.reviewMediaHint')}</span>
       </div>
 
       {files.length > 0 && (
@@ -69,23 +71,28 @@ export default function ReviewMediaPicker({
           {files.map((file, index) => (
             <span
               key={`${file.name}-${file.size}-${index}`}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-700"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] text-[var(--text-primary)]"
             >
               <span className="max-w-[160px] truncate">{file.name}</span>
               <button
                 type="button"
+                disabled={disabled}
                 aria-label={t('product.removeReviewFile', { name: file.name })}
                 onClick={() => handleRemove(index)}
-                className="text-slate-400 hover:text-rose-600"
+                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded text-[var(--text-muted)] transition hover:text-[var(--color-danger)] sm:min-h-5 sm:min-w-5"
               >
-                <X className="h-3 w-3" aria-hidden="true" />
+                <X className="size-3" aria-hidden="true" />
               </button>
             </span>
           ))}
         </div>
       )}
 
-      {error && <p className="text-[11px] text-rose-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-[11px] text-[var(--color-danger)]">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

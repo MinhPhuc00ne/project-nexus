@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { clearAuthSession } from '@/features/auth/services/auth';
 import type { UserProfile } from '@/features/account/services/users';
 import LanguageSwitcher from '../../common/LanguageSwitcher';
+import ThemeToggle from '../../common/ThemeToggle';
+import { DEFAULT_IMAGE_FALLBACK, SafeImage } from '../../common/SafeImage';
 import AdminNotifications from './AdminNotifications';
 import { useToast } from '../../ToastNotification';
 import LogoutConfirmDialog from '../../auth/LogoutConfirmDialog';
@@ -78,26 +80,28 @@ export default function AdminHeader({
     <header className={`relative ${dashboardChrome.header}`}>
       <div className="flex items-center gap-3">
         <button
+          type="button"
           onClick={onMenu}
           aria-label={t('admin:header.openMenu')}
-          className="rounded-lg p-2 text-primary hover:bg-blue-50 lg:hidden"
+          className={dashboardChrome.menuButton}
         >
-          <Menu size={20} />
+          <Menu size={20} aria-hidden="true" />
         </button>
-        <span className="flex items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-[10px] font-bold text-primary">
-          <ShieldCheck size={13} />
+        <span className="flex items-center gap-2 rounded-full bg-[var(--color-primary)]/10 px-3 py-2 text-[10px] font-bold text-[var(--color-primary)]">
+          <ShieldCheck size={13} aria-hidden="true" />
           {t('admin:header.panelTitle')}
         </span>
-        <span className="hidden items-center gap-2 text-[11px] text-slate-500 xl:flex">
-          <span className="size-1.5 rounded-full bg-emerald-500" />
+        <span className="hidden items-center gap-2 text-[11px] text-[var(--text-muted)] xl:flex">
+          <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
           {t('admin:header.clusterStatus')}
         </span>
-        <span className="hidden items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-semibold text-primary 2xl:flex">
-          <Radio size={13} />
+        <span className="hidden items-center gap-2 rounded-full bg-[var(--color-primary)]/10 px-3 py-1.5 text-[10px] font-semibold text-[var(--color-primary)] 2xl:flex">
+          <Radio size={13} aria-hidden="true" />
           {t('admin:header.broadcastReady')}
         </span>
       </div>
-      <div className={dashboardChrome.headerActions}>
+      <div className={dashboardChrome.headerActions} data-admin="topbar-right">
+        <ThemeToggle compact />
         <LanguageSwitcher compact />
         <div ref={notificationRef} className="relative">
           <AdminNotifications
@@ -131,50 +135,58 @@ export default function AdminHeader({
             className={dashboardChrome.accountButton}
           >
             <span className="hidden max-w-36 text-right sm:block">
-              <span className="block truncate text-xs font-semibold text-slate-900">
+              <span className="block truncate text-xs font-semibold text-[var(--text-primary)]">
                 {displayName}
               </span>
-              <span className="mt-0.5 block text-[9px] font-bold tracking-wider text-primary">
+              <span className="mt-0.5 block text-[9px] font-bold tracking-wider text-[var(--color-primary)]">
                 {user.role}
               </span>
             </span>
             <span className={dashboardChrome.avatar}>
               {user?.avatarUrl ? (
-                <img src={user.avatarUrl} alt="" className="size-full object-cover" />
+                <SafeImage
+                  src={user.avatarUrl}
+                  fallbackSrc={DEFAULT_IMAGE_FALLBACK}
+                  alt={displayName}
+                  className="size-full object-cover"
+                />
               ) : (
-                initials || <UserRound size={18} />
+                initials || <UserRound size={18} aria-hidden="true" />
               )}
             </span>
             <ChevronDown
               size={13}
-              className={`text-slate-400 transition-transform ${showUserMenu ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+              className={`text-[var(--text-muted)] transition-transform ${showUserMenu ? 'rotate-180' : ''}`}
             />
           </button>
 
           {showUserMenu && (
             <div id={userMenuId} className={dashboardChrome.accountMenu}>
               {/* Signed-in account details; remains visible when header name is hidden on mobile. */}
-              <div className="mb-2 border-b border-slate-100 px-3 py-3">
-                <p className="truncate text-sm font-semibold text-slate-900">{displayName}</p>
+              <div className="mb-2 border-b border-[var(--border-default)] px-3 py-3">
+                <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                  {displayName}
+                </p>
                 {user?.email && (
-                  <p className="mt-1 truncate text-xs text-slate-500">{user.email}</p>
+                  <p className="mt-1 truncate text-xs text-[var(--text-secondary)]">{user.email}</p>
                 )}
               </div>
               <Link
                 to="/admin/settings"
-                className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-primary"
+                className="flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--color-primary)] sm:min-h-9"
                 onClick={() => setShowUserMenu(false)}
               >
-                <Settings2 size={16} />
+                <Settings2 size={16} aria-hidden="true" />
                 {t('admin:header.settingsLink')}
               </Link>
-              <div className="my-1.5 border-t border-slate-100" />
+              <div className="my-1.5 border-t border-[var(--border-default)]" />
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium text-red-500 hover:bg-red-50"
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40 sm:min-h-9"
               >
-                <LogOut size={16} />
+                <LogOut size={16} aria-hidden="true" />
                 {t('admin:header.logout')}
               </button>
             </div>

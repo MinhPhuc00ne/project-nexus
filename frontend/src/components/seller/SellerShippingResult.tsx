@@ -28,20 +28,23 @@ export default function SellerShippingResult({
             `${'actualWeightKg' in metrics ? metrics.actualWeightKg : (metrics.chargeableWeightKg ?? 0)} kg`,
           [t('shipping.result.estimatedFee')]: formatCurrency(total),
         }).map(([label, value]) => (
-          <div key={label} className="rounded-lg bg-blue-50 p-4">
-            <dt className="text-slate-500">{label}</dt>
-            <dd className="mt-2 font-semibold text-blue-800">{value}</dd>
+          <div
+            key={label}
+            className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-4"
+          >
+            <dt className="text-[var(--text-muted)]">{label}</dt>
+            <dd className="mt-2 font-semibold tabular-nums text-[var(--color-primary)]">{value}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-xs text-slate-500">
+      <p className="mt-4 text-xs text-[var(--text-muted)]">
         {metrics.calculationMethod === 'OSRM_ROUTING'
           ? t('shipping.result.osrmRoute')
           : t('shipping.result.straightEstimate')}{' '}
         {t('shipping.result.durationDisclaimer')}
       </p>
       {quote && (
-        <div className="mt-4 space-y-2 text-sm">
+        <div className="mt-4 space-y-2 text-sm text-[var(--text-secondary)] tabular-nums">
           <p>
             {t('shipping.result.origin', {
               name: quote.origin.name,

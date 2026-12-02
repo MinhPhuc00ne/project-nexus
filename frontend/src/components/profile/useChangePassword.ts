@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import i18n from '../../i18n';
+import { toUserErrorMessage, UserFacingError } from '../../lib/apiErrors';
 import { getStoredUser } from '@/features/auth/services/auth';
 import {
   confirmChangePasswordOtp,
@@ -38,7 +39,9 @@ export default function useChangePassword(
 
   const assertAccount = () => {
     if (getStoredUser()?.id !== userId)
-      throw new Error(i18n.t('common:profileEditor.changePasswordModal.accountChangedError'));
+      throw new UserFacingError(
+        i18n.t('common:profileEditor.changePasswordModal.accountChangedError'),
+      );
   };
   async function requestOtp(): Promise<void> {
     if (lock.current || Date.now() < resendAt) return;
@@ -60,9 +63,10 @@ export default function useChangePassword(
     } catch (cause) {
       if (active.current)
         setError(
-          cause instanceof Error
-            ? cause.message
-            : i18n.t('common:profileEditor.changePasswordModal.sendOtpFailed'),
+          toUserErrorMessage(
+            cause,
+            i18n.t('common:profileEditor.changePasswordModal.sendOtpFailed'),
+          ),
         );
     } finally {
       lock.current = false;
@@ -75,9 +79,11 @@ export default function useChangePassword(
     try {
       assertAccount();
       if (!sent)
-        throw new Error(i18n.t('common:profileEditor.changePasswordModal.requestOtpFirstError'));
+        throw new UserFacingError(
+          i18n.t('common:profileEditor.changePasswordModal.requestOtpFirstError'),
+        );
       if (Date.now() >= expiresAt)
-        throw new Error(i18n.t('common:profileEditor.changePasswordModal.expiredError'));
+        throw new UserFacingError(i18n.t('common:profileEditor.changePasswordModal.expiredError'));
       const payload = validatePasswordChange(otp, newPassword, confirmation);
       lock.current = true;
       setPending('confirm');
@@ -87,9 +93,10 @@ export default function useChangePassword(
     } catch (cause) {
       if (active.current)
         setError(
-          cause instanceof Error
-            ? cause.message
-            : i18n.t('common:profileEditor.changePasswordModal.changeFailed'),
+          toUserErrorMessage(
+            cause,
+            i18n.t('common:profileEditor.changePasswordModal.changeFailed'),
+          ),
         );
     } finally {
       lock.current = false;

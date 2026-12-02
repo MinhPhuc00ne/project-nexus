@@ -1,6 +1,16 @@
+import { DEFAULT_IMAGE_FALLBACK } from '@/components/common/SafeImage';
 import i18n from '@/i18n';
 import { formatCurrency } from '@/i18n/formatters';
-import api, { apiRequest } from '@/services/api';
+import { UserFacingError } from '@/lib/apiErrors';
+import api, { apiRequest, toApiRequestError } from '@/services/api';
+
+async function runCatalogApi<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    throw toApiRequestError(error);
+  }
+}
 import { getStoredToken } from '@/features/auth/services/auth';
 import { HOME_TRENDING_LIMIT } from '@/constants/trending';
 import type { ProductDetail, ProductItem } from '@/features/catalog/types/product.types';
@@ -97,10 +107,7 @@ export function mapCatalogToProductItem(p: CatalogProduct): ProductItem {
     id: p.id,
     brand: brandName,
     title: p.title,
-    image:
-      p.thumbnail ||
-      p.images[0] ||
-      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+    image: p.thumbnail || p.images[0] || DEFAULT_IMAGE_FALLBACK,
     type: sale.isOnSale ? 'flash_sale' : 'mall',
     primaryBadge: sale.isOnSale
       ? { text: `${sale.label} -${sale.discountPercent}%`, type: 'flash' }
@@ -129,26 +136,28 @@ export function mapCatalogToProductItem(p: CatalogProduct): ProductItem {
 }
 
 export async function searchProductsApi(query: CatalogQuery = {}): Promise<SearchProductsResult> {
-  const response = await api.get<{
-    statusCode: number;
-    message: string;
-    data: CatalogPage;
-  }>('/catalog/products', {
-    params: {
-      search: query.search || undefined,
-      categoryId: query.categoryId || undefined,
-      city: query.city || undefined,
-      minRating: query.minRating || undefined,
-      inStock: query.inStock || undefined,
-      trendingOnly: query.trendingOnly || undefined,
-      minPurchaseCount: query.minPurchaseCount || undefined,
-      minPrice: query.minPrice || undefined,
-      maxPrice: query.maxPrice || undefined,
-      page: query.page || 1,
-      limit: query.limit || 12,
-      sortBy: query.sortBy || undefined,
-    },
-  });
+  const response = await runCatalogApi(() =>
+    api.get<{
+      statusCode: number;
+      message: string;
+      data: CatalogPage;
+    }>('/catalog/products', {
+      params: {
+        search: query.search || undefined,
+        categoryId: query.categoryId || undefined,
+        city: query.city || undefined,
+        minRating: query.minRating || undefined,
+        inStock: query.inStock || undefined,
+        trendingOnly: query.trendingOnly || undefined,
+        minPurchaseCount: query.minPurchaseCount || undefined,
+        minPrice: query.minPrice || undefined,
+        maxPrice: query.maxPrice || undefined,
+        page: query.page || 1,
+        limit: query.limit || 12,
+        sortBy: query.sortBy || undefined,
+      },
+    }),
+  );
 
   const payload = response?.data;
   const pageData =
@@ -168,11 +177,13 @@ export async function searchProductsApi(query: CatalogQuery = {}): Promise<Searc
 }
 
 export async function getCategoriesApi(): Promise<CategoryNode[]> {
-  const response = await api.get<{
-    statusCode: number;
-    message: string;
-    data: CategoryNode[];
-  }>('/catalog/categories');
+  const response = await runCatalogApi(() =>
+    api.get<{
+      statusCode: number;
+      message: string;
+      data: CategoryNode[];
+    }>('/catalog/categories'),
+  );
   const payload = response?.data;
   const items =
     payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload;
@@ -275,7 +286,7 @@ export async function getProductsCatalog(query: CatalogQuery = {}): Promise<Prod
 
 export async function getProductByIdAsync(id: string): Promise<ProductDetail> {
   const trimmed = id.trim();
-  if (!trimmed) throw new Error(i18n.t('errors:services.missingProductId'));
+  if (!trimmed) throw new UserFacingError(i18n.t('errors:services.missingProductId'));
   return mapProduct(
     await request<CatalogProduct>(`/catalog/products/${encodeURIComponent(trimmed)}`),
   );
@@ -301,15 +312,17 @@ import type {
 
 export async function getShopsApi(query: ShopQuery = {}): Promise<PaginatedShops> {
   const { search, city, page = 1, limit = 12, sortBy } = query;
-  const response = await api.get<{ data: PaginatedShops }>('/catalog/shops', {
-    params: {
-      search: search || undefined,
-      city: city || undefined,
-      page,
-      limit,
-      sortBy: sortBy || undefined,
-    },
-  });
+  const response = await runCatalogApi(() =>
+    api.get<{ data: PaginatedShops }>('/catalog/shops', {
+      params: {
+        search: search || undefined,
+        city: city || undefined,
+        page,
+        limit,
+        sortBy: sortBy || undefined,
+      },
+    }),
+  );
   const payload = response?.data;
   const data = (
     payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload
@@ -328,13 +341,15 @@ export async function getShopDetailApi(
   page = 1,
   limit = 12,
 ): Promise<ShopDetailResult> {
-  const response = await api.get<{
-    statusCode: number;
-    message: string;
-    data: ShopDetailResult;
-  }>(`/catalog/shops/${encodeURIComponent(shopId)}`, {
-    params: { page, limit },
-  });
+  const response = await runCatalogApi(() =>
+    api.get<{
+      statusCode: number;
+      message: string;
+      data: ShopDetailResult;
+    }>(`/catalog/shops/${encodeURIComponent(shopId)}`, {
+      params: { page, limit },
+    }),
+  );
   const payload = response?.data;
   const data = (payload && typeof payload === 'object' && 'data' in payload
     ? payload.data
@@ -358,18 +373,20 @@ export async function getShopProductsApi(
   page = 1,
   limit = 12,
 ): Promise<CatalogPage> {
-  const response = await api.get<{
-    statusCode: number;
-    message: string;
-    data: CatalogPage;
-  }>('/catalog/products', {
-    params: {
-      sellerId,
-      search: search.trim() || undefined,
-      page,
-      limit,
-    },
-  });
+  const response = await runCatalogApi(() =>
+    api.get<{
+      statusCode: number;
+      message: string;
+      data: CatalogPage;
+    }>('/catalog/products', {
+      params: {
+        sellerId,
+        search: search.trim() || undefined,
+        page,
+        limit,
+      },
+    }),
+  );
   const payload = response?.data;
   const data = payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload;
   const pageData = data as CatalogPage;

@@ -4,6 +4,7 @@ import { Star } from 'lucide-react';
 import { getIntlLocale } from '../../i18n/config';
 import { useAuth } from '../../contexts/AuthContext';
 import type { ProductReviewItem } from '@/features/reviews/services/reviews.service';
+import { SafeImage } from '../common/SafeImage';
 import ReviewMediaAndReplies from '../reviews/ReviewMediaAndReplies';
 
 export const ReviewItem: React.FC<{ rev: ProductReviewItem; sellerId?: string }> = ({
@@ -19,22 +20,24 @@ export const ReviewItem: React.FC<{ rev: ProductReviewItem; sellerId?: string }>
   );
 
   return (
-    <div className="py-4 space-y-2.5">
-      <div className="flex items-center justify-between">
+    <div className="space-y-2.5 py-4">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-slate-200 overflow-hidden flex items-center justify-center font-bold text-xs text-slate-600">
+          <div className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-elevated)] text-xs font-bold text-[var(--text-secondary)]">
             {rev.reviewer?.avatarUrl ? (
-              <img
+              <SafeImage
                 src={rev.reviewer.avatarUrl}
-                alt={rev.reviewer.fullName}
-                className="w-full h-full object-cover"
+                alt={rev.reviewer.fullName || t('product.anonymousBuyer')}
+                loading="lazy"
+                aspectRatio="square"
+                containerClassName="h-full w-full"
               />
             ) : (
-              (rev.reviewer?.fullName || 'B').charAt(0).toUpperCase()
+              (rev.reviewer?.fullName || t('product.anonymousBuyer')).charAt(0).toUpperCase()
             )}
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-800">
+            <p className="text-xs font-bold text-[var(--text-primary)]">
               {rev.reviewer?.fullName || t('product.anonymousBuyer')}
             </p>
             <div className="flex items-center gap-0.5">
@@ -42,24 +45,25 @@ export const ReviewItem: React.FC<{ rev: ProductReviewItem; sellerId?: string }>
                 <Star
                   key={s}
                   size={12}
+                  aria-hidden="true"
                   className={
                     s <= (rev.rating ?? 0)
                       ? 'fill-amber-400 text-amber-400'
-                      : 'text-slate-200 fill-slate-200'
+                      : 'fill-[var(--border-default)] text-[var(--border-default)]'
                   }
                 />
               ))}
             </div>
           </div>
         </div>
-        <span className="text-[11px] text-slate-400">
+        <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
           {rev.createdAt
             ? new Date(rev.createdAt).toLocaleDateString(getIntlLocale(i18n.language))
             : ''}
         </span>
       </div>
 
-      <p className="text-xs text-slate-700 leading-relaxed pl-10.5">{rev.comment}</p>
+      <p className="pl-10.5 text-xs leading-relaxed text-[var(--text-secondary)]">{rev.comment}</p>
       <div className="pl-10.5">
         <ReviewMediaAndReplies
           reviewId={rev.id}

@@ -12,6 +12,7 @@ import { getSellerRequests } from '@/features/admin/services/admin';
 import type { PaginatedResult } from '@/features/admin/types/admin.types';
 import type { SellerUpgradeRequest } from '@/features/account/services/users';
 import { useAuth } from '../../../contexts/AuthContext';
+import { toUserErrorMessage } from '../../../lib/apiErrors';
 
 export type SellerRequestFilter = 'PENDING' | 'APPROVED' | 'REJECTED' | 'ALL';
 
@@ -85,7 +86,7 @@ function useSellerRequests() {
       })
       .catch((cause) => {
         if (current !== revision.current) return;
-        setError(cause instanceof Error ? cause.message : t('sellers.loadErr'));
+        setError(toUserErrorMessage(cause, t('sellers.loadErr')));
       })
       .finally(() => {
         if (current === revision.current) setLoading(false);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import { toUserErrorMessage, UserFacingError } from '../../lib/apiErrors';
 import { useToast } from '../ToastNotification';
 import { useSellerSession } from './SellerSession';
 import { useSellerWorkspace } from './SellerWorkspace';
@@ -49,7 +50,7 @@ export default function useSellerProducts() {
             token,
             products: [],
             loading: false,
-            error: cause instanceof Error ? cause.message : t('products.hook.loadErr'),
+            error: toUserErrorMessage(cause, t('products.hook.loadErr')),
           });
       },
     );
@@ -76,7 +77,7 @@ export default function useSellerProducts() {
       const stopping = product.status === 'ACTIVE';
       if (stopping) {
         const result = await hideSellerProduct(product.id);
-        if (!result.success) throw new Error(t('products.hook.stopUnconfirmed'));
+        if (!result.success) throw new UserFacingError(t('products.hook.stopUnconfirmed'));
       } else await reactivateSellerProduct(product.id);
       if (active.current && token === getStoredToken()) {
         setSelectedProduct(null);
@@ -90,7 +91,7 @@ export default function useSellerProducts() {
       }
     } catch (cause) {
       if (active.current && token === getStoredToken()) {
-        const message = cause instanceof Error ? cause.message : t('products.hook.toggleErr');
+        const message = toUserErrorMessage(cause, t('products.hook.toggleErr'));
         setActionError(message);
         toast.error(message);
       }
