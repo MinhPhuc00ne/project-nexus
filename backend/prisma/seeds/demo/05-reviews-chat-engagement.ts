@@ -14,7 +14,7 @@ import {
   Role,
 } from '@prisma/client';
 import { REVIEW_MEDIA_SCENES, SEED_BANNERS } from './catalog-data';
-import { getManifestAssetUrl } from './cloudinary-manifest';
+import { getManifestAssetUrl } from './cloudinary-manifest-loader';
 import { DemoClock, SeededRandom } from './random';
 import type { DemoPeople } from './01-users-shops';
 import type { DemoCatalog } from './02-catalog-inventory';

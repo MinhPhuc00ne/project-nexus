@@ -18,7 +18,7 @@ import {
   type SeedAuctionLotSpec,
   type SeedAuctionSessionSpec,
 } from './catalog-data';
-import { getManifestAssetUrl } from './cloudinary-manifest';
+import { getManifestAssetUrl } from './cloudinary-manifest-loader';
 import { DemoClock, SeededRandom } from './random';
 import type { DemoPeople } from './01-users-shops';
 

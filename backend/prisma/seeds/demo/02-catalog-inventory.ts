@@ -4,7 +4,7 @@
  */
 import { PrismaClient, ProductStatus } from '@prisma/client';
 import { SEED_CATEGORIES, SEED_PRODUCTS, type SeedProductSpec } from './catalog-data';
-import { getManifestAssetUrl } from './cloudinary-manifest';
+import { getManifestAssetUrl } from './cloudinary-manifest-loader';
 import { DemoClock, SeededRandom } from './random';
 import type { DemoPeople } from './01-users-shops';
 

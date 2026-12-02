@@ -19,7 +19,7 @@ import {
 import {
   assertManifestComplete,
   loadCloudinaryManifest,
-} from '../prisma/seeds/demo/cloudinary-manifest';
+} from '../prisma/seeds/demo/cloudinary-manifest-loader';
 import { DemoClock, SeededRandom } from '../prisma/seeds/demo/random';
 import { checkSensitiveContent } from '../src/core/moderation/content-moderation.util';
 

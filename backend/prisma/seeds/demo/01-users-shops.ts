@@ -4,7 +4,7 @@
 import * as bcrypt from 'bcrypt';
 import { PrismaClient, Role, SellerRequestStatus, WalletType, type Prisma } from '@prisma/client';
 import { SEED_PEOPLE } from './catalog-data';
-import { getManifestAssetUrl } from './cloudinary-manifest';
+import { getManifestAssetUrl } from './cloudinary-manifest-loader';
 import { DemoClock, SeededRandom } from './random';
 
 /**
