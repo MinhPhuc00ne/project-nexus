@@ -57,14 +57,42 @@ export function createNotificationConnection(): NotificationSocketConnection {
   const userId = getStoredUser()?.id;
   return leaseSocket<NotificationSocket>(`notifications:${userId ?? 'anonymous'}`, () => {
     const backendUrl = new URL(API_BASE_URL, window.location.origin);
+    let lastToken = getStoredToken();
     const socket: NotificationSocket = io(`${backendUrl.origin}/ws/notifications`, {
       autoConnect: false,
       auth: (callback) => callback({ token: getStoredToken() }),
     });
-    const onAuthChange = (): void => {
-      if (!getStoredToken() || getStoredUser()?.id !== userId) {
+
+    socket.on('disconnect', (reason) => {
+      if (reason === 'io server disconnect') {
+        const currentToken = getStoredToken();
+        if (!currentToken || getStoredUser()?.id !== userId) return;
+        if (currentToken !== lastToken) {
+          lastToken = currentToken;
+          socket.connect();
+        }
+      }
+    });
+
+    socket.on('connect_error', (err) => {
+      const message = err?.message?.toLowerCase() ?? '';
+      if (
+        message.includes('unauthorized') ||
+        message.includes('expired') ||
+        message.includes('jwt') ||
+        message.includes('token')
+      ) {
         socket.disconnect();
-      } else {
+      }
+    });
+
+    const onAuthChange = (): void => {
+      const nextToken = getStoredToken();
+      if (!nextToken || getStoredUser()?.id !== userId) {
+        lastToken = null;
+        socket.disconnect();
+      } else if (nextToken !== lastToken || !socket.connected) {
+        lastToken = nextToken;
         socket.disconnect().connect();
       }
     };

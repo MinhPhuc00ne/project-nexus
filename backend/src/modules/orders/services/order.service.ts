@@ -6,6 +6,7 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
+import { AppErrorCode } from '@nexus/contracts';
 import { OrderStatus, PaymentProvider, PaymentStatus, Prisma, ProductStatus } from '@prisma/client';
 import { WebhookData } from '@payos/node';
 import { PrismaService } from '../../../core/prisma/prisma.service';
@@ -197,6 +198,33 @@ export class OrderService {
       };
     }
 
+    // Verify buyer wallet balance before committing orders, reserving stock, or deleting cart items.
+    const method = dto.paymentMethod || PaymentProvider.PAYOS;
+    if (method === PaymentProvider.WALLET) {
+      const grandTotal = [...itemsBySeller.entries()].reduce((total, [sellerId, sellerItems]) => {
+        const shippingQuote = shippingBySeller.get(sellerId);
+        if (!shippingQuote) {
+          throw new BadRequestException('Unable to retrieve GHN shipping quote for seller.');
+        }
+        const subtotal = sellerItems.reduce(
+          (sum, i) => sum + effectivePrice(i.product, pricedAt) * i.quantity,
+          0,
+        );
+        return total + subtotal + shippingQuote.fee.total;
+      }, 0);
+
+      const buyerWallet = await this.prisma.wallet.findUnique({
+        where: { userId: buyerId },
+      });
+      const currentBalance = Number(buyerWallet?.balance ?? 0);
+      if (currentBalance < grandTotal) {
+        throw new BadRequestException({
+          message: `Insufficient NEXUS Pay wallet balance. Available balance: ${currentBalance.toLocaleString('vi-VN')} VND, required: ${grandTotal.toLocaleString('vi-VN')} VND.`,
+          errorCode: AppErrorCode.INSUFFICIENT_BALANCE,
+        });
+      }
+    }
+
     // 3. Create orders inside an atomic transaction
     const createdOrders = await this.prisma.$transaction(async (tx) => {
       await validateQuotedCheckout(
@@ -335,7 +363,6 @@ export class OrderService {
       provider: PaymentProvider;
     }> | null = null;
 
-    const method = dto.paymentMethod || PaymentProvider.PAYOS;
     const orderIds = createdOrders.map((order) => order.id);
 
     if (createdOrders.length === 1) {

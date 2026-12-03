@@ -261,6 +261,10 @@ test('AdminService.reviewWithdrawalRequest handles COMPLETED approval and REJECT
         },
         withdrawalRequest: {
           update: async (args) => reqUpdates.push(args),
+          updateMany: async (args) => {
+            reqUpdates.push(args);
+            return { count: 1 };
+          },
         },
         notification: {
           create: async ({ data }) => notifications.push(data),

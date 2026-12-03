@@ -878,7 +878,17 @@
       "defaultItem": "Vật phẩm trong đơn",
       "paymentsTitle": "Lịch sử thanh toán",
       "noPayments": "Chưa có giao dịch thanh toán.",
-      "refundsTitle": "Hoàn tiền"
+      "refundsTitle": "Hoàn tiền",
+      "simulateShipping": {
+        "title": "Mô phỏng trạng thái vận chuyển",
+        "kindLabel": "Loại vận đơn",
+        "forward": "Chiều giao",
+        "return": "Chiều hoàn",
+        "statusLabel": "Trạng thái vận chuyển",
+        "submit": "Mô phỏng",
+        "submitting": "Đang mô phỏng...",
+        "success": "Đã mô phỏng trạng thái: {{status}}"
+      }
     },
     "cancelDialog": {
       "title": "Hủy đơn hàng",
@@ -1354,7 +1364,8 @@
     "reports": "Khiếu nại và báo cáo",
     "chat": "Quản lý Chat",
     "system": "Hệ thống và nhật ký",
-    "settings": "Cài đặt và kiểm duyệt"
+    "settings": "Cài đặt và kiểm duyệt",
+    "staff-requests": "Yêu cầu Nhân viên"
   },
   "layout": {
     "forbiddenDesc": "Chỉ tài khoản có vai trò ADMIN mới được truy cập khu vực quản trị.",
@@ -2008,5 +2019,55 @@
   },
   "common": {
     "refresh": "Làm mới"
+  },
+  "staffRequests": {
+    "title": "Yêu cầu từ Nhân viên",
+    "subtitle": "{{count}} yêu cầu từ nhân viên",
+    "refresh": "Làm mới",
+    "searchPlaceholder": "Tìm theo tiêu đề, danh mục hoặc nhân viên...",
+    "filterStatus": "Lọc theo trạng thái",
+    "filterPriority": "Lọc theo mức độ ưu tiên",
+    "allStatuses": "Tất cả trạng thái",
+    "allPriorities": "Tất cả mức độ",
+    "emptyTitle": "Không có yêu cầu nào",
+    "emptyDescription": "Các yêu cầu do nhân viên hỗ trợ gửi sẽ hiển thị tại đây.",
+    "reply": "Phản hồi",
+    "updateReply": "Cập nhật phản hồi",
+    "replyRequired": "Vui lòng nhập nội dung phản hồi.",
+    "replySuccess": "Đã lưu phản hồi và thông báo cho nhân viên.",
+    "replyError": "Không thể gửi phản hồi.",
+    "loadError": "Không thể tải danh sách yêu cầu.",
+    "close": "Đóng",
+    "pageOf": "Trang {{page}} / {{total}}",
+    "prev": "Trước",
+    "next": "Tiếp",
+    "columns": {
+      "staff": "Nhân viên",
+      "request": "Yêu cầu",
+      "priority": "Ưu tiên",
+      "status": "Trạng thái",
+      "createdAt": "Thời gian gửi",
+      "actions": "Thao tác"
+    },
+    "priority": {
+      "LOW": "Thấp",
+      "NORMAL": "Bình thường",
+      "HIGH": "Cao",
+      "URGENT": "Khẩn cấp"
+    },
+    "status": {
+      "PENDING": "Chờ xử lý",
+      "IN_PROGRESS": "Đang xử lý",
+      "RESOLVED": "Đã giải quyết",
+      "REJECTED": "Từ chối"
+    },
+    "modal": {
+      "statusLabel": "Trạng thái",
+      "replyLabel": "Phản hồi của Quản trị viên",
+      "replyPlaceholder": "Nhập nội dung phản hồi hoặc hướng xử lý cho nhân viên...",
+      "cancel": "Hủy",
+      "save": "Lưu phản hồi",
+      "saving": "Đang lưu..."
+    }
   }
 }

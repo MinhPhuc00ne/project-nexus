@@ -61,24 +61,32 @@ test('notifyAllAdmins fans out in-app notification with targetUrl to all Admin a
 
   assert.equal(count, 2);
   assert.equal(createdBatches.length, 1);
-  assert.deepEqual(createdBatches[0], [
-    {
-      userId: 'admin-1',
-      title: 'Yêu cầu nâng cấp Seller mới',
-      content: 'Gian hàng A vừa gửi hồ sơ.',
-      type: 'SYSTEM',
-      channel: 'IN_APP',
-      targetUrl: '/admin/sellers',
-    },
-    {
-      userId: 'admin-2',
-      title: 'Yêu cầu nâng cấp Seller mới',
-      content: 'Gian hàng A vừa gửi hồ sơ.',
-      type: 'SYSTEM',
-      channel: 'IN_APP',
-      targetUrl: '/admin/sellers',
-    },
-  ]);
+  for (const row of createdBatches[0]) {
+    assert.equal(typeof row.id, 'string');
+    assert.ok(row.id.length > 0);
+    assert.ok(row.createdAt instanceof Date);
+  }
+  assert.deepEqual(
+    createdBatches[0].map(({ id: _id, createdAt: _createdAt, ...rest }) => rest),
+    [
+      {
+        userId: 'admin-1',
+        title: 'Yêu cầu nâng cấp Seller mới',
+        content: 'Gian hàng A vừa gửi hồ sơ.',
+        type: 'SYSTEM',
+        channel: 'IN_APP',
+        targetUrl: '/admin/sellers',
+      },
+      {
+        userId: 'admin-2',
+        title: 'Yêu cầu nâng cấp Seller mới',
+        content: 'Gian hàng A vừa gửi hồ sơ.',
+        type: 'SYSTEM',
+        channel: 'IN_APP',
+        targetUrl: '/admin/sellers',
+      },
+    ],
+  );
 });
 
 test('ReportsService.create notifies Admins with /admin/reports targetUrl when report is filed', async () => {
@@ -352,34 +360,42 @@ test('notifyAdminsAndStaff assigns role-specific targetUrl and metadata for Admi
 
   assert.equal(count, 2);
   assert.equal(createdBatches.length, 1);
-  assert.deepEqual(createdBatches[0], [
-    {
-      userId: 'admin-1',
-      title: 'Khiếu nại đơn hàng mới',
-      content: 'Đơn #12345678 vừa có khiếu nại.',
-      type: 'DISPUTE',
-      channel: 'IN_APP',
-      targetUrl: '/admin/reports',
-      metadata: {
-        entityType: 'ORDER_DISPUTE',
-        disputeId: 'disp-1',
-        orderId: 'order-1',
+  for (const row of createdBatches[0]) {
+    assert.equal(typeof row.id, 'string');
+    assert.ok(row.id.length > 0);
+    assert.ok(row.createdAt instanceof Date);
+  }
+  assert.deepEqual(
+    createdBatches[0].map(({ id: _id, createdAt: _createdAt, ...rest }) => rest),
+    [
+      {
+        userId: 'admin-1',
+        title: 'Khiếu nại đơn hàng mới',
+        content: 'Đơn #12345678 vừa có khiếu nại.',
+        type: 'DISPUTE',
+        channel: 'IN_APP',
+        targetUrl: '/admin/reports',
+        metadata: {
+          entityType: 'ORDER_DISPUTE',
+          disputeId: 'disp-1',
+          orderId: 'order-1',
+        },
       },
-    },
-    {
-      userId: 'staff-1',
-      title: 'Khiếu nại đơn hàng mới',
-      content: 'Đơn #12345678 vừa có khiếu nại.',
-      type: 'DISPUTE',
-      channel: 'IN_APP',
-      targetUrl: '/staff/disputes',
-      metadata: {
-        entityType: 'ORDER_DISPUTE',
-        disputeId: 'disp-1',
-        orderId: 'order-1',
+      {
+        userId: 'staff-1',
+        title: 'Khiếu nại đơn hàng mới',
+        content: 'Đơn #12345678 vừa có khiếu nại.',
+        type: 'DISPUTE',
+        channel: 'IN_APP',
+        targetUrl: '/staff/disputes',
+        metadata: {
+          entityType: 'ORDER_DISPUTE',
+          disputeId: 'disp-1',
+          orderId: 'order-1',
+        },
       },
-    },
-  ]);
+    ],
+  );
 });
 
 test('ReportsService.create notifies Support Staff with /staff/disputes targetUrl and metadata', async () => {

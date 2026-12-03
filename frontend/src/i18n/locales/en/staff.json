@@ -13,7 +13,8 @@
     "auctionSupport": "Auction Support",
     "faq": "Guides and FAQ",
     "banners": "Banner Management",
-    "reviews": "Review Moderation"
+    "reviews": "Review Moderation",
+    "requests": "Admin Requests"
   },
   "layout": {
     "forbiddenDesc": "Only Support Staff or Administrators can access this area."
@@ -57,6 +58,10 @@
     "reviews": {
       "title": "Review Moderation",
       "description": "View and handle violating reviews with the permissions available to Staff."
+    },
+    "requests": {
+      "title": "Admin Requests",
+      "description": "Submit escalations or operational requests to administrators and track replies."
     }
   },
   "dashboard": {
@@ -631,5 +636,55 @@
     "saving": "Saving…",
     "saveChanges": "Save changes",
     "createAndActivate": "Create and Activate"
+  },
+  "requests": {
+    "formTitle": "Submit Request to Admin",
+    "listTitle": "My Submitted Requests",
+    "listCount": "{{count}} requests",
+    "filterStatus": "Filter by status",
+    "allStatuses": "All statuses",
+    "refresh": "Refresh requests",
+    "submitButton": "Send Request",
+    "submitting": "Sending...",
+    "submitSuccess": "Request sent to administrators.",
+    "submitError": "Could not send request.",
+    "loadError": "Could not load your requests.",
+    "validationError": "Please enter a title (3+ chars), category, and details (5+ chars).",
+    "emptyTitle": "No requests yet",
+    "emptyDescription": "Requests you send to administrators and their replies will appear here.",
+    "adminReplyLabel": "Reply from {{name}}",
+    "adminFallback": "Administrator",
+    "pageOf": "Page {{page}} of {{totalPages}}",
+    "prev": "Previous",
+    "next": "Next",
+    "fields": {
+      "title": "Title",
+      "category": "Category",
+      "priority": "Priority",
+      "content": "Details"
+    },
+    "placeholders": {
+      "title": "Brief summary of your request",
+      "content": "Describe the issue, order/user ID, or approval needed..."
+    },
+    "categories": {
+      "escalation": "Escalation",
+      "policy": "Policy",
+      "technical": "Technical",
+      "access": "Access",
+      "other": "Other"
+    },
+    "priority": {
+      "LOW": "Low",
+      "NORMAL": "Normal",
+      "HIGH": "High",
+      "URGENT": "Urgent"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "IN_PROGRESS": "In Progress",
+      "RESOLVED": "Resolved",
+      "REJECTED": "Rejected"
+    }
   }
 }

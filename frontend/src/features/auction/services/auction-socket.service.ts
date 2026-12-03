@@ -28,6 +28,14 @@ export function createAuctionSocket(auctionId?: string): AuctionSocketClient {
     });
   }
 
+  const handleAuthChange = () => {
+    if (socket.connected) {
+      socket.disconnect();
+    }
+    socket.connect();
+  };
+  window.addEventListener('nexus:auth-change', handleAuthChange);
+
   return {
     socket,
     joinRoom: (id) => socket.emit(WS_AUCTION_EVENTS.CLIENT.JOIN_ROOM, { auctionId: id }),
@@ -40,6 +48,7 @@ export function createAuctionSocket(auctionId?: string): AuctionSocketClient {
     onTimerSync: (handler) => socket.on(WS_AUCTION_EVENTS.SERVER.TIMER_SYNC, handler),
     onLotEnded: (handler) => socket.on(WS_AUCTION_EVENTS.SERVER.LOT_ENDED, handler),
     disconnect: () => {
+      window.removeEventListener('nexus:auth-change', handleAuthChange);
       if (auctionId) socket.emit(WS_AUCTION_EVENTS.CLIENT.LEAVE_ROOM, { auctionId });
       socket.disconnect();
     },

@@ -1,6 +1,7 @@
 import { type AxiosRequestConfig } from 'axios';
 import i18n from '@/i18n';
 import { UserFacingError } from '@/lib/apiErrors';
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import { request } from '@/services/api';
 import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
 import type {
@@ -194,11 +195,13 @@ export async function getChatSupportQueue(
   const result = await chatRequest<{
     items: unknown[];
     onlineStaffCount: number;
-    pagination: ChatConversationList['pagination'];
+    pagination?: ChatConversationList['pagination'];
   }>({ method: 'GET', url: '/chat/queue', params });
+  const normalized = normalizePaginatedResponse<unknown>(result);
   return {
     ...result,
-    items: (result.items ?? []).map((conversation) => normalizeConversation(conversation)),
+    ...normalized,
+    items: normalized.items.map((conversation) => normalizeConversation(conversation)),
   };
 }
 
@@ -230,11 +233,13 @@ export async function getChatConversations(
 ): Promise<ChatConversationList> {
   const result = await chatRequest<{
     items: unknown[];
-    pagination: ChatConversationList['pagination'];
+    pagination?: ChatConversationList['pagination'];
   }>({ method: 'GET', url: '/chat/conversations', params });
+  const normalized = normalizePaginatedResponse<unknown>(result);
   return {
     ...result,
-    items: (result.items ?? []).map((conversation) => normalizeConversation(conversation)),
+    ...normalized,
+    items: normalized.items.map((conversation) => normalizeConversation(conversation)),
   };
 }
 //Retrieve details of a specific conversation.
