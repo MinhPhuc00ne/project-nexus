@@ -122,9 +122,34 @@ describe('M1/M7 Backend environment validation & URL/CORS helpers', () => {
       NODE_ENV: 'production',
       APP_ENV: 'production',
       APP_PUBLIC_URL: PROD_PUBLIC_URL,
+      FRONTEND_URL: 'https://nexus.example.com/',
+      REDIS_URL: 'rediss://default:secret@redis.example.com:6379',
     });
     expect(prod.APP_PUBLIC_URL).toBe(PROD_PUBLIC_URL);
+    expect(prod.FRONTEND_URL).toBe('https://nexus.example.com');
     expect(prod.SWAGGER_ENABLED).toBe(false);
+
+    expect(() =>
+      validateBackendEnv({
+        ...VALID_BASE_ENV,
+        ...PRODUCTION_PROVIDERS,
+        NODE_ENV: 'production',
+        APP_ENV: 'production',
+        APP_PUBLIC_URL: PROD_PUBLIC_URL,
+        REDIS_URL: 'rediss://default:secret@redis.example.com:6379',
+      }),
+    ).toThrow(/FRONTEND_URL/);
+
+    expect(() =>
+      validateBackendEnv({
+        ...VALID_BASE_ENV,
+        ...PRODUCTION_PROVIDERS,
+        NODE_ENV: 'production',
+        APP_ENV: 'production',
+        APP_PUBLIC_URL: PROD_PUBLIC_URL,
+        FRONTEND_URL: 'https://nexus.example.com',
+      }),
+    ).toThrow(/REDIS_URL/);
   });
 
   it('forbids every stub provider when APP_ENV=production', () => {
@@ -141,6 +166,8 @@ describe('M1/M7 Backend environment validation & URL/CORS helpers', () => {
           NODE_ENV: 'production',
           APP_ENV: 'production',
           APP_PUBLIC_URL: PROD_PUBLIC_URL,
+          FRONTEND_URL: 'https://nexus.example.com',
+          REDIS_URL: 'rediss://default:secret@redis.example.com:6379',
           ...override,
         }),
       ).toThrow(new RegExp(key));
@@ -170,6 +197,8 @@ describe('M1/M7 Backend environment validation & URL/CORS helpers', () => {
         APP_ENV: 'production',
         ...PRODUCTION_PROVIDERS,
         APP_PUBLIC_URL: PROD_PUBLIC_URL,
+        FRONTEND_URL: 'https://nexus.example.com',
+        REDIS_URL: 'rediss://default:secret@redis.example.com:6379',
         SWAGGER_ENABLED: 'true',
       }).SWAGGER_ENABLED,
     ).toBe(true);
@@ -309,8 +338,8 @@ describe('M1/M7 Backend environment validation & URL/CORS helpers', () => {
     expect(validated.SWAGGER_ENABLED).toBe(true);
   });
 
-  it('parses comma-separated CORS_ORIGINS and falls back cleanly', () => {
-    expect(parseCorsOrigins('https://a.example.com, https://b.example.com ,')).toEqual([
+  it('parses comma-separated CORS_ORIGINS, strips trailing slashes and wildcards, and falls back cleanly', () => {
+    expect(parseCorsOrigins('https://a.example.com/, https://b.example.com/// , *')).toEqual([
       'https://a.example.com',
       'https://b.example.com',
     ]);

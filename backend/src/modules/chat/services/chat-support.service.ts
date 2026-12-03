@@ -191,18 +191,73 @@ export class ChatSupportService {
     });
 
     if (!conv) {
-      conv = await this.requestSupport(
-        userId,
-        role,
-        {
-          subject: `Order dispute #${dispute.orderId}`,
-          message: `Opened support conversation to resolve dispute: ${dispute.reason}`,
-          contextId: disputeId,
-          contextType: 'DISPUTE',
-        },
-        sendMessageFn,
-        triggerAutoReplyFn,
-      );
+      if (isStaffOrAdmin) {
+        const subject = `Order dispute #${dispute.orderId}`;
+        const initialText = `Opened support conversation to resolve dispute: ${dispute.reason}`;
+        const convType =
+          dispute.openedByUserId === dispute.order.sellerId ? 'STAFF_SELLER' : 'STAFF_BUYER';
+        const assignedStaffId =
+          role === 'SUPPORT_STAFF' ? userId : await this.staffQueueService.getNextAvailableStaff();
+
+        conv = await this.prisma.chatConversation.create({
+          data: {
+            type: convType,
+            participant1Id: dispute.openedByUserId,
+            participant2Id: assignedStaffId || null,
+            assignedStaffId: assignedStaffId || null,
+            status: assignedStaffId ? 'IN_PROGRESS' : 'OPEN',
+            title: subject,
+            contextId: disputeId,
+            contextType: 'DISPUTE',
+            lastMessage: initialText,
+            lastMessageAt: new Date(),
+            unreadCountUser1: 1,
+            unreadCountUser2: 0,
+          },
+          include: {
+            participant1: { select: { id: true, fullName: true, avatarUrl: true, role: true } },
+            participant2: { select: { id: true, fullName: true, avatarUrl: true, role: true } },
+            assignedStaff: { select: { id: true, fullName: true, avatarUrl: true, role: true } },
+          },
+        });
+
+        await this.prisma.chatMessage.create({
+          data: {
+            conversationId: conv.id,
+            senderId: userId,
+            body: initialText,
+            attachments: [],
+          },
+        });
+
+        if (assignedStaffId) {
+          await this.staffQueueService.trackAssignedTicket(assignedStaffId, conv.id);
+          if (assignedStaffId !== userId) {
+            this.realtime.toUser(assignedStaffId, 'ticket_assigned', {
+              conversationId: conv.id,
+              conversation: conv,
+            });
+          }
+        } else {
+          this.realtime.toStaff('new_queue_ticket', {
+            conversationId: conv.id,
+            conversation: conv,
+          });
+        }
+      } else {
+        conv = await this.requestSupport(
+          userId,
+          role,
+          {
+            subject: `Order dispute #${dispute.orderId}`,
+            message: `Opened support conversation to resolve dispute: ${dispute.reason}`,
+            contextId: disputeId,
+            contextType: 'DISPUTE',
+          },
+          sendMessageFn,
+          triggerAutoReplyFn,
+        );
+      }
     }
 
     return conv;
@@ -254,7 +309,7 @@ export class ChatSupportService {
 
     return {
       items: formatted,
-      onlineStaffCount: this.staffQueueService.getOnlineStaffCount(),
+      onlineStaffCount: await this.staffQueueService.getOnlineStaffCount(),
       pagination: {
         page,
         limit,
@@ -272,23 +327,33 @@ export class ChatSupportService {
       throw new ForbiddenException('Only support staff or administrators may claim conversations.');
     }
 
-    const conv = await this.prisma.chatConversation.findUnique({
-      where: { id: convId },
-    });
-
-    if (!conv) throw new NotFoundException('Conversation not found.');
-    if (conv.status !== 'OPEN') {
-      throw new BadRequestException('This conversation has already been claimed or resolved.');
-    }
-
-    const updated = await this.prisma.chatConversation.update({
-      where: { id: convId },
+    const claimed = await this.prisma.chatConversation.updateMany({
+      where: {
+        id: convId,
+        status: 'OPEN',
+        assignedStaffId: null,
+      },
       data: {
         status: 'IN_PROGRESS',
         assignedStaffId: staffId,
         participant2Id: staffId,
         updatedAt: new Date(),
       },
+    });
+
+    if (claimed.count === 0) {
+      const existing = await this.prisma.chatConversation.findUnique({
+        where: { id: convId },
+        select: { id: true },
+      });
+      if (!existing) {
+        throw new NotFoundException('Conversation not found.');
+      }
+      throw new BadRequestException('This conversation has already been claimed or resolved.');
+    }
+
+    const updated = await this.prisma.chatConversation.findUniqueOrThrow({
+      where: { id: convId },
       include: {
         participant1: { select: { id: true, fullName: true, avatarUrl: true, role: true } },
         participant2: { select: { id: true, fullName: true, avatarUrl: true, role: true } },
@@ -296,7 +361,7 @@ export class ChatSupportService {
       },
     });
 
-    this.staffQueueService.trackAssignedTicket(staffId, convId);
+    await this.staffQueueService.trackAssignedTicket(staffId, convId);
     this.realtime.statusChange(convId, 'IN_PROGRESS', staffId);
     this.realtime.toUser(staffId, 'ticket_assigned', {
       conversationId: convId,
@@ -345,7 +410,7 @@ export class ChatSupportService {
 
     if (dto.status === 'RESOLVED' || dto.status === 'CLOSED') {
       if (conv.assignedStaffId) {
-        this.staffQueueService.releaseAssignedTicket(conv.assignedStaffId, convId);
+        await this.staffQueueService.releaseAssignedTicket(conv.assignedStaffId, convId);
         void this.processQueueForStaff(conv.assignedStaffId);
       }
     }
@@ -367,7 +432,7 @@ export class ChatSupportService {
    */
   async processQueueForStaff(staffId: string): Promise<void> {
     try {
-      const isOnline = this.staffQueueService.isStaffOnline(staffId);
+      const isOnline = await this.staffQueueService.isStaffOnline(staffId);
       if (!isOnline) return;
 
       const nextTicket = await this.prisma.chatConversation.findFirst({

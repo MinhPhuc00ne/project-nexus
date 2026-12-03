@@ -25,7 +25,10 @@ import { ReviewsModule } from '../reviews/reviews.module';
 import { AdminReputationController } from './controllers/admin-reputation.controller';
 import { AdminReviewsController } from './controllers/admin-reviews.controller';
 import { ReportModerationController } from './controllers/report-moderation.controller';
+import { AdminStaffRequestsController } from './controllers/admin-staff-requests.controller';
+import { StaffRequestsController } from './controllers/staff-requests.controller';
 import { AdminShopsModerationHelper } from './services/admin-shops-moderation.helper';
+import { StaffRequestService } from './services/staff-request.service';
 
 @Module({
   imports: [TreasuryModule, AuthModule, CatalogModule, UsersModule, ReviewsModule],
@@ -42,6 +45,8 @@ import { AdminShopsModerationHelper } from './services/admin-shops-moderation.he
     AdminReputationController,
     AdminReviewsController,
     ReportModerationController,
+    AdminStaffRequestsController,
+    StaffRequestsController,
   ],
   providers: [
     AdminShopsModerationHelper,
@@ -54,6 +59,7 @@ import { AdminShopsModerationHelper } from './services/admin-shops-moderation.he
     AdminAnalyticsService,
     AdminFinanceService,
     AdminDisputesService,
+    StaffRequestService,
   ],
   exports: [
     AdminService,
@@ -64,6 +70,7 @@ import { AdminShopsModerationHelper } from './services/admin-shops-moderation.he
     AdminAnalyticsService,
     AdminFinanceService,
     AdminDisputesService,
+    StaffRequestService,
   ],
 })
 export class AdminModule {}

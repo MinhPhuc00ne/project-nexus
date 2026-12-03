@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Button, Dialog, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui';
 import { toUserErrorMessage } from '@/lib/apiErrors';
-import { clearCart, type CartItem } from '@/features/cart/services/cart';
+import { fetchCart, type CartItem } from '@/features/cart/services/cart';
 import { getStoredToken } from '@/features/auth/services/auth';
 import { getAddresses, createAddress, type UserAddress } from '@/features/account/services/address';
 import {
@@ -199,15 +199,30 @@ export default function CheckoutModal({
       });
 
       const orders = Array.isArray(res?.orders) ? res.orders : [];
+      const resolvedPayos: PayosPaymentInfo | null =
+        res?.payosPayment ??
+        (res?.payosGroupPayment
+          ? {
+              orderId: res.payosGroupPayment.orderIds[0] ?? orders[0]?.id ?? '',
+              orderCode: res.payosGroupPayment.orderCode,
+              paymentId: res.payosGroupPayment.paymentGroupId,
+              checkoutUrl: res.payosGroupPayment.checkoutUrl,
+              qrCode: res.payosGroupPayment.qrCode,
+              accountNumber: res.payosGroupPayment.accountNumber,
+              accountName: res.payosGroupPayment.accountName,
+              bin: res.payosGroupPayment.bin,
+              amount: res.payosGroupPayment.amount,
+              description: res.payosGroupPayment.description,
+            }
+          : null);
       const ordersSum = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
-      const finalAmount =
-        ordersSum > 0 ? ordersSum : Number(res?.payosPayment?.amount) || lockedTotal;
+      const finalAmount = ordersSum > 0 ? ordersSum : Number(resolvedPayos?.amount) || lockedTotal;
 
       setCreatedOrders(orders);
-      setPayosPayment(res?.payosPayment ?? null);
+      setPayosPayment(resolvedPayos);
       setSuccessGrandTotal(finalAmount);
       setCheckoutSuccess(true);
-      await clearCart();
+      await fetchCart();
       if (onCheckoutSuccess) onCheckoutSuccess();
     } catch (err: unknown) {
       console.error('Checkout failed:', err);

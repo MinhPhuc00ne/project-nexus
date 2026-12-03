@@ -40,6 +40,7 @@ import type {
   StaffUser,
 } from '@/features/admin/types/admin.types';
 import { adminRequest } from '@/features/admin/services/adminRequest';
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import { refreshAdminPendingCounts } from './adminPendingCounts';
 import { HOME_TRENDING_LIMIT } from '@/constants/trending';
 import type {
@@ -47,15 +48,16 @@ import type {
   RemoveAdminProductTrendingResult,
 } from '@/features/admin/types/admin-product.types';
 
-export function listAdminTrendingProducts(
+export async function listAdminTrendingProducts(
   signal?: AbortSignal,
 ): Promise<AdminTrendingProductsResult> {
-  return adminRequest({
+  const result = await adminRequest<AdminTrendingProductsResult>({
     url: '/admin/products/trending',
     method: 'GET',
     params: { limit: HOME_TRENDING_LIMIT },
     signal,
   });
+  return normalizePaginatedResponse<AdminTrendingProductsResult['items'][number]>(result);
 }
 
 export function removeAdminProductFromTrending(
@@ -69,11 +71,17 @@ export function removeAdminProductFromTrending(
   });
 }
 
-export function listAdminOrders(
+export async function listAdminOrders(
   params: QueryAdminOrders,
   signal?: AbortSignal,
 ): Promise<AdminOrderPage> {
-  return adminRequest({ url: '/admin/orders', method: 'GET', params, signal });
+  const result = await adminRequest<AdminOrderPage>({
+    url: '/admin/orders',
+    method: 'GET',
+    params,
+    signal,
+  });
+  return normalizePaginatedResponse<AdminOrderPage['items'][number]>(result);
 }
 
 export function getAdminOrderById(id: string, signal?: AbortSignal): Promise<AdminOrderDetail> {
@@ -124,11 +132,17 @@ export interface AdminWithdrawalPage {
   items: AdminWithdrawalRequest[];
 }
 
-export function listAdminWithdrawals(
+export async function listAdminWithdrawals(
   params: { status?: AdminWithdrawalStatus; page?: number; limit?: number } = {},
   signal?: AbortSignal,
 ): Promise<AdminWithdrawalPage> {
-  return adminRequest({ url: '/admin/withdrawals', method: 'GET', params, signal });
+  const result = await adminRequest<AdminWithdrawalPage>({
+    url: '/admin/withdrawals',
+    method: 'GET',
+    params,
+    signal,
+  });
+  return normalizePaginatedResponse<AdminWithdrawalRequest>(result);
 }
 
 export function reviewAdminWithdrawal(
@@ -155,10 +169,13 @@ export async function listAdminDisputes(
   params: QueryAdminDisputes,
   signal?: AbortSignal,
 ): Promise<AdminDisputePage> {
-  const { meta, ...result } = await adminRequest<
+  const result = await adminRequest<
     PaginatedResponse<AdminDisputePage['items'][number]> & Pick<AdminDisputePage, 'counters'>
   >({ url: '/admin/disputes', method: 'GET', params, signal });
-  return { ...result, ...meta };
+  return {
+    ...result,
+    ...normalizePaginatedResponse<AdminDisputePage['items'][number]>(result),
+  };
 }
 
 export async function resolveAdminDispute(
@@ -179,13 +196,13 @@ export async function listAdminReports(
   params: { page?: number; limit?: number; status?: AdminReportStatus },
   signal?: AbortSignal,
 ): Promise<AdminReportPage> {
-  const { meta, ...result } = await adminRequest<PaginatedResponse<AdminReport>>({
+  const result = await adminRequest<PaginatedResponse<AdminReport>>({
     url: '/admin/reports',
     method: 'GET',
     params,
     signal,
   });
-  return { ...result, ...meta };
+  return normalizePaginatedResponse<AdminReport>(result);
 }
 
 export async function reviewAdminReport(id: string, data: ReviewAdminReport): Promise<AdminReport> {
@@ -224,7 +241,8 @@ export async function listUsers(
     params,
     signal,
   });
-  return { items: result.items, ...result.meta };
+  const { items, total, page, limit, totalPages } = normalizePaginatedResponse<AdminUser>(result);
+  return { items, total, page, limit, totalPages };
 }
 
 export function getUserById(id: string, signal?: AbortSignal): Promise<AdminUserDetail> {
@@ -265,12 +283,13 @@ export function createStaff(dto: CreateStaffDto): Promise<CreateStaffResult> {
 /**
  * 2. Fetch the list of Support Staff accounts
  */
-export function listStaff(params?: QueryStaffParams): Promise<PaginatedResult<StaffUser>> {
-  return adminRequest<PaginatedResult<StaffUser>>({
+export async function listStaff(params?: QueryStaffParams): Promise<PaginatedResult<StaffUser>> {
+  const result = await adminRequest<PaginatedResult<StaffUser>>({
     url: '/admin/staff',
     method: 'GET',
     params,
   });
+  return normalizePaginatedResponse<StaffUser>(result);
 }
 
 /**
@@ -279,12 +298,12 @@ export function listStaff(params?: QueryStaffParams): Promise<PaginatedResult<St
 export async function getSellerRequests(
   params?: QuerySellerRequestsParams,
 ): Promise<PaginatedResult<SellerUpgradeRequest>> {
-  const { meta, ...result } = await adminRequest<PaginatedResponse<SellerUpgradeRequest>>({
+  const result = await adminRequest<PaginatedResponse<SellerUpgradeRequest>>({
     url: '/admin/seller-requests',
     method: 'GET',
     params,
   });
-  return { ...result, ...meta };
+  return normalizePaginatedResponse<SellerUpgradeRequest>(result);
 }
 
 /**

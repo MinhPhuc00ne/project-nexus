@@ -69,6 +69,9 @@ export class AuctionSecondChanceHelper {
 
   async respondSecondChance(awardId: string, buyerId: string, accept: boolean) {
     const outcome = await this.prisma.$transaction(async (tx) => {
+      if (accept) {
+        await tx.$queryRaw`SELECT id FROM wallets WHERE user_id = ${buyerId} FOR UPDATE`;
+      }
       await tx.$queryRaw`SELECT id FROM auction_awards WHERE id = ${awardId} FOR UPDATE`;
       const award = await tx.auctionAward.findUnique({
         where: { id: awardId },
@@ -96,10 +99,16 @@ export class AuctionSecondChanceHelper {
         });
       }
 
+      const now = new Date();
+      if (award.expiresAt.getTime() <= now.getTime()) {
+        throw new BadRequestException(
+          'The response window for this second-chance purchase offer has expired.',
+        );
+      }
+
       const itemTitle = award.auctionItem?.title ?? award.auction.title;
       const itemLabel = lotLabel(award.auctionItem?.lotNumber, itemTitle);
       const sellerId = award.auctionItem?.sellerId ?? award.auction.sellerId;
-      const now = new Date();
 
       if (!accept) {
         const declined = await tx.auctionAward.update({
@@ -134,7 +143,6 @@ export class AuctionSecondChanceHelper {
         return declined;
       }
 
-      await tx.$queryRaw`SELECT id FROM wallets WHERE user_id = ${buyerId} FOR UPDATE`;
       const wallet = await tx.wallet.findUnique({ where: { userId: buyerId } });
       const requiredDeposit = Number(award.depositAmount);
       const currentBalance = Number(wallet?.balance ?? 0);
@@ -215,6 +223,10 @@ export class AuctionSecondChanceHelper {
    * in AWAITING_DEPOSIT status and immediately locks the 30% deposit + opens 24h checkout.
    */
   async processPendingDepositsForUser(tx: Prisma.TransactionClient, userId: string): Promise<void> {
+    await tx.$queryRaw`SELECT id FROM wallets WHERE user_id = ${userId} FOR UPDATE`;
+    const initialWallet = await tx.wallet.findUnique({ where: { userId } });
+    if (!initialWallet) return;
+
     const pendingAwards = await tx.auctionAward.findMany({
       where: {
         buyerId: userId,
@@ -222,18 +234,30 @@ export class AuctionSecondChanceHelper {
         status: AuctionAwardStatus.AWAITING_DEPOSIT,
       },
       orderBy: { confirmedAt: 'asc' },
-      include: {
-        auction: true,
-        auctionItem: true,
-        bid: true,
-      },
+      select: { id: true },
     });
 
     if (!pendingAwards.length) return;
 
-    for (const award of pendingAwards) {
-      await tx.$queryRaw`SELECT id FROM auction_awards WHERE id = ${award.id} FOR UPDATE`;
-      await tx.$queryRaw`SELECT id FROM wallets WHERE user_id = ${userId} FOR UPDATE`;
+    const now = Date.now();
+    for (const pending of pendingAwards) {
+      await tx.$queryRaw`SELECT id FROM auction_awards WHERE id = ${pending.id} FOR UPDATE`;
+      const award = await tx.auctionAward.findUnique({
+        where: { id: pending.id },
+        include: {
+          auction: true,
+          auctionItem: true,
+          bid: true,
+        },
+      });
+      if (
+        !award ||
+        award.status !== AuctionAwardStatus.AWAITING_DEPOSIT ||
+        award.expiresAt.getTime() <= now
+      ) {
+        continue;
+      }
+
       const wallet = await tx.wallet.findUnique({ where: { userId } });
       if (!wallet) return;
 

@@ -1,3 +1,4 @@
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import api, { apiRequest, toApiRequestError } from '@/services/api';
 
 async function runWalletApi<T>(fn: () => Promise<T>): Promise<T> {
@@ -159,22 +160,30 @@ export function createBuyerWithdrawalApi(
   });
 }
 
-export function getBuyerWithdrawalsApi(
+export async function getBuyerWithdrawalsApi(
   page = 1,
   limit = 10,
 ): Promise<FinancePage<SellerWithdrawal>> {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-  return apiRequest<FinancePage<SellerWithdrawal>>(`/buyer/finance/withdrawals?${params}`, {
-    requireAuth: true,
-  });
+  const result = await apiRequest<FinancePage<SellerWithdrawal>>(
+    `/buyer/finance/withdrawals?${params}`,
+    {
+      requireAuth: true,
+    },
+  );
+  return normalizePaginatedResponse<SellerWithdrawal>(result);
 }
 
-export function getBuyerTransactionsApi(
+export async function getBuyerTransactionsApi(
   page = 1,
   limit = 50,
 ): Promise<FinancePage<BuyerFinanceTransaction>> {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-  return apiRequest<FinancePage<BuyerFinanceTransaction>>(`/buyer/finance/transactions?${params}`, {
-    requireAuth: true,
-  });
+  const result = await apiRequest<FinancePage<BuyerFinanceTransaction>>(
+    `/buyer/finance/transactions?${params}`,
+    {
+      requireAuth: true,
+    },
+  );
+  return normalizePaginatedResponse<BuyerFinanceTransaction>(result);
 }

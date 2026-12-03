@@ -319,7 +319,7 @@ export default function BuyerWalletPage() {
   const totalOut = safeTxs
     .filter(
       (tx) =>
-        ((tx?.amount ?? 0) < 0 || tx?.type === 'WITHDRAW') &&
+        ((tx?.amount ?? 0) < 0 || tx?.type === 'WITHDRAW' || tx?.type === 'ORDER_PAYMENT') &&
         (tx?.status === 'SUCCESS' || tx?.status === 'COMPLETED') &&
         (tx?.type === 'PAYMENT' || tx?.type === 'ORDER_PAYMENT' || tx?.type === 'WITHDRAW'),
     )
@@ -661,7 +661,9 @@ export default function BuyerWalletPage() {
             {filtered.map((tx) => {
               const amount = Number(tx.amount);
               const isWithdrawal = tx.type === 'WITHDRAW';
-              const isPositive = !isWithdrawal && amount > 0;
+              const isOrderPayment = tx.type === 'ORDER_PAYMENT';
+              const isDebit = isWithdrawal || isOrderPayment || amount < 0;
+              const isPositive = !isDebit && amount > 0;
               const badge = statusBadge[tx.status] ?? statusBadge.COMPLETED;
               let transactionIcon = <ArrowUpRight size={15} aria-hidden="true" />;
               let transactionIconClass = 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]';
@@ -674,7 +676,7 @@ export default function BuyerWalletPage() {
                 transactionIcon = <ArrowDownToLine size={15} aria-hidden="true" />;
                 transactionIconClass = 'bg-[var(--color-primary)]/12 text-[var(--color-primary)]';
                 amountPrefix = '-';
-              } else if (amount < 0) {
+              } else if (isDebit) {
                 amountPrefix = '-';
               }
 

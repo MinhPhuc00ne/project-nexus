@@ -127,6 +127,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const revision = useRef(0);
   const sessionToken = useRef(token);
+  const userRef = useRef<UserProfile | null>(user);
+  userRef.current = user;
   const cartOwner = useRef(token ? getStoredUser()?.id || token : null);
   const cartInitialized = useRef(false);
 
@@ -188,6 +190,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!isCurrent()) return null;
         const profile = applyModeOverride(rawProfile);
         setUserState(profile);
+        const currentStored = getStoredUser();
+        if (
+          currentStored &&
+          currentStored.id === profile.id &&
+          currentStored.role !== profile.role
+        ) {
+          const updatedStored: AuthUser = { ...currentStored, role: profile.role };
+          try {
+            localStorage.setItem('nexus:auth-user', JSON.stringify(updatedStored));
+          } catch {
+            // Ignore storage errors
+          }
+          setStoredUser(updatedStored);
+        }
         return profile;
       } catch (error) {
         console.warn('[AuthContext] Unable to fetch user profile:', error);
@@ -213,11 +229,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         resetCartSync();
       }
       if (sessionToken.current !== nextToken) {
-        revision.current++;
-        inFlightPromiseRef.current = null;
+        const isSilentRefresh = Boolean(
+          nextToken && userRef.current && nextStoredUser?.id === userRef.current.id,
+        );
         sessionToken.current = nextToken;
-        setUserState(null);
-        setIsLoading(Boolean(nextToken));
+        if (!isSilentRefresh) {
+          revision.current++;
+          inFlightPromiseRef.current = null;
+          setUserState(null);
+          setIsLoading(Boolean(nextToken));
+        }
       }
       setToken(nextToken);
       setStoredUser(nextStoredUser);

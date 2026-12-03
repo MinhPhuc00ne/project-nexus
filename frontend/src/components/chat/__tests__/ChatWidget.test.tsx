@@ -179,4 +179,71 @@ describe('ChatWidget', () => {
       expect(requestChatSupport).toHaveBeenCalledTimes(1);
     });
   });
+
+  it('handles { items, meta } envelope without pagination when opening Messages tab', async () => {
+    mockUseAuth.mockReturnValue({
+      token: 'token-123',
+      storedUser: {
+        id: 'buyer-2',
+        email: 'buyer2@nexus.test',
+        fullName: 'Buyer Two',
+        role: 'BUYER',
+      },
+    });
+
+    vi.mocked(getChatConversations).mockResolvedValue({
+      items: [],
+      meta: { page: 1, limit: 20, total: 0, totalPages: 2 },
+    } as never);
+
+    render(
+      <MemoryRouter>
+        <ChatWidget />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('common:chat.widget.openMessages') }),
+    );
+    expect(getChatConversations).not.toHaveBeenCalledWith(expect.objectContaining({ limit: 20 }));
+
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('common:chat.widget.tabChat') }));
+
+    await waitFor(() => {
+      expect(getChatConversations).toHaveBeenCalledWith({ search: '', page: 1, limit: 20 });
+    });
+  });
+
+  it('renders chatbot-only floating widget for SUPPORT_STAFF without inbox tabs', () => {
+    mockUseAuth.mockReturnValue({
+      token: 'token-staff',
+      storedUser: {
+        id: 'staff-1',
+        email: 'staff@nexus.test',
+        fullName: 'Support Staff',
+        role: 'SUPPORT_STAFF',
+      },
+    });
+
+    render(
+      <MemoryRouter>
+        <ChatWidget />
+      </MemoryRouter>,
+    );
+
+    const toggle = screen.getByRole('button', {
+      name: i18n.t('common:chat.widget.openAssistant'),
+    });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      screen.getByRole('region', { name: i18n.t('common:chat.widget.chatbotAria') }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: i18n.t('common:chat.widget.tabChat') }),
+    ).not.toBeInTheDocument();
+    expect(getChatConversations).not.toHaveBeenCalled();
+  });
 });

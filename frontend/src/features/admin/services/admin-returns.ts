@@ -1,4 +1,5 @@
 import { adminRequest } from '@/features/admin/services/adminRequest';
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import type {
   AdminReturnOrder,
   AdminReturnRequest,
@@ -18,12 +19,13 @@ export async function listAdminReturns(status: ReturnStatus | '', signal?: Abort
   // Read every page before filtering so cancellation rows cannot hide return requests.
   const rows: AdminReturnRequest[] = [];
   for (let page = 1; ; page += 1) {
-    const result = await adminRequest<AfterSalesPage>({
+    const raw = await adminRequest<AfterSalesPage>({
       url: '/commerce/after-sales',
       method: 'GET',
       params: { page, limit: 100, ...(status ? { status } : {}) },
       signal,
     });
+    const result = normalizePaginatedResponse<AdminReturnRequest>(raw);
     rows.push(...result.items.filter((row) => row.kind === 'RETURN'));
     if (result.items.length === 0 || result.page * result.limit >= result.total) break;
   }
