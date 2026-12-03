@@ -26,18 +26,30 @@ import {
 
 export default function ChatWidget(): JSX.Element | null {
   const { token, storedUser } = useAuth();
-  if (!token || !storedUser) return <GuestChatbotWidget />;
-  if (storedUser.role === 'SUPPORT_STAFF') return null;
+  if (!token || !storedUser) return <ChatbotOnlyWidget guest storageKey="guest" />;
+  const role = storedUser.role;
+  if (role === 'SUPPORT_STAFF') {
+    return <ChatbotOnlyWidget key={storedUser.id} storageKey={storedUser.id} />;
+  }
+  const canUseChatbot = role === 'BUYER' || role === 'SELLER' || role === 'ADMIN';
+  const canRequestSupport = role === 'BUYER' || role === 'SELLER';
   return (
     <ChatPanel
       key={storedUser.id}
       userId={storedUser.id}
-      canRequestSupport={storedUser.role === 'BUYER' || storedUser.role === 'SELLER'}
+      canUseChatbot={canUseChatbot}
+      canRequestSupport={canRequestSupport}
     />
   );
 }
 
-function GuestChatbotWidget(): JSX.Element {
+function ChatbotOnlyWidget({
+  guest = false,
+  storageKey,
+}: {
+  guest?: boolean;
+  storageKey: string;
+}): JSX.Element {
   const { t } = useTranslation('common');
   const [open, setOpen] = useState(false);
 
@@ -67,7 +79,7 @@ function GuestChatbotWidget(): JSX.Element {
         aria-label={t('chat.widget.chatbotAria')}
         className={`${open ? 'flex' : 'hidden'} mt-3 h-[min(560px,calc(100dvh-32px))] w-[min(460px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl max-sm:w-[calc(100vw-24px)]`}
       >
-        <ChatbotPanel guest storageKey="guest" />
+        <ChatbotPanel guest={guest} storageKey={storageKey} />
       </section>
     </div>
   );
@@ -75,13 +87,15 @@ function GuestChatbotWidget(): JSX.Element {
 
 function ChatPanel({
   userId,
+  canUseChatbot,
   canRequestSupport,
 }: {
   userId: string;
+  canUseChatbot: boolean;
   canRequestSupport: boolean;
 }): JSX.Element {
   const { t } = useTranslation('common');
-  const [view, setView] = useState<'chat' | 'support' | 'bot'>(canRequestSupport ? 'bot' : 'chat');
+  const [view, setView] = useState<'chat' | 'support' | 'bot'>(canUseChatbot ? 'bot' : 'chat');
   const [open, setOpen] = useState(false);
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [active, setActive] = useState<ChatConversation | null>(null);
@@ -231,7 +245,7 @@ function ChatPanel({
     setRevision,
   });
   useEffect(() => {
-    if (!open) return;
+    if (!open || view === 'bot') return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       void getChatConversations({ search, page, limit: 20 })
@@ -247,7 +261,7 @@ function ChatPanel({
                 : [...new Map([...current, ...result.items].map((c) => [c.id, c])).values()],
             ),
           );
-          setTotalPages(result.pagination.totalPages);
+          setTotalPages(result.pagination?.totalPages ?? 1);
         })
         .catch((err) => {
           if (!cancelled) setPanelError(getChatErrorMessage(err));
@@ -257,7 +271,7 @@ function ChatPanel({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [open, search, page, revision]);
+  }, [open, view, search, page, revision]);
 
   async function handleStartConversation(): Promise<void> {
     if (!participantId.trim() || creating) return;
@@ -350,12 +364,15 @@ function ChatPanel({
           </button>
         </header>
 
-        {canRequestSupport && (
+        {canUseChatbot && (
           <nav
             aria-label={t('chat.widget.navAria')}
             className="flex shrink-0 flex-wrap gap-1 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2"
           >
-            {(['bot', 'support', 'chat'] as const).map((tab) => (
+            {(canRequestSupport
+              ? (['bot', 'support', 'chat'] as const)
+              : (['bot', 'chat'] as const)
+            ).map((tab) => (
               <button
                 key={tab}
                 type="button"
@@ -386,7 +403,7 @@ function ChatPanel({
             ))}
           </nav>
         )}
-        {displayError && (
+        {displayError && view !== 'bot' && (
           <div
             role="alert"
             className="flex items-center justify-between gap-2 border-b border-red-500/20 bg-red-500/10 px-4 py-2 text-sm text-red-700 dark:text-red-300"
@@ -403,22 +420,25 @@ function ChatPanel({
           </div>
         )}
 
-        {canRequestSupport && (
+        {canUseChatbot && (
           <div className={view === 'bot' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
             <ChatbotPanel
               storageKey={userId}
               creating={creating}
-              onRequestSupport={(description, orderId) =>
-                handleSendSupportMessage({
-                  category: t('chat.widget.chatbotSupportCategory'),
-                  description,
-                  orderId,
-                })
+              onRequestSupport={
+                canRequestSupport
+                  ? (description, orderId) =>
+                      handleSendSupportMessage({
+                        category: t('chat.widget.chatbotSupportCategory'),
+                        description,
+                        orderId,
+                      })
+                  : undefined
               }
             />
           </div>
         )}
-        {view === 'bot' && canRequestSupport ? null : view === 'support' && canRequestSupport ? (
+        {view === 'bot' && canUseChatbot ? null : view === 'support' && canRequestSupport ? (
           <SupportMenu
             conversations={conversations}
             onSendSupportMessage={handleSendSupportMessage}

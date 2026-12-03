@@ -878,7 +878,17 @@
       "defaultItem": "Order item",
       "paymentsTitle": "Payment History",
       "noPayments": "No payment transactions yet.",
-      "refundsTitle": "Refunds"
+      "refundsTitle": "Refunds",
+      "simulateShipping": {
+        "title": "Simulate Shipping Status",
+        "kindLabel": "Shipment kind",
+        "forward": "Forward",
+        "return": "Return",
+        "statusLabel": "Carrier status",
+        "submit": "Simulate",
+        "submitting": "Simulating...",
+        "success": "Simulated status: {{status}}"
+      }
     },
     "cancelDialog": {
       "title": "Cancel Order",
@@ -1354,7 +1364,8 @@
     "reports": "Reports and Claims",
     "chat": "Chat Management",
     "system": "System and Logs",
-    "settings": "Settings and Moderation"
+    "settings": "Settings and Moderation",
+    "staff-requests": "Staff Requests"
   },
   "layout": {
     "forbiddenDesc": "Only accounts with the ADMIN role can access the administration area.",
@@ -2008,5 +2019,55 @@
   },
   "common": {
     "refresh": "Refresh"
+  },
+  "staffRequests": {
+    "title": "Staff Requests",
+    "subtitle": "{{count}} staff requests",
+    "refresh": "Refresh",
+    "searchPlaceholder": "Search by title, category, or staff...",
+    "filterStatus": "Filter by status",
+    "filterPriority": "Filter by priority",
+    "allStatuses": "All statuses",
+    "allPriorities": "All priorities",
+    "emptyTitle": "No staff requests found",
+    "emptyDescription": "Requests submitted by support staff will appear here for review.",
+    "reply": "Reply",
+    "updateReply": "Update Reply",
+    "replyRequired": "Please enter a reply message.",
+    "replySuccess": "Reply saved and staff member notified.",
+    "replyError": "Could not send reply.",
+    "loadError": "Could not load staff requests.",
+    "close": "Close",
+    "pageOf": "Page {{page}} of {{total}}",
+    "prev": "Previous",
+    "next": "Next",
+    "columns": {
+      "staff": "Staff Member",
+      "request": "Request",
+      "priority": "Priority",
+      "status": "Status",
+      "createdAt": "Submitted",
+      "actions": "Actions"
+    },
+    "priority": {
+      "LOW": "Low",
+      "NORMAL": "Normal",
+      "HIGH": "High",
+      "URGENT": "Urgent"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "IN_PROGRESS": "In Progress",
+      "RESOLVED": "Resolved",
+      "REJECTED": "Rejected"
+    },
+    "modal": {
+      "statusLabel": "Status",
+      "replyLabel": "Admin Reply",
+      "replyPlaceholder": "Enter your response or resolution notes for the staff member...",
+      "cancel": "Cancel",
+      "save": "Save Reply",
+      "saving": "Saving..."
+    }
   }
 }

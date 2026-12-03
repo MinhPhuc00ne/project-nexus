@@ -387,7 +387,7 @@ export async function declineAuctionAwardApi(awardId: string): Promise<AuctionAw
   const res = await runAuctionApi(() =>
     api.post<AuctionAwardItem>(`/commerce/auction-awards/${awardId}/decline`),
   );
-  return res.data;
+  return unwrapAuctionResponse(res.data);
 }
 
 /**
@@ -404,7 +404,7 @@ export async function createAuctionComplaintApi(
   const res = await runAuctionApi(() =>
     api.post<{ id: string; status: string }>(`/auctions/${auctionId}/complaints`, data),
   );
-  return res.data;
+  return unwrapAuctionResponse(res.data);
 }
 
 /**

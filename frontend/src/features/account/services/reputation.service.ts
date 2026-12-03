@@ -1,3 +1,4 @@
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import { apiRequest } from '@/services/api';
 
 export type ReputationTrustLevel = 'EXCELLENT' | 'GOOD' | 'STANDARD' | 'PROBATION' | 'SUSPENDED';
@@ -34,8 +35,9 @@ export async function getReputationSummaryApi(): Promise<ReputationSummary> {
 }
 
 export async function getReputationLogsApi(page = 1, limit = 20): Promise<ReputationLogsResponse> {
-  return apiRequest<ReputationLogsResponse>(
+  const result = await apiRequest<ReputationLogsResponse>(
     `/users/reputation/logs?page=${encodeURIComponent(String(page))}&limit=${encodeURIComponent(String(limit))}`,
     { requireAuth: true },
   );
+  return normalizePaginatedResponse<ReputationLogItem>(result);
 }

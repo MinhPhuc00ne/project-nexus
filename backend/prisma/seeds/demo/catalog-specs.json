@@ -206,7 +206,7 @@
       "storeDescription": "Chuyên gốm sứ Chu Đậu, đồ trang trí mỹ nghệ và cổ vật di sản có hồ sơ thẩm định rõ ràng tại Hà Nội.",
       "reputation": 128,
       "trustLevel": "EXCELLENT",
-      "walletBalance": 16500000,
+      "walletBalance": 1000000000,
       "palette": "porcelain",
       "addressIndex": 0
     },
@@ -221,7 +221,7 @@
       "storeDescription": "Cửa hàng đồng hồ cơ Thụy Sĩ, đồng hồ Nhật Bản và trang sức kim cương kiểm định quốc tế tại Thành phố Hồ Chí Minh.",
       "reputation": 114,
       "trustLevel": "GOOD",
-      "walletBalance": 12400000,
+      "walletBalance": 1000000000,
       "palette": "gold",
       "addressIndex": 1
     },
@@ -236,7 +236,7 @@
       "storeDescription": "Phòng tranh sơn mài truyền thống, hội họa đương đại và tượng điêu khắc sưu tầm chính gốc từ họa sĩ.",
       "reputation": 96,
       "trustLevel": "STANDARD",
-      "walletBalance": 8900000,
+      "walletBalance": 1000000000,
       "palette": "vermilion",
       "addressIndex": 2
     },
@@ -251,7 +251,7 @@
       "storeDescription": "Phân phối máy tính xách tay hiệu năng cao, điện thoại flagship chính hãng và thiết bị công nghệ bảo hành toàn quốc.",
       "reputation": 124,
       "trustLevel": "EXCELLENT",
-      "walletBalance": 19200000,
+      "walletBalance": 1000000000,
       "palette": "cobalt",
       "addressIndex": 3
     },
@@ -266,7 +266,7 @@
       "storeDescription": "Chuyên máy ảnh kỹ thuật số, tai nghe phòng thu, bàn phím cơ tùy chỉnh và phụ kiện góc làm việc tối giản.",
       "reputation": 106,
       "trustLevel": "GOOD",
-      "walletBalance": 10800000,
+      "walletBalance": 1000000000,
       "palette": "cyan",
       "addressIndex": 4
     },
@@ -281,7 +281,7 @@
       "storeDescription": "Tuyển chọn giày thể thao phiên bản giới hạn, túi da thủ công và mô hình xe sưu tầm tỷ lệ chuẩn.",
       "reputation": 88,
       "trustLevel": "STANDARD",
-      "walletBalance": 7500000,
+      "walletBalance": 1000000000,
       "palette": "racing",
       "addressIndex": 5
     },
@@ -292,7 +292,7 @@
       "role": "BUYER",
       "reputation": 108,
       "trustLevel": "GOOD",
-      "walletBalance": 18000000,
+      "walletBalance": 1000000000,
       "palette": "indigo",
       "addressIndex": 0
     },
@@ -303,7 +303,7 @@
       "role": "BUYER",
       "reputation": 102,
       "trustLevel": "GOOD",
-      "walletBalance": 14500000,
+      "walletBalance": 1000000000,
       "palette": "emerald",
       "addressIndex": 1
     },
@@ -314,7 +314,7 @@
       "role": "BUYER",
       "reputation": 48,
       "trustLevel": "PROBATION",
-      "walletBalance": 2300000,
+      "walletBalance": 1000000000,
       "palette": "slate",
       "addressIndex": 2
     },
@@ -325,7 +325,7 @@
       "role": "BUYER",
       "reputation": 86,
       "trustLevel": "STANDARD",
-      "walletBalance": 9400000,
+      "walletBalance": 1000000000,
       "palette": "rose",
       "addressIndex": 3
     },
@@ -336,7 +336,7 @@
       "role": "BUYER",
       "reputation": 115,
       "trustLevel": "GOOD",
-      "walletBalance": 22000000,
+      "walletBalance": 1000000000,
       "palette": "amber",
       "addressIndex": 4
     },
@@ -347,7 +347,7 @@
       "role": "BUYER",
       "reputation": 92,
       "trustLevel": "STANDARD",
-      "walletBalance": 11200000,
+      "walletBalance": 1000000000,
       "palette": "teal",
       "addressIndex": 5
     }

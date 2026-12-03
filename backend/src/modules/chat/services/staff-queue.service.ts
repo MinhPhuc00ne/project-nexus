@@ -136,6 +136,12 @@ export class StaffQueueService {
       for (let index = 0; index < raw.length; index += 2) {
         const staffId = raw[index];
         const connectedAt = Number(raw[index + 1]);
+        const socketCount = await client.scard(socketsKey(staffId));
+        if (socketCount === 0) {
+          await client.zrem(ONLINE_KEY, staffId);
+          await client.del(ticketsKey(staffId));
+          continue;
+        }
         const activeCount = await client.scard(ticketsKey(staffId));
         entries.push({ staffId, connectedAt, activeCount });
       }

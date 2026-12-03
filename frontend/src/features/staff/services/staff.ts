@@ -1,6 +1,7 @@
 import { type AxiosRequestConfig } from 'axios';
 import i18n from '@/i18n';
 import { UserFacingError } from '@/lib/apiErrors';
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import { apiRequest, request } from '@/services/api';
 
 export interface StaffInvitationInfo {
@@ -362,14 +363,27 @@ export function changeStaffPassword(
   });
 }
 
-export function getStaffDisputes(query: StaffDisputesQuery = {}): Promise<StaffDisputesPage> {
-  return staffRequest({ url: '/backoffice/disputes', method: 'GET', params: query });
+export async function getStaffDisputes(query: StaffDisputesQuery = {}): Promise<StaffDisputesPage> {
+  const result = await staffRequest<StaffDisputesPage>({
+    url: '/backoffice/disputes',
+    method: 'GET',
+    params: query,
+  });
+  return {
+    ...result,
+    ...normalizePaginatedResponse<StaffDispute>(result),
+  };
 }
 
-export function getStaffModeratedReviews(
+export async function getStaffModeratedReviews(
   query: { page?: number; limit?: number; type?: 'PRODUCT' | 'SHOP'; search?: string } = {},
 ): Promise<StaffModeratedReviewsPage> {
-  return staffRequest({ url: '/admin/reviews', method: 'GET', params: query });
+  const result = await staffRequest<StaffModeratedReviewsPage>({
+    url: '/admin/reviews',
+    method: 'GET',
+    params: query,
+  });
+  return normalizePaginatedResponse<StaffModeratedReview>(result);
 }
 
 export function deleteStaffModeratedReview(
@@ -396,15 +410,21 @@ export function resolveStaffDispute(
   });
 }
 
-export function getStaffAfterSales(
+export async function getStaffAfterSales(
   params: { page?: number; limit?: number; status?: StaffAfterSalesStatus } = {},
   signal?: AbortSignal,
 ): Promise<StaffAfterSalesPage> {
-  return staffRequest({ url: '/commerce/after-sales', method: 'GET', params, signal });
+  const result = await staffRequest<StaffAfterSalesPage>({
+    url: '/commerce/after-sales',
+    method: 'GET',
+    params,
+    signal,
+  });
+  return normalizePaginatedResponse<StaffAfterSalesRequest>(result);
 }
 
 /** Staff-wide order search; backend matches order ID and the outbound waybill code. */
-export function getStaffOrders(
+export async function getStaffOrders(
   params: {
     page?: number;
     limit?: number;
@@ -412,7 +432,12 @@ export function getStaffOrders(
     status?: string;
   } = {},
 ): Promise<StaffAdminOrdersPage> {
-  return staffRequest({ url: '/admin/orders', method: 'GET', params });
+  const result = await staffRequest<StaffAdminOrdersPage>({
+    url: '/admin/orders',
+    method: 'GET',
+    params,
+  });
+  return normalizePaginatedResponse<StaffAdminOrderListItem>(result);
 }
 
 /** Full Staff order detail including payment, escrow, shipment, refunds, dispute and history. */
@@ -491,7 +516,7 @@ export interface StaffBannerDisableHistoryPage {
   limit: number;
 }
 
-export function getStaffBannerDisableHistory(
+export async function getStaffBannerDisableHistory(
   params: {
     bannerId?: string;
     actorId?: string;
@@ -501,5 +526,10 @@ export function getStaffBannerDisableHistory(
     limit?: number;
   } = {},
 ): Promise<StaffBannerDisableHistoryPage> {
-  return staffRequest({ url: '/staff/banner-disable-history', method: 'GET', params });
+  const result = await staffRequest<StaffBannerDisableHistoryPage>({
+    url: '/staff/banner-disable-history',
+    method: 'GET',
+    params,
+  });
+  return normalizePaginatedResponse<StaffBannerDisableHistoryItem>(result);
 }

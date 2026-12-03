@@ -11,6 +11,8 @@ import {
   Optional,
 } from '@nestjs/common';
 
+import { ConfigService } from '@nestjs/config';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ProviderConfigService } from '../../../core/providers/provider-config.service';
 import {
   NotificationChannel,
@@ -24,7 +26,7 @@ import {
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import { GhnOrderApiService, GhnOrderDetail } from './ghn-order-api.service';
 import { mapGhnStatus, objectValue } from './shipment-state';
-import { shipmentGhnContext } from './ghn-context';
+import { ghnEnvironment, shipmentGhnContext } from './ghn-context';
 
 export interface ShipmentActor {
   id: string;
@@ -47,6 +49,8 @@ export class ShipmentTrackingService {
     private readonly ghn: GhnOrderApiService,
     private readonly providers: ProviderConfigService,
     @Optional() private readonly notifications?: NotificationPublisher,
+    @Optional() private readonly config?: ConfigService,
+    @Optional() private readonly eventEmitter?: EventEmitter2,
   ) {}
 
   async view(orderId: string, actor: ShipmentActor): Promise<TrackingResult> {
@@ -69,6 +73,7 @@ export class ShipmentTrackingService {
     orderId: string,
     actor?: ShipmentActor,
     mockStatus?: string,
+    allowAdminSimulation?: boolean,
   ): Promise<TrackingResult> {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
@@ -92,18 +97,24 @@ export class ShipmentTrackingService {
     const metadataBefore = objectValue(order.shipment?.metadata);
     const previousTracking = objectValue(metadataBefore.tracking);
 
-    // In sandbox mode, use mockStatus if explicitly provided, or retain a
-    // previously simulated status during an ordinary refresh (for example when
-    // the buyer confirms delivery) so it does not reset to ready_to_pick.
+    const canUseMockStatus =
+      isSandbox || Boolean(allowAdminSimulation && context.environment === 'SANDBOX');
+    const canRetainSimulated = isSandbox || context.environment === 'SANDBOX';
+
+    // In sandbox mode (or admin simulation on a sandbox shipment), use mockStatus if
+    // explicitly provided, or retain a previously simulated status during an ordinary
+    // refresh (for example when the buyer confirms delivery) so it does not reset.
     const effectiveStatus =
-      isSandbox && mockStatus
+      canUseMockStatus && mockStatus
         ? mockStatus
-        : isSandbox && previousTracking.isSimulated && typeof previousTracking.status === 'string'
+        : canRetainSimulated &&
+            previousTracking.isSimulated &&
+            typeof previousTracking.status === 'string'
           ? String(previousTracking.status)
           : undefined;
 
     let detail: GhnOrderDetail;
-    if (isSandbox && effectiveStatus) {
+    if (effectiveStatus) {
       detail = {
         order_code: waybill,
         client_order_code: String(metadataBefore.clientOrderCode ?? order.id),
@@ -170,7 +181,7 @@ export class ShipmentTrackingService {
           leadtime: detail.leadtime ?? null,
           log: detail.log ?? null,
           needsAttention: mapped.shipment === 'FAILED' || mapped.shipment === 'RETURNED',
-          isSimulated: Boolean(isSandbox && effectiveStatus),
+          isSimulated: Boolean(effectiveStatus),
         },
         ...(deliveredAt ? { deliveredAt } : {}),
         ...(carrierFee
@@ -244,5 +255,90 @@ export class ShipmentTrackingService {
         needsAttention: nextMetadata.tracking.needsAttention,
       };
     });
+  }
+
+  /**
+   * Simulates a GHN carrier status update for an after-sales RETURN shipment in SANDBOX mode.
+   */
+  async simulateReturnStatus(
+    orderId: string,
+    status: string,
+    adminId: string,
+  ): Promise<TrackingResult> {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: { afterSales: true, shipment: true },
+    });
+    if (!order) throw new NotFoundException('Order not found.');
+    if (!order.afterSales || order.afterSales.kind !== 'RETURN') {
+      throw new BadRequestException('Order does not have an active RETURN request.');
+    }
+
+    const isSandbox = this.providers.isShippingSandbox();
+    const env = order.shipment
+      ? shipmentGhnContext(order.shipment.metadata).environment
+      : this.config
+        ? ghnEnvironment(this.config)
+        : 'PRODUCTION';
+
+    if (!isSandbox && env !== 'SANDBOX') {
+      throw new BadRequestException('Shipping status simulation is only allowed in SANDBOX mode.');
+    }
+
+    const normalizedStatus = status.trim().toLowerCase();
+    const returnWaybillCode =
+      order.afterSales.returnWaybillCode ?? `SIM-RET-${order.id.slice(0, 8)}`;
+
+    if (this.prisma.eventLog?.create) {
+      await this.prisma.eventLog.create({
+        data: {
+          eventName: 'order.return-shipment-updated',
+          payload: {
+            orderId,
+            returnWaybillCode,
+            carrierStatus: normalizedStatus,
+            previousStatus: order.afterSales.status,
+            simulatedBy: adminId,
+          },
+        },
+      });
+    }
+
+    let updatedShipment = order.shipment;
+    if (order.shipment) {
+      const meta = objectValue(order.shipment.metadata);
+      const tracking = objectValue(meta.tracking);
+      const isReturned = normalizedStatus === 'delivered' || normalizedStatus === 'returned';
+      updatedShipment = await this.prisma.shipment.update({
+        where: { orderId },
+        data: {
+          ...(isReturned ? { status: 'RETURNED' } : {}),
+          metadata: {
+            ...meta,
+            tracking: {
+              ...tracking,
+              status: isReturned ? 'returned' : normalizedStatus,
+              isSimulated: true,
+              syncedAt: new Date().toISOString(),
+            },
+          } as Prisma.InputJsonValue,
+        },
+      });
+    }
+
+    if (normalizedStatus === 'delivered' || normalizedStatus === 'returned') {
+      this.eventEmitter?.emit('return.shipment.delivered', {
+        orderId,
+        returnWaybillCode,
+        sellerId: order.sellerId,
+      });
+    }
+
+    return {
+      orderId,
+      orderStatus: order.status,
+      shipment: updatedShipment,
+      carrierStatus: normalizedStatus,
+    };
   }
 }

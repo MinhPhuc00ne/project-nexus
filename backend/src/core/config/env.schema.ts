@@ -68,7 +68,7 @@ const baseObjectSchema = z.object({
     .min(16, 'REFRESH_TOKEN_SECRET must be at least 16 characters'),
   JWT_EXPIRES_IN: z.preprocess(emptyToUndefined, z.string().min(1).default('15m')),
   REFRESH_TOKEN_EXPIRES_IN: z.preprocess(emptyToUndefined, z.string().min(1).default('30d')),
-  FRONTEND_URL: z.preprocess(emptyToUndefined, z.string().url().default('http://localhost:5173')),
+  FRONTEND_URL: optionalUrlString(),
   CORS_ORIGINS: optionalNonEmptyString(),
   APP_PUBLIC_URL: optionalUrlString(),
   REDIS_URL: z.preprocess(
@@ -147,6 +147,12 @@ function validateProductionMode(env: RawBackendEnv, ctx: z.RefinementCtx): void 
 
   if (!env.APP_PUBLIC_URL) {
     addCustomIssue(ctx, 'APP_PUBLIC_URL', 'APP_PUBLIC_URL is required when APP_ENV is production');
+  }
+  if (!env.FRONTEND_URL) {
+    addCustomIssue(ctx, 'FRONTEND_URL', 'FRONTEND_URL is required when APP_ENV is production');
+  }
+  if (!env.REDIS_URL) {
+    addCustomIssue(ctx, 'REDIS_URL', 'REDIS_URL is required when APP_ENV is production');
   }
 
   for (const [name, value] of [
@@ -301,8 +307,17 @@ const baseBackendEnvSchema = baseObjectSchema.superRefine((env, ctx) => {
   validateGoogleOAuthConfig(env, ctx);
 });
 
+function stripTrailingSlashes(value: string): string {
+  let normalized = value;
+  while (normalized.endsWith('/')) {
+    normalized = normalized.slice(0, -1);
+  }
+  return normalized;
+}
+
 export const backendEnvSchema = baseBackendEnvSchema.transform((env) => ({
   ...env,
+  FRONTEND_URL: stripTrailingSlashes(env.FRONTEND_URL ?? 'http://localhost:5173'),
   SWAGGER_ENABLED: env.SWAGGER_ENABLED ?? env.APP_ENV !== 'production',
 }));
 
@@ -323,8 +338,8 @@ export function parseCorsOrigins(raw?: string, fallback = 'http://localhost:5173
   const source = raw?.trim() ? raw : fallback;
   return source
     .split(',')
-    .map((origin) => origin.trim())
-    .filter((origin) => origin.length > 0);
+    .map((origin) => stripTrailingSlashes(origin.trim()))
+    .filter((origin) => origin.length > 0 && origin !== '*');
 }
 
 /**
@@ -336,7 +351,7 @@ export function createCorsOriginCallback(
 ): (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => void {
   return (origin, callback) => {
     const allowedOrigins = getOrigins();
-    if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+    if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
       return;
     }
