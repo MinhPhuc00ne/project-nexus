@@ -67,6 +67,7 @@ describe('M8 Production-Mode Validation & Live Compiled Runtime Simulation', () 
       APP_PUBLIC_URL: 'https://api.nexus.example.com',
       FRONTEND_URL: 'https://nexus.example.com',
       CORS_ORIGINS: 'https://nexus.example.com',
+      REDIS_URL: 'rediss://default:secret@redis.example.com:6379',
       PAYMENT_PROVIDER: 'payos',
       PAYOS_CLIENT_ID: 'payos-client-id-live',
       PAYOS_API_KEY: 'payos-api-key-live',
@@ -95,6 +96,20 @@ describe('M8 Production-Mode Validation & Live Compiled Runtime Simulation', () 
         APP_PUBLIC_URL: undefined,
       }),
     ).toThrow(/APP_PUBLIC_URL is required/);
+
+    expect(() =>
+      validateBackendEnv({
+        ...validProd,
+        FRONTEND_URL: undefined,
+      }),
+    ).toThrow(/FRONTEND_URL is required/);
+
+    expect(() =>
+      validateBackendEnv({
+        ...validProd,
+        REDIS_URL: undefined,
+      }),
+    ).toThrow(/REDIS_URL is required/);
 
     expect(() =>
       validateBackendEnv({
@@ -146,6 +161,7 @@ describe('M8 Production-Mode Validation & Live Compiled Runtime Simulation', () 
           PORT: String(port),
           PORT_BACKEND: String(port),
           DATABASE_URL: process.env.DATABASE_URL,
+          REDIS_URL: process.env.REDIS_URL || 'redis://127.0.0.1:6379',
           REDIS_HOST: process.env.REDIS_HOST || '127.0.0.1',
           REDIS_PORT: process.env.REDIS_PORT || '6379',
           JWT_SECRET: 'prod-sim-jwt-secret-key-at-least-32-chars',

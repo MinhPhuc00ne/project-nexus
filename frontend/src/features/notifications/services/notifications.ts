@@ -1,5 +1,6 @@
 import i18n from '@/i18n';
 import { UserFacingError } from '@/lib/apiErrors';
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import { apiRequest } from '@/services/api';
 import { getStoredToken } from '@/features/auth/services/auth';
 import type {
@@ -33,12 +34,18 @@ function getNotificationResource<T>(path: string): Promise<T> {
   return request;
 }
 
-export function getNotifications(query: NotificationQuery = {}): Promise<NotificationsPage> {
+export async function getNotifications(query: NotificationQuery = {}): Promise<NotificationsPage> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined) params.set(key, String(value));
   }
-  return getNotificationResource(`/notifications${params.size ? `?${params}` : ''}`);
+  const result = await getNotificationResource<NotificationsPage>(
+    `/notifications${params.size ? `?${params}` : ''}`,
+  );
+  return {
+    ...result,
+    ...normalizePaginatedResponse<NotificationsPage['items'][number]>(result),
+  };
 }
 
 export function getNotificationUnreadCount(): Promise<{ unreadCount: number }> {

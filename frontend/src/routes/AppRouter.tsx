@@ -86,6 +86,7 @@ const AdminSettingsPage = lazy(() => import('../pages/admin/AdminSettingsPage'))
 const AdminChatPage = lazy(() => import('../pages/admin/AdminChatPage'));
 const AdminCategoriesPage = lazy(() => import('../pages/admin/AdminCategoriesPage'));
 const AdminBannersPage = lazy(() => import('../pages/admin/AdminBannersPage'));
+const AdminStaffRequestsPage = lazy(() => import('../pages/admin/AdminStaffRequestsPage'));
 
 function AppRouter() {
   const { t } = useTranslation('common');
@@ -239,6 +240,10 @@ function AppRouter() {
                     path={ROUTES.STAFF_REVIEWS}
                     element={<StaffDashboard initialSection="reviews" />}
                   />
+                  <Route
+                    path="/staff/requests"
+                    element={<StaffDashboard initialSection="requests" />}
+                  />
                 </Route>
               </Route>
 
@@ -265,6 +270,7 @@ function AppRouter() {
                 <Route path="system" element={<AdminSystemPage />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
                 <Route path="chat" element={<AdminChatPage />} />
+                <Route path="staff-requests" element={<AdminStaffRequestsPage />} />
                 <Route path="*" element={<Navigate to="/admin/overview" replace />} />
               </Route>
             </Route>

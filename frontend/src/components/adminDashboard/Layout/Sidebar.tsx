@@ -9,6 +9,7 @@ import {
   Layers,
   LayoutDashboard,
   MessageCircle,
+  MessageSquareMore,
   Settings2,
   ShieldCheck,
   Store,
@@ -34,7 +35,7 @@ const groupKeys: Record<string, 'operations' | 'members' | 'content' | 'financeT
 // Edit this array to reorder or group sidebar items without touching JSX buttons.
 export const adminNavigation: {
   label: string;
-  items: { id: AdminTab; label: string; icon: typeof Gavel }[];
+  items: { id: AdminTab | 'staff-requests'; label: string; icon: typeof Gavel }[];
 }[] = [
   {
     label: 'LIVE OPERATIONS',
@@ -55,6 +56,7 @@ export const adminNavigation: {
       { id: 'stores', label: 'Sellers and Stores', icon: Store },
       { id: 'reports', label: 'Disputes and Reports', icon: Flag },
       { id: 'refunds', label: 'Refund Approvals', icon: ShieldCheck },
+      { id: 'staff-requests', label: 'Staff Requests', icon: MessageSquareMore },
     ],
   },
   {

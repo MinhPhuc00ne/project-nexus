@@ -29,6 +29,9 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
     super({ adapter: new PrismaPg(pool) });
     this.pool = pool;
+    this.pool.on('error', (err) => {
+      this.logger.error(`PostgreSQL pool error: ${err.message}`, err.stack);
+    });
   }
 
   override $transaction<R>(

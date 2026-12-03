@@ -97,7 +97,7 @@ export class ChatMessageService {
           participant2Id: senderId,
         },
       });
-      this.staffQueueService.trackAssignedTicket(senderId, convId);
+      await this.staffQueueService.trackAssignedTicket(senderId, convId);
       this.realtime.statusChange(convId, 'IN_PROGRESS', senderId);
     }
 

@@ -127,12 +127,14 @@ export class NotificationPublisher {
     if (!target?.notification?.createMany) {
       throw new Error('NotificationPublisher requires a Prisma notification.createMany delegate');
     }
-    const result = (await target.notification.createMany({ data: rows })) as { count?: number };
     const enriched = rows.map((row) => ({
       ...row,
       id: row.id ?? randomUUID(),
       createdAt: row.createdAt ?? new Date(),
     }));
+    const result = (await target.notification.createMany({ data: enriched })) as {
+      count?: number;
+    };
     recordOrEmit(enriched as unknown as NotificationCreateRow[], this.emitter);
     return result?.count ?? enriched.length;
   }
@@ -178,12 +180,12 @@ export async function publishNotifications(
   if (typeof client?.notification?.createMany !== 'function') {
     return 0;
   }
-  const result = (await client.notification.createMany({ data: rows })) as { count?: number };
   const enriched = rows.map((row) => ({
     ...row,
     id: row.id ?? randomUUID(),
     createdAt: row.createdAt ?? new Date(),
   }));
+  const result = (await client.notification.createMany({ data: enriched })) as { count?: number };
   recordOrEmit(enriched as unknown as NotificationCreateRow[]);
   return result?.count ?? enriched.length;
 }

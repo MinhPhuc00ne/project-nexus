@@ -970,8 +970,10 @@ test('PRIMARY_WINNER payment default forfeits 30% deposit (93% Seller / 7% Admin
   assert.equal(h.users.get('buyer-2').reputationScore, 90);
   assert.equal(h.reputationCalls.at(-1).penaltyType, 'AUCTION_DEFAULT');
 
-  // Revoked primary offer disappears when buyer-2 reloads their awards list
-  assert.equal((await h.checkoutService.list('buyer-2')).length, 0);
+  // Defaulted primary offer remains visible as PAYMENT_DEFAULT so buyer-2 can view and submit an appeal
+  const buyer2Awards = await h.checkoutService.list('buyer-2');
+  assert.equal(buyer2Awards.length, 1);
+  assert.equal(buyer2Awards[0].status, 'PAYMENT_DEFAULT');
   const appealNotif = h.notifications.find(
     (n) => n.userId === 'buyer-2' && n.metadata?.actionType === 'AUCTION_PAYMENT_DEFAULTED',
   );

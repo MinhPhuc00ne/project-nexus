@@ -159,6 +159,12 @@ describe('M8 Production Hardening, Validation & Unified Contracts', () => {
     callback('https://evil.example.com', (err, allow) => denyResult.push([err, allow]));
     expect(denyResult[0]?.[0]).toBeInstanceOf(Error);
     expect(denyResult[0]?.[1]).toBe(false);
+
+    const wildcardCallback = createCorsOriginCallback(() => ['*']);
+    const wildcardDeny: Array<[Error | null, boolean | undefined]> = [];
+    wildcardCallback('https://evil.example.com', (err, allow) => wildcardDeny.push([err, allow]));
+    expect(wildcardDeny[0]?.[0]).toBeInstanceOf(Error);
+    expect(wildcardDeny[0]?.[1]).toBe(false);
   });
 
   it('defaults SWAGGER_ENABLED to false in production and true in development/demo', () => {
@@ -174,6 +180,8 @@ describe('M8 Production Hardening, Validation & Unified Contracts', () => {
         ...base,
         APP_ENV: 'production',
         APP_PUBLIC_URL: 'https://api.nexus.example.com',
+        FRONTEND_URL: 'https://nexus.example.com',
+        REDIS_URL: 'rediss://default:secret@redis.example.com:6379',
         PAYMENT_PROVIDER: 'payos',
         PAYOS_CLIENT_ID: 'client-id',
         PAYOS_API_KEY: 'api-key',

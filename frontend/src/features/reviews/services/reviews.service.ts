@@ -1,3 +1,4 @@
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import { ApiRequestError, apiRequest } from '@/services/api';
 
 export interface ReviewMediaItem {
@@ -155,39 +156,42 @@ function pageQuery(page: number, limit: number, options?: ReviewQueryOptions): s
   return `?${params.toString()}`;
 }
 
-export function getProductReviewsApi(
+export async function getProductReviewsApi(
   productId: string,
   page = 1,
   limit = 10,
   options?: ReviewQueryOptions,
 ): Promise<ProductReviewsResponse> {
-  return apiRequest<ProductReviewsResponse>(
+  const result = await apiRequest<ProductReviewsResponse>(
     `/catalog/products/${encodeURIComponent(productId)}/reviews${pageQuery(page, limit, options)}`,
   );
+  return normalizePaginatedResponse<ProductReviewItem>(result);
 }
 
-export function getShopReviewsApi(
+export async function getShopReviewsApi(
   shopId: string,
   page = 1,
   limit = 10,
   options?: ReviewQueryOptions,
 ): Promise<ShopReviewsResponse> {
-  return apiRequest<ShopReviewsResponse>(
+  const result = await apiRequest<ShopReviewsResponse>(
     `/catalog/shops/${encodeURIComponent(shopId)}/reviews${pageQuery(page, limit, options)}`,
   );
+  return normalizePaginatedResponse<ShopReviewItem>(result);
 }
 
 /** Fetches paginated 2-way replies for a product or shop review. */
-export function getReviewRepliesApi(
+export async function getReviewRepliesApi(
   kind: 'product' | 'shop',
   reviewId: string,
   page = 1,
   limit = 20,
 ): Promise<ReviewRepliesResponse> {
   const segment = kind === 'product' ? 'product-reviews' : 'shop-reviews';
-  return apiRequest<ReviewRepliesResponse>(
+  const result = await apiRequest<ReviewRepliesResponse>(
     `/catalog/${segment}/${encodeURIComponent(reviewId)}/replies${pageQuery(page, limit)}`,
   );
+  return normalizePaginatedResponse<ReviewReplyItem>(result);
 }
 
 /** Sends a 2-way reply (optionally with image/video attachments) on a product or shop review. */
@@ -227,31 +231,36 @@ export function createReviewReplyApi(
   );
 }
 
-export function getSellerProductReviewsApi(
+export async function getSellerProductReviewsApi(
   page = 1,
   limit = 50,
   options?: SellerReviewsQueryOptions,
 ): Promise<ProductReviewsResponse> {
-  return apiRequest<ProductReviewsResponse>(
+  const result = await apiRequest<ProductReviewsResponse>(
     `/seller/product-reviews${pageQuery(page, limit, options)}`,
     {
       requireAuth: true,
     },
   );
+  return normalizePaginatedResponse<ProductReviewItem>(result);
 }
 
 /** Shop reviews received by the currently authenticated seller. */
-export function getSellerShopReviewsApi(
+export async function getSellerShopReviewsApi(
   page = 1,
   limit = 50,
   options?: SellerReviewsQueryOptions,
 ): Promise<SellerShopReviewsResponse> {
-  return apiRequest<SellerShopReviewsResponse>(
+  const result = await apiRequest<SellerShopReviewsResponse>(
     `/seller/reviews${pageQuery(page, limit, options)}`,
     {
       requireAuth: true,
     },
   );
+  return {
+    ...result,
+    ...normalizePaginatedResponse<ShopReviewItem>(result),
+  };
 }
 
 export function submitProductReviewApi(

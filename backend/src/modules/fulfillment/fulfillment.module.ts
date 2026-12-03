@@ -11,6 +11,7 @@ import { GhnOrderApiService } from './services/ghn-order-api.service';
 import { GhnOrderActionService } from './services/ghn-order-action.service';
 import { ShipmentTrackingService } from './services/shipment-tracking.service';
 import { GhnWebhookController } from './controllers/ghn-webhook.controller';
+import { AdminShippingController } from './controllers/admin-shipping.controller';
 import { SellerPickupService } from './services/seller-pickup.service';
 import { GhnShopApiService } from './services/ghn-shop-api.service';
 import {
@@ -23,6 +24,7 @@ import {
   controllers: [
     FulfillmentController,
     GhnWebhookController,
+    AdminShippingController,
     SellerPickupController,
     AdminPickupController,
   ],

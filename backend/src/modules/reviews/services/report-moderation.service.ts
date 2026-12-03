@@ -13,6 +13,7 @@ import {
 import { NotificationChannel, NotificationType, Prisma, ShopViolation } from '@prisma/client';
 import { AuditLogService } from '../../../core/audit/audit-log.service';
 import { PrismaService } from '../../../core/prisma/prisma.service';
+import { TokenAuthService } from '../../../core/security/token-auth.service';
 import { ReputationService } from '../../users/services/reputation.service';
 import { QueryReportsInput, ReviewReportInput } from '../dtos/report-moderation.dto';
 
@@ -64,6 +65,7 @@ export class ReportModerationService {
     private readonly reputation: ReputationService,
     @Optional() private readonly notifications?: NotificationPublisher,
     @Optional() private readonly auditLog?: AuditLogService,
+    @Optional() private readonly tokenAuth?: TokenAuthService,
   ) {}
 
   /**
@@ -178,7 +180,8 @@ export class ReportModerationService {
       throw new ForbiddenException('Only Admin can confirm fraud penalties.');
     if (dto.reason.trim().length < 5)
       throw new BadRequestException('Please provide a resolution reason of at least 5 characters.');
-    return this.prisma.$transaction(async (tx) => {
+    let shopSuspended = false;
+    const updatedReport = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM shop_violations WHERE id = ${reportId} FOR UPDATE`;
       const report = await tx.shopViolation.findUnique({ where: { id: reportId } });
       if (!report) throw new NotFoundException('Report not found.');
@@ -214,6 +217,7 @@ export class ReportModerationService {
           where: { sellerId: report.shopId, status: 'ACTIVE' },
           data: { status: 'INACTIVE' },
         });
+        shopSuspended = true;
       }
       const result = await tx.shopViolation.update({
         where: { id: reportId },
@@ -271,5 +275,9 @@ export class ReportModerationService {
       }
       return result;
     });
+    if (shopSuspended) {
+      await this.tokenAuth?.invalidateAccountCache(updatedReport.shopId);
+    }
+    return updatedReport;
   }
 }

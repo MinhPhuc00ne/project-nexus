@@ -68,7 +68,7 @@ export const AUCTION_DEFAULT_REPUTATION_PENALTY = -10;
 export const DEPOSIT_RATIO = 0.3;
 
 export function roundCurrency(value: number): number {
-  return Number(value.toFixed(2));
+  return Math.round(value);
 }
 
 export function formatVnd(amount: number): string {
@@ -95,6 +95,7 @@ export async function syncAuctionCompletionStatusTx(
   const allLotsDone = approvedLots.every((lot) => LOT_TERMINAL_STATUSES.has(lot.lotStatus));
   if (!allLotsDone) return;
 
+  const now = new Date();
   const openAwards = await tx.auctionAward.count({
     where: {
       auctionId,
@@ -111,7 +112,10 @@ export async function syncAuctionCompletionStatusTx(
     if (auction.status !== AuctionStatus.ENDED && auction.status !== AuctionStatus.SETTLED) {
       await tx.auction.update({
         where: { id: auctionId },
-        data: { status: AuctionStatus.ENDED },
+        data: {
+          status: AuctionStatus.ENDED,
+          ...(auction.endTime > now ? { endTime: now } : {}),
+        },
       });
     }
     return;
@@ -120,7 +124,10 @@ export async function syncAuctionCompletionStatusTx(
   const anySettled = approvedLots.some((lot) => lot.lotStatus === AuctionStatus.SETTLED);
   await tx.auction.update({
     where: { id: auctionId },
-    data: { status: anySettled ? AuctionStatus.SETTLED : AuctionStatus.ENDED },
+    data: {
+      status: anySettled ? AuctionStatus.SETTLED : AuctionStatus.ENDED,
+      ...(auction.endTime > now ? { endTime: now } : {}),
+    },
   });
 }
 

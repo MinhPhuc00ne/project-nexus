@@ -97,9 +97,23 @@ export interface BuyerOrder {
   }>;
 }
 
+export interface PayosGroupPaymentInfo {
+  orderIds: string[];
+  paymentGroupId: string;
+  orderCode: number;
+  checkoutUrl: string;
+  qrCode?: string;
+  accountNumber?: string;
+  accountName?: string;
+  bin?: string;
+  amount: number;
+  description?: string;
+}
+
 export interface CheckoutResponse {
   orders: BuyerOrder[];
   payosPayment: PayosPaymentInfo | null;
+  payosGroupPayment?: PayosGroupPaymentInfo | null;
 }
 
 export function isCodOrder(order?: BuyerOrder | null): boolean {
@@ -164,6 +178,7 @@ export async function checkoutApi(data: CheckoutInput): Promise<CheckoutResponse
   return {
     orders,
     payosPayment: isCod ? null : (result?.payosPayment ?? null),
+    payosGroupPayment: isCod ? null : (result?.payosGroupPayment ?? null),
   };
 }
 

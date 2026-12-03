@@ -3,6 +3,7 @@ import {
   publishNotification,
 } from '../../../core/notifications/notification-publisher.service';
 import { AuditLogService } from '../../../core/audit/audit-log.service';
+import { TokenAuthService } from '../../../core/security/token-auth.service';
 import { ShopViolationPenaltyLevel } from '@prisma/client';
 import { Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import {
@@ -30,6 +31,7 @@ export class AdminShopsModerationHelper {
     private readonly reputation: ReputationService,
     @Optional() private readonly notifications?: NotificationPublisher,
     @Optional() private readonly auditLog?: AuditLogService,
+    @Optional() private readonly tokenAuth?: TokenAuthService,
   ) {}
 
   /**
@@ -122,6 +124,8 @@ export class AdminShopsModerationHelper {
 
       return updatedUser;
     });
+
+    await this.tokenAuth?.invalidateAccountCache(sellerId);
 
     this.logger.log(
       `Admin (${adminId}) changed store ${storeName} (${sellerId}) status to ${dto.isSellerActive ? 'ACTIVE' : 'SUSPENDED'}.`,

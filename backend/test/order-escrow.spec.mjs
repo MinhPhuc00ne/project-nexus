@@ -37,6 +37,11 @@ function fixture() {
       update: mock.fn(async ({ data }) => Object.assign(order, data)),
     },
     escrowRecord: {
+      findUnique: mock.fn(async () => order.escrowRecord),
+      create: mock.fn(async ({ data }) => {
+        order.escrowRecord = data;
+        return data;
+      }),
       upsert: mock.fn(async ({ create }) => order.escrowRecord ?? create),
       update: mock.fn(async ({ data }) => Object.assign(order.escrowRecord, data)),
     },
