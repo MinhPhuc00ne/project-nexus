@@ -104,6 +104,7 @@ jobs:
             ["MAIL_PROVIDER", "smtp"],
             ["CHATBOT_AI_ENABLED", "true"],
             ["DATABASE_URL", "postgresql://railway-managed:railway-managed@localhost:5432/railway"],
+            ["REDIS_URL", "redis://railway-managed:6379"],
           ];
           const envKeys = [
             "APP_PUBLIC_URL",
