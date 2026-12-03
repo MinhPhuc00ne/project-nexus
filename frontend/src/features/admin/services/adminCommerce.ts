@@ -35,6 +35,7 @@ import type {
   DepositAdminWalletResult,
 } from '@/features/admin/types/admin-wallet.types';
 import { adminRequest } from '@/features/admin/services/adminRequest';
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import type {
   UpdateProductCategoryDto,
   UpdateProductCategoryResult,
@@ -71,16 +72,17 @@ export function deleteCategory(id: string): Promise<DeleteCategoryResult> {
   });
 }
 
-export function listAdminProducts(
+export async function listAdminProducts(
   params: QueryAdminProductsParams,
   signal?: AbortSignal,
 ): Promise<PaginatedResult<AdminProduct>> {
-  return adminRequest<PaginatedResult<AdminProduct>>({
+  const result = await adminRequest<PaginatedResult<AdminProduct>>({
     url: '/admin/products',
     method: 'GET',
     params,
     signal,
   });
+  return normalizePaginatedResponse<AdminProduct>(result);
 }
 
 export function getAdminProductById(id: string, signal?: AbortSignal): Promise<AdminProductDetail> {
@@ -120,16 +122,17 @@ export function updateAdminProductCategory(
   });
 }
 
-export function listAdminShops(
+export async function listAdminShops(
   params: QueryAdminShopsParams,
   signal?: AbortSignal,
 ): Promise<PaginatedResult<AdminShop>> {
-  return adminRequest<PaginatedResult<AdminShop>>({
+  const result = await adminRequest<PaginatedResult<AdminShop>>({
     url: '/admin/shops',
     method: 'GET',
     params,
     signal,
   });
+  return normalizePaginatedResponse<AdminShop>(result);
 }
 
 export function updateAdminShopStatus(
@@ -162,17 +165,18 @@ export function getAdminShopById(id: string, signal?: AbortSignal): Promise<Admi
   });
 }
 
-export function getAdminShopOrders(
+export async function getAdminShopOrders(
   shopId: string,
   params: { status?: string; page?: number; limit?: number } = {},
   signal?: AbortSignal,
 ): Promise<AdminShopOrderPage> {
-  return adminRequest<AdminShopOrderPage>({
+  const result = await adminRequest<AdminShopOrderPage>({
     url: `/admin/shops/${encodeURIComponent(shopId)}/orders`,
     method: 'GET',
     params,
     signal,
   });
+  return normalizePaginatedResponse<AdminShopOrderPage['items'][number]>(result);
 }
 
 export function createAdminShopViolation(
@@ -186,26 +190,28 @@ export function createAdminShopViolation(
   });
 }
 
-export function getAdminShopViolations(
+export async function getAdminShopViolations(
   shopId: string,
   signal?: AbortSignal,
 ): Promise<{ total: number; items: AdminShopViolation[] }> {
-  return adminRequest({
+  const result = await adminRequest<{ total: number; items: AdminShopViolation[] }>({
     url: `/admin/shops/${encodeURIComponent(shopId)}/violations`,
     method: 'GET',
     signal,
   });
+  return normalizePaginatedResponse<AdminShopViolation>(result);
 }
 
-export function getAdminShopActionLogs(
+export async function getAdminShopActionLogs(
   shopId: string,
   signal?: AbortSignal,
 ): Promise<{ total: number; items: AdminShopActionLog[] }> {
-  return adminRequest({
+  const result = await adminRequest<{ total: number; items: AdminShopActionLog[] }>({
     url: `/admin/shops/${encodeURIComponent(shopId)}/action-logs`,
     method: 'GET',
     signal,
   });
+  return normalizePaginatedResponse<AdminShopActionLog>(result);
 }
 
 export function resolveAdminShopAppeal(
@@ -223,16 +229,17 @@ export function getAdminWallet(signal?: AbortSignal): Promise<AdminWalletSummary
   return adminRequest<AdminWalletSummary>({ url: '/admin/wallet', method: 'GET', signal });
 }
 
-export function getAdminWalletTransactions(
+export async function getAdminWalletTransactions(
   params: AdminWalletTransactionQueryDto,
   signal?: AbortSignal,
 ): Promise<AdminWalletTransactionPage> {
-  return adminRequest<AdminWalletTransactionPage>({
+  const result = await adminRequest<AdminWalletTransactionPage>({
     url: '/admin/wallet/transactions',
     method: 'GET',
     params,
     signal,
   });
+  return normalizePaginatedResponse<AdminWalletTransactionPage['items'][number]>(result);
 }
 
 export interface AdminTrendingProductItem {
@@ -250,16 +257,17 @@ export interface AdminTrendingProductItem {
   trendingNotifiedAt: string | null;
 }
 
-export function listAdminTrendingProducts(
+export async function listAdminTrendingProducts(
   limit = 20,
   signal?: AbortSignal,
 ): Promise<{ items: AdminTrendingProductItem[]; total: number }> {
-  return adminRequest<{ items: AdminTrendingProductItem[]; total: number }>({
+  const result = await adminRequest<{ items: AdminTrendingProductItem[]; total: number }>({
     url: '/admin/products/trending',
     method: 'GET',
     params: { limit },
     signal,
   });
+  return normalizePaginatedResponse<AdminTrendingProductItem>(result);
 }
 
 export function removeAdminTrendingProduct(

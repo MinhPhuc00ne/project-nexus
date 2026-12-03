@@ -1,5 +1,6 @@
 import i18n from '@/i18n';
 import { UserFacingError } from '@/lib/apiErrors';
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import { apiRequest } from '@/services/api';
 import { getSellerResource } from '@/services/sellerResources';
 import type {
@@ -7,13 +8,17 @@ import type {
   SellerDisputeStatus,
 } from '@/features/disputes/types/seller-dispute.types';
 
-export function getSellerDisputes(
+export async function getSellerDisputes(
   page: number,
   status: SellerDisputeStatus | '',
 ): Promise<SellerDisputesPage> {
   const query = new URLSearchParams({ page: String(page), limit: '10' });
   if (status) query.set('status', status);
-  return getSellerResource(`/seller/disputes?${query}`);
+  const result = await getSellerResource<SellerDisputesPage>(`/seller/disputes?${query}`);
+  return {
+    ...result,
+    ...normalizePaginatedResponse<SellerDisputesPage['items'][number]>(result),
+  };
 }
 export async function respondSellerDispute(
   id: string,

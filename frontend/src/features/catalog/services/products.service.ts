@@ -2,6 +2,7 @@ import { DEFAULT_IMAGE_FALLBACK } from '@/components/common/SafeImage';
 import i18n from '@/i18n';
 import { formatCurrency } from '@/i18n/formatters';
 import { UserFacingError } from '@/lib/apiErrors';
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import api, { apiRequest, toApiRequestError } from '@/services/api';
 
 async function runCatalogApi<T>(fn: () => Promise<T>): Promise<T> {
@@ -165,14 +166,11 @@ export async function searchProductsApi(query: CatalogQuery = {}): Promise<Searc
       ? (payload.data as CatalogPage)
       : (payload as unknown as CatalogPage);
 
+  const normalized = normalizePaginatedResponse<CatalogProduct>(pageData);
+
   return {
-    items: Array.isArray(pageData?.items)
-      ? pageData.items.map((p) => mapCatalogToProductItem(p))
-      : [],
-    total: pageData?.total ?? 0,
-    page: pageData?.page ?? 1,
-    limit: pageData?.limit ?? 12,
-    totalPages: pageData?.totalPages ?? 1,
+    ...normalized,
+    items: normalized.items.map((p) => mapCatalogToProductItem(p)),
   };
 }
 
@@ -277,7 +275,8 @@ export async function getProductsPage(query: CatalogQuery = {}): Promise<Product
   }
   const suffix = params.size ? `?${params.toString()}` : '';
   const page = await request<CatalogPage>(`/catalog/products${suffix}`);
-  return { ...page, items: page.items.map(mapProduct) };
+  const normalized = normalizePaginatedResponse<CatalogProduct>(page);
+  return { ...normalized, items: normalized.items.map(mapProduct) };
 }
 
 export async function getProductsCatalog(query: CatalogQuery = {}): Promise<ProductDetail[]> {
@@ -327,13 +326,7 @@ export async function getShopsApi(query: ShopQuery = {}): Promise<PaginatedShops
   const data = (
     payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload
   ) as PaginatedShops;
-  return {
-    items: Array.isArray(data?.items) ? data.items : [],
-    total: data?.total ?? 0,
-    page: data?.page ?? 1,
-    limit: data?.limit ?? 12,
-    totalPages: data?.totalPages ?? 1,
-  };
+  return normalizePaginatedResponse<ShopListItem>(data);
 }
 
 export async function getShopDetailApi(
@@ -390,13 +383,7 @@ export async function getShopProductsApi(
   const payload = response?.data;
   const data = payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload;
   const pageData = data as CatalogPage;
-  return {
-    items: Array.isArray(pageData?.items) ? pageData.items : [],
-    total: pageData?.total ?? 0,
-    page: pageData?.page ?? page,
-    limit: pageData?.limit ?? limit,
-    totalPages: pageData?.totalPages ?? 1,
-  };
+  return normalizePaginatedResponse<CatalogProduct>(pageData);
 }
 
 export interface RecommendedProduct extends CatalogProduct {
@@ -426,10 +413,7 @@ export async function getTrendingProductsApi(
   const result = await apiRequest<TrendingProductsResult>(
     `/catalog/products/trending?limit=${encodeURIComponent(String(limit))}`,
   );
-  return {
-    items: Array.isArray(result?.items) ? result.items : [],
-    total: result?.total ?? 0,
-  };
+  return normalizePaginatedResponse<TrendingProduct>(result);
 }
 
 export async function getRecommendationsApi(limit = 12): Promise<RecommendationsResult> {
@@ -514,10 +498,7 @@ export async function getTrendingProducts(
     const res = await apiRequest<{ items: TrendingProductItem[]; total: number }>(
       `/catalog/products/trending?limit=${encodeURIComponent(String(limit))}`,
     );
-    return {
-      items: Array.isArray(res?.items) ? res.items : [],
-      total: res?.total ?? 0,
-    };
+    return normalizePaginatedResponse<TrendingProductItem>(res);
   } catch (error) {
     console.warn('Unable to load trending products:', error);
     return { items: [], total: 0 };

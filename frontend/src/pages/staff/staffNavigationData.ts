@@ -1,4 +1,13 @@
-import { BadgeCheck, Gavel, Image, Inbox, PackageSearch, ShieldCheck, Star } from 'lucide-react';
+import {
+  BadgeCheck,
+  Gavel,
+  Image,
+  Inbox,
+  MessageSquarePlus,
+  PackageSearch,
+  ShieldCheck,
+  Star,
+} from 'lucide-react';
 
 /**
  * The sections of the staff workspace.
@@ -11,6 +20,7 @@ export const navigation = [
   { key: 'auctionSupport', i18nKey: 'nav.auctionSupport', icon: Gavel },
   { key: 'banners', i18nKey: 'nav.banners', icon: Image },
   { key: 'reviews', i18nKey: 'nav.reviews', icon: Star },
+  { key: 'requests', i18nKey: 'nav.requests', icon: MessageSquarePlus },
 ] as const;
 
 export type StaffSection = (typeof navigation)[number]['key'];
@@ -56,6 +66,11 @@ export const sectionContent: Record<
     description: 'Inspect and moderate flagged reviews according to assigned staff permissions.',
     topics: [],
   },
+  requests: {
+    title: 'Admin Requests',
+    description: 'Submit escalations or operational requests to administrators and track replies.',
+    topics: [],
+  },
 };
 
 export const staffSectionPaths: Record<StaffSection, string> = {
@@ -66,4 +81,5 @@ export const staffSectionPaths: Record<StaffSection, string> = {
   auctionSupport: '/staff/auction-support',
   banners: '/staff/banners',
   reviews: '/staff/reviews',
+  requests: '/staff/requests',
 };

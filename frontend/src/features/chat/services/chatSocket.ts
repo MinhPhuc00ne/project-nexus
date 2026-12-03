@@ -58,15 +58,42 @@ export function createChatConnection(): ChatConnectionClient {
 
   const lease = leaseSocket<ChatSocket>(`chat:${userId ?? 'anonymous'}`, () => {
     const backendUrl = new URL(API_BASE_URL, window.location.origin);
+    let lastToken = getStoredToken();
     const shared: ChatSocket = io(`${backendUrl.origin}/chat`, {
       autoConnect: false,
       auth: (callback) => callback({ token: getStoredToken() }),
     });
 
-    const onAuthChange = () => {
-      if (!getStoredToken() || getStoredUser()?.id !== userId) {
+    shared.on('disconnect', (reason) => {
+      if (reason === 'io server disconnect') {
+        const currentToken = getStoredToken();
+        if (!currentToken || getStoredUser()?.id !== userId) return;
+        if (currentToken !== lastToken) {
+          lastToken = currentToken;
+          shared.connect();
+        }
+      }
+    });
+
+    shared.on('connect_error', (err) => {
+      const message = err?.message?.toLowerCase() ?? '';
+      if (
+        message.includes('unauthorized') ||
+        message.includes('expired') ||
+        message.includes('jwt') ||
+        message.includes('token')
+      ) {
         shared.disconnect();
-      } else {
+      }
+    });
+
+    const onAuthChange = () => {
+      const nextToken = getStoredToken();
+      if (!nextToken || getStoredUser()?.id !== userId) {
+        lastToken = null;
+        shared.disconnect();
+      } else if (nextToken !== lastToken || !shared.connected) {
+        lastToken = nextToken;
         shared.disconnect().connect();
       }
     };

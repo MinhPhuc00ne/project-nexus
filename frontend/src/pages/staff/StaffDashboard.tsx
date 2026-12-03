@@ -13,6 +13,7 @@ import StaffOrdersPanel from './StaffOrdersPanel';
 import StaffBannersPanel from './StaffBannersPanel';
 import StaffAuctionSupportPanel from './StaffAuctionSupportPanel';
 import StaffReviewsPanel from './StaffReviewsPanel';
+import StaffAdminRequestsPanel from './StaffAdminRequestsPanel';
 
 export type { StaffSection };
 
@@ -154,6 +155,8 @@ export default function StaffDashboard({
             <StaffBannersPanel />
           ) : activeNavigation === 'reviews' ? (
             <StaffReviewsPanel />
+          ) : activeNavigation === 'requests' ? (
+            <StaffAdminRequestsPanel notify={notify} />
           ) : activeNavigation === 'auctionSupport' ? (
             <StaffAuctionSupportPanel />
           ) : activeNavigation !== 'inbox' ? (

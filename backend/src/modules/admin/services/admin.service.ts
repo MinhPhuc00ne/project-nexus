@@ -3,6 +3,7 @@ import {
   publishNotification,
 } from '../../../core/notifications/notification-publisher.service';
 import { AuditLogService } from '../../../core/audit/audit-log.service';
+import { TokenAuthService } from '../../../core/security/token-auth.service';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import {
   NotificationType,
@@ -31,6 +32,7 @@ export class AdminService {
     private readonly staffProvisioning: StaffProvisioningService,
     @Optional() private readonly notifications?: NotificationPublisher,
     @Optional() private readonly auditLog?: AuditLogService,
+    @Optional() private readonly tokenAuth?: TokenAuthService,
   ) {}
 
   /**
@@ -309,6 +311,8 @@ export class AdminService {
       return { updatedRequest, updatedUser };
     });
 
+    await this.tokenAuth?.invalidateAccountCache(request.userId);
+
     return {
       message: 'Upgrade request approved successfully! User has been granted SELLER role.',
       request: result.updatedRequest,
@@ -486,13 +490,28 @@ export class AdminService {
     const amount = req.amount;
 
     await this.prisma.$transaction(async (tx) => {
-      if (dto.status === WithdrawalStatus.REJECTED) {
-        if (!dto.rejectionReason?.trim()) {
-          throw new BadRequestException(
-            'Please provide a rejection reason for the withdrawal request.',
-          );
-        }
+      if (dto.status === WithdrawalStatus.REJECTED && !dto.rejectionReason?.trim()) {
+        throw new BadRequestException(
+          'Please provide a rejection reason for the withdrawal request.',
+        );
+      }
 
+      const claimed = await tx.withdrawalRequest.updateMany({
+        where: { id, status: WithdrawalStatus.PENDING },
+        data: {
+          status: dto.status,
+          rejectionReason: dto.rejectionReason?.trim() || null,
+          adminNote: dto.adminNote?.trim() || null,
+          reviewedByAdminId: adminId,
+          reviewedAt: new Date(),
+        },
+      });
+
+      if (claimed.count === 0) {
+        throw new BadRequestException('This withdrawal request has already been processed.');
+      }
+
+      if (dto.status === WithdrawalStatus.REJECTED) {
         await tx.wallet.update({
           where: { id: wallet.id },
           data: {
@@ -505,7 +524,7 @@ export class AdminService {
           where: { referenceId: req.id },
           data: {
             status: WalletTransactionStatus.FAILED,
-            description: `Withdrawal rejected: ${dto.rejectionReason.trim()}`,
+            description: `Withdrawal rejected: ${dto.rejectionReason!.trim()}`,
           },
         });
       } else {
@@ -524,17 +543,6 @@ export class AdminService {
           },
         });
       }
-
-      await tx.withdrawalRequest.update({
-        where: { id },
-        data: {
-          status: dto.status,
-          rejectionReason: dto.rejectionReason?.trim() || null,
-          adminNote: dto.adminNote?.trim() || null,
-          reviewedByAdminId: adminId,
-          reviewedAt: new Date(),
-        },
-      });
 
       await publishNotification(
         tx,

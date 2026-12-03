@@ -13,7 +13,8 @@
     "auctionSupport": "Hỗ Trợ Đấu Giá",
     "faq": "Hướng Dẫn và FAQ Sàn",
     "banners": "Quản Lý Banner",
-    "reviews": "Kiểm Duyệt Đánh Giá"
+    "reviews": "Kiểm Duyệt Đánh Giá",
+    "requests": "Yêu Cầu Quản Trị"
   },
   "layout": {
     "forbiddenDesc": "Chỉ nhân sự hỗ trợ hoặc Quản trị viên mới được truy cập khu vực này."
@@ -57,6 +58,10 @@
     "reviews": {
       "title": "Kiểm duyệt đánh giá",
       "description": "Xem và xử lý đánh giá vi phạm theo quyền Staff được cấp."
+    },
+    "requests": {
+      "title": "Yêu cầu gửi Quản trị viên",
+      "description": "Gửi yêu cầu xử lý nghiệp vụ hoặc báo cáo lên Quản trị viên và theo dõi phản hồi."
     }
   },
   "dashboard": {
@@ -631,5 +636,55 @@
     "saving": "Đang lưu...",
     "saveChanges": "Lưu thay đổi",
     "createAndActivate": "Tạo và Kích hoạt"
+  },
+  "requests": {
+    "formTitle": "Gửi yêu cầu tới Quản trị viên",
+    "listTitle": "Yêu cầu đã gửi",
+    "listCount": "{{count}} yêu cầu",
+    "filterStatus": "Lọc theo trạng thái",
+    "allStatuses": "Tất cả trạng thái",
+    "refresh": "Làm mới danh sách",
+    "submitButton": "Gửi yêu cầu",
+    "submitting": "Đang gửi...",
+    "submitSuccess": "Đã gửi yêu cầu tới Quản trị viên.",
+    "submitError": "Không thể gửi yêu cầu.",
+    "loadError": "Không thể tải danh sách yêu cầu.",
+    "validationError": "Vui lòng nhập tiêu đề (tối thiểu 3 ký tự), danh mục và nội dung (tối thiểu 5 ký tự).",
+    "emptyTitle": "Chưa có yêu cầu nào",
+    "emptyDescription": "Các yêu cầu bạn gửi cho Quản trị viên và phản hồi sẽ hiển thị tại đây.",
+    "adminReplyLabel": "Phản hồi từ {{name}}",
+    "adminFallback": "Quản trị viên",
+    "pageOf": "Trang {{page}} / {{totalPages}}",
+    "prev": "Trước",
+    "next": "Tiếp",
+    "fields": {
+      "title": "Tiêu đề",
+      "category": "Danh mục",
+      "priority": "Mức độ ưu tiên",
+      "content": "Nội dung chi tiết"
+    },
+    "placeholders": {
+      "title": "Tóm tắt ngắn gọn yêu cầu của bạn",
+      "content": "Mô tả chi tiết vấn đề, mã đơn/tài khoản hoặc nội dung cần phê duyệt..."
+    },
+    "categories": {
+      "escalation": "Chuyển cấp xử lý",
+      "policy": "Chính sách",
+      "technical": "Kỹ thuật",
+      "access": "Phân quyền",
+      "other": "Khác"
+    },
+    "priority": {
+      "LOW": "Thấp",
+      "NORMAL": "Bình thường",
+      "HIGH": "Cao",
+      "URGENT": "Khẩn cấp"
+    },
+    "status": {
+      "PENDING": "Chờ xử lý",
+      "IN_PROGRESS": "Đang xử lý",
+      "RESOLVED": "Đã giải quyết",
+      "REJECTED": "Từ chối"
+    }
   }
 }

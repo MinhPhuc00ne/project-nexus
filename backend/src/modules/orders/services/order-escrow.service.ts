@@ -27,6 +27,7 @@ import { notifyAdminsAndStaff } from '../../../core/notifications/admin-notifica
 import { PlatformSettingsService } from '../../../core/settings/platform-settings.service';
 import { TreasuryService } from '../../treasury/services/treasury.service';
 import { ReputationService } from '../../users/services/reputation.service';
+import { InventoryService } from '../../catalog/services/inventory.service';
 import { objectValue } from '../../fulfillment/services/shipment-state';
 import { ShipmentActor } from '../../fulfillment/services/shipment-tracking.service';
 
@@ -52,6 +53,7 @@ export class OrderEscrowService {
     private readonly reputation?: ReputationService,
     @Optional() private readonly notifications?: NotificationPublisher,
     @Optional() private readonly auditLog?: AuditLogService,
+    @Optional() private readonly inventory?: InventoryService,
   ) {}
 
   async hold(
@@ -79,10 +81,19 @@ export class OrderEscrowService {
     const subtotal = Number(order.subtotal);
     const platformFee = Math.round((subtotal * percentage) / 100);
     const sellerPayout = subtotal - platformFee;
-    const escrow = await tx.escrowRecord.upsert({
+    const existing = await tx.escrowRecord.findUnique({
       where: { orderId: order.id },
-      update: {},
-      create: {
+    });
+    if (existing) {
+      return {
+        platformFee: Number(existing.platformFee),
+        sellerPayout: Number(existing.sellerPayout),
+        feePercentage: percentage,
+        escrowStatus: existing.status,
+      };
+    }
+    const escrow = await tx.escrowRecord.create({
+      data: {
         orderId: order.id,
         totalAmount: order.totalAmount,
         platformFee,
@@ -168,6 +179,7 @@ export class OrderEscrowService {
     if (!escrow) {
       // COD order (not escrowed through the NEXUS system wallet)
       await tx.order.update({ where: { id: order.id }, data: { status: OrderStatus.CONFIRMED } });
+      await this.inventory?.commitReservation(tx, order.id);
       if (tx.payment) {
         await tx.payment.updateMany({
           where: {

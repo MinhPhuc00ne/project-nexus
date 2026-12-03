@@ -70,6 +70,11 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       ? new Redis(resolved.url, resolved.options)
       : new Redis(resolved.options);
 
+    this.client.on('error', (err: unknown) => {
+      const message = err instanceof Error ? err.message : String(err);
+      this.logger.warn(`Redis client error (${resolved.displayTarget}): ${message}`);
+    });
+
     this.client
       .connect()
       .then(() => {
@@ -84,7 +89,12 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
   async onModuleDestroy(): Promise<void> {
     if (this.client) {
-      await this.client.quit();
+      try {
+        await this.client.quit();
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        this.logger.warn(`Error closing Redis connection: ${message}`);
+      }
     }
   }
 

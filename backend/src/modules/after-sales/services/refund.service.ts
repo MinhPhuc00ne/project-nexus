@@ -81,6 +81,43 @@ export class RefundService {
           description: 'Recovered shop funds for order refund',
         },
       });
+      const platformFee = Number(escrow.platformFee);
+      if (platformFee > 0) {
+        const platformRevenueWallet = await this.treasury.getOrCreatePlatformRevenueWallet(tx);
+        const recoveredFee = await tx.wallet.updateMany({
+          where: { id: platformRevenueWallet.id, balance: { gte: escrow.platformFee } },
+          data: { balance: { decrement: escrow.platformFee } },
+        });
+        if (recoveredFee.count !== 1) {
+          throw new BadRequestException(
+            'Platform revenue wallet has insufficient balance to claw back platform fee for refund.',
+          );
+        }
+        await tx.walletTransaction.create({
+          data: {
+            walletId: platformRevenueWallet.id,
+            amount: escrow.platformFee,
+            type: 'ESCROW_REFUND',
+            status: 'SUCCESS',
+            referenceId: order.id,
+            description: 'Clawback of platform fee for disbursed order refund',
+          },
+        });
+        await tx.wallet.update({
+          where: { id: escrowWallet.id },
+          data: { balance: { increment: escrow.platformFee } },
+        });
+        await tx.walletTransaction.create({
+          data: {
+            walletId: escrowWallet.id,
+            amount: escrow.platformFee,
+            type: 'ESCROW_REFUND',
+            status: 'SUCCESS',
+            referenceId: order.id,
+            description: 'Recovered platform fee for order refund',
+          },
+        });
+      }
     }
     const refunds: OrderRefund[] = [];
     for (const payment of payments)

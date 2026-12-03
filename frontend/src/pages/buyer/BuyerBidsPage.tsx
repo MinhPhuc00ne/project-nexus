@@ -41,6 +41,7 @@ import AuctionComplaintModal from '../../components/auction/AuctionComplaintModa
 import { openChatConversation } from '../../components/chat/chatEvents';
 import { useToast } from '../../components/ToastNotification/useToast';
 import { toUserErrorMessage } from '../../lib/apiErrors';
+import { getStoredUser } from '@/features/auth/services/auth';
 
 export type BuyerBidStatus = 'ALL' | 'WINNING' | 'ACTIVE' | 'OUTBID' | 'WON' | 'LOST' | 'ENDED';
 
@@ -108,6 +109,7 @@ const tabs = [
 
 export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly?: boolean }) {
   const { t, i18n } = useTranslation('buyer');
+  const user = getStoredUser();
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -149,25 +151,38 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
       }
 
       const mapped: BuyerBidItem[] = (Array.isArray(bidsData) ? bidsData : []).map((b) => {
-        const isLeadingOrWinning = Boolean(b.auction.isLeading || b.status === 'WINNING');
-        let bidStatus: Exclude<BuyerBidStatus, 'ALL'>;
-        if (b.auction.status === 'ENDED' || b.auction.status === 'CANCELLED') {
-          bidStatus = isLeadingOrWinning ? 'WON' : 'LOST';
-        } else if (b.auction.status === 'ACTIVE' || b.auction.status === 'EXTENDED') {
-          bidStatus = isLeadingOrWinning ? 'WINNING' : 'OUTBID';
-        } else {
-          bidStatus = 'ACTIVE';
-        }
-
         const lotItem = (
           b as unknown as {
             auctionItem?: {
               title?: string;
               images?: string[];
+              lotStatus?: string;
               currentHighestBid?: number | string;
-            };
+              currentHighestBidderId?: string | null;
+            } | null;
           }
         )?.auctionItem;
+
+        const effectiveStatus = lotItem?.lotStatus ?? b.auction.status;
+        const isHighestBidder = Boolean(
+          (user?.id && lotItem?.currentHighestBidderId === user.id) ||
+          (!lotItem?.currentHighestBidderId && (b.auction.isLeading || b.status === 'WINNING')),
+        );
+
+        let bidStatus: Exclude<BuyerBidStatus, 'ALL'>;
+        if (effectiveStatus === 'FAILED') {
+          bidStatus = 'LOST';
+        } else if (
+          effectiveStatus === 'ENDED' ||
+          effectiveStatus === 'SETTLED' ||
+          effectiveStatus === 'CANCELLED'
+        ) {
+          bidStatus = isHighestBidder ? 'WON' : 'LOST';
+        } else if (effectiveStatus === 'ACTIVE' || effectiveStatus === 'EXTENDED') {
+          bidStatus = isHighestBidder ? 'WINNING' : 'OUTBID';
+        } else {
+          bidStatus = 'ACTIVE';
+        }
 
         const rawImg =
           lotItem?.images?.[0] ||
@@ -205,7 +220,7 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
     } finally {
       setLoading(false);
     }
-  }, [purchasesOnly, t]);
+  }, [purchasesOnly, t, user?.id]);
 
   useEffect(() => {
     void loadData();
@@ -225,9 +240,14 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
       const res = await respondSecondChanceAwardApi(award.id, accept);
       if (accept) {
         if (res?.status === 'AWAITING_DEPOSIT') {
+          const requiredDeposit = Number(award.depositAmount);
+          setPendingTopupPrompt({
+            requiredDeposit,
+            missing: Math.max(0, requiredDeposit - walletBalance),
+          });
           toast.error(
             t('bidsPage.awaitingDepositToast', {
-              deposit: formatCurrency(Number(award.depositAmount), i18n.language),
+              deposit: formatCurrency(requiredDeposit, i18n.language),
             }),
             { targetUrl: '/buyer/wallet' },
           );
@@ -250,17 +270,17 @@ export default function BuyerBidsPage({ purchasesOnly = false }: { purchasesOnly
 
   const handleRequestSecondChance = (award: AuctionAwardItem, accept: boolean) => {
     if (respondingRef.current || respondingAwardId) return;
-    const requiredDeposit = Number(award.depositAmount);
-    if (accept && walletBalance < requiredDeposit) {
-      setPendingTopupPrompt({
-        requiredDeposit,
-        missing: requiredDeposit - walletBalance,
-      });
+    if (!accept) {
+      setPendingDeclineAward(award);
       return;
     }
 
-    if (!accept) {
-      setPendingDeclineAward(award);
+    if (award.status === 'AWAITING_DEPOSIT') {
+      const requiredDeposit = Number(award.depositAmount);
+      setPendingTopupPrompt({
+        requiredDeposit,
+        missing: Math.max(0, requiredDeposit - walletBalance),
+      });
       return;
     }
 

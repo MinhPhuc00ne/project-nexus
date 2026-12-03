@@ -1,5 +1,6 @@
 import i18n from '@/i18n';
 import { UserFacingError } from '@/lib/apiErrors';
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import { apiRequest, ApiRequestError } from '@/services/api';
 import { getStoredUser } from '@/features/auth/services/auth';
 import { getSellerResource } from '@/services/sellerResources';
@@ -14,11 +15,15 @@ import type {
 } from '@/features/orders/types/order.types';
 
 const base = '/seller/orders';
-export function getSellerOrders(query: SellerOrdersQuery): Promise<SellerOrdersPage> {
+export async function getSellerOrders(query: SellerOrdersQuery): Promise<SellerOrdersPage> {
   const params = new URLSearchParams({ page: String(query.page), limit: String(query.limit) });
   if (query.status) params.set('status', query.status);
   if (query.search?.trim()) params.set('search', query.search.trim());
-  return getSellerResource(`${base}?${params}`);
+  const result = await getSellerResource<SellerOrdersPage>(`${base}?${params}`);
+  return {
+    ...result,
+    ...normalizePaginatedResponse<SellerOrdersPage['items'][number]>(result),
+  };
 }
 export async function getSellerOrderDetail(
   id: string,

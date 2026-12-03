@@ -173,13 +173,13 @@ export class AuctionCheckoutService {
   }
 
   /**
-   * Lists active and completed auction offers owned by the current buyer.
-   * Revoked or defaulted awards are excluded so stale offers disappear upon reload.
+   * Lists active, completed, and defaulted auction offers owned by the current buyer.
+   * PAYMENT_DEFAULT is included so defaulted buyers can view and submit appeals.
    */
   async list(buyerId: string) {
     const awards = await this.prisma.auctionAward.findMany({
       where: {
-        status: { in: BUYER_ACTIVE_AWARD_STATUSES },
+        status: { in: [...BUYER_ACTIVE_AWARD_STATUSES, AuctionAwardStatus.PAYMENT_DEFAULT] },
         OR: [{ buyerId }, { order: { buyerId } }],
       },
       orderBy: { createdAt: 'desc' },
@@ -309,6 +309,7 @@ export class AuctionCheckoutService {
     const quote = await this.quoteShipping(buyerId, offer, dto);
 
     const settledOrder = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM wallets WHERE user_id = ${buyerId} FOR UPDATE`;
       await tx.$queryRaw`SELECT id FROM auction_awards WHERE id = ${awardId} FOR UPDATE`;
       const current = await tx.auctionAward.findUniqueOrThrow({
         where: { id: awardId },
@@ -333,7 +334,6 @@ export class AuctionCheckoutService {
         );
       }
 
-      await tx.$queryRaw`SELECT id FROM wallets WHERE user_id = ${buyerId} FOR UPDATE`;
       const wallet = await tx.wallet.findUnique({ where: { userId: buyerId } });
       const offerAmount = Number(current.offerAmount || current.bid.bidAmount);
       const depositAmount = Number(current.depositAmount);

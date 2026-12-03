@@ -4,6 +4,7 @@ import {
 } from '../../../core/notifications/notification-publisher.service';
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -24,6 +25,7 @@ import { WebhookData } from '@payos/node';
 import { PayosSettlement } from '../../payments/services/payos-settlement';
 import { PayosOrderCodeService } from '../../payments/services/payos-order-code.service';
 import { PayosService } from '../../payments/services/payos.service';
+import { ProviderConfigService } from '../../../core/providers/provider-config.service';
 
 @Injectable()
 export class WalletDepositService {
@@ -33,9 +35,10 @@ export class WalletDepositService {
     private readonly prisma: PrismaService,
     private readonly payosService: PayosService,
     private readonly orderCodes: PayosOrderCodeService,
-    _configService: ConfigService,
+    private readonly configService: ConfigService,
     private readonly auctionCheckout?: AuctionCheckoutService,
     @Optional() private readonly notifications?: NotificationPublisher,
+    @Optional() private readonly providers?: ProviderConfigService,
   ) {}
 
   /**
@@ -92,6 +95,10 @@ export class WalletDepositService {
       throw new BadRequestException('Wallet deposit amount must be greater than 0 VND');
     }
 
+    if (dto.provider === 'DIRECT' && !this.providers?.isPaymentSandbox()) {
+      throw new ForbiddenException('Direct wallet deposits are only allowed in sandbox mode.');
+    }
+
     let wallet = await this.prisma.wallet.findUnique({
       where: { userId },
     });
@@ -126,13 +133,27 @@ export class WalletDepositService {
         },
       });
 
-      const paymentLink = await this.payosService.createPaymentLink({
-        orderCode,
-        amount: dto.amount,
-        description: `Nap vi NEXUS Pay`,
-        returnUrl: 'https://nexus.local/wallet',
-        cancelUrl: 'https://nexus.local/wallet',
-      });
+      let frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:5173';
+      while (frontendUrl.endsWith('/')) {
+        frontendUrl = frontendUrl.slice(0, -1);
+      }
+
+      let paymentLink;
+      try {
+        paymentLink = await this.payosService.createPaymentLink({
+          orderCode,
+          amount: dto.amount,
+          description: `Nap vi NEXUS Pay`,
+          returnUrl: `${frontendUrl}/wallet`,
+          cancelUrl: `${frontendUrl}/wallet`,
+        });
+      } catch (error: unknown) {
+        await this.prisma.walletTransaction.update({
+          where: { id: walletTx.id },
+          data: { status: WalletTransactionStatus.FAILED },
+        });
+        throw error;
+      }
 
       return {
         success: true,
@@ -212,6 +233,38 @@ export class WalletDepositService {
       throw new NotFoundException('No wallet top-up transaction found for this order code');
     }
 
+    if (tx.status === WalletTransactionStatus.PENDING && this.payosService?.getPaymentLink) {
+      try {
+        const payosInfo = await this.payosService.getPaymentLink(orderCode);
+        if (
+          payosInfo &&
+          (payosInfo.status === 'PAID' || Number(payosInfo.amountPaid) >= Number(tx.amount))
+        ) {
+          await this.settleTopup({
+            orderCode,
+            amount: Number(tx.amount),
+          } as WebhookData);
+
+          const [refreshedWallet, refreshedTx] = await Promise.all([
+            this.prisma.wallet.findUnique({ where: { id: wallet.id } }),
+            this.prisma.walletTransaction.findUnique({ where: { id: tx.id } }),
+          ]);
+
+          return {
+            orderCode,
+            status: refreshedTx?.status ?? WalletTransactionStatus.SUCCESS,
+            amount: Number(tx.amount),
+            description: refreshedTx?.description ?? tx.description,
+            createdAt: tx.createdAt,
+            balance: Number(refreshedWallet?.balance ?? wallet.balance),
+          };
+        }
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        this.logger.warn(`Unable to check PayOS wallet top-up status: ${message}`);
+      }
+    }
+
     return {
       orderCode,
       status: tx.status,
@@ -257,14 +310,20 @@ export class WalletDepositService {
         throw new BadRequestException('PayOS top-up amount does not match transaction.');
       }
 
+      let settled = false;
       await this.prisma.$transaction(async (tx) => {
-        await tx.walletTransaction.update({
-          where: { id: walletTx.id },
+        const updated = await tx.walletTransaction.updateMany({
+          where: { id: walletTx.id, status: WalletTransactionStatus.PENDING },
           data: {
             status: WalletTransactionStatus.SUCCESS,
             description: `${walletTx.description} (Paid via PayOS VietQR)`,
           },
         });
+
+        if (updated.count !== 1) {
+          return;
+        }
+        settled = true;
 
         await tx.wallet.update({
           where: { id: walletTx.walletId },
@@ -299,6 +358,11 @@ export class WalletDepositService {
           );
         }
       });
+
+      if (!settled) {
+        this.logger.log(`PayOS wallet top-up orderCode=${orderCode} was already processed`);
+        return { success: true, message: 'Already processed' };
+      }
 
       this.logger.log(
         `PayOS wallet top-up orderCode=${orderCode} succeeded for userId=${walletTx.wallet.userId}`,

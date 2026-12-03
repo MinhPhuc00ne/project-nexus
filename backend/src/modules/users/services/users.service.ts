@@ -14,6 +14,7 @@ import { notifyAllAdmins } from '../../../core/notifications/admin-notification.
 import { NotificationPublisher } from '../../../core/notifications/notification-publisher.service';
 import { CloudinaryStorageService } from '../../../core/storage/cloudinary.service';
 import { ProfileReauthService } from '../../../core/security/profile-reauth.service';
+import { TokenAuthService } from '../../../core/security/token-auth.service';
 import { toggleSellerState, userMode } from '../../../core/security/user-mode';
 import { assertCleanContent } from '../../../core/moderation/content-moderation.util';
 import { UpdateBuyerProfileInput, UserProfileResponse } from '../dtos/users.dto';
@@ -35,6 +36,7 @@ export class UsersService {
     private readonly profileReauth: ProfileReauthService,
     private readonly reputationService: ReputationService,
     @Optional() private readonly notifications?: NotificationPublisher,
+    @Optional() private readonly tokenAuth?: TokenAuthService,
   ) {}
 
   private formatProfile(user: User & { wallet: Wallet | null }): UserProfileResponse {
@@ -239,6 +241,7 @@ export class UsersService {
    */
   async toggleSellerMode(userId: string, dto?: ToggleSellerInput) {
     const user = await toggleSellerState(this.prisma, userId, dto?.isSellerActive);
+    await this.tokenAuth?.invalidateAccountCache(userId);
     const newSellerActive = user.isSellerActive;
 
     this.logger.log(`User ${userId} toggled seller mode: ${newSellerActive ? 'SELLER' : 'BUYER'}`);

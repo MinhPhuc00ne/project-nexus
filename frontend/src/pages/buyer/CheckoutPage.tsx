@@ -5,7 +5,7 @@ import { ShoppingBag, ArrowLeft, ChevronRight, Package } from 'lucide-react';
 import { Card, CardContent, EmptyState, Skeleton } from '@/components/ui';
 import { useToast } from '../../components/ToastNotification';
 import { toUserErrorMessage } from '../../lib/apiErrors';
-import { fetchCart, clearCart, type CartItem } from '@/features/cart/services/cart';
+import { fetchCart, type CartItem } from '@/features/cart/services/cart';
 import { getAddresses, createAddress, type UserAddress } from '@/features/account/services/address';
 import {
   checkoutApi,
@@ -235,15 +235,30 @@ export default function CheckoutPage() {
       });
 
       const orders = Array.isArray(res?.orders) ? res.orders : [];
+      const resolvedPayos: PayosPaymentInfo | null =
+        res?.payosPayment ??
+        (res?.payosGroupPayment
+          ? {
+              orderId: res.payosGroupPayment.orderIds[0] ?? orders[0]?.id ?? '',
+              orderCode: res.payosGroupPayment.orderCode,
+              paymentId: res.payosGroupPayment.paymentGroupId,
+              checkoutUrl: res.payosGroupPayment.checkoutUrl,
+              qrCode: res.payosGroupPayment.qrCode,
+              accountNumber: res.payosGroupPayment.accountNumber,
+              accountName: res.payosGroupPayment.accountName,
+              bin: res.payosGroupPayment.bin,
+              amount: res.payosGroupPayment.amount,
+              description: res.payosGroupPayment.description,
+            }
+          : null);
       const ordersSum = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
-      const finalAmount =
-        ordersSum > 0 ? ordersSum : Number(res?.payosPayment?.amount) || lockedTotal;
+      const finalAmount = ordersSum > 0 ? ordersSum : Number(resolvedPayos?.amount) || lockedTotal;
 
       setCreatedOrders(orders);
-      setPayosPayment(res?.payosPayment ?? null);
+      setPayosPayment(resolvedPayos);
       setSuccessGrandTotal(finalAmount);
       setCheckoutDone(true);
-      await clearCart();
+      await fetchCart();
     } catch (err: unknown) {
       console.error('Checkout failed:', err);
       showToast(toUserErrorMessage(err, t('commerce:checkoutExtra.checkoutFailedToast')), 'error');
