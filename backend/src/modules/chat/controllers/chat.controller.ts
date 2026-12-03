@@ -1,5 +1,6 @@
-import { UuidParamSchema } from '@nexus/contracts';
+import { AppErrorCode, UuidParamSchema } from '@nexus/contracts';
 import {
+  BadRequestException,
   Controller,
   Get,
   Patch,
@@ -9,6 +10,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import * as path from 'path';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -38,6 +40,49 @@ import {
   UpdateConversationStatusSchema,
 } from '../dtos';
 import { ChatService } from '../services/chat.service';
+
+const CHAT_UPLOAD_MAX_FILE_SIZE = 10 * 1024 * 1024;
+const CHAT_UPLOAD_ALLOWED_EXTENSIONS = new Set([
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.webp',
+  '.gif',
+  '.pdf',
+  '.doc',
+  '.docx',
+  '.txt',
+]);
+const CHAT_UPLOAD_ALLOWED_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'text/plain',
+]);
+
+function chatAttachmentFileFilter(
+  _req: unknown,
+  file: Express.Multer.File,
+  cb: (error: Error | null, acceptFile: boolean) => void,
+): void {
+  const ext = path.extname(file.originalname).toLowerCase();
+  const mime = file.mimetype.toLowerCase();
+  if (!CHAT_UPLOAD_ALLOWED_EXTENSIONS.has(ext) || !CHAT_UPLOAD_ALLOWED_MIME_TYPES.has(mime)) {
+    cb(
+      new BadRequestException({
+        message: `Unsupported attachment format (${ext || mime}). Allowed: JPG, PNG, WEBP, GIF, PDF, DOC, DOCX, TXT.`,
+        errorCode: AppErrorCode.UNSUPPORTED_MEDIA_TYPE,
+      }),
+      false,
+    );
+    return;
+  }
+  cb(null, true);
+}
 
 @ApiTags('Chat')
 @ApiBearerAuth()
@@ -266,7 +311,12 @@ export class ChatController {
       },
     },
   })
-  @UseInterceptors(FilesInterceptor('files', 5))
+  @UseInterceptors(
+    FilesInterceptor('files', 5, {
+      limits: { fileSize: CHAT_UPLOAD_MAX_FILE_SIZE },
+      fileFilter: chatAttachmentFileFilter,
+    }),
+  )
   async uploadAttachments(@UploadedFiles() files: Express.Multer.File[]) {
     const urls = await this.chatService.uploadAttachments(files);
     return { urls };

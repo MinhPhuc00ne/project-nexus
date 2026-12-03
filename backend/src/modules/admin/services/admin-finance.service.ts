@@ -42,53 +42,60 @@ export class AdminFinanceService {
    * @returns Wallet balances, commission aggregates, and transaction counts
    */
   async getAdminWallet(adminId: string) {
-    let wallet = await this.prisma.wallet.findUnique({
+    let adminWallet = await this.prisma.wallet.findUnique({
       where: { userId: adminId },
     });
 
-    if (!wallet) {
-      wallet = await this.getOrCreatePrimaryAdminWallet();
+    if (!adminWallet) {
+      adminWallet = await this.getOrCreatePrimaryAdminWallet();
     }
 
-    const platformFeeAgg = await this.prisma.walletTransaction.aggregate({
-      where: {
-        walletId: wallet.id,
-        type: WalletTransactionType.PLATFORM_FEE,
-        status: WalletTransactionStatus.SUCCESS,
-      },
-      _sum: {
-        amount: true,
-      },
-    });
+    const [revenueWallet, escrowWallet] = await Promise.all([
+      this.treasury.getOrCreatePlatformRevenueWallet(),
+      this.treasury.getOrCreateEscrowWallet(),
+    ]);
 
-    const depositAgg = await this.prisma.walletTransaction.aggregate({
-      where: {
-        walletId: wallet.id,
-        type: WalletTransactionType.DEPOSIT,
-        status: WalletTransactionStatus.SUCCESS,
-      },
-      _sum: {
-        amount: true,
-      },
-    });
+    const allWalletIds = [adminWallet.id, revenueWallet.id, escrowWallet.id];
 
-    const totalTransactions = await this.prisma.walletTransaction.count({
-      where: { walletId: wallet.id },
-    });
+    const [platformFeeAgg, depositAgg, totalTransactions] = await Promise.all([
+      this.prisma.walletTransaction.aggregate({
+        where: {
+          walletId: { in: [revenueWallet.id, adminWallet.id] },
+          type: WalletTransactionType.PLATFORM_FEE,
+          status: WalletTransactionStatus.SUCCESS,
+        },
+        _sum: {
+          amount: true,
+        },
+      }),
+      this.prisma.walletTransaction.aggregate({
+        where: {
+          walletId: adminWallet.id,
+          type: WalletTransactionType.DEPOSIT,
+          status: WalletTransactionStatus.SUCCESS,
+        },
+        _sum: {
+          amount: true,
+        },
+      }),
+      this.prisma.walletTransaction.count({
+        where: { walletId: { in: allWalletIds } },
+      }),
+    ]);
 
     const totalPlatformFeeCollected = Number(platformFeeAgg._sum.amount || 0);
     const totalDeposited = Number(depositAgg._sum.amount || 0);
 
     return {
-      walletId: wallet.id,
-      userId: wallet.userId,
-      balance: Number(wallet.balance),
-      lockedBalance: Number(wallet.lockedBalance),
-      currency: wallet.currency,
+      walletId: adminWallet.id,
+      userId: adminWallet.userId,
+      balance: Number(revenueWallet.balance) + Number(adminWallet.balance),
+      lockedBalance: Number(escrowWallet.balance) + Number(adminWallet.lockedBalance),
+      currency: adminWallet.currency,
       totalPlatformFeeCollected,
       totalDeposited,
       totalTransactions,
-      updatedAt: wallet.updatedAt,
+      updatedAt: adminWallet.updatedAt,
     };
   }
 
@@ -100,20 +107,25 @@ export class AdminFinanceService {
    * @returns Paginated wallet transactions with associated order details
    */
   async getAdminWalletTransactions(adminId: string, query: QueryAdminWalletTransactionsInput) {
-    let wallet = await this.prisma.wallet.findUnique({
+    let adminWallet = await this.prisma.wallet.findUnique({
       where: { userId: adminId },
     });
 
-    if (!wallet) {
-      wallet = await this.getOrCreatePrimaryAdminWallet();
+    if (!adminWallet) {
+      adminWallet = await this.getOrCreatePrimaryAdminWallet();
     }
+
+    const [revenueWallet, escrowWallet] = await Promise.all([
+      this.treasury.getOrCreatePlatformRevenueWallet(),
+      this.treasury.getOrCreateEscrowWallet(),
+    ]);
 
     const page = Math.max(1, query.page || 1);
     const limit = Math.max(1, Math.min(100, query.limit || 10));
     const skip = (page - 1) * limit;
 
     const where: Prisma.WalletTransactionWhereInput = {
-      walletId: wallet.id,
+      walletId: { in: [adminWallet.id, revenueWallet.id, escrowWallet.id] },
     };
 
     if (query.type) {

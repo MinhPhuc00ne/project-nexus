@@ -47,7 +47,7 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
   currentPrice,
   leadingBidder,
   onBidSuccess,
-  isEligible: _isEligible = true,
+  isEligible = true,
   eligibilityReason,
   isFlaggedViewOnly = false,
   totalBidsCount,
@@ -224,23 +224,28 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
     void executeBidSubmission();
   };
 
+  const TERMINAL_STATUSES = new Set<string>(['ENDED', 'SETTLED', 'CANCELLED', 'FAILED']);
+  const isAuctionTerminal = Boolean(auction?.status && TERMINAL_STATUSES.has(auction.status));
+  const isLotTerminal = Boolean(
+    selectedItem?.lotStatus && TERMINAL_STATUSES.has(selectedItem.lotStatus),
+  );
+  const effectiveStatus = selectedItem?.lotStatus ?? auction?.status;
+  const effectiveEndTime = selectedItem?.endTime ?? auction?.endTime;
+
   const isTimeOver =
     timeLeft !== undefined && timeLeft !== null
       ? timeLeft <= 0
-      : Boolean(auction?.endTime && new Date(auction.endTime).getTime() <= Date.now());
+      : Boolean(effectiveEndTime && new Date(effectiveEndTime).getTime() <= Date.now());
 
   const isEnded =
-    auction?.status === 'ENDED' ||
-    auction?.status === 'SETTLED' ||
-    auction?.status === 'CANCELLED' ||
-    (isTimeOver && auction?.status !== 'SCHEDULED');
+    isAuctionTerminal || isLotTerminal || (isTimeOver && effectiveStatus !== 'SCHEDULED');
 
-  const isLive = !isEnded && (auction?.status === 'ACTIVE' || auction?.status === 'EXTENDED');
+  const isLive = !isEnded && (effectiveStatus === 'ACTIVE' || effectiveStatus === 'EXTENDED');
 
   const isScheduled =
     !isLive &&
     !isEnded &&
-    (auction?.status === 'SCHEDULED' ||
+    (effectiveStatus === 'SCHEDULED' ||
       (auction?.startTime ? new Date(auction.startTime).getTime() > Date.now() : false));
 
   const hasItems =
@@ -256,7 +261,8 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
       ? t('terminal.batchPrefix', { code: formatShortCode(auction.id, 'AUC').replace(/^#/, '') })
       : t('terminal.awaitingListing');
 
-  const controlsDisabled = isScheduled || isEnded || isFlaggedViewOnly || timeLeft <= 0;
+  const isViewOnly = !isEligible || isFlaggedViewOnly;
+  const controlsDisabled = isScheduled || isEnded || isViewOnly || timeLeft <= 0;
 
   return (
     <div className="flex flex-col gap-5">
@@ -299,11 +305,13 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
               isEnded ? 'text-slate-400' : isScheduled ? 'text-amber-400' : 'text-rose-400'
             }`}
           >
-            {timeLeft > 0
-              ? formatTimer(timeLeft)
-              : isScheduled
-                ? t('terminal.preparing')
-                : t('terminal.ended')}
+            {isEnded
+              ? t('terminal.ended')
+              : timeLeft > 0
+                ? formatTimer(timeLeft)
+                : isScheduled
+                  ? t('terminal.preparing')
+                  : t('terminal.ended')}
           </span>
         </div>
         <div className="text-right flex flex-col gap-1">
@@ -515,7 +523,7 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
                   </span>
                 </div>
               </div>
-              {buyerReputationScore >= (requiredReputationScore ?? 40) && !isFlaggedViewOnly ? (
+              {buyerReputationScore >= (requiredReputationScore ?? 40) && !isViewOnly ? (
                 <Badge variant="success">
                   <CheckCircle2 className="w-3 h-3" aria-hidden="true" /> {t('terminal.eligible')}
                 </Badge>
@@ -529,7 +537,7 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
           )}
 
           {/* View-only eligibility warning */}
-          {isFlaggedViewOnly && (
+          {isViewOnly && (
             <div className="mb-4 bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-300 rounded-xl p-3 text-xs flex items-start gap-2.5">
               <AlertTriangle
                 className="w-4 h-4 text-[var(--color-warning)] shrink-0 mt-0.5"
@@ -658,7 +666,7 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
                     ? t('terminal.btnScheduled')
                     : isEnded
                       ? t('terminal.btnEnded')
-                      : isFlaggedViewOnly
+                      : isViewOnly
                         ? t('terminal.btnViewOnly')
                         : t('terminal.btnPlaceBid')}
                 </span>
@@ -737,7 +745,7 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
             <div className="flex justify-between gap-2 py-2 border-b border-[var(--border-default)]">
               <span className="text-[var(--text-secondary)]">{t('terminal.modalDepositLock')}</span>
               <span className="font-bold text-[var(--color-primary)] tabular-nums">
-                {formatVND(Math.round(customBidAmount * 0.1))}
+                {formatVND(Math.round(customBidAmount))}
               </span>
             </div>
             <div className="flex justify-between gap-2 py-2 border-b border-[var(--border-default)]">
@@ -790,7 +798,7 @@ export const AuctionBidTerminal: React.FC<AuctionBidTerminalProps> = ({
         description={t('terminal.highValueDesc', {
           amount: formatVND(customBidAmount),
           minBid: formatVND(minValidBid),
-          deposit: formatVND(Math.round(customBidAmount * 0.1)),
+          deposit: formatVND(Math.round(customBidAmount)),
         })}
         confirmLabel={t('terminal.highValueConfirm')}
         cancelLabel={t('terminal.modalCancel')}

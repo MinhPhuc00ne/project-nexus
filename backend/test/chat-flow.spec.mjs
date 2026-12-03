@@ -138,6 +138,11 @@ function createMockPrisma() {
         return null;
       },
       findUnique: async ({ where }) => conversations.get(where.id) || null,
+      findUniqueOrThrow: async ({ where }) => {
+        const c = conversations.get(where.id);
+        if (!c) throw new Error('Not found');
+        return c;
+      },
       findMany: async ({ where }) => {
         return Array.from(conversations.values()).filter((c) => {
           if (where?.status && c.status !== where.status) return false;
@@ -188,6 +193,16 @@ function createMockPrisma() {
         if (data.participant2Id) c.participant2 = users.get(data.participant2Id) || null;
         if (data.assignedStaffId) c.assignedStaff = users.get(data.assignedStaffId) || null;
         return c;
+      },
+      updateMany: async ({ where, data }) => {
+        const c = conversations.get(where.id);
+        if (!c) return { count: 0 };
+        if (where.status && c.status !== where.status) return { count: 0 };
+        if (where.assignedStaffId === null && c.assignedStaffId !== null) return { count: 0 };
+        Object.assign(c, data);
+        if (data.participant2Id) c.participant2 = users.get(data.participant2Id) || null;
+        if (data.assignedStaffId) c.assignedStaff = users.get(data.assignedStaffId) || null;
+        return { count: 1 };
       },
     },
     chatMessage: {

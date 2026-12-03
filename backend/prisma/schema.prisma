@@ -404,6 +404,8 @@ model User {
   moderatedProductReviews    ProductReview[]            @relation("ProductReviewModerator")
   moderatedReviewReplies     ReviewReply[]              @relation("ReviewReplyModerator")
   systemSettingsUpdated      SystemSetting[]            @relation("SystemSettingEditor")
+  staffRequests              StaffRequest[]             @relation("StaffRequestAuthor")
+  repliedStaffRequests       StaffRequest[]             @relation("StaffRequestResponder")
 
   @@map("users")
 }
@@ -1566,4 +1568,40 @@ model ChatAutoReply {
   @@index([shopId, scope])
   @@index([status])
   @@map("chat_auto_replies")
+}
+
+enum StaffRequestStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+enum StaffRequestPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model StaffRequest {
+  id          String               @id @default(uuid())
+  staffId     String               @map("staff_id")
+  title       String               @db.VarChar(200)
+  category    String               @db.VarChar(80)
+  priority    StaffRequestPriority @default(NORMAL)
+  content     String               @db.Text
+  status      StaffRequestStatus   @default(PENDING)
+  adminReply  String?              @map("admin_reply") @db.Text
+  repliedById String?              @map("replied_by_id")
+  repliedAt   DateTime?            @map("replied_at")
+  createdAt   DateTime             @default(now()) @map("created_at")
+  updatedAt   DateTime             @updatedAt @map("updated_at")
+
+  staff     User  @relation("StaffRequestAuthor", fields: [staffId], references: [id], onDelete: Cascade)
+  repliedBy User? @relation("StaffRequestResponder", fields: [repliedById], references: [id], onDelete: SetNull)
+
+  @@index([staffId, createdAt])
+  @@index([status, priority])
+  @@map("staff_requests")
 }

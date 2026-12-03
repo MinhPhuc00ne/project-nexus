@@ -136,13 +136,21 @@ describe('BuyerBidsPage', () => {
       expect(mockRespondSecondChanceAwardApi).toHaveBeenCalledWith('award-2nd-1', false);
     });
 
-    // 2. Insufficient deposit top-up prompt uses ConfirmDialog and navigates on confirm
+    // 2. Insufficient deposit top-up prompt calls respond API first, then uses ConfirmDialog and navigates on confirm
+    mockRespondSecondChanceAwardApi.mockResolvedValueOnce({
+      ...secondChanceAward,
+      status: 'AWAITING_DEPOSIT',
+    });
     fireEvent.click(
       await screen.findByRole('button', { name: i18n.t('buyer:bidsPage.confirmBuyDeposit') }),
     );
     expect(windowConfirmSpy).not.toHaveBeenCalled();
 
-    const topupDialog = screen.getByRole('dialog', {
+    await waitFor(() => {
+      expect(mockRespondSecondChanceAwardApi).toHaveBeenCalledWith('award-2nd-1', true);
+    });
+
+    const topupDialog = await screen.findByRole('dialog', {
       name: i18n.t('buyer:bidsPage.insufficientDepositTitle'),
     });
     expect(topupDialog).toBeInTheDocument();

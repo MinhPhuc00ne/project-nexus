@@ -8,6 +8,7 @@ const placeBidFields = {
   auctionItemId: nullAsAbsent(z.uuid().describe('Target auction lot identifier (AuctionItem ID)')),
   bidAmount: z.coerce
     .number()
+    .int()
     .min(1000)
     .describe('Submitted bid amount in VND currency')
     .meta({ example: 125000000 }),

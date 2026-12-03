@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { formatCurrency } from '../../i18n/formatters';
 import { Heart, Share2, AlertCircle, Layers, Gavel, RefreshCw, WifiOff } from 'lucide-react';
-import { BidStatus, AuctionStatus } from '@nexus/contracts';
+import { BidStatus, AuctionStatus, WS_AUCTION_EVENTS } from '@nexus/contracts';
 import type {
   AuctionViewerMode,
   AuctionTabKey,
@@ -39,20 +39,34 @@ import { Badge, Button, EmptyState, Skeleton } from '../../components/ui';
 
 type SocketConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
 
-function computeAuctionTimeLeft(auction: AuctionEntity): number {
-  const isTimeOver = Boolean(auction.endTime && new Date(auction.endTime).getTime() <= Date.now());
-  const isEnded =
-    auction.status === 'ENDED' ||
-    auction.status === 'SETTLED' ||
-    auction.status === 'CANCELLED' ||
-    (isTimeOver && auction.status !== 'SCHEDULED');
-  const isLiveSession = !isEnded && (auction.status === 'ACTIVE' || auction.status === 'EXTENDED');
+const TERMINAL_AUCTION_STATUSES = new Set<string>(['ENDED', 'SETTLED', 'CANCELLED', 'FAILED']);
+
+function computeAuctionTimeLeft(
+  auction: AuctionEntity,
+  selectedItem?: AuctionConsignmentItem | null,
+): number {
+  if (
+    TERMINAL_AUCTION_STATUSES.has(auction.status) ||
+    (selectedItem?.lotStatus && TERMINAL_AUCTION_STATUSES.has(selectedItem.lotStatus))
+  ) {
+    return 0;
+  }
+  const effectiveEndTime = selectedItem?.endTime ?? auction.endTime;
+  const effectiveStatus = selectedItem?.lotStatus ?? auction.status;
+  const isTimeOver = Boolean(
+    effectiveEndTime && new Date(effectiveEndTime).getTime() <= Date.now(),
+  );
+  if (isTimeOver && effectiveStatus !== 'SCHEDULED') {
+    return 0;
+  }
+  const isLiveSession = effectiveStatus === 'ACTIVE' || effectiveStatus === 'EXTENDED';
   const isScheduled =
     !isLiveSession &&
-    !isEnded &&
-    (auction.status === 'SCHEDULED' ||
+    (effectiveStatus === 'SCHEDULED' ||
       (auction.startTime ? new Date(auction.startTime).getTime() > Date.now() : false));
-  const targetDateStr = isScheduled ? auction.startTime : auction.endTime;
+  const targetDateStr = isScheduled
+    ? (selectedItem?.startTime ?? auction.startTime)
+    : effectiveEndTime;
   if (!targetDateStr) return 0;
   const targetMs = new Date(targetDateStr).getTime();
   if (!Number.isFinite(targetMs)) return 0;
@@ -233,7 +247,7 @@ export const AuctionPage: React.FC = () => {
             : 0;
           setCurrentPrice(price);
           setLeadingBidder(resolveLeadingBidderLabelRef.current(firstLot, auctionData));
-          setTimeLeft(computeAuctionTimeLeft(auctionData));
+          setTimeLeft(computeAuctionTimeLeft(auctionData, firstLot));
 
           if (getStoredToken()) {
             checkBuyerEligibilityApi(auctionData.id)
@@ -277,7 +291,8 @@ export const AuctionPage: React.FC = () => {
                 .then((fresh) => {
                   if (isMounted && fresh) {
                     setActiveAuction(fresh);
-                    setTimeLeft(computeAuctionTimeLeft(fresh));
+                    const freshLot = fresh.items?.[selectedLotIndexRef.current] ?? fresh.items?.[0];
+                    setTimeLeft(computeAuctionTimeLeft(fresh, freshLot));
                   }
                 })
                 .catch(() => {});
@@ -306,9 +321,37 @@ export const AuctionPage: React.FC = () => {
             if (isMounted) setConnectionStatus('disconnected');
           };
 
+          const handleAuctionEnded = (rawPayload: unknown) => {
+            if (!isMounted) return;
+            const payload = rawPayload as {
+              auctionId?: string;
+              winningBidderId?: string | null;
+              winningPrice?: number;
+            };
+            if (payload?.auctionId && payload.auctionId !== auctionData.id) return;
+            setTimeLeft(0);
+            setActiveAuction((prev) => {
+              if (!prev) return null;
+              return {
+                ...prev,
+                status:
+                  prev.status === AuctionStatus.SETTLED
+                    ? AuctionStatus.SETTLED
+                    : AuctionStatus.ENDED,
+                ...(payload?.winningPrice !== undefined
+                  ? { currentHighestBid: payload.winningPrice }
+                  : {}),
+                ...(payload?.winningBidderId !== undefined
+                  ? { currentHighestBidderId: payload.winningBidderId }
+                  : {}),
+              };
+            });
+          };
+
           rawSocket?.on?.('connect', handleConnect);
           rawSocket?.on?.('disconnect', handleDisconnect);
           rawSocket?.on?.('connect_error', handleConnectError);
+          rawSocket?.on?.(WS_AUCTION_EVENTS.SERVER.AUCTION_ENDED, handleAuctionEnded);
           rawSocket?.io?.on?.('reconnect_attempt', handleReconnectAttempt);
           rawSocket?.io?.on?.('reconnect', handleConnect);
           rawSocket?.io?.on?.('reconnect_failed', handleReconnectFailed);
@@ -317,6 +360,7 @@ export const AuctionPage: React.FC = () => {
             rawSocket?.off?.('connect', handleConnect);
             rawSocket?.off?.('disconnect', handleDisconnect);
             rawSocket?.off?.('connect_error', handleConnectError);
+            rawSocket?.off?.(WS_AUCTION_EVENTS.SERVER.AUCTION_ENDED, handleAuctionEnded);
             rawSocket?.io?.off?.('reconnect_attempt', handleReconnectAttempt);
             rawSocket?.io?.off?.('reconnect', handleConnect);
             rawSocket?.io?.off?.('reconnect_failed', handleReconnectFailed);
@@ -330,6 +374,7 @@ export const AuctionPage: React.FC = () => {
                   ? {
                       ...prev,
                       status: AuctionStatus.ACTIVE,
+                      endTime: payload.endTime || prev.endTime,
                       items:
                         payload.items && payload.items.length > 0
                           ? (payload.items as unknown as AuctionConsignmentItem[])
@@ -340,10 +385,11 @@ export const AuctionPage: React.FC = () => {
               toastRef.current.success(
                 tRef.current('page.auctionStartedToast', { title: payload.title }),
               );
-              if (auctionData.endTime) {
+              const effectiveEndTime = payload.endTime || auctionData.endTime;
+              if (effectiveEndTime) {
                 const rem = Math.max(
                   0,
-                  Math.floor((new Date(auctionData.endTime).getTime() - Date.now()) / 1000),
+                  Math.floor((new Date(effectiveEndTime).getTime() - Date.now()) / 1000),
                 );
                 setTimeLeft(rem);
               }
@@ -444,19 +490,80 @@ export const AuctionPage: React.FC = () => {
 
           socketClient.onTimeExtended((payload) => {
             if (!isMounted) return;
-            setTimeLeft((prev) => prev + payload.extendedBySeconds);
+            const activeLotId = selectedLotIdRef.current;
+            const matchesActiveLot =
+              !payload.auctionItemId || !activeLotId || payload.auctionItemId === activeLotId;
+            if (matchesActiveLot) {
+              if (payload.newEndTime) {
+                const rem = Math.max(
+                  0,
+                  Math.floor((new Date(payload.newEndTime).getTime() - Date.now()) / 1000),
+                );
+                setTimeLeft(rem);
+              } else {
+                setTimeLeft((prev) => prev + payload.extendedBySeconds);
+              }
+              toastRef.current.success(
+                tRef.current('page.antiSnipingExtendedToast', {
+                  seconds: payload.extendedBySeconds,
+                }),
+              );
+            }
             setActiveAuction((prev) => {
               if (!prev) return null;
+              const updatedItems = prev.items?.map((item) =>
+                payload.auctionItemId && item.id === payload.auctionItemId
+                  ? {
+                      ...item,
+                      endTime: payload.newEndTime || item.endTime,
+                      lotStatus: AuctionStatus.EXTENDED,
+                      isExtended: true,
+                    }
+                  : item,
+              );
               return {
                 ...prev,
-                endTime: payload.newEndTime || prev.endTime,
-                status: AuctionStatus.EXTENDED,
-                isExtended: true,
+                ...(matchesActiveLot
+                  ? {
+                      endTime: payload.newEndTime || prev.endTime,
+                      status: AuctionStatus.EXTENDED,
+                      isExtended: true,
+                    }
+                  : {}),
+                items: updatedItems || prev.items,
               };
             });
-            toastRef.current.success(
-              tRef.current('page.antiSnipingExtendedToast', { seconds: payload.extendedBySeconds }),
-            );
+          });
+
+          socketClient.onLotEnded?.((payload) => {
+            if (!isMounted || payload.auctionId !== auctionData.id) return;
+            if (payload.auctionItemId === selectedLotIdRef.current) {
+              setTimeLeft(0);
+              if (payload.winningPrice !== undefined) {
+                setCurrentPrice(Number(payload.winningPrice) || 0);
+              }
+            }
+            setActiveAuction((prev) => {
+              if (!prev) return null;
+              const updatedItems = prev.items?.map((item) =>
+                item.id === payload.auctionItemId
+                  ? {
+                      ...item,
+                      lotStatus: payload.status,
+                      ...(payload.winningPrice !== undefined
+                        ? { currentHighestBid: payload.winningPrice }
+                        : {}),
+                      ...(payload.winningBidderId !== undefined
+                        ? { currentHighestBidderId: payload.winningBidderId }
+                        : {}),
+                    }
+                  : item,
+              );
+              return {
+                ...prev,
+                items: updatedItems || prev.items,
+              };
+            });
           });
         } else {
           setActiveAuction(null);
@@ -581,6 +688,9 @@ export const AuctionPage: React.FC = () => {
       );
       setCurrentPrice(hasLotBids ? Number(targetLot?.currentHighestBid) || 0 : 0);
       setLeadingBidder(resolveLeadingBidderLabel(targetLot, activeAuction));
+      if (activeAuction) {
+        setTimeLeft(computeAuctionTimeLeft(activeAuction, targetLot));
+      }
     },
     [activeAuction, resolveLeadingBidderLabel],
   );
@@ -824,6 +934,31 @@ export const AuctionPage: React.FC = () => {
     (user &&
       currentLotBids.some((bid) => isCurrentUserBidMatch(bid.bidder?.id, bid.bidder?.fullName))),
   );
+
+  const rawEligibility = eligibility as
+    | (Partial<BuyerEligibilityResponse> & {
+        eligible?: boolean;
+        reasons?: string[];
+        reputationScore?: number;
+        minBuyerReputation?: number;
+        isSellerActive?: boolean;
+      })
+    | null;
+  const isBuyerEligible = rawEligibility
+    ? (rawEligibility.eligible ?? rawEligibility.isEligible ?? true)
+    : true;
+  const eligibilityReasons = rawEligibility?.reasons?.length
+    ? rawEligibility.reasons.join(' ')
+    : rawEligibility?.reason;
+  const isFlaggedViewOnly = rawEligibility
+    ? !isBuyerEligible || Boolean(rawEligibility.isSellerActive || rawEligibility.isFlaggedViewOnly)
+    : false;
+  const buyerReputationScore = rawEligibility?.reputationScore ?? rawEligibility?.currentScore;
+  const requiredReputationScore =
+    rawEligibility?.minBuyerReputation ??
+    rawEligibility?.requiredScore ??
+    activeAuction.minBuyerReputation ??
+    40;
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -1075,14 +1210,12 @@ export const AuctionPage: React.FC = () => {
             currentPrice={currentPrice}
             leadingBidder={leadingBidder}
             onBidSuccess={handleBidSuccess}
-            isEligible={eligibility?.isEligible ?? true}
-            eligibilityReason={eligibility?.reason}
-            isFlaggedViewOnly={eligibility?.isFlaggedViewOnly ?? false}
+            isEligible={isBuyerEligible}
+            eligibilityReason={eligibilityReasons}
+            isFlaggedViewOnly={isFlaggedViewOnly}
             totalBidsCount={currentLot?.totalBidsCount ?? activeAuction.totalBidsCount ?? 0}
-            buyerReputationScore={eligibility?.currentScore}
-            requiredReputationScore={
-              eligibility?.requiredScore ?? activeAuction.minBuyerReputation ?? 40
-            }
+            buyerReputationScore={buyerReputationScore}
+            requiredReputationScore={requiredReputationScore}
             hasItems={hasItems}
             isCurrentUserLeading={isCurrentUserLeading}
             hasCurrentUserBid={hasCurrentUserBid}

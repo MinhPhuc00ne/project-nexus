@@ -18,6 +18,7 @@ import {
   Prisma,
 } from '@prisma/client';
 import { PrismaService } from '../../../core/prisma/prisma.service';
+import { InventoryService } from '../../catalog/services/inventory.service';
 import { GhnDispatchService } from '../../fulfillment/services/ghn-dispatch.service';
 
 import { DispatchGhnOrderInput } from '../../fulfillment/dtos/dispatch-ghn-order.dto';
@@ -29,6 +30,7 @@ export class SellerOrdersService {
     private readonly prisma: PrismaService,
     private readonly dispatchService: GhnDispatchService,
     @Optional() private readonly notifications?: NotificationPublisher,
+    @Optional() private readonly inventoryService?: InventoryService,
   ) {}
 
   /**
@@ -327,18 +329,23 @@ export class SellerOrdersService {
       );
     }
 
-    const changed = await this.prisma.order.updateMany({
-      where: {
-        id: orderId,
-        status: { in: allowedStatuses },
-        OR: [{ afterSales: null }, { afterSales: { status: 'REJECTED' } }],
-      },
-      data: { status: OrderStatus.PREPARING },
+    await this.prisma.$transaction(async (tx) => {
+      const changed = await tx.order.updateMany({
+        where: {
+          id: orderId,
+          status: { in: allowedStatuses },
+          OR: [{ afterSales: null }, { afterSales: { status: 'REJECTED' } }],
+        },
+        data: { status: OrderStatus.PREPARING },
+      });
+      if (changed.count !== 1)
+        throw new BadRequestException(
+          'Order has changed or has an active cancellation/return request.',
+        );
+      if (isCod && this.inventoryService) {
+        await this.inventoryService.commitReservation(tx, orderId);
+      }
     });
-    if (changed.count !== 1)
-      throw new BadRequestException(
-        'Order has changed or has an active cancellation/return request.',
-      );
     const updated = { id: orderId, status: OrderStatus.PREPARING };
 
     await publishNotification(

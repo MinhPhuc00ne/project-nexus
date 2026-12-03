@@ -1,5 +1,6 @@
 import i18n from '@/i18n';
 import { UserFacingError } from '@/lib/apiErrors';
+import { normalizePaginatedResponse } from '@/lib/pagination';
 import { apiRequest } from '@/services/api';
 import { getSellerResource } from '@/services/sellerResources';
 import type {
@@ -18,19 +19,26 @@ export function getSellerRevenue(): Promise<SellerRevenue> {
   return getSellerResource(`${base}/revenue`);
 }
 
-export function getSellerTransactions(
+export async function getSellerTransactions(
   query: TransactionQuery,
 ): Promise<FinancePage<FinanceTransaction>> {
   const params = new URLSearchParams({ page: String(query.page), limit: String(query.limit) });
   if (query.type) params.set('type', query.type);
   if (query.status) params.set('status', query.status);
-  return getSellerResource(`${base}/transactions?${params}`);
+  const result = await getSellerResource<FinancePage<FinanceTransaction>>(
+    `${base}/transactions?${params}`,
+  );
+  return normalizePaginatedResponse<FinanceTransaction>(result);
 }
 
-export function getSellerWithdrawals(page = 1, limit = 10): Promise<FinancePage<SellerWithdrawal>> {
-  return getSellerResource(
+export async function getSellerWithdrawals(
+  page = 1,
+  limit = 10,
+): Promise<FinancePage<SellerWithdrawal>> {
+  const result = await getSellerResource<FinancePage<SellerWithdrawal>>(
     `${base}/withdrawals?${new URLSearchParams({ page: String(page), limit: String(limit) })}`,
   );
+  return normalizePaginatedResponse<SellerWithdrawal>(result);
 }
 
 export async function createSellerWithdrawal(body: CreateWithdrawal): Promise<WithdrawalResult> {

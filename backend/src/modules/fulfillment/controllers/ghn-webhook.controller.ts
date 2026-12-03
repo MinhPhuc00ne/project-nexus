@@ -19,6 +19,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import { Public } from '../../../core/security/roles.decorator';
 import { ShipmentTrackingService } from '../services/shipment-tracking.service';
+import { GhnOrderApiService } from '../services/ghn-order-api.service';
 import { shipmentGhnContext, ghnEnvironment } from '../services/ghn-context';
 import { objectValue } from '../services/shipment-state';
 
@@ -32,6 +33,7 @@ export class GhnWebhookController {
     private readonly tracking: ShipmentTrackingService,
     private readonly providers: ProviderConfigService,
     @Optional() private readonly eventEmitter?: EventEmitter2,
+    @Optional() private readonly ghn?: GhnOrderApiService,
   ) {}
 
   @Post('webhook')
@@ -111,6 +113,17 @@ export class GhnWebhookController {
       }
     }
 
+    let resolvedStatus = mockStatus;
+    if (!resolvedStatus && this.ghn) {
+      const env = forwardShipment
+        ? shipmentGhnContext(forwardShipment.metadata).environment
+        : ghnEnvironment(this.config);
+      const detail = await this.ghn.detail(orderCode, shopId, env);
+      if (detail && typeof detail.status === 'string' && detail.status.trim()) {
+        resolvedStatus = detail.status.trim().toLowerCase();
+      }
+    }
+
     if (this.prisma.eventLog?.create) {
       await this.prisma.eventLog.create({
         data: {
@@ -118,14 +131,14 @@ export class GhnWebhookController {
           payload: {
             orderId: afterSales.orderId,
             returnWaybillCode: orderCode,
-            carrierStatus: mockStatus ?? 'synced',
+            carrierStatus: resolvedStatus ?? 'synced',
             previousStatus: afterSales.status,
           },
         },
       });
     }
 
-    if (mockStatus === 'delivered' || mockStatus === 'returned') {
+    if (resolvedStatus === 'delivered' || resolvedStatus === 'returned') {
       if (forwardShipment) {
         const meta = objectValue(forwardShipment.metadata);
         const tracking = objectValue(meta.tracking);

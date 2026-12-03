@@ -2664,6 +2664,70 @@
         "tags": ["10. FULFILLMENT & SHIPPING"]
       }
     },
+    "/api/v1/admin/orders/{id}/simulate-shipping": {
+      "post": {
+        "operationId": "AdminShippingController_simulateShipping",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ready_to_pick",
+                      "picking",
+                      "picked",
+                      "storing",
+                      "transporting",
+                      "delivering",
+                      "delivered",
+                      "delivery_fail",
+                      "waiting_to_return",
+                      "returning",
+                      "returned",
+                      "cancel"
+                    ]
+                  },
+                  "kind": {
+                    "default": "FORWARD",
+                    "type": "string",
+                    "enum": ["FORWARD", "RETURN"]
+                  }
+                },
+                "required": ["status"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "[ADMIN] Simulate GHN shipping status for an order in SANDBOX environment",
+        "tags": ["10. FULFILLMENT & SHIPPING"]
+      }
+    },
     "/api/v1/seller/shipping/pickup-point": {
       "get": {
         "operationId": "SellerPickupController_mine",
@@ -6646,6 +6710,288 @@
         ],
         "summary": "Review a report: mark investigating, confirm, or dismiss",
         "tags": ["Reviews and reports"]
+      }
+    },
+    "/api/v1/admin/staff-requests": {
+      "get": {
+        "description": "Lists paginated staff requests with optional status, priority, and search filters.",
+        "operationId": "AdminStaffRequestsController_listAllRequests",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by request status",
+            "schema": {
+              "type": "string",
+              "enum": ["PENDING", "IN_PROGRESS", "RESOLVED", "REJECTED"],
+              "description": "Filter by request status"
+            }
+          },
+          {
+            "name": "priority",
+            "required": false,
+            "in": "query",
+            "description": "Filter by request priority",
+            "schema": {
+              "type": "string",
+              "enum": ["LOW", "NORMAL", "HIGH", "URGENT"],
+              "description": "Filter by request priority"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by title, category, content, or staff name/email",
+            "schema": {
+              "type": "string",
+              "description": "Search by title, category, content, or staff name/email"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Current page (1-based)",
+            "schema": {
+              "default": 1,
+              "description": "Current page (1-based)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Records per page",
+            "schema": {
+              "default": 10,
+              "description": "Records per page",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Staff requests retrieved successfully"
+          },
+          "403": {
+            "description": "Administrative role required"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all staff requests",
+        "tags": ["5. ADMIN"]
+      }
+    },
+    "/api/v1/admin/staff-requests/{id}/reply": {
+      "patch": {
+        "description": "Saves the administrator reply, updates the request status, and notifies the requesting staff member.",
+        "operationId": "AdminStaffRequestsController_replyToRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": ["PENDING", "IN_PROGRESS", "RESOLVED", "REJECTED"],
+                    "description": "Updated status for the staff request",
+                    "example": "RESOLVED"
+                  },
+                  "adminReply": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000,
+                    "description": "Administrator response or resolution notes",
+                    "example": "Approved. Refund has been unlocked for processing."
+                  }
+                },
+                "required": ["status", "adminReply"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Staff request updated and staff member notified"
+          },
+          "404": {
+            "description": "Staff request not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reply to a staff request and update its status",
+        "tags": ["5. ADMIN"]
+      }
+    },
+    "/api/v1/staff/requests": {
+      "post": {
+        "description": "Creates a staff-to-admin request and notifies all administrators.",
+        "operationId": "StaffRequestsController_createRequest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "description": "Short summary of the staff request",
+                    "example": "Need escalated refund approval for order #1042"
+                  },
+                  "category": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80,
+                    "description": "Request category such as Escalation, Policy, Technical, or Access",
+                    "example": "Escalation"
+                  },
+                  "priority": {
+                    "default": "NORMAL",
+                    "description": "Urgency level of the request",
+                    "example": "HIGH",
+                    "type": "string",
+                    "enum": ["LOW", "NORMAL", "HIGH", "URGENT"]
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 4000,
+                    "description": "Detailed description of the issue or request for Admin",
+                    "example": "Buyer provided damaged unboxing video; requesting manual override."
+                  }
+                },
+                "required": ["title", "category", "content"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Staff request submitted successfully"
+          },
+          "400": {
+            "description": "Invalid request payload"
+          },
+          "403": {
+            "description": "Support staff or administrator role required"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit a new request to administrators",
+        "tags": ["5. ADMIN"]
+      },
+      "get": {
+        "description": "Returns paginated requests submitted by the currently authenticated staff member.",
+        "operationId": "StaffRequestsController_listMyRequests",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by request status",
+            "schema": {
+              "type": "string",
+              "enum": ["PENDING", "IN_PROGRESS", "RESOLVED", "REJECTED"],
+              "description": "Filter by request status"
+            }
+          },
+          {
+            "name": "priority",
+            "required": false,
+            "in": "query",
+            "description": "Filter by request priority",
+            "schema": {
+              "type": "string",
+              "enum": ["LOW", "NORMAL", "HIGH", "URGENT"],
+              "description": "Filter by request priority"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by title, category, content, or staff name/email",
+            "schema": {
+              "type": "string",
+              "description": "Search by title, category, content, or staff name/email"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Current page (1-based)",
+            "schema": {
+              "default": 1,
+              "description": "Current page (1-based)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Records per page",
+            "schema": {
+              "default": 10,
+              "description": "Records per page",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Staff requests retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List my submitted staff requests",
+        "tags": ["5. ADMIN"]
       }
     },
     "/api/v1/catalog/categories": {
@@ -13635,8 +13981,9 @@
                     "description": "Target auction lot identifier (AuctionItem ID)"
                   },
                   "bidAmount": {
-                    "type": "number",
+                    "type": "integer",
                     "minimum": 1000,
+                    "maximum": 9007199254740991,
                     "description": "Submitted bid amount in VND currency",
                     "example": 125000000
                   }
@@ -13700,8 +14047,9 @@
                     "description": "Target auction lot identifier (AuctionItem ID)"
                   },
                   "bidAmount": {
-                    "type": "number",
+                    "type": "integer",
                     "minimum": 1000,
+                    "maximum": 9007199254740991,
                     "description": "Submitted bid amount in VND currency",
                     "example": 125000000
                   }
